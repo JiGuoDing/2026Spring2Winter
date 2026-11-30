@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多租户平台架构总览（精简版）</title>
+<style>
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; padding:28px 24px 44px; background:#F7F9FC;
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif; color:#3D4C63;
+  }
+  .wrap{ max-width:1340px; margin:0 auto; }
+  .toolbar{ display:flex; gap:10px; justify-content:flex-end; margin-bottom:14px; }
+  .toolbar button{
+    font-family:inherit; font-size:13px; color:#1F3864; background:#fff;
+    border:1px solid #C9D8EA; border-radius:6px; padding:7px 14px; cursor:pointer;
+    transition:background .15s, border-color .15s;
+  }
+  .toolbar button:hover{ background:#EDF3FA; border-color:#2E6DA4; }
+  .canvas{
+    background:#fff; border:1px solid #E3E9F1; border-radius:12px;
+    padding:6px 10px 2px; overflow-x:auto;
+    box-shadow:0 1px 3px rgba(31,56,100,.05);
+  }
+  svg{ display:block; width:100%; height:auto; min-width:1040px; }
+  @media print{
+    body{ background:#fff; padding:0; }
+    .toolbar{ display:none; }
+    .canvas{ border:none; box-shadow:none; padding:0; overflow:visible; }
+    svg{ min-width:0; }
+    @page{ size:A4 landscape; margin:8mm; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolbar">
+    <button id="btn-svg">下载 SVG</button>
+    <button id="btn-print">打印 / 导出 PDF</button>
+  </div>
+  <div class="canvas">
+    <svg id="arch" viewBox="0 0 1280 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="多租户平台架构总览">
+      <title>集团级多租户平台架构总览</title>
+      <style id="svg-css">
+        .t{ font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+        .h1{ font-size:26px; font-weight:700; fill:#1F3864; }
+        .sub{ font-size:13px; fill:#7A8699; }
+        .zone{ font-size:12.5px; font-weight:700; fill:#2E6DA4; }
+        .ltl{ font-size:15px; font-weight:700; fill:#1F3864; }
+        .note{ font-size:11px; fill:#7A8699; }
+        .noteB{ font-size:11px; font-weight:700; fill:#2E6DA4; }
+        .big{ font-size:12.5px; font-weight:700; fill:#1F3864; }
+        .sml{ font-size:10.5px; fill:#7A8699; }
+        .mod{ font-size:13px; fill:#3D4C63; }
+        .mid{ font-size:13px; text-anchor:middle; fill:#3D4C63; }
+        .arrL{ font-size:11px; font-weight:700; fill:#2E6DA4; }
+        .arrS{ font-size:10.5px; fill:#7A8699; }
+        .gradL{ font-size:11.5px; text-anchor:middle; fill:#3D4C63; }
+        .foot{ font-size:10.5px; fill:#A0AAB8; }
+        .cap{ font-size:12.5px; fill:#2E6DA4; }
+      </style>
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#2E6DA4"/>
+        </marker>
+        <marker id="arT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#2E6DA4"/>
+        </marker>
+        <marker id="arG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#7A8699"/>
+        </marker>
+      </defs>
+
+      <!-- 标题 -->
+      <text class="t h1" x="52" y="54">集团级多租户平台 · 架构总览</text>
+      <text class="t sub" x="52" y="84">在既有数智底座之上加一层租户控制面；业务流量与业务数据不经过控制面</text>
+
+      <!-- 安全Ⅲ区 -->
+      <text class="t zone" x="52" y="122">管理信息区（安全Ⅲ区）· 全部资源（含 L3 独立集群）部署于此</text>
+      <rect x="48" y="136" width="1184" height="568" rx="10" fill="#FAFCFF" stroke="#2E6DA4" stroke-width="1.2" stroke-dasharray="7 5"/>
+
+      <!-- 层1 入口 -->
+      <rect x="72" y="158" width="1136" height="64" rx="8" fill="#E9F0F9"/>
+      <text class="t ltl" x="92" y="196">① 入口</text>
+      <rect x="212" y="172" width="296" height="36" rx="6" fill="#FFFFFF" stroke="#C9D8EA"/>
+      <text class="t mid" x="360" y="195">统一门户</text>
+      <rect x="524" y="172" width="536" height="36" rx="6" fill="#FFFFFF" stroke="#C9D8EA"/>
+      <text class="t mod" x="544" y="195">API 网关</text>
+      <text class="t sml" x="620" y="195">认证 · 路由 · 限流 · 租户头注入</text>
+
+      <!-- 箭头：登录换租户 -->
+      <line x1="360" y1="222" x2="360" y2="272" stroke="#2E6DA4" stroke-width="1.6" marker-end="url(#ar)"/>
+      <text class="t arrL" x="370" y="252">登录 · 换租户</text>
+
+      <!-- 层2 租户控制面 -->
+      <rect x="72" y="276" width="860" height="120" rx="10" fill="#E7EFF8" stroke="#2E6DA4" stroke-width="1.6"/>
+      <text class="t ltl" x="92" y="318">② 租户控制面</text>
+      <text class="t note" x="92" y="340">唯一事实源</text>
+      <text class="t noteB" x="92" y="358">本期改造重心</text>
+
+      <rect x="210" y="296" width="130" height="64" rx="6" fill="#FFFFFF" stroke="#B7C9DE"/>
+      <text class="t big" x="275" y="322" text-anchor="middle">租户档案</text>
+      <text class="t sml" x="275" y="344" text-anchor="middle">生命周期</text>
+
+      <rect x="355" y="296" width="130" height="64" rx="6" fill="#FFFFFF" stroke="#B7C9DE"/>
+      <text class="t big" x="420" y="322" text-anchor="middle">身份与授权</text>
+      <text class="t sml" x="420" y="344" text-anchor="middle">4A 联邦</text>
+
+      <rect x="500" y="296" width="130" height="64" rx="6" fill="#FFFFFF" stroke="#B7C9DE"/>
+      <text class="t big" x="565" y="322" text-anchor="middle">隔离定档</text>
+      <text class="t sml" x="565" y="344" text-anchor="middle">L0–L3 四档</text>
+
+      <rect x="645" y="296" width="130" height="64" rx="6" fill="#FFFFFF" stroke="#B7C9DE"/>
+      <text class="t big" x="710" y="322" text-anchor="middle">配额与准入</text>
+      <text class="t sml" x="710" y="344" text-anchor="middle">三层强制</text>
+
+      <rect x="790" y="296" width="130" height="64" rx="6" fill="#FFFFFF" stroke="#B7C9DE"/>
+      <text class="t big" x="855" y="322" text-anchor="middle">计量与审计</text>
+      <text class="t sml" x="855" y="344" text-anchor="middle">Showback</text>
+
+      <!-- 箭头：业务请求直连（粗，绕过控制面） -->
+      <line x1="1100" y1="222" x2="1100" y2="446" stroke="#2E6DA4" stroke-width="4" marker-end="url(#arT)"/>
+      <text class="t arrL" x="1116" y="300">业务请求</text>
+      <text class="t arrL" x="1116" y="318">不经控制面</text>
+
+      <!-- 箭头：下发 / 上报 -->
+      <line x1="250" y1="396" x2="250" y2="444" stroke="#7A8699" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arG)"/>
+      <text class="t arrS" x="260" y="426">配额 / 隔离下发</text>
+      <line x1="520" y1="444" x2="520" y2="398" stroke="#7A8699" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arG)"/>
+      <text class="t arrS" x="530" y="426">用量与状态上报</text>
+
+      <!-- 层3 平台服务与资源底座 -->
+      <rect x="72" y="448" width="1136" height="186" rx="8" fill="#F3F5F8"/>
+      <text class="t ltl" x="92" y="478">③ 平台服务与资源底座</text>
+      <text class="t note" x="92" y="498">沿用既有数智底座，只加治理不做替换</text>
+
+      <rect x="182" y="516" width="326" height="48" rx="6" fill="#FFFFFF" stroke="#D9DEE7"/>
+      <text class="t mid" x="345" y="545">应用构建与集成</text>
+      <rect x="524" y="516" width="326" height="48" rx="6" fill="#FFFFFF" stroke="#D9DEE7"/>
+      <text class="t mid" x="687" y="545">数据集成与时序</text>
+      <rect x="866" y="516" width="326" height="48" rx="6" fill="#FFFFFF" stroke="#D9DEE7"/>
+      <text class="t mid" x="1029" y="545">大数据与大模型</text>
+
+      <rect x="182" y="574" width="326" height="48" rx="6" fill="#E8EDF4" stroke="#D9DEE7"/>
+      <text class="t mid" x="345" y="603">K8s 集群（共享 / 独立）</text>
+      <rect x="524" y="574" width="326" height="48" rx="6" fill="#E8EDF4" stroke="#D9DEE7"/>
+      <text class="t mid" x="687" y="603">数据库实例（共享 / 独立）</text>
+      <rect x="866" y="574" width="326" height="48" rx="6" fill="#E8EDF4" stroke="#D9DEE7"/>
+      <text class="t mid" x="1029" y="603">中间件实例（共享 / 独立）</text>
+
+      <!-- 框内要点 -->
+      <text class="t cap" x="76" y="672">业务流量从入口直连服务层（粗箭头）；控制面只做声明下发与状态收集，故障时在跑业务继续运行</text>
+
+      <!-- 隔离梯度 -->
+      <text class="t ltl" x="52" y="742" style="font-size:12px">隔离强度</text>
+      <rect x="176" y="716" width="180" height="36" rx="6" fill="#FFFFFF" stroke="#C9D8EA"/>
+      <text class="t gradL" x="266" y="739">L0 配置隔离</text>
+      <line x1="358" y1="734" x2="384" y2="734" stroke="#B7C9DE" stroke-width="1.4" marker-end="url(#arG)"/>
+      <rect x="386" y="716" width="180" height="36" rx="6" fill="#FAFCFF" stroke="#C9D8EA"/>
+      <text class="t gradL" x="476" y="739">L1 命名空间</text>
+      <line x1="568" y1="734" x2="594" y2="734" stroke="#B7C9DE" stroke-width="1.4" marker-end="url(#arG)"/>
+      <rect x="596" y="716" width="180" height="36" rx="6" fill="#F2F7FD" stroke="#B7C9DE"/>
+      <text class="t gradL" x="686" y="739">L2 独立实例</text>
+      <line x1="778" y1="734" x2="804" y2="734" stroke="#B7C9DE" stroke-width="1.4" marker-end="url(#arG)"/>
+      <rect x="806" y="716" width="180" height="36" rx="6" fill="#E7EFF8" stroke="#9EB9D6"/>
+      <text class="t gradL" x="896" y="739">L3 独立集群</text>
+      <text class="t note" x="1010" y="739">共享 → 独立 → 物理隔离，成本同步上升</text>
+
+      <!-- 脚注 -->
+      <text class="t foot" x="52" y="772">注：M1–M9 九个模块按职责收敛为上图四个面；模块职责、边界与接口见《多租户平台架构设计方案》。</text>
+    </svg>
+  </div>
+</div>
+
+<script>
+(function(){
+  var NS = "http://www.w3.org/2000/svg";
+
+  document.getElementById("btn-print").addEventListener("click", function(){
+    window.print();
+  });
+
+  document.getElementById("btn-svg").addEventListener("click", function(){
+    var src = document.getElementById("arch");
+    var clone = src.cloneNode(true);
+    clone.setAttribute("xmlns", NS);
+    clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+    var source = '<?xml version="1.0" encoding="UTF-8"?>\n' + clone.outerHTML;
+    var blob = new Blob([source], {type: "image/svg+xml;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "多租户平台架构总览.svg";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+stage,n,p50_ms,p95_ms,mean_ms,measured,mock,note
+prefilter,300,7.8812,10.2819,6.6817,1,,"RBAC (PRIV[doc.perm]<=PRIV[req.perm]) 与 sys_ver(doc,ts) 前置过滤"
+query_encode,300,4.9209,5.3641,4.4769,1,,bge-small-zh-v1.5 PyTorch FP16 GPU (RTX 3090) 实时查询编码
+bm25,300,163.4711,261.2525,161.1532,1,,"Contextual BM25 块级倒排召回 Top-30（100,170 块生产级扩容语料）"
+dense,300,0.8701,1.0760,0.8312,1,,"100,170 块 GPU FP16 张量内积召回 Top-30"
+rrf,300,0.0569,0.0671,0.0527,1,,Reciprocal Rank Fusion (k=60) 融合至 Top-20
+rerank,300,37.4116,45.6928,37.7837,1,,bge-reranker-v2-m3 PyTorch FP16 GPU (RTX 3090) 交叉重排 Top-12
+repack,300,0.0722,0.0979,0.0706,1,,"Per-Doc Cap=2 + 动态阈值截断(tau=0.50, K∈[3,8]) + Sides Repacking"
+e2e_rag,300,212.9808,309.7385,211.0501,1,,"现代六阶段块级 RAG 端到端 GPU 实测耗时（100,170 块生产级扩容语料，RTX 3090 FP16，零伪造）"

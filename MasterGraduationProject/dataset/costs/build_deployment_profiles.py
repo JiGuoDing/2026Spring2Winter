@@ -51,11 +51,13 @@ def main() -> int:
 
     # 若已有 fast_calibration_50.csv，则自动标为 measured；否则标 assumed
     fast_csv = ROOT / "events" / "fast_calibration_50.csv"
+    params = io.read_json(ROOT / "config" / "params.json")
     if fast_csv.is_file():
         with fast_csv.open("r", encoding="utf-8", newline="") as f:
             frows = list(csv.DictReader(f))
         fast_model_stage = {
             "status": "measured",
+            "model": params.get("fast_calibration", {}).get("served_model", "gemma-4-26b-a4b"),
             "n": len(frows),
             "plan_mean_ms": round(statistics.fmean(float(r["t_plan_ms"]) for r in frows), 2),
             "resp_mean_ms": round(statistics.fmean(float(r["t_resp_ms"]) for r in frows), 2),
@@ -184,7 +186,7 @@ def main() -> int:
 
     doc = {
         "schema_version": 2,
-        "dataset_version": "0.6.0",
+        "dataset_version": params.get("dataset_version", "0.7.0"),
         "rule": "每个分量独立标注 measured / assumed，论文引用时严禁混淆。",
         "profiles": profiles,
     }

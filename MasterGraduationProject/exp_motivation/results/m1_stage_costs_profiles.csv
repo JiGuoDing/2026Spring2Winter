@@ -1,0 +1,5 @@
+profile_id,label,model_name,plan_mean_ms,resp_mean_ms,model_mean_ms,rag_mean_ms,act_mean_ms,e2e_mean_ms,model_share_pct,rag_share_pct,act_share_pct,non_model_share_pct,all_measured
+P1_slow_local_base,P1 慢思考模型 + 基础本地检索/单次SQLite（全实测基线）,qwen3.8-27b (xhigh),51798.14,147050.95,198849.09,6.37,1.44,198856.9,100.0,0.0,0.0,0.0,yes
+P2_slow_modern_rag_prod_act,P2 慢思考模型 + 现代六阶段重排RAG + 百万行网关act(c=8)（全实测）,qwen3.8-27b (xhigh),51798.14,147050.95,198849.09,1862.64,3118.03,203829.76,97.56,0.91,1.53,2.44,yes
+P3_fast_modern_rag_prod_act,P3 快模型 + 现代六阶段重排RAG（实测） + 百万行网关act(c=8，实测),gemma-4-26b-a4b,3179.66,4265.85,7445.51,1862.64,3118.03,12426.18,59.92,14.99,25.09,40.08,yes
+P4_fast_modern_rag_warehouse,P4 快模型 + 现代六阶段重排RAG（实测） + 跨区企业数仓/长排队（假设）,gemma-4-26b-a4b,3179.66,4265.85,7445.51,1862.64,4500.0,13808.15,53.92,13.49,32.59,46.08,no (act assumed)

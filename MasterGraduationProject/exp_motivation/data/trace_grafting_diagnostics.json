@@ -1,0 +1,69 @@
+{
+  "comparison": [
+    {
+      "inter_arrival_cv": 1.065,
+      "inter_arrival_mean_s": 21.6,
+      "n_requests": 3000,
+      "peak_to_mean_5min_burst": 2.09,
+      "resp_safe_lru_curve_pct": {
+        "C15": 6.5,
+        "C30": 12.6,
+        "C50": 19.7
+      },
+      "snapshot_counts": {
+        "v0": 871,
+        "v1": 1309,
+        "v2": 820
+      },
+      "stream": "seed42 (synthetic baseline)",
+      "task_gini": 0.428,
+      "top20pct_tasks_share_pct": 51.77,
+      "unique_tasks_hit": 200
+    },
+    {
+      "inter_arrival_cv": 4.172,
+      "inter_arrival_mean_s": 21.61,
+      "n_requests": 3000,
+      "peak_to_mean_5min_burst": 1.91,
+      "resp_safe_lru_curve_pct": {
+        "C15": 50.5,
+        "C30": 54.83,
+        "C50": 57.53
+      },
+      "snapshot_counts": {
+        "v0": 912,
+        "v1": 1043,
+        "v2": 1045
+      },
+      "stream": "trace_mooncake_3000",
+      "task_gini": 0.587,
+      "top20pct_tasks_share_pct": 67.1,
+      "unique_tasks_hit": 200
+    },
+    {
+      "inter_arrival_cv": 1.01,
+      "inter_arrival_mean_s": 21.61,
+      "n_requests": 3000,
+      "peak_to_mean_5min_burst": 2.02,
+      "resp_safe_lru_curve_pct": {
+        "C15": 41.33,
+        "C30": 51.0,
+        "C50": 58.87
+      },
+      "snapshot_counts": {
+        "v0": 970,
+        "v1": 966,
+        "v2": 1064
+      },
+      "stream": "trace_azure_3000",
+      "task_gini": 0.688,
+      "top20pct_tasks_share_pct": 73.83,
+      "unique_tasks_hit": 190
+    }
+  ],
+  "dataset_version": "0.9.0",
+  "sources": {
+    "trace_azure_3000": "OSDI'24 Azure trace2023_conv.csv (real arrival bursts + Zipf alpha=1.0 + session locality)",
+    "trace_mooncake_3000": "FAST'25 Mooncake toolagent_trace.jsonl (real arrival + block-hash popularity/locality)"
+  }
+}

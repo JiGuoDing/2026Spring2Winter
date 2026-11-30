@@ -221,3 +221,13 @@ full_regen,retrieve,api-large-placeholder,32,6000,mean,40.188395,1,,BM25 top20+�
 full_regen,retrieve,api-large-placeholder,32,6000,wall_ms_per_item,1.448733,1,,BM25 top20+上下文拼装8000字符预算;不含生成; 模型未参与该阶段计时（两条 model 行共用同一批样本）; 系统视角 8/1=1.02(持平) 32/1=1.04(持平) 无显著差异（无吞吐收益）; 请求视角 8/1=7.94 32/1=28.75 延迟上升(排队/GIL)（未做显著性检验）
 full_regen,generate,local-qwen3-8-27b,1,300,pending_model_measure,98627.388,backfill,,作者模型 qwen3.8-27b 实测（run_model_calibration.py；alias=local-small-7b）；value=p50(resp)=98627.388ms；p95=443188.142ms；n=300
 full_regen,generate,api-large-placeholder,1,0,pending_model_measure,,,pending,完整检索后的生成; 必须由作者用 api-large-placeholder 实测回填; 本仓库未跑模型; 与并发无关; 见 README 第 5 节
+full_regen,generate,gemma-4-26b-a4b,1,300,p50,3966.923,backfill,,gemma-4-26b-a4b 全量标定实测；resp p50=3966.9ms; p95=7644.8ms; mean=4140.8ms; n=300
+plan,generate,gemma-4-26b-a4b,1,300,p50,3077.019,backfill,,gemma-4-26b-a4b 全量标定实测；plan p50=3077.0ms; p95=3727.6ms; mean=3104.2ms; n=300
+partial_repair,rewrite,gemma-4-26b-a4b,1,30,p50,3639.108,backfill,,gemma-4-26b-a4b 真实局部改写实测（非代理）；p50=3639.1ms; p95=7746.2ms; pass=66.67%; n=30
+partial_repair,dual_verify,gemma-4-26b-a4b,1,30,p50,1049.457,backfill,,gemma-4-26b-a4b 真实在线双检实测；p50=1049.5ms; p95=1204.2ms; fallback=33.33%; n=30
+plan,adapt,gemma-4-26b-a4b,1,30,p50,3308.358,backfill,,gemma-4-26b-a4b 真实计划模板适配实测；p50=3308.4ms; rework=10.0%; n=30
+full_regen,generate,qwen3.8-27b-gpu02,1,300,p50,73571.674,backfill,,qwen3.8-27b 全量标定实测；resp p50=73571.7ms; p95=159468.8ms; mean=83384.7ms; n=300
+plan,generate,qwen3.8-27b-gpu02,1,300,p50,33788.311,backfill,,qwen3.8-27b 全量标定实测；plan p50=33788.3ms; p95=56361.5ms; mean=36062.6ms; n=300
+partial_repair,rewrite,qwen3.8-27b-gpu02,1,30,p50,173844.943,backfill,,qwen3.8-27b 真实局部改写实测（非代理）；p50=173844.9ms; p95=368220.2ms; pass=0.0%; n=30
+partial_repair,dual_verify,qwen3.8-27b-gpu02,1,30,p50,34356.227,backfill,,qwen3.8-27b 真实在线双检实测；p50=34356.2ms; p95=56261.2ms; fallback=100.0%; n=30
+plan,adapt,qwen3.8-27b-gpu02,1,30,p50,52056.036,backfill,,qwen3.8-27b 真实计划模板适配实测；p50=52056.0ms; rework=83.33%; n=30

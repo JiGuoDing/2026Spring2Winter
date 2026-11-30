@@ -3,6 +3,56 @@
 规则：任何对 `schema/`、`contracts/`、`config/`、`common/` 的改动都必须在此登记，
 写明原因、影响范围与已通知的 agent。
 
+## 2026-11-30 · v0.9.0
+
+**变更**：零破坏冻结 `v0.3.0` 主干数据与 `v0.8.0` 三部署双模型真机标定，完成两项生产级规模与真实负载升级：（1）**20,000 篇文档 / 100,170 块生产级 RAG 语料与块向量扩容及 6 阶段全量重排实测**；（2）**基于 FAST'25 Mooncake 与 OSDI'24 Azure 真实生产轨迹的请求流嫁接**（保留全部 `v0.8.0` 地面真值语义与零未来快照泄漏）。
+
+- **生产级 RAG 语料扩容与 10 万块真机检索基准**（`knowledge/build_prod_scale_corpus.py` + `tools/build_scale_chunk_embeddings.py` + `costs/measure_rag_rerank.py --scale prod`）：
+  - 确定性扩容至 **20,000 篇唯一文档（10×）/ 100,170 块总计 / 单快照 90,910 活跃块（20.16×）**，完整保留 6,000 行核心版本化文档与 13,770 核心块，新增 18,000 篇同域多类业务干扰文档（86,400 块）经 `Xenova/bge-small-zh-v1.5` ONNX 编码（`100,170 × 512` float32 L2 归一化，产物 `docs_scale_100k.jsonl` 与 `chunk_embeddings_100k.npz` 不进 Git 与顶层 MANIFEST，元数据 `knowledge/scale/meta.json` 与 `embeddings/scale/meta.json` 纳入版本控制与校验）。
+  - 300 条标定请求 6 阶段实测（`costs/rag_rerank_scale_costs.csv`、`costs/rag_ir_scale_eval.csv`、`embeddings/calibration/rag_rerank_scale_300.jsonl`，全部 `measured=1`）：
+    - 相对 13.7k 基线，**BM25** p50 由 11.42 ms → **150.84 ms（13.2×）**，**Dense** p50 由 4.15 ms → **62.09 ms（15.0×）**，**Hybrid RRF（无重排）** p50 由 27.04 ms → **235.58 ms（8.7×，p95 352.71 ms）**；交叉编码器重排 Top-20 维持 $O(K)$ 常数级（p50 **1,694.72 ms**），端到端 `e2e_rag` p50 **1,922.37 ms** / p95 **2,482.41 ms** / mean **1,966.66 ms**。
+    - 20× 活跃块干扰下检索难度显著上升：`hybrid_rrf_rerank_dynamic` 的 `doc_R@5` 由 20.05% → **12.60%**、`MRR@5` 由 0.5587 → **0.3531**、动态截断返回块数 `avgK` 由 4.63 → **6.11**（`tau=0.50`）。
+- **真实生产追踪嫁接流**（`events/build_real_trace_streams.py` + `events/trace_grafting_diagnostics.json`）：
+  - 基于官方 FAST'25 Mooncake `toolagent_trace.jsonl`（23,608 条真实工具型智能体调用）与 OSDI'24 Azure `trace2023_conv.csv` 构造两条 3,000 请求真迹嫁接流 `events/streams/trace_mooncake_3000.jsonl` 与 `events/streams/trace_azure_3000.jsonl`，完整继承 `request_stream` 契约与 `v0/v1/v2` 快照因果约束：
+    - `seed42`（合成基线）：`CV=1.065`，`Gini=0.428`，`Top20%=51.8%`，`LRU={C15: 6.5%, C30: 12.6%, C50: 19.7%}`；
+    - `trace_mooncake_3000`：**`CV=4.172`**（重尾突发性近 4× 合成流），**`Gini=0.587`**，**`Top20%=67.1%`**，**`LRU={C15: 50.5%, C30: 54.83%, C50: 57.53%}`**；
+    - `trace_azure_3000`：`CV=1.010`，**`Gini=0.688`**，**`Top20%=73.8%`**，**`LRU={C15: 41.33%, C30: 51.00%, C50: 58.87%}`**。
+- **远端 `10.0.0.9`（RTX 3090）全栈迁移与 PyTorch FP16 GPU Rerank 实测对照**：
+  - 将 `dataset-v0.9.0` 完整迁移至 `10.0.0.9:/data1/jgd/workplace/agent_trace_dataset/`（离线补齐 `docs_scale_100k.jsonl` 与 444.5 万行 `prod_scale.sqlite`，隔离 venv 复用 `torch 2.8.0+cu128`，远端 `verify/verify.py --all` 62 / 62 PASS 且 6 个冻结核心 SHA-256 逐字节一致），保持大模型推理节点留驻 `gpu02`。
+  - 新增 `costs/rag_pipeline.py` 与 `costs/measure_rag_rerank.py` 的 `--backend torch_gpu` 双后端支持，在单张 RTX 3090 上完成 300 条 × 4 模式 GPU FP16（`bge-small-zh-v1.5` + `bge-reranker-v2-m3` + GPU 张量内积）全量实测对照：
+    - **13,770 块基线**（`rag_rerank_gpu_costs.csv` / `rag_ir_gpu_eval.csv`）：`query_encode` p50 **3.91 ms**、`dense` p50 **0.40 ms**、`rerank` p50 **38.86 ms**（较 CPU INT8 1,822.74 ms 加速 **46.9×**）、端到端 `e2e_rag` p50 **56.19 ms** / p95 **69.53 ms**（较 CPU 1,856.43 ms 加速 **33.0×**）；`MRR@5 = 0.5736`、`NDCG@5 = 0.2556`。
+    - **100,170 块扩容**（`rag_rerank_scale_gpu_costs.csv` / `rag_ir_scale_gpu_eval.csv`）：`dense` p50 降至 **0.87 ms**（加速 **71.4×**）、`rerank` p50 降至 **37.41 ms**（加速 **45.3×**），CPU 倒排 `bm25`（p50 **163.47 ms**）反超重排成为最大阶段，端到端 `e2e_rag` p50 **212.98 ms** / p95 **309.74 ms**（较 CPU 1,922.37 ms 加速 **9.0×**）；`MRR@5 = 0.3622`。
+  - 新增 `costs/measure_act_prod.py` 的 `--out-suffix` / `--env-label` 支持，在 `10.0.0.9`（64 核 Linux / 251 GiB RAM，444.5 万行 `prod_scale.sqlite`）补跑全量 `c=1/8/16` ACT 网关对照（`act_prod_linux_costs.csv` / `act_prod_linux_300.jsonl`）：`c=1` p50 **146.81 ms**（mean **241.74 ms**）、`c=8` p50 **343.40 ms**（p95 **1,059.61 ms**）、`c=16` p50 **760.09 ms**（p95 **3,197.34 ms**，其中 `pool_wait` p50 **568.42 ms** 占 **74.8%**）。
+- `tools/gen_manifest.py` + `tools/stage_motivation.py` + `verify/verify.py`：清单跳过大体积可一键重建扩容文件（保留 `meta.json`）；动机实验投影增至 28 个文件；验收器升版至 `0.9.0` 并扩至 **62 项断言（62 / 62 PASS）**。
+
+## 2026-11-29 · v0.8.0
+
+**变更**：零破坏冻结 `v0.3.0` 主干数据与 `v0.7.0` `gemma-4-26b-a4b` 全套快模型标定，在 `gpu02`（2×RTX A6000 TP=2，vLLM）上完成 **`qwen3.8-27b-gpu02`**（Dense 27B 思考模型）全套 5 项平行真机标定，形成**三部署 / 双模型架构**（单卡慢思考 `local-qwen3-8-27b` + `gpu02` 高速 `qwen3.8-27b-gpu02` + `gpu02` MoE 快模型 `gemma-4-26b-a4b`）完整横向对照。
+
+- **`qwen3.8-27b-gpu02` 全套 5 项真机实测结果**（隔离落盘于 `embeddings/calibration/models/qwen3.8-27b-gpu02/`，`max_tokens=8192`，`workers=8`）：
+  - **Suite 1 (`main_300`, n=300, 零截断、零空输出)**：`plan` p50 **33,788.3 ms**（mean 36,062.6 ms），`resp` p50 **73,571.7 ms** / p95 159,468.8 ms（mean 83,384.7 ms），总耗时 p50 **109,335.4 ms** / mean **119,447.4 ms**（相对 `v0.3.0` 单卡 198.9 s 提速 **1.66×**），`token_total = 1,041,449`。
+  - **Suite 2 (`branch_120`, n=120)**：全量 p50 **120,576.4 ms** vs 缓存命中 p50 **24,577.2 ms**（**净节省 79.62%**，优于 `gemma-4` 的 67.6%）。
+  - **Suite 3 (`repair_40`, n=40, 30 变更)**：`local_rewrite` p50 **173,844.9 ms**，`dual_verify` p50 **34,356.2 ms**，`full_regen` p50 **139,910.9 ms**；**重要实证发现**：强思考模型作双校验器时若仅给文本文档不附 SQL 执行结果，会严格判定数值无文本依据导致 100% 触发回退，直接佐证 C3 在线双检必须同时注入 `act` 数值证据。
+  - **Suite 4 (`plan_adapt_30`, n=30)**：`adapt_plan` p50 **52,056.0 ms** vs `full_plan` p50 **38,562.7 ms**，返工率 **83.33%**（进一步印证 `plan` 复用应采用结构化参数绑定或轻量适配模型）。
+  - **Suite 5 (`concurrency`, 48 × 3 档)**：`c=1` p50 **57,334.0 ms**（mean 65.4 s）、`c=8` p50 **68,228.6 ms**（mean 72.5 s）、`c=16` p50 **70,756.0 ms**（mean 80.1 s，vLLM 批处理吞吐扩展良好）。
+- `costs/writeback_model_suite.py`：新增 `--keep-fast-slot` 参数，保留 `gemma-4-26b-a4b` 作为 `P3` 快模型底座的同时，将 `qwen3.8-27b-gpu02` 写入 `costs/path_costs.csv`（232 行）、`costs/model_concurrency_costs.csv`（6 行）、`costs/model_comparison.json`（3 部署档案）及 `config/params.json::model_suites`。
+- `tools/stage_motivation.py`：同步投影 `qwen3_gpu02_suite_summary.json` 至 `exp_motivation/data/`（共 20 个同源只读文件）。
+- `verify/verify.py`：升版至 `0.8.0` 并增加双模型槽位完整性校验（**60 / 60 PASS**）。
+
+## 2026-11-29 · v0.7.0
+
+**变更**：零破坏冻结 `v0.3.0` 主干数据与 300 条 `qwen3.8-27b` 慢模型主标定，在公用 GPU 服务器 `gpu02`（2×RTX A6000 TP=2，vLLM `0.32.0+cu129`）上对 **`gemma-4-26b-a4b`** 一次性跑通全套 5 项真机模型标定并完成回填与多模型隔离落盘，使 **`P3_fast_modern_rag_prod_act` 达成模型 / RAG / ACT 三段 100% 真机 `measured`**，且为后续无缝切换 `Qwen3.8-27B` 预留即插即用多模型槽位。
+
+- `tools/run_full_model_suite.py` + `costs/writeback_model_suite.py`：统一 5 套件断点续跑标定器与多模型回填器；所有模型明细隔离存于 `embeddings/calibration/models/<slot>/`（含 `main_300` / `branch_120` / `repair_40` / `plan_adapt_30` / `concurrency` 与 `suite_summary.json`），不覆盖既有 `qwen3.8-27b` 产物。
+- **`gemma-4-26b-a4b` 全套 5 项真机实测结果**（`max_tokens=8192`，`workers=4`，零截断、零空输出）：
+  - **Suite 1 (`main_300`, n=300)**：`plan` p50 3,077.0 ms / mean 3,104.2 ms，`resp` p50 3,966.9 ms / p95 7,644.8 ms / mean 4,140.8 ms，总耗时 p50 **7,163.1 ms** / p95 10,846.0 ms / mean **7,245.1 ms**，`token_total = 397,360`；同步落盘 `events/real_calibration_300_gemma-4-26b-a4b.csv`。
+  - **Suite 2 (`branch_120`, n=120 全覆盖)**：全量 p50 **8,067.7 ms** vs 缓存命中 p50 **2,613.7 ms**（**节省 67.6%**）。
+  - **Suite 3 (`repair_40`, n=40，30 条发生变更)**：`local_rewrite` p50 **3,639.1 ms**（mean 4,099.2 ms），`dual_verify` p50 **1,049.5 ms**（mean 1,045.2 ms），`full_regen` p50 **7,666.7 ms**（mean 7,536.7 ms）；**双校验通过率 66.67%**，**回退率 33.33%**（存在局部修复显著省时与回退反增耗时的真实分化样本）。
+  - **Suite 4 (`plan_adapt_30`, n=30)**：`adapt_plan` p50 **3,308.4 ms**（mean 3,155.6 ms）vs `full_plan` p50 **3,275.2 ms**，**返工率 10.0%**；消除 `costs/fallback_costs.csv` 中 `plan_adapt_rework_fallback` 最后一条 `pending` 记录（全表 `measured=1`）。
+  - **Suite 5 (`concurrency`, 48 reqs × 3 档)**：`c=1` p50 **2,164.6 ms**（p95 4,007.0 ms）、`c=8` p50 **4,081.9 ms**（p95 7,748.5 ms）、`c=16` p50 **5,396.1 ms**（p95 9,165.2 ms）；落盘 `costs/model_concurrency_costs.csv`。
+- `costs/model_comparison.json` + `costs/deployment_profiles.json`：`P3_fast_modern_rag_prod_act` 三段全部 `measured`（`e2e = 12,426.2 ms`，**模型 59.92% / RAG 14.99% / ACT 25.09%**，`rag+act` 合计 **40.08%**）。
+- `tools/stage_motivation.py` + `verify/verify.py`：动机实验同源输入扩至 17 个文件；断言由 59 项扩至 **60 项**（新增多模型全套件产物、`P3` 全段实测与零 `pending` 回退表校验）。
+
 ## 2026-11-28 · v0.6.0
 
 **变更**：零破坏冻结 `v0.3.0` 主干数据与 300 条慢模型主标定，构建真实生产级 `act` 执行环境（133.7 万行压力分析库 + HTTP/JSON 只读工具网关 + 连接池并发排队压测）及硬件无关 `act` 价值硬证据，使 `P3` 画像达成 **RAG 与 ACT 双真机 `measured`**。

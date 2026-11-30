@@ -17,9 +17,9 @@ from common import io  # noqa: E402
 DIRS = ["db", "knowledge", "tasks", "events", "costs", "labels", "embeddings"]
 SKIP_SUFFIX = {".pyc", ".sqlite-wal", ".sqlite-shm"}
 TEXT_SUFFIX = {".jsonl", ".json", ".csv", ".md", ".sql", ".py"}
-# 模型缓存与可一键重建的百万行压力库体积大，不进清单（meta.json 仍纳入清单）
-SKIP_PARTS = {"__pycache__", "cache"}
-SKIP_NAMES = {"prod_scale.sqlite"}
+# 模型缓存、原始外部日志与可一键重建的大体积扩展产物不进清单（各自 meta.json 仍纳入清单）
+SKIP_PARTS = {"__pycache__", "cache", "external_traces"}
+SKIP_NAMES = {"prod_scale.sqlite", "docs_scale_100k.jsonl", "chunk_embeddings_100k.npz"}
 
 
 def count_lines(p: Path) -> int | None:

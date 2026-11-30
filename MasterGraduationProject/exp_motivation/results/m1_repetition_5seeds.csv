@@ -1,0 +1,12 @@
+obj_type,metric,label,mean_pct,std_pct,note
+resp,resp_safe_exact_pct,回答安全可复用率 (resp 精确问句+版本/权限安全),54.59,0.552,同一问句且证据版本未变、权限相容
+rag,rag_safe_exact_ver_pct,检索安全可复用率 (rag 完整证据集+版本一致),83.98,0.232,完整证据文档集与对应版本均一致
+act,act_safe_snapshot_pct,工具安全可复用率 (act 同快照取数复用),92.71,0.069,同一 act_key 在同一数据快照下可安全复用
+plan,plan_reuse_pct,计划结构可复用率 (plan 模板复用),98.13,0.0,60 个计划模板跨题结构复用
+resp,resp_exact_query_repeat_pct,问句字面重复率 (resp 不含安全校验),80.01,0.015,同一问句在后续请求中再次出现（理论重复上界）
+resp,resp_same_task_repeat_pct,同题语义重复率 (resp task),93.33,0.0,同一题目(含改写问法)重复出现
+act,act_reuse_pct,工具键复用率 (act_key 不含快照校验),97.43,0.0,100 个 act_key 覆盖含 act 请求
+rag,rag_doc_overlap_pct,证据文档共享率 (rag overlap),99.85,0.018,与前序请求共享至少 1 篇证据文档
+rag,rag_exact_docset_repeat_pct,证据集完全相同率 (rag exact),93.9,0.0,与前序请求 gold_doc_ids 完全一致
+act,act_version_safe_db_reduction_pct,版本安全 DB 查询削减上界,93.09,0.0,同快照同权限下 act 缓存可拦截的重复 SQL 比例（硬件无关）
+act,act_residual_hit_when_resp_miss_pct,精确 resp 未命中时 act 残余命中率,85.84,0.0,顶层精确 resp 未命中时，底层 act 仍可复用的比例

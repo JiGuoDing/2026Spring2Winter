@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>集团级多租户平台架构设计图 · 功能视角</title>
+<style>
+:root{--navy:#1F3864;--blue:#2E6DA4;--red:#B3261E;--ink:#3D4C63;--muted:#7A8699;--line:#D9DEE7;--soft:#F2F5F9;--soft2:#EEF3F9;--bg:#F7F9FC;--white:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit}
+.hero{background:var(--navy);color:var(--white);padding:32px 0 28px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 32px}
+.kicker{font-size:12px;letter-spacing:.14em;color:#C9D4E4}
+h1{margin:8px 0 6px;font-size:32px;line-height:1.3;font-weight:600;text-wrap:balance}
+.hero p{margin:0;color:#C9D4E4;font-size:15px}
+.hero-meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:#C9D4E4}
+.hero-meta span:before{content:"";display:inline-block;width:5px;height:5px;margin:0 8px 2px 0;background:#9DB0CC}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--white);border-bottom:1px solid var(--line)}
+.toolbar-in{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.tabs{display:flex;gap:6px;align-items:center}
+.tab{border:1px solid transparent;background:transparent;color:var(--muted);padding:8px 15px;cursor:pointer;border-radius:4px}
+.tab:hover{background:var(--soft);color:var(--navy)}
+.tab[aria-selected="true"]{background:var(--soft2);border-color:#B9C9DC;color:var(--navy);font-weight:600}
+.actions{display:flex;gap:8px}
+.action{border:1px solid var(--line);background:var(--white);color:var(--ink);padding:7px 12px;cursor:pointer;border-radius:4px;white-space:nowrap}
+.action:hover{border-color:var(--blue);color:var(--blue)}
+.action:disabled{opacity:.45;cursor:not-allowed}
+main{padding-top:26px;padding-bottom:44px}
+.legend{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:20px;color:var(--muted);font-size:12px}
+.legend span{display:flex;align-items:center;gap:7px}
+.swatch{width:18px;height:8px;border:1px solid var(--line);background:var(--white)}
+.swatch.blue{border-color:var(--blue);background:var(--soft2)}
+.swatch.red{border-color:var(--red);background:#FFF7F6}
+.swatch.gray{background:#C9D8EA}
+.view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:14px}
+.view-no{font-size:12px;color:var(--blue);letter-spacing:.1em}
+h2{margin:3px 0 0;color:var(--navy);font-size:24px;line-height:1.35;font-weight:600}
+.view-head p{max-width:600px;margin:0;color:var(--muted);font-size:13px;text-align:right}
+.figure{margin:0;background:var(--white);border:1px solid var(--line)}
+.fig-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.figure svg{display:block;width:100%;height:auto;min-width:1100px}
+figcaption{display:flex;justify-content:space-between;gap:20px;padding:11px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;background:var(--white)}
+.swipe{display:none;color:var(--blue)}
+.note{margin-top:16px;padding:13px 16px;border-left:3px solid var(--blue);background:var(--soft2);color:var(--ink);font-size:13px}
+.note.red{border-left-color:var(--red);background:#FFF7F6}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:0 20px 28px}
+[hidden]{display:none!important}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:800px){.wrap{padding:0 18px}.hero{padding-top:26px}h1{font-size:27px}.toolbar-in{align-items:flex-start;flex-direction:column;padding-top:10px;padding-bottom:10px;gap:8px}.tabs{width:100%}.tab{flex:1;padding:8px 6px;font-size:12px}.actions{width:100%}.action{flex:1}.view-head{display:block}.view-head p{margin-top:7px;text-align:left}.figure svg{min-width:1100px}.swipe{display:inline}.hero-meta{gap:8px 16px}figcaption{flex-direction:column;gap:3px}}
+@media print{@page{size:A3 landscape;margin:10mm}body{background:#fff}.hero,.toolbar,.legend,.note,.footer,.swipe{display:none!important}.wrap{max-width:none;padding:0}main{padding:0}.view-head{margin-bottom:8px}.figure{border:0}.figure svg{min-width:0;width:100%}.fig-scroll{overflow:visible}figcaption{border:0;padding:6px 0}.view[hidden]{display:none!important}}
+</style>
+<style id="svg-css">
+.v-txt{font-family:"Microsoft YaHei","PingFang SC",sans-serif;fill:#3D4C63}
+.s10{font-size:10px}.s11{font-size:11px}.s12{font-size:12px}.s13{font-size:13px}.s14{font-size:14px}.s15{font-size:15px}.s16{font-size:16px}.s18{font-size:18px}.s20{font-size:20px}
+.v-b{font-weight:600}
+.v-navy{fill:#1F3864}.v-blue{fill:#2E6DA4}.v-muted{fill:#7A8699}.v-red{fill:#B3261E}.v-white{fill:#FFFFFF}
+.v-mid{text-anchor:middle}.v-end{text-anchor:end}
+.v-card{fill:#FFFFFF;stroke:#D9DEE7;stroke-width:1}
+.v-band{fill:#F7F9FC;stroke:#D9DEE7;stroke-width:1}
+.v-soft{fill:#F2F5F9;stroke:#D9DEE7;stroke-width:1}
+.v-core{fill:#EEF3F9;stroke:#2E6DA4;stroke-width:1.6}
+.v-danger{fill:#FFF7F6;stroke:#B3261E;stroke-width:1.3}
+.v-chip{fill:#EEF3F9;stroke:#C9D8EA;stroke-width:1}
+.v-head{fill:#1F3864}
+.v-dash{stroke:#D9DEE7;stroke-width:1;stroke-dasharray:3 3}
+.v-node{cursor:pointer}
+.v-node:hover .nbox{stroke:#2E6DA4;stroke-width:2}
+.v-row{cursor:pointer}
+.v-row:hover .rbg{fill:#EEF3F9}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">集团级多租户技术平台 · 架构设计 / 功能视角</div>
+    <h1>多租户平台架构设计图</h1>
+    <p>以 M1–M9 九个功能模块为一级分组，逐一说明职责、边界、关键组件与输入输出，并展开模块间的调用与数据流</p>
+    <div class="hero-meta"><span>九模块一级分组</span><span>12 条模块间接口</span><span>3 条端到端主链路</span><span>M1 唯一租户真源</span><span>控制面改造 · 数据面不动</span></div>
+  </div>
+</header>
+<nav class="toolbar" aria-label="架构图工具栏">
+  <div class="wrap toolbar-in">
+    <div class="tabs" role="tablist" aria-label="选择架构视图">
+      <button class="tab" id="tab-functions" role="tab" aria-selected="true" aria-controls="view-functions" data-view="view-functions">01 九模块功能全景</button>
+      <button class="tab" id="tab-flows" role="tab" aria-selected="false" aria-controls="view-flows" data-view="view-flows" tabindex="-1">02 调用与数据流</button>
+      <button class="tab" id="tab-matrix" role="tab" aria-selected="false" aria-controls="view-matrix" data-view="view-matrix" tabindex="-1">03 速查矩阵与边界</button>
+    </div>
+    <div class="actions">
+      <button class="action" id="download">下载当前 SVG</button>
+      <button class="action" id="print">打印 / 导出 PDF</button>
+    </div>
+  </div>
+</nav>
+<main class="wrap">
+  <div class="legend" aria-label="图例">
+    <span><i class="swatch blue"></i>控制面模块（本期改造）</span>
+    <span><i class="swatch gray"></i>既有能力与中性节点</span>
+    <span><i class="swatch red"></i>边界红线 / 待补齐项</span>
+    <span>箭头表示调用或数据流向；点击 02 视图中的模块可聚焦其上下游</span>
+  </div>
+
+  <section class="view" id="view-functions" role="tabpanel" aria-labelledby="tab-functions">
+    <div class="view-head">
+      <div><div class="view-no">VIEW 01 · FUNCTIONAL MODULES</div><h2>九个一级功能模块全景</h2></div>
+      <p>按主链路把九个模块分成三组，每张卡片统一给出职责、边界、关键组件与输入输出；组间只保留汇总流向，详细接口放到视图 02。</p>
+    </div>
+    <figure class="figure">
+      <div class="fig-scroll">
+        <svg id="svg-functions" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fn-title fn-desc"></svg>
+      </div>
+      <figcaption><span>图 1｜功能全景：M1 是唯一租户真源，M6 是统一入口，M9 横向验证 M1–M8；三组分别对应开通、请求、计量与举证主链路。</span><span class="swipe">图幅较宽，可左右滑动查看</span></figcaption>
+    </figure>
+    <div class="note"><strong>读图要点：</strong>九个模块不是按技术分层，而是按「给租户提供什么」切分。卡片里的红色一行是各自明确不做的事，组间箭头只画汇总方向，避免把 12 条接口堆在同一张图上。</div>
+  </section>
+
+  <section class="view" id="view-flows" role="tabpanel" aria-labelledby="tab-flows" hidden>
+    <div class="view-head">
+      <div><div class="view-no">VIEW 02 · CALLS &amp; DATA FLOWS</div><h2>十二条模块接口与三条主链路</h2></div>
+      <p>上半为接口有向图，下半为接口明细表与端到端链路。点击模块节点或表格行可只高亮相关接口，再点一次取消聚焦。</p>
+    </div>
+    <figure class="figure">
+      <div class="fig-scroll">
+        <svg id="svg-flows" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fl-title fl-desc"></svg>
+      </div>
+      <figcaption><span>图 2｜调用与数据流：接口来自实现蓝图第 3 章的 12 条矩阵，主链路为开通、请求、计量三条；M1–M4 的事件流统一由 M8 落库。</span><span class="swipe">图幅较宽，可左右滑动查看</span></figcaption>
+    </figure>
+    <div class="note"><strong>真源约束：</strong>M8 的仓库只是 operator 单向生成的可审计投影，关系库才是权威记录；M6 只读审计，写入与链式哈希由 M8 承担。</div>
+  </section>
+
+  <section class="view" id="view-matrix" role="tabpanel" aria-labelledby="tab-matrix" hidden>
+    <div class="view-head">
+      <div><div class="view-no">VIEW 03 · QUICK REFERENCE</div><h2>模块速查矩阵与交付边界</h2></div>
+      <p>把九个模块的职责、边界、组件、输入输出压成一张表，并集中列出三个硬缺口、五个悬空边界与本期明确不做的事。</p>
+    </div>
+    <figure class="figure">
+      <div class="fig-scroll">
+        <svg id="svg-matrix" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="mx-title mx-desc"></svg>
+      </div>
+      <figcaption><span>图 3｜速查矩阵：本页供评审与责任确认使用，红色三项是完备性评估识别的缺口，不应讲成已有能力。</span><span class="swipe">图幅较宽，可左右滑动查看</span></figcaption>
+    </figure>
+    <div class="note red"><strong>评审提醒：</strong>租户父子层级须在 M1 破土前定，数据层隔离须明确由谁实施，平台自身运维建议挂到 M9 延伸的运维移交包。三项都不属于现有九模块已完成能力。</div>
+  </section>
+</main>
+<footer class="footer">集团级多租户技术平台 · 功能视角架构设计图 · 依据九模块方案、实现蓝图与完备性评估 · 2026-11-30</footer>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+
+const MODULES=[
+ {id:"M1",name:"租户模型与生命周期",grp:"A",tag:"唯一真源",
+  role:"档案唯一真源 · 六项投影 · 状态机开通",
+  duties:["关系库 5 表落档与审批","并行下发六项投影","≤10 分钟开通、失败自动回滚"],
+  boundary:"不扩 Capsule 字段 · 不存业务流水",
+  comps:["PlatformTenant CRD","tenant-operator","关系库 5 表","12 套配额模板"],
+  io:"← 申请 / 审批　→　CRD 声明态 · 六投影 · 生命周期事件"},
+ {id:"M2",name:"统一身份与权限认证",grp:"A",tag:"身份联邦",
+  role:"4A 联邦认证 · 签发 active_tenant · 三道闸",
+  duties:["集团 4A 为唯一身份权威","服务端签发 active_tenant","网关注入租户头、应用侧行过滤"],
+  boundary:"不建第二套主身份库 · 不做 JIT 建号",
+  comps:["Keycloak 单 Realm","集团 4A","APISIX","Token 四字段"],
+  io:"← 4A 身份　→　X-Tenant-Id · TenantContext · 数据源"},
+ {id:"M6",name:"门户与服务台",grp:"A",tag:"统一入口",
+  role:"五页轻门户 · Platform API 为权威接口",
+  duties:["申请、用量、审计、工单、文档","所有能力都有对应 API","切租户换 token 并刷新数据"],
+  boundary:"只做客户端 · 不存租户状态 · 不做报表自定义",
+  comps:["自研 5 页门户","Platform API 9 端点","OpenAPI 3.1","审计只读分片"],
+  io:"← M1/M2/M4/M5/M8　→　用户界面 · API 契约"},
+ {id:"M3",name:"隔离等级落地",grp:"B",tag:"四档隔离",
+  role:"L1 命名空间 / L2 节点池 / L3 独立集群",
+  duties:["按档位下发隔离模板","准入策略与集群网络护栏","Pod 注入 tenant-id 标签"],
+  boundary:"L1 只挡误操作 · 不做数据层行过滤",
+  comps:["Capsule","Kyverno + Gatekeeper","Cilium","vCluster","PSA"],
+  io:"← M1 档位与基线　→　四档模板 · 12+6 策略 · Pod 标签"},
+ {id:"M4",name:"配额三层强制执行",grp:"B",tag:"15 项配额",
+  role:"硬配额 / 准硬准入 / 软限流三层",
+  duties:["15 项配额定义与实例化","突破审批五步、到期回收","容量对账与配额快照"],
+  boundary:"管不住集群内服务间调用 · 不做扣款",
+  comps:["ResourceQuota","准入 CEL","APISIX limit-count","Redis"],
+  io:"← M1 模板 / M2 租户头 / M3 引擎　→　配额现状 · 审批结果"},
+ {id:"M7",name:"子系统适配",grp:"B",tag:"四组接口",
+  role:"应用侧租户隔离 · 四组接口抽象",
+  duties:["消息、缓存、存储、数据源四组接口","实现类注入租户前缀","ArchUnit 规则 + 契约测试"],
+  boundary:"不统一事务语义 · 不暴露原生能力",
+  comps:["4 组 Java 接口","4 组实现","ArchUnit 规则集","每组 8 个用例"],
+  io:"← M2 TenantContext　→　接口与实现 · 契约用例集"},
+ {id:"M5",name:"计量与 Showback",grp:"C",tag:"只出不扣",
+  role:"用量采集 · 成本折算 · 可重算基线",
+  duties:["标签透传与长期存储","max(request, usage) 折算","账单聚合与 Showback 报表"],
+  boundary:"只做 Showback · 不扣款 · 不冻结预算",
+  comps:["OTel Collector","Prometheus","Thanos","OpenCost","账单聚合"],
+  io:"← M3 Pod 标签 / M1 映射　→　租户用量 · Showback 报表"},
+ {id:"M8",name:"治理与 GitOps",grp:"C",tag:"可审计投影",
+  role:"三仓声明化 · 漂移检测 · 审计落库",
+  duties:["AppProject 作租户边界","字段级漂移检测与门禁","三类事件落库并算链式哈希"],
+  boundary:"不做共享仓 · 禁 ClusterRole 等三类资源",
+  comps:["三仓分离","Argo CD AppProject","审计采集器","链式哈希"],
+  io:"← M1 声明 / M3 策略 / 事件流　→　漂移清单 · 审计记录"},
+ {id:"M9",name:"原型验证环境",grp:"C",tag:"对外举证",
+  role:"验证与举证 · 20 组越权用例 · 三道门",
+  duties:["用例集从各模块验收判据汇总","证据包不可改、留失败记录","独立环境同构到行为一致"],
+  boundary:"不改被测实现 · 发现问题只记录",
+  comps:["独立验证环境","Chaos Mesh","验证脚本","不可改证据包"],
+  io:"← M1–M8 验收判据　→　用例集 · 证据包（交外部评审）"}
+];
+const GROUPS=[
+ {key:"A",title:"租户接入与身份",sub:"租户从哪来 · 谁能进 · 从哪用",link:"主链路｜开通与接入",desc:"建档、认证、统一入口",y:88},
+ {key:"B",title:"运行时约束",sub:"租户在运行期间受什么约束",link:"主链路｜请求与执行",desc:"隔离、配额、应用侧适配",y:442},
+ {key:"C",title:"观测 · 治理 · 举证",sub:"平台怎么度量、追溯与自证",link:"主链路｜计量与举证",desc:"计量、审计、验证",y:796}
+];
+const GAPS=[
+ {no:"01",title:"租户父子层级",lines:["落到 M1 / M4 / M6，区域需聚合视图","父引用 · 配额按树继承与汇总","编码要能表达从属关系"],end:"M1 破土前必须定，约 +2 人月进 P0"},
+ {no:"02",title:"数据层隔离归属",lines:["M3 / M5 / M7 三处都写「归数据层」","建议平台出规范与自动化脚本","客户 DBA 实施、平台给验收清单"],end:"不能不选，评审第一个被问住"},
+ {no:"03",title:"平台自身运维",lines:["九模块都在讲怎么服务租户","监控告警 · 升级路径 · 备份恢复","应急手册 · 值班体系"],end:"作 M9 延伸移交包，约 +2 人月挂 P1 末"}
+];
+const EDGES=[
+ {no:1,from:"M1",to:"M4",what:"12 套配额模板引用与租户档位标识"},
+ {no:2,from:"M1",to:"M5",what:"租户-命名空间-成本中心映射表",bo:[0,-8]},
+ {no:3,from:"M1",to:"M8",what:"PlatformTenant 声明快照（operator 单向生成）",bo:[0,70]},
+ {no:4,from:"M2",to:"M4",what:"已验签的 X-Tenant-Id，供限流 key 取用"},
+ {no:5,from:"M2",to:"M7",what:"TenantContext 与 TenantAwareDataSource"},
+ {no:6,from:"M3",to:"M4",what:"准入引擎落点与租户档位 ConfigMap",bo:[26,18]},
+ {no:7,from:"M3",to:"M5",what:"Pod 上的 tenant-id、cost-center 标签"},
+ {no:8,from:"M1–M4",to:"M8",what:"认证授权、准入、配额三类事件流",draw:"M4"},
+ {no:9,from:"M4",to:"M6",what:"15 项配额现状与突破审批结果"},
+ {no:10,from:"M5",to:"M6",what:"租户级用量与 Showback 报表"},
+ {no:11,from:"M8",to:"M6",what:"汇聚落库的审计记录（只读）"},
+ {no:12,from:"M9",to:"外部评审",what:"验证脚本、用例集与不可改证据包",draw:"M9"}
+];
+const LINKS=[
+ {name:"开通链路",steps:["门户申请","Platform API","审批落档","PlatformTenant CR","六项投影","phase Active"]},
+ {name:"请求链路",steps:["终端请求","APISIX 验签剥头","注入 X-Tenant-Id","拦截器 / DAO","RLS 行过滤"]},
+ {name:"计量链路",steps:["Pod 标签","OTel","Prometheus","Thanos","OpenCost","日批聚合","门户 Showback"]}
+];
+const PENDING=[
+ "租户应用发布链路｜M8 不做流水线；平台给模板、租户自建，需一句话写进交付范围",
+ "租户出网与对外发布｜域名、证书、入口网关、白名单归属未定，租户上线第一周必问",
+ "集群注册与租户落位｜中心只决策不指挥，注册表与落位规则没有承接组件",
+ "审计完整性｜M8 落库、M6 只读，防篡改、留存年限、异地备份无人认领",
+ "平台自己不是租户｜平台命名空间与节点池须独享，Kyverno 策略不得误伤"
+];
+const EXCLUDE=["不做计费与扣款，只做 Showback","不做生产控制区的部署与隔离","不做移动端与指挥大屏","不做跨租户协作，要协作走平台审批"];
+const NUMBERS="15 项配额 / 21 条准入策略 / 12+6 条规则 / 四档隔离 / 四层权限 / 六项投影 / 四组接口 / 三道门 / 九端点 / 五页界面。人月 32.5，补缺口后 39.5，P0 约 13。";
+
+function el(tag,attrs,text){const n=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)n.setAttribute(k,attrs[k]);if(text!==undefined&&text!==null)n.textContent=text;return n}
+function add(p,tag,attrs,text){const n=el(tag,attrs,text);p.appendChild(n);return n}
+function rect(p,x,y,w,h,cls,rx){return add(p,"rect",{x:x,y:y,width:w,height:h,rx:rx===undefined?0:rx,class:cls})}
+function txt(p,x,y,s,cls,anchor){return add(p,"text",{x:x,y:y,class:cls+(anchor?" "+anchor:"")},s)}
+function line(p,x1,y1,x2,y2,cls){return add(p,"line",{x1:x1,y1:y1,x2:x2,y2:y2,class:cls||"v-dash"})}
+function tw(s,size){let w=0;for(const ch of String(s))w+=/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(ch)?size:size*0.58;return w}
+function wrap(s,maxW,size){const out=[];let cur="";for(const ch of String(s)){if(cur&&tw(cur+ch,size)>maxW){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out}
+function base(svg,w,h,title,desc,prefix){
+  svg.setAttribute("viewBox","0 0 "+w+" "+h);
+  add(svg,"title",{},title);add(svg,"desc",{},desc);
+  const defs=add(svg,"defs",{});
+  const m=add(defs,"marker",{id:prefix,viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto"});
+  add(m,"path",{d:"M2 1L8 5L2 9",fill:"none",stroke:"#2E6DA4","stroke-width":"1.5","stroke-linecap":"round","stroke-linejoin":"round"});
+  const m2=add(defs,"marker",{id:prefix+"-soft",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto"});
+  add(m2,"path",{d:"M2 1L8 5L2 9",fill:"none",stroke:"#AEBBD0","stroke-width":"1.5","stroke-linecap":"round","stroke-linejoin":"round"});
+  return {arrow:"url(#"+prefix+")",soft:"url(#"+prefix+"-soft)"};
+}
+function topbar(svg,text,sub){
+  rect(svg,40,20,1240,54,"v-core",6);
+  txt(svg,60,43,text,"v-txt s15 v-b v-navy");
+  txt(svg,60,64,sub,"v-txt s11 v-blue");
+}
+
+/* ---------- VIEW 01 : 九模块功能全景 ---------- */
+function drawFunctions(svg){
+  const arrows=base(svg,1320,1250,"九模块功能全景","以 M1-M9 为一级分组，按三组展示职责、边界、关键组件与输入输出，并标出三个硬缺口。","fn-arrow");
+  topbar(svg,"功能视角｜九个一级模块是主结构，技术分层退为次要信息",
+    "每组三张卡片统一字段：职责 / 边界 / 关键组件 / 输入与输出　｜　组间箭头只表示汇总数据流，逐条接口见视图 02");
+  const byId={};MODULES.forEach(m=>byId[m.id]=m);
+  const cardW=346,cardH=262,gap=16,x0=200;
+  GROUPS.forEach(g=>{
+    rect(svg,40,g.y,1240,322,"v-band",6);
+    rect(svg,56,g.y+16,40,40,"v-head",20);
+    txt(svg,76,g.y+43,g.key,"v-txt s20 v-b v-white v-mid");
+    txt(svg,56,g.y+82,g.title,"v-txt s16 v-b v-navy");
+    wrap(g.sub,132,11).slice(0,2).forEach((s,i)=>txt(svg,56,g.y+104+i*17,s,"v-txt s11 v-muted"));
+    txt(svg,56,g.y+156,g.link,"v-txt s11 v-b v-blue");
+    wrap(g.desc,132,11).slice(0,2).forEach((s,i)=>txt(svg,56,g.y+180+i*16,s,"v-txt s11 v-muted"));
+    line(svg,190,g.y+16,190,g.y+306,"v-dash");
+    const list=MODULES.filter(m=>m.grp===g.key);
+    list.forEach((m,i)=>{
+      const x=x0+i*(cardW+gap),y=g.y+44;
+      rect(svg,x,y,cardW,cardH,"v-card",6);
+      rect(svg,x,y,cardW,4,"v-core",2);
+      rect(svg,x+14,y+14,42,24,"v-head",4);
+      txt(svg,x+35,y+31,m.id,"v-txt s12 v-b v-white v-mid");
+      txt(svg,x+66,y+32,m.name,"v-txt s15 v-b v-navy");
+      const tagW=tw(m.tag,10)+14;
+      rect(svg,x+cardW-14-tagW,y+15,tagW,20,"v-chip",3);
+      txt(svg,x+cardW-14-tagW/2,y+29,m.tag,"v-txt s10 v-b v-blue v-mid");
+      txt(svg,x+14,y+58,m.role,"v-txt s12 v-b v-blue");
+      line(svg,x+14,y+68,x+cardW-14,y+68,"v-dash");
+      txt(svg,x+14,y+84,"职责","v-txt s10 v-muted");
+      m.duties.forEach((d,k)=>txt(svg,x+22,y+102+k*18,"· "+d,"v-txt s11 v-navy"));
+      line(svg,x+14,y+150,x+cardW-14,y+150,"v-dash");
+      txt(svg,x+14,y+168,"边界","v-txt s10 v-b v-red");
+      txt(svg,x+46,y+168,m.boundary,"v-txt s11 v-red");
+      txt(svg,x+14,y+188,"关键组件","v-txt s10 v-muted");
+      let cx=x+14,cy=y+194,rows=0;
+      m.comps.forEach(c=>{
+        const cw=tw(c,10)+14;
+        if(cx+cw>x+cardW-14){cx=x+14;cy+=24;rows++}
+        if(rows>1)return;
+        rect(svg,cx,cy,cw,20,"v-chip",3);
+        txt(svg,cx+cw/2,cy+14,c,"v-txt s10 v-navy v-mid");
+        cx+=cw+6;
+      });
+      line(svg,x+14,y+244,x+cardW-14,y+244,"v-dash");
+      txt(svg,x+14,y+258,m.io,"v-txt s10 v-muted");
+    });
+  });
+  const mid=720;
+  add(svg,"path",{d:"M "+mid+" 412 L "+mid+" 438",fill:"none",stroke:"#2E6DA4","stroke-width":"1.8","marker-end":arrows.arrow});
+  txt(svg,742,428,"下发｜租户档位 · 已验签租户头 · 准入基线","v-txt s11 v-blue");
+  add(svg,"path",{d:"M "+mid+" 766 L "+mid+" 792",fill:"none",stroke:"#2E6DA4","stroke-width":"1.8","marker-end":arrows.arrow});
+  txt(svg,742,782,"回流｜Pod 标签 · 配额现状 · 三类事件流","v-txt s11 v-blue");
+  txt(svg,40,1128,"总装前必须补齐的三块（完备性评估结论，不是现有能力）","v-txt s16 v-b v-navy");
+  txt(svg,1280,1128,"红色描边表示待裁决边界","v-txt s11 v-muted v-end");
+  GAPS.forEach((g,i)=>{
+    const x=40+i*420;
+    rect(svg,x,1140,400,96,"v-danger",6);
+    txt(svg,x+18,1166,g.no+"｜"+g.title,"v-txt s14 v-b v-red");
+    g.lines.forEach((s,k)=>txt(svg,x+18,1188+k*17,s,"v-txt s11 v-muted"));
+    txt(svg,x+18,1230,g.end,"v-txt s11 v-b v-red");
+  });
+}
+
+/* ---------- VIEW 02 : 调用与数据流 ---------- */
+const NODES={
+ M1:{x:60,y:120,short:"租户模型"},M2:{x:60,y:250,short:"身份权限"},
+ M3:{x:330,y:100,short:"隔离定档"},M4:{x:330,y:220,short:"配额执行"},M7:{x:330,y:340,short:"子系统适配"},
+ M5:{x:600,y:140,short:"计量 Showback"},M8:{x:600,y:300,short:"治理 GitOps"},
+ M6:{x:870,y:220,short:"门户服务台"},
+ "外部评审":{x:1120,y:220,w:160,short:"外部评审",external:true},
+ M9:{x:60,y:430,w:1040,short:"M9 原型验证环境",band:true}
+};
+const NW=180,NH=58;
+function drawFlows(svg){
+  const arrows=base(svg,1320,1200,"十二条模块接口与三条主链路","九节点有向图、12 条接口明细表与开通/请求/计量三条端到端链路。","fl-arrow");
+  topbar(svg,"调用与数据流｜12 条模块间接口 + 3 条端到端主链路",
+    "点击任一模块节点或明细表行可聚焦其上下游；再点一次取消　｜　编号与实现蓝图第 3 章接口矩阵一一对应");
+  const cols=[{x:60,t:"源 · 真源与身份"},{x:330,t:"执行 · 运行时约束"},{x:600,t:"汇聚 · 度量与治理"},{x:870,t:"出口 · 呈现与评审"}];
+  cols.forEach(c=>txt(svg,c.x,92,c.t,"v-txt s11 v-b v-muted"));
+  const nodeGroups={},edgeObjs=[];
+  Object.keys(NODES).forEach(id=>{
+    const n=NODES[id],w=n.band?n.w:(n.w||NW),h=n.band?56:NH;
+    const g=add(svg,"g",{class:"v-node","data-id":id});
+    const box=rect(g,n.x,n.y,w,h,n.band?"v-soft":(n.external?"v-card":"v-core"),5);
+    box.setAttribute("class",(n.band?"v-soft":(n.external?"v-card":"v-core"))+" nbox");
+    if(n.band){
+      txt(g,n.x+18,n.y+24,"M9｜原型验证环境 · 横向验证 M1–M8","v-txt s14 v-b v-navy");
+      txt(g,n.x+18,n.y+44,"用例集取自各模块验收判据 · 证据包不可改 · 留失败记录","v-txt s11 v-muted");
+    }else if(n.external){
+      txt(g,n.x+w/2,n.y+26,"外部评审","v-txt s14 v-b v-navy v-mid");
+      txt(g,n.x+w/2,n.y+44,"验证脚本 / 证据包","v-txt s11 v-muted v-mid");
+    }else{
+      txt(g,n.x+14,n.y+24,id,"v-txt s12 v-b v-blue");
+      txt(g,n.x+14,n.y+44,n.short,"v-txt s13 v-b v-navy");
+    }
+    nodeGroups[id]={g:g,box:box,n:n,w:w,h:h};
+    g.addEventListener("click",()=>toggleFocus(id));
+  });
+  EDGES.forEach(e=>{
+    const sid=e.draw||e.from;
+    const s=NODES[sid],t=NODES[e.to];
+    const sw=s.band?s.w:(s.w||NW),sh=s.band?56:NH;
+    const tw_=t.band?t.w:(t.w||NW),th=t.band?56:NH;
+    let x1,y1,x2,y2,p1,p2;
+    if(e.no===12){x1=s.x+sw;y1=s.y+sh/2;x2=t.x+tw_/2;y2=t.y+th+6;p1=[x1+70,y1];p2=[x2+30,y2-60]}
+    else if(s.x===t.x){x1=s.x+sw/2;y1=s.y+sh;x2=t.x+tw_/2;y2=t.y;p1=[x1+46,y1+18];p2=[x2+46,y2-18]}
+    else{x1=s.x+sw;y1=s.y+sh/2;x2=t.x;y2=t.y+th/2;const dx=Math.max(46,(x2-x1)*0.45);p1=[x1+dx,y1];p2=[x2-dx,y2]}
+    const d="M "+x1+" "+y1+" C "+p1[0]+" "+p1[1]+", "+p2[0]+" "+p2[1]+", "+x2+" "+y2;
+    const p=add(svg,"path",{d:d,fill:"none",stroke:"#B7C4D6","stroke-width":"1.3","marker-end":arrows.soft,"data-edge":e.no});
+    const q=0.5,r=1-q;
+    let bx=r*r*r*x1+3*r*r*q*p1[0]+3*r*q*q*p2[0]+q*q*q*x2;
+    let by=r*r*r*y1+3*r*r*q*p1[1]+3*r*q*q*p2[1]+q*q*q*y2;
+    by+=((e.no%3)-1)*11;
+    bx+=(e.no%2?7:-7);
+    if(e.bo){bx+=e.bo[0];by+=e.bo[1];}
+    const bg=add(svg,"g",{"data-badge":e.no});
+    const c=add(bg,"circle",{cx:bx,cy:by,r:11,fill:"#F2F5F9",stroke:"#C9D8EA","stroke-width":"1"});
+    const tx=add(bg,"text",{x:bx,y:by+4,class:"v-txt s10 v-b v-mid",fill:"#4A5A70"},String(e.no));
+    bg.style.cursor="pointer";
+    bg.addEventListener("click",()=>toggleFocus(sid===e.from?e.from:e.to));
+    edgeObjs.push({e:e,path:p,circle:c,text:tx,arrows:arrows});
+  });
+  /* 明细表 */
+  const ty=520,rowH=34;
+  rect(svg,40,ty,1240,34,"v-soft",4);
+  txt(svg,58,ty+22,"编号","v-txt s11 v-b v-navy");
+  txt(svg,120,ty+22,"提供方","v-txt s11 v-b v-navy");
+  txt(svg,292,ty+22,"使用方","v-txt s11 v-b v-navy");
+  txt(svg,462,ty+22,"传递什么（调用内容 / 数据流）","v-txt s11 v-b v-navy");
+  [110,280,450,1280].forEach(x=>line(svg,x,ty,x,ty+34,"v-dash"));
+  const rowObjs=[];
+  EDGES.forEach((e,i)=>{
+    const y=ty+34+i*rowH;
+    const g=add(svg,"g",{class:"v-row","data-row":e.no});
+    const bg=rect(g,40,y,1240,rowH,i%2?"v-band":"v-card",0);
+    bg.setAttribute("class",(i%2?"v-band":"v-card")+" rbg");
+    add(g,"circle",{cx:75,cy:y+17,r:10,fill:"#EEF3F9",stroke:"#C9D8EA","stroke-width":"1"});
+    txt(g,75,y+21,String(e.no),"v-txt s10 v-b v-navy v-mid");
+    txt(g,120,y+22,e.from,"v-txt s12 v-b v-navy");
+    txt(g,285,y+22,"→","v-txt s12 v-blue v-mid");
+    txt(g,300,y+22,e.to,"v-txt s12 v-b v-blue");
+    txt(g,462,y+22,e.what,"v-txt s12");
+    g.addEventListener("click",()=>toggleFocus(e.draw||e.from));
+    rowObjs.push({g:g,bg:bg,e:e,i:i});
+  });
+  line(svg,40,ty+34+12*rowH,1280,ty+34+12*rowH,"v-dash");
+  /* 三条主链路 */
+  const ly=990;
+  LINKS.forEach((lk,k)=>{
+    const y=ly+k*62;
+    rect(svg,40,y,150,54,"v-core",5);
+    txt(svg,115,y+24,lk.name,"v-txt s14 v-b v-navy v-mid");
+    txt(svg,115,y+42,"端到端链路 "+(k+1),"v-txt s10 v-blue v-mid");
+    const sx=200,avail=1080,n=lk.steps.length,gap=20,sw=(avail-(n-1)*gap)/n;
+    lk.steps.forEach((s,i)=>{
+      const x=sx+i*(sw+gap);
+      rect(svg,x,y+7,sw,40,"v-card",4);
+      wrap(s,sw-12,11).slice(0,2).forEach((t,j)=>txt(svg,x+sw/2,y+23+j*14,t,"v-txt s11 v-b v-navy v-mid"));
+      if(i<n-1)add(svg,"path",{d:"M "+(x+sw+3)+" "+(y+27)+" L "+(x+sw+gap-5)+" "+(y+27),fill:"none",stroke:"#2E6DA4","stroke-width":"1.4","marker-end":arrows.arrow});
+    });
+  });
+  txt(svg,40,1180,"真源口径：关系库是权威记录，Git 仓库只是 operator 单向生成的可审计投影；M6 只读审计，写入与链式哈希由 M8 承担。","v-txt s11 v-muted");
+
+  let focus=null;
+  function toggleFocus(id){
+    focus=focus===id?null:id;
+    Object.keys(nodeGroups).forEach(k=>{
+      const o=nodeGroups[k],on=k===focus;
+      if(!o.n.band&&!o.n.external){
+        o.box.style.stroke=on?"#2E6DA4":"";
+        o.box.style.strokeWidth=on?"2.6":"";
+      }
+    });
+    edgeObjs.forEach(o=>{
+      const on=focus&&(o.e.from.indexOf(focus)>=0||o.e.to.indexOf(focus)>=0||(o.e.draw&&o.e.draw===focus));
+      o.path.style.stroke=on?"#2E6DA4":"#B7C4D6";
+      o.path.style.strokeWidth=on?"2.2":"1.3";
+      o.path.setAttribute("marker-end",on?o.arrows.arrow:o.arrows.soft);
+      o.circle.setAttribute("fill",on?"#2E6DA4":"#F2F5F9");
+      o.circle.setAttribute("stroke",on?"#2E6DA4":"#C9D8EA");
+      o.text.style.fill=on?"#FFFFFF":"#3D4C63";
+    });
+    rowObjs.forEach(o=>{
+      const on=focus&&(o.e.from.indexOf(focus)>=0||o.e.to.indexOf(focus)>=0||(o.e.draw&&o.e.draw===focus));
+      o.bg.style.fill=on?"#D6E6F7":(o.i%2?"#F7F9FC":"#FFFFFF");
+    });
+    svg.setAttribute("data-focus",focus||"");
+  }
+  svg._focus=toggleFocus;
+}
+
+/* ---------- VIEW 03 : 速查矩阵与边界 ---------- */
+function drawMatrix(svg){
+  base(svg,1320,1250,"模块速查矩阵与交付边界","九模块职责/边界/组件/输入输出速查表，以及三个硬缺口、五个悬空边界、明确排除与数字口径。","mx-arrow");
+  topbar(svg,"速查矩阵｜一眼对齐九个模块的职责、边界与交付范围",
+    "本页供评审与责任确认使用；红色区域是完备性评估识别的缺口与悬空边界，不是已交付能力");
+  const cols=[{x:40,w:130,t:"模块"},{x:170,w:300,t:"功能职责"},{x:470,w:220,t:"边界（不做什么）"},{x:690,w:270,t:"关键组件"},{x:960,w:320,t:"输入 → 输出"}];
+  const hy=80,hh=36,rh=66;
+  rect(svg,40,hy,1240,hh,"v-soft",4);
+  cols.forEach(c=>txt(svg,c.x+12,hy+23,c.t,"v-txt s12 v-b v-navy"));
+  MODULES.forEach((m,i)=>{
+    const y=hy+hh+i*rh;
+    rect(svg,40,y,1240,rh,i%2?"v-band":"v-card",0);
+    cols.forEach(c=>line(svg,c.x,y,c.x,y+rh,"v-dash"));
+    line(svg,40,y+rh,1280,y+rh,"v-dash");
+    rect(svg,52,y+12,38,22,"v-head",4);
+    txt(svg,71,y+28,m.id,"v-txt s11 v-b v-white v-mid");
+    wrap(m.name,118,11).slice(0,2).forEach((s,k)=>txt(svg,52,y+48+k*14,s,"v-txt s11 v-b v-navy"));
+    const cells=[{x:170,w:300,s:m.role,c:"v-navy",size:11},{x:470,w:220,s:m.boundary,c:"v-red",size:11},{x:690,w:270,s:m.comps.join(" · "),c:"v-navy",size:11},{x:960,w:320,s:m.io,c:"v-muted",size:11}];
+    cells.forEach(cl=>{
+      wrap(cl.s,cl.w-22,cl.size).slice(0,3).forEach((s,k)=>txt(svg,cl.x+12,y+22+k*16,s,"v-txt s"+cl.size+" "+cl.c));
+    });
+  });
+  const gy=730;
+  txt(svg,40,gy-8,"三个硬缺口｜不定就没法开工，或上线后会出问题","v-txt s15 v-b v-navy");
+  GAPS.forEach((g,i)=>{
+    const x=40+i*420;
+    rect(svg,x,gy,400,124,"v-danger",6);
+    txt(svg,x+16,gy+25,g.no+"｜"+g.title,"v-txt s14 v-b v-red");
+    let yy=gy+47;
+    g.lines.forEach(s=>wrap(s,368,11).slice(0,2).forEach(t=>{txt(svg,x+16,yy,t,"v-txt s11 v-muted");yy+=15}));
+    wrap(g.end,368,11).slice(0,2).forEach((s,k)=>txt(svg,x+16,gy+100+k*14,s,"v-txt s11 v-b v-red"));
+  });
+  const py=876;
+  txt(svg,40,py,"五个悬空边界｜各自补一句话即可，但要在总册里集中列一次","v-txt s15 v-b v-navy");
+  PENDING.forEach((s,i)=>{
+    const y=py+14+i*40;
+    rect(svg,40,y,1240,34,i%2?"v-band":"v-card",4);
+    txt(svg,58,y+22,(i+1)+"　"+s,"v-txt s12 v-navy");
+  });
+  const ey=1092;
+  rect(svg,40,ey,610,128,"v-soft",6);
+  txt(svg,58,ey+26,"本期明确不做","v-txt s14 v-b v-navy");
+  EXCLUDE.forEach((s,i)=>txt(svg,58,ey+48+i*19,"· "+s,"v-txt s11 v-muted"));
+  rect(svg,670,ey,610,128,"v-soft",6);
+  txt(svg,688,ey+26,"数字口径对照","v-txt s14 v-b v-navy");
+  wrap(NUMBERS,574,11).slice(0,5).forEach((s,i)=>txt(svg,688,ey+48+i*18,s,"v-txt s11 v-muted"));
+}
+
+drawFunctions(document.getElementById("svg-functions"));
+drawFlows(document.getElementById("svg-flows"));
+drawMatrix(document.getElementById("svg-matrix"));
+
+/* ---------- 页面交互 ---------- */
+const tabs=[...document.querySelectorAll(".tab")];
+const views=[...document.querySelectorAll(".view")];
+const hashOf={"view-functions":"#functions","view-flows":"#flows","view-matrix":"#matrix"};
+function activate(tab,writeHash){
+  tabs.forEach(t=>{const on=t===tab;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1});
+  views.forEach(v=>v.hidden=v.id!==tab.dataset.view);
+  if(writeHash!==false)history.replaceState(null,"",hashOf[tab.dataset.view]);
+}
+const fromHash=h=>{if(h==="#flows"||h==="#modules")return tabs[1];if(h==="#matrix")return tabs[2];return tabs[0]};
+tabs.forEach((tab,index)=>{
+  tab.addEventListener("click",()=>activate(tab));
+  tab.addEventListener("keydown",ev=>{
+    if(ev.key!=="ArrowLeft"&&ev.key!=="ArrowRight")return;
+    ev.preventDefault();
+    const d=ev.key==="ArrowRight"?1:-1;
+    const next=tabs[(index+d+tabs.length)%tabs.length];
+    activate(next);next.focus();
+  });
+});
+window.addEventListener("hashchange",()=>activate(fromHash(location.hash),false));
+activate(fromHash(location.hash),false);
+document.getElementById("print").addEventListener("click",()=>window.print());
+const names={"view-functions":"多租户平台-九模块功能全景.svg","view-flows":"多租户平台-调用与数据流.svg","view-matrix":"多租户平台-速查矩阵与边界.svg"};
+document.getElementById("download").addEventListener("click",()=>{
+  const active=document.querySelector(".view:not([hidden])");
+  const clone=active.querySelector("svg").cloneNode(true);
+  clone.setAttribute("xmlns",NS);
+  const st=el("style",{},document.getElementById("svg-css").textContent);
+  clone.insertBefore(st,clone.firstChild);
+  const source='<?xml version="1.0" encoding="UTF-8"?>\n'+clone.outerHTML;
+  const blob=new Blob([source],{type:"image/svg+xml;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=names[active.id];
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+</script>
+</body>
+</html>

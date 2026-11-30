@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>集团级多租户技术平台架构设计方案</title>
+<style>
+:root{
+  --ff-body:"Microsoft YaHei","微软雅黑",sans-serif;
+  --ff-heading:"Microsoft YaHei","微软雅黑",sans-serif;
+  --fs-cover-title:30pt;
+  --fs-cover-sub:14pt;
+  --fs-h1:17pt;
+  --fs-h2:14pt;
+  --fs-body:12pt;
+  --fs-small:10.5pt;
+  --lh-body:1.7;
+  --fw-bold:700;
+  --color-primary:#1F3864;
+  --color-accent:#2E6DA4;
+  --color-text:#3D4C63;
+  --color-muted:#7A8699;
+  --color-border:#D9DEE7;
+  --color-soft:#EEF3F9;
+  --color-bg:#F2F5F9;
+  --color-danger:#B3261E;
+  --color-danger-bg:#FFF7F6;
+  --spacing-paragraph:0.65em;
+  --spacing-section:1.5em;
+  --spacing-block:0.9em;
+  --page-content-width:15.6cm;
+  --margin-page:2.2cm;
+  --border-w:1px;
+  --cell-pad:5px 7px;
+}
+@page{ margin:var(--margin-page); @bottom-center{ content:counter(page); } }
+@page cover{ @bottom-center{ content:none; } }
+section[role="cover"]{ page:cover; }
+body{ max-width:var(--page-content-width); margin-left:auto; margin-right:auto; font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); color:var(--color-text); }
+p{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); text-indent:2em; text-align:justify; margin:0 0 var(--spacing-paragraph); }
+h1{ font-family:var(--ff-heading); font-size:var(--fs-h1); font-weight:var(--fw-bold); color:var(--color-primary); text-align:left; margin:var(--spacing-section) 0 0.55em; }
+h2{ font-family:var(--ff-heading); font-size:var(--fs-h2); font-weight:var(--fw-bold); color:var(--color-accent); text-align:left; margin:1em 0 0.45em; }
+strong{ font-weight:var(--fw-bold); }
+ul,ol{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); margin:0 0 var(--spacing-paragraph); padding-left:2em; }
+li{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); text-indent:0; text-align:justify; margin-bottom:0.3em; }
+table{ width:100%; border-collapse:collapse; margin:0.55em 0 var(--spacing-block); font-family:var(--ff-body); font-size:var(--fs-small); }
+caption{ font-family:var(--ff-body); font-size:var(--fs-small); font-weight:var(--fw-bold); color:var(--color-primary); text-align:left; text-indent:0; margin-bottom:0.35em; }
+th{ background:var(--color-soft); color:var(--color-primary); font-family:var(--ff-body); font-size:var(--fs-small); font-weight:var(--fw-bold); text-align:left; text-indent:0; border:var(--border-w) solid var(--color-border); padding:var(--cell-pad); }
+td{ font-family:var(--ff-body); font-size:var(--fs-small); line-height:var(--lh-body); color:var(--color-text); text-align:left; text-indent:0; vertical-align:top; border:var(--border-w) solid var(--color-border); padding:var(--cell-pad); }
+figure{ margin:0.7em 0 0.3em; }
+figure p{ font-family:var(--ff-body); font-size:var(--fs-small); text-align:center; text-indent:0; margin:0 0 0.3em; }
+img{ display:block; margin-left:auto; margin-right:auto; }
+p.figcap{ font-family:var(--ff-body); font-size:var(--fs-small); line-height:var(--lh-body); color:var(--color-muted); text-align:center; text-indent:0; margin:0 0 var(--spacing-block); }
+p.keyline{ font-family:var(--ff-body); font-size:var(--fs-body); line-height:var(--lh-body); color:var(--color-primary); text-align:justify; text-indent:0; border-left:3px solid var(--color-accent); background:var(--color-soft); padding:8px 10px; margin:1em 0 0.4em; }
+.cover-title{ font-family:var(--ff-heading); font-size:var(--fs-cover-title); font-weight:var(--fw-bold); color:var(--color-primary); text-align:center; text-indent:0; line-height:1.45; margin:2.6cm 0 0.5cm; }
+.cover-sub{ font-family:var(--ff-body); font-size:var(--fs-cover-sub); color:var(--color-accent); text-align:center; text-indent:0; margin:0 0 1.6cm; }
+.cover-meta{ font-family:var(--ff-body); font-size:var(--fs-small); color:var(--color-muted); text-align:center; text-indent:0; margin:0.25em 0; }
+.cover-note{ font-family:var(--ff-body); font-size:var(--fs-small); color:var(--color-muted); text-align:center; text-indent:0; line-height:var(--lh-body); margin:1.8cm 0 0; }
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-title">集团级多租户技术平台<br>架构设计方案</p>
+  <p class="cover-sub">基于既有数智底座的租户控制面设计</p>
+  <p class="cover-meta">版本 v1.0　·　2026 年 11 月</p>
+  <p class="cover-meta">国电南京自动化股份有限公司 · 技术平台组</p>
+  <p class="cover-note">本文聚焦架构设计、关键模型与交付边界。</p>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">一、总体逻辑架构</h1>
+<figure><p><img src="Q:/workspace/2026Spring2Winter/ThatsNOTMyBusiness/国电南自项目-技术平台/交付物/架构说明页/images/fig1.png" alt="总体逻辑架构与分级资源域" width="560"></p></figure>
+<p class="figcap">图 1｜总体逻辑架构：四层之间只暴露契约，L2 控制面是唯一事实源，L0–L3 分级资源域位于安全Ⅲ区内。</p>
+<p>平台自下而上分四层，层与层之间只暴露契约，不允许跨层直连。</p>
+<table>
+<caption>表 1　四层职责与主要组件</caption>
+<thead><tr><th>层</th><th>职责</th><th>主要组件 / 说明</th></tr></thead>
+<tbody>
+<tr><td>L1 基础设施与资源池</td><td>承载计算、存储与网络，沿用既有 K8s 增强平台，只加治理不做替换</td><td>信创服务器（鲲鹏 / 飞腾 / 海光）、集团中心云、区域节点、场站边缘采集</td></tr>
+<tr><td>L2 多租户管控面</td><td>租户档案、身份联邦与授权、隔离定档、配额与准入、模板与开通编排、计量与审计；本期改造重心</td><td>PlatformTenant CRD、tenant-operator、关系库、Platform API</td></tr>
+<tr><td>L3 平台服务层</td><td>七大能力板块与中间件，共享实例或独立实例由隔离落档结果决定</td><td>应用构建 / 集成、时序数据、大数据、大模型工具链、缓存 / 消息 / 对象存储</td></tr>
+<tr><td>L4 应用与门户层</td><td>统一入口、待办聚合与租户应用承载</td><td>统一门户、统一待办、租户自建应用、外部厂商应用（受控接入）</td></tr>
+</tbody>
+</table>
+<table>
+<caption>表 2　四条层间契约</caption>
+<thead><tr><th>契约</th><th>方向</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>① 仅经网关调用</td><td>L4 → L3</td><td>认证鉴权、租户路由、限流配额、调用留痕；应用不得直连服务实例</td></tr>
+<tr><td>② 租户上下文注入</td><td>L2 → L3</td><td>服务实例不采信调用方自报的租户身份，租户上下文由平台注入</td></tr>
+<tr><td>③ 状态上报与计量流水</td><td>L3 → L2</td><td>实际用量与策略生效状态回传，供对账与漂移检测</td></tr>
+<tr><td>④ 声明式下发</td><td>L2 → L1</td><td>K8s 配额（硬）、平台准入（准硬）、网关限流（软）；准入在写入前拦截</td></tr>
+</tbody>
+</table>
+<p>L2 承载租户、配额、落档、授权四类事实的唯一来源。业务流量从 L4 经网关进入 L3，不经过 L2，因此控制面故障不会直接中断已开通租户的运行。配额执行点分三层：K8s ResourceQuota 硬配额、平台准入 CEL 校验准硬、APISIX 网关限流软配额。单层必被绕过，API 调用量、大模型 Token 与并发会话三项在 K8s 层完全不可见，只能由第三层承接。</p>
+
+<h1 id="section-2">二、分级隔离模型 L0–L3</h1>
+<p>隔离强度是一条谱系，不是一个开关。按业务类型、数据敏感度、监管要求、SLA 四维各 1–5 分打分落档，另有五条一票否决硬编码在平台准入校验里，不交人工判定：含控制指令下发的业务不得进入平台；监管或敏感度为 5 分至少 L3；监管 4 分至少 L2；高 SLA 叠加生产实时数据至少 L2；外部开发商与集成商至少 L3。</p>
+<table>
+<caption>表 3　隔离等级模型 L0–L3</caption>
+<thead><tr><th>等级</th><th>计算与网络</th><th>数据与中间件</th><th>适用</th></tr></thead>
+<tbody>
+<tr><td>L0 配置隔离</td><td>同命名空间、同入口，无差异化策略</td><td>共享库共享表加 tenant_id 行过滤；同实例、同 key / topic 前缀</td><td>仅非生产，须登记例外并季度复核</td></tr>
+<tr><td>L1 逻辑隔离（默认）</td><td>独立 Namespace、ResourceQuota、PSA restricted、默认拒绝 NetworkPolicy</td><td>共享实例独立 schema 加行级安全；缓存独立逻辑库、MQ 独立 vhost、独立 bucket</td><td>绝大多数二级租户的经营管理与生产管理应用</td></tr>
+<tr><td>L2 强化隔离</td><td>L1 全部加独立节点池、独立 ServiceAccount、独立子网段与入口 IP</td><td>独立数据库实例、独立中间件实例、独立加密密钥</td><td>区域 / 省公司核心业务、重要数据供给方</td></tr>
+<tr><td>L3 物理隔离</td><td>独立 K8s 集群或 vCluster、独立网络平面与防火墙策略</td><td>独立数据库集群、独立中间件集群、独立备份域</td><td>外部开发商、涉密或重要数据租户；目标不超过 5 个集群</td></tr>
+</tbody>
+</table>
+<p>升级触发点是“是否跨租户提供或接收数据”，不是数据量。L1 是默认档，覆盖约 80% 的二级租户；L3 只给外部主体与涉密场景，且仍不跨安全分区。软隔离的底线要写清：命名空间是名称作用域，不是安全边界，需以准入双引擎、跨命名空间引用白名单与外部主体强制隔离共同补偿。</p>
+
+<h1 id="section-3">三、九模块功能架构</h1>
+<figure><p><img src="Q:/workspace/2026Spring2Winter/ThatsNOTMyBusiness/国电南自项目-技术平台/交付物/架构说明页/images/fig2.png" alt="九模块功能架构" width="560"></p></figure>
+<p class="figcap">图 2｜九模块功能架构：按主链路分三组，每个模块统一标注职责、边界与关键组件。</p>
+<p>平台能力按“给租户提供什么”切成九个一级模块，不按技术分层。三组分别对应开通与接入、请求与执行、计量与举证三条主链路。</p>
+<table>
+<caption>表 4　九个一级模块职责速查</caption>
+<thead><tr><th>分组</th><th>模块</th><th>功能职责</th><th>边界（不做什么）</th></tr></thead>
+<tbody>
+<tr><td>A 租户接入与身份</td><td>M1 租户模型与生命周期</td><td>档案唯一真源、六项投影、生命周期状态机</td><td>不扩 Capsule 字段，不存业务流水</td></tr>
+<tr><td>A 租户接入与身份</td><td>M2 统一身份与权限认证</td><td>4A 联邦、签发 active_tenant、三道闸</td><td>不建第二套主身份库，不做 JIT 建号</td></tr>
+<tr><td>A 租户接入与身份</td><td>M6 门户与服务台</td><td>五页轻门户、Platform API 为权威接口</td><td>只做客户端，不存租户状态，不做报表自定义</td></tr>
+<tr><td>B 运行时约束</td><td>M3 隔离等级落地</td><td>四档隔离、准入策略、网络护栏、Pod 标签注入</td><td>L1 只挡误操作，不做数据层行过滤</td></tr>
+<tr><td>B 运行时约束</td><td>M4 配额三层强制执行</td><td>15 项配额、突破审批五步、到期回收与对账</td><td>不扣款，管不住集群内服务间调用</td></tr>
+<tr><td>B 运行时约束</td><td>M7 子系统适配</td><td>四组接口抽象、实现类注入租户前缀、契约测试</td><td>不统一事务语义，不暴露中间件原生能力</td></tr>
+<tr><td>C 观测治理举证</td><td>M5 计量与 Showback</td><td>用量采集、成本折算、可重算基线</td><td>只做 Showback，不扣款、不冻结预算</td></tr>
+<tr><td>C 观测治理举证</td><td>M8 治理与 GitOps</td><td>三仓声明化、字段级漂移检测、审计落库与链式哈希</td><td>不做共享仓，AppProject 禁三类集群级资源</td></tr>
+<tr><td>C 观测治理举证</td><td>M9 原型验证环境</td><td>验证与举证、20 组越权用例、三道门、证据包</td><td>不改被测实现，发现问题只记录</td></tr>
+</tbody>
+</table>
+<p>M1 是唯一租户真源，M6 是统一入口，M9 横向验证 M1–M8。表中“边界”一列不是遗漏，而是各模块明确写进方案的不做什么，用来挡住需求蔓延；模块之间只通过契约交互，不共享状态。</p>
+
+<h1 id="section-4">四、关键机制与数据流</h1>
+<figure><p><img src="Q:/workspace/2026Spring2Winter/ThatsNOTMyBusiness/国电南自项目-技术平台/交付物/架构说明页/images/fig3.png" alt="租户真源与三条主链路" width="560"></p></figure>
+<p class="figcap">图 3｜租户真源、六项投影与三条端到端主链路。</p>
+<h2>（一）租户真源与六项投影</h2>
+<p>租户在门户提交申请，Platform API 落审批记录，关系库落档并创建 PlatformTenant CR；tenant-operator 并行下发六项投影：命名空间与基线对象、Capsule Tenant、Keycloak Group、Harbor Project、对象存储 bucket、门户欢迎页。每项回写一条 condition，全部为真后 phase 置 Active；任一失败即标记并重试，仍失败则回滚已建对象，不留半开通状态。</p>
+<p>三项裁决须集中记住：<strong>唯一生成方是 M1 operator</strong>（Kyverno 只校验不生成）；<strong>仓库不是真源，只是可审计投影</strong>；<strong>审计事件由 M2 / M3 / M4 产生，M8 统一落库并计算链式哈希，M6 只读</strong>。</p>
+<h2>（二）三条主链路与模块接口</h2>
+<p>开通链路覆盖从申请到可登录；请求链路上，网关先剥离客户端传入的任何同名租户头，再按 JWT 内 active_tenant 重新注入 X-Tenant-Id，业务拦截器写入租户上下文，DAO 层强制带 tenant_id，最后由数据库行级安全兜底，四段各有强制手段，任何一段靠约定都会在第三个迭代失效。计量链路从 Pod 标签透传，经 OTel、Prometheus、Thanos、OpenCost 折算，日批聚合后在门户呈现 Showback。</p>
+<table>
+<caption>表 5　模块间接口矩阵</caption>
+<thead><tr><th>#</th><th>提供方 → 使用方</th><th>传递内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>M1 → M4</td><td>配额模板引用与租户档位标识</td></tr>
+<tr><td>2</td><td>M1 → M5</td><td>租户-命名空间-成本中心映射表</td></tr>
+<tr><td>3</td><td>M1 → M8</td><td>PlatformTenant 声明快照（operator 单向生成）</td></tr>
+<tr><td>4</td><td>M2 → M4</td><td>已验签的 X-Tenant-Id，供限流 key 取用</td></tr>
+<tr><td>5</td><td>M2 → M7</td><td>TenantContext 与 TenantAwareDataSource</td></tr>
+<tr><td>6</td><td>M3 → M4</td><td>准入引擎落点与租户档位 ConfigMap</td></tr>
+<tr><td>7</td><td>M3 → M5</td><td>Pod 上的 tenant-id、cost-center 标签</td></tr>
+<tr><td>8</td><td>M1–M4 → M8</td><td>认证授权、准入、配额三类事件流</td></tr>
+<tr><td>9</td><td>M4 → M6</td><td>配额现状与突破审批结果</td></tr>
+<tr><td>10</td><td>M5 → M6</td><td>租户级用量与 Showback 报表</td></tr>
+<tr><td>11</td><td>M8 → M6</td><td>汇聚落库的审计记录（只读）</td></tr>
+<tr><td>12</td><td>M9 → 外部评审</td><td>验证脚本、用例集与不可改证据包</td></tr>
+</tbody>
+</table>
+
+<h1 id="section-5">五、边界与待补齐</h1>
+<p>九个模块拼起来是一套完备的租户管理体系，但要成为完备的多租户平台，还有三块缺口必须先裁决。它们不是现有能力，不应在汇报中讲成已完成。</p>
+<table>
+<caption>表 6　总装前必须裁决的三块缺口</caption>
+<thead><tr><th>#</th><th>缺口</th><th>影响与建议</th></tr></thead>
+<tbody>
+<tr><td>01</td><td>租户父子层级</td><td>客户是总部—区域—基层三级管控，现租户模型是平的。区域聚合视图、配额按树汇总、编码表达从属都压在上面，须在 M1 破土前定</td></tr>
+<tr><td>02</td><td>数据层隔离归属</td><td>M3 / M5 / M7 三处写“归数据层”，九模块里没有数据层。建议平台交付规范与自动化脚本、客户 DBA 实施并给出验收清单，不能不选</td></tr>
+<tr><td>03</td><td>平台自身运维</td><td>九模块都在讲怎么服务租户，缺监控告警、版本升级路径、平台自身备份与应急预案。建议作为 M9 延伸的运维移交包</td></tr>
+</tbody>
+</table>
+<p>本期明确不做：计费与扣款（只做 Showback）、生产控制区部署与隔离、移动端与指挥大屏、无审批的跨租户协作。</p>
+<p>另有五个悬空边界，各自补一句话即可，但要在总册里集中列一次：租户应用发布链路、租户出网与对外发布、集群注册与租户落位、审计完整性与留存、平台自己不是租户（平台命名空间与节点池须独享，策略不得误伤平台组件）。</p>
+<p class="keyline">&nbsp;&nbsp;本文只呈现架构设计、关键模型与交付边界；各模块的详细实现见九份模块开发方案与实现蓝图。</p>
+
+</section>
+</body>
+</html>

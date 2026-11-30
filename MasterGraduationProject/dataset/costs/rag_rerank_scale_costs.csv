@@ -1,0 +1,9 @@
+stage,n,p50_ms,p95_ms,mean_ms,measured,mock,note
+prefilter,300,6.8484,10.4985,6.3297,1,,"RBAC (PRIV[doc.perm]<=PRIV[req.perm]) 与 sys_ver(doc,ts) 前置过滤"
+query_encode,300,8.0409,10.8621,8.1046,1,,bge-small-zh-v1.5 ONNX 实时查询编码
+bm25,300,150.8380,235.2270,144.4815,1,,"Contextual BM25 块级倒排召回 Top-30（100,170 块生产级扩容语料）"
+dense,300,62.0902,100.2558,66.1633,1,,"100,170 块向量矩阵内积召回 Top-30"
+rrf,300,0.0877,0.1593,0.0977,1,,Reciprocal Rank Fusion (k=60) 融合至 Top-20
+rerank,300,1694.7214,2255.3144,1741.4106,1,,bge-reranker-v2-m3 INT8 ONNX 交叉编码器重排 Top-20
+repack,300,0.0586,0.1045,0.0715,1,,"Per-Doc Cap=2 + 动态阈值截断(tau=0.50, K∈[3,8]) + Sides Repacking"
+e2e_rag,300,1922.3742,2482.4069,1966.6588,1,,"现代六阶段块级 RAG 端到端本地实测耗时（100,170 块生产级扩容语料，全实测，零伪造）"

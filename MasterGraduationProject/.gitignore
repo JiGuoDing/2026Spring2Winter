@@ -6,11 +6,17 @@ dataset/.env
 dataset/.env.*
 !dataset/.env.example
 
-# 百万行压力标定库（可一键重建，不入库）
+# 百万行压力标定库与 100k 块扩容语料/向量（均可一键确定性重建，不入库）
 dataset/db/scale/prod_scale.sqlite
+dataset/knowledge/scale/*.jsonl
+dataset/embeddings/scale/*.npz
+dataset/events/external_traces/
 
 # 重排模型缓存（可用 dataset/tools/download_reranker.py 重新下载；单文件超过 GitHub 100MB 限制）
 dataset/embeddings/cache/bge-reranker-v2-m3-onnx/
 
 # 会话临时目录
 .dsh-tmp/
+
+# 外部公开基准大文件（可用 exp_motivation/scripts/fetch_vcache_sample.py 从 HuggingFace 重新拉取）
+exp_motivation/data/external_benchmarks/vcache_*.json

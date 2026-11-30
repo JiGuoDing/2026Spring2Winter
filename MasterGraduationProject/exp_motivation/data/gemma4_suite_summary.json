@@ -1,0 +1,71 @@
+{
+  "branch_120": {
+    "cache_p50_ms": 2613.651,
+    "full_p50_ms": 8067.716,
+    "n": 120,
+    "saving_p50_pct": 67.6,
+    "truncated_cnt": 0
+  },
+  "concurrency": {
+    "c1": {
+      "mean_ms": 2216.21,
+      "n": 48,
+      "p50_ms": 2164.638,
+      "p95_ms": 4006.978
+    },
+    "c16": {
+      "mean_ms": 5313.771,
+      "n": 48,
+      "p50_ms": 5396.081,
+      "p95_ms": 9165.221
+    },
+    "c8": {
+      "mean_ms": 4159.716,
+      "n": 48,
+      "p50_ms": 4081.863,
+      "p95_ms": 7748.504
+    }
+  },
+  "main_300": {
+    "empty_cnt": 0,
+    "n": 300,
+    "plan_mean_ms": 3104.23,
+    "plan_p50_ms": 3077.019,
+    "plan_p95_ms": 3727.621,
+    "resp_mean_ms": 4140.821,
+    "resp_p50_ms": 3966.923,
+    "resp_p95_ms": 7644.762,
+    "token_mean": 1324.5,
+    "token_p50": 1307,
+    "token_total": 397360,
+    "total_mean_ms": 7245.051,
+    "total_p50_ms": 7163.097,
+    "total_p95_ms": 10845.969,
+    "truncated_cnt": 0
+  },
+  "max_tokens": 8192,
+  "model_slot": "gemma-4-26b-a4b",
+  "plan_adapt_30": {
+    "adapt_mean_ms": 3155.581,
+    "adapt_p50_ms": 3308.358,
+    "adapt_p95_ms": 3848.101,
+    "full_plan_p50_ms": 3275.191,
+    "n": 30,
+    "rework_rate_pct": 10.0
+  },
+  "repair_40": {
+    "dual_verify_mean_ms": 1045.196,
+    "dual_verify_p50_ms": 1049.457,
+    "dual_verify_p95_ms": 1204.248,
+    "fallback_rate_pct": 33.33,
+    "full_regen_mean_ms": 7536.723,
+    "full_regen_p50_ms": 7666.709,
+    "local_dual_pass_rate_pct": 66.67,
+    "local_rewrite_mean_ms": 4099.202,
+    "local_rewrite_p50_ms": 3639.108,
+    "local_rewrite_p95_ms": 7746.248,
+    "n_changed": 30,
+    "n_total": 40
+  },
+  "served_model": "gemma-4-26b-a4b"
+}

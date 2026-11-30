@@ -1,0 +1,5 @@
+mode,n,chunk_recall_pct,doc_recall_at_5_pct,mrr_at_5,ndcg_at_5,avg_k_returned,p50_latency_ms,p95_latency_ms,tau_rerank
+bm25_only,300,5.54,16.53,0.572,0.2366,8.0,15.58,21.74,
+dense_only,300,9.08,14.79,0.3502,0.1689,8.0,7.03,8.39,
+hybrid_rrf,300,10.44,19.0,0.5065,0.2386,8.0,18.45,24.92,
+hybrid_rrf_rerank_dynamic,300,9.96,19.85,0.5736,0.2556,4.7,56.19,69.53,0.5

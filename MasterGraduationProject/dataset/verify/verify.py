@@ -166,10 +166,14 @@ def p0() -> None:
 
     def v040_params_and_frozen_core():
         p = PARAMS
-        assert p.get("dataset_version") == "0.6.0", f"版本应为 0.6.0，实为 {p.get('dataset_version')}"
+        assert p.get("dataset_version") == "0.9.0", f"版本应为 0.9.0，实为 {p.get('dataset_version')}"
         assert p.get("cache_capacity_tiers") == [0.1, 0.25, 0.5], f"容量档位异常: {p.get('cache_capacity_tiers')}"
         assert "pool_working_set_ref" in p and "stream_splits" in p, "params 缺 v0.4.0 池/流切分字段"
-        assert "rag_pipeline" in p and "fast_calibration" in p and "act_prod_benchmark" in p, "params 缺 v0.6.0 配置"
+        assert (
+            "rag_pipeline" in p and "fast_calibration" in p and "act_prod_benchmark" in p
+            and "model_suites" in p and "rag_scale_corpus" in p and "real_trace_streams" in p
+        ), "params 缺 v0.9.0 配置"
+        assert {"gemma-4-26b-a4b", "qwen3.8-27b-gpu02"} <= set(p["model_suites"].keys()), "model_suites 缺双模型槽位"
         frozen = {
             "knowledge/docs.jsonl": "0b2db62f0426e26a7604d1615bf0fc346eadb6fc8cf53e364f736d6b33012b2a",
             "tasks/tasks.jsonl": "591280a332f36c9f4f48245c202e5f1bfff9033102e7fa88dfc9ed5868bb0bf3",
@@ -670,6 +674,32 @@ def p4() -> None:
             dcnt[r["difficulty"]] = dcnt.get(r["difficulty"], 0) + 1
         assert dcnt == cfg["quota_by_difficulty"], f"快模型样本难度配比不符: {dcnt}"
 
+    def real_trace_streams_check():
+        cfg = PARAMS["real_trace_streams"]
+        diag_p = ROOT / cfg["diagnostics_json"]
+        assert diag_p.is_file(), f"缺 {cfg['diagnostics_json']}"
+        diag = io.read_json(diag_p)
+        by_stream = {row["stream"]: row for row in diag["comparison"]}
+        mc = by_stream["trace_mooncake_3000"]
+        az = by_stream["trace_azure_3000"]
+        assert mc["inter_arrival_cv"] > 2.0, f"Mooncake 突发 CV 偏低: {mc['inter_arrival_cv']}"
+        assert mc["task_gini"] > 0.5 and az["task_gini"] > 0.5, "真实轨迹热点 Gini 偏低"
+        eff = {
+            "v0": "2024-05-15T00:00:00+0000",
+            "v1": "2024-05-15T06:00:00+0000",
+            "v2": "2024-05-15T12:00:00+0000",
+        }
+        for key in ("mooncake", "azure"):
+            sp = ROOT / cfg[key]
+            assert sp.is_file(), f"缺真实轨迹嫁接流 {cfg[key]}"
+            rows = list(io.read_jsonl(sp))
+            assert len(rows) == cfg["length"], f"{key} 流长度 {len(rows)} != {cfg['length']}"
+            validate_rows("request_stream", rows, limit=50)
+            for r in rows:
+                assert eff[r["snapshot"]["index"]] <= _utc(r["snapshot"]["as_of"]).strftime(
+                    "%Y-%m-%dT%H:%M:%S%z"
+                ), f"{key} {r['req_id']} 引用未来快照"
+
     for name, fn in (("文件齐备", files), ("schema 合规", schemas), ("规模", stream_size),
                      ("五类更新齐备", update_classes), ("无未来快照泄漏", no_leak),
                      ("ID 合法", ids_valid), ("种子流与长流", streams),
@@ -681,7 +711,8 @@ def p4() -> None:
                      ("逐事件影响面汇总表", update_impact_table),
                      ("局部修复先导样本集", repair_sample_table),
                      ("工具失败重试 sidecar", tool_failures_sidecar),
-                     ("快模型 50 条样本集", fast_sample_table)):
+                     ("快模型 50 条样本集", fast_sample_table),
+                     ("真实生产追踪嫁接流", real_trace_streams_check)):
         check(name, fn)
 
 
@@ -790,6 +821,25 @@ def p5() -> None:
         assert diag["snapshot_numerical_drift"]["any_snapshot_changed"] > 0, "快照漂移数异常"
         assert diag["reuse_and_db_qps_reduction"]["db_query_reduction_upper_bound_pct"] > 50.0
 
+    def model_suite_and_concurrency_check():
+        import csv as _csv  # noqa: PLC0415
+        g_dir = ROOT / "embeddings" / "calibration" / "models" / "gemma-4-26b-a4b"
+        summ = io.read_json(g_dir / "suite_summary.json")
+        assert summ["main_300"]["n"] == 300, "gemma main_300 不足 300"
+        assert summ["branch_120"]["n"] == 120, "gemma branch_120 不足 120"
+        assert summ["repair_40"]["n_total"] == 40, "gemma repair_40 不足 40"
+        assert summ["plan_adapt_30"]["n"] == 30, "gemma plan_adapt_30 不足 30"
+        assert set(summ["concurrency"].keys()) == {"c1", "c8", "c16"}, "gemma 并发档位不全"
+        mc = c / "model_concurrency_costs.csv"
+        assert mc.is_file(), "缺 costs/model_concurrency_costs.csv"
+        mc_rows = list(_csv.DictReader(mc.open("r", encoding="utf-8", newline="")))
+        assert len(mc_rows) >= 3 and all(r["measured"] == "1" for r in mc_rows)
+        comp = io.read_json(c / "model_comparison.json")
+        assert "local-qwen3-8-27b" in comp["models"] and "gemma-4-26b-a4b" in comp["models"]
+        # 确认 fallback_costs.csv 已无 pending
+        fb_rows = list(_csv.DictReader((c / "fallback_costs.csv").open("r", encoding="utf-8", newline="")))
+        assert all(not r["mock"] and r["measured"] for r in fb_rows), "fallback_costs 仍有未测 pending"
+
     def deployment_profiles_check():
         fp = c / "deployment_profiles.json"
         assert fp.is_file(), "缺 costs/deployment_profiles.json"
@@ -800,11 +850,42 @@ def p5() -> None:
             for st in ("model_stage", "rag_stage", "act_stage"):
                 assert p[st]["status"] in ("measured", "assumed"), f"{p['id']}.{st} 状态非法"
         p3 = next(p for p in profs if p["id"] == "P3_fast_modern_rag_prod_act")
-        assert p3["rag_stage"]["status"] == "measured" and p3["act_stage"]["status"] == "measured", "P3 应达成 RAG+ACT 双实测"
+        assert (
+            p3["model_stage"]["status"] == "measured"
+            and p3["rag_stage"]["status"] == "measured"
+            and p3["act_stage"]["status"] == "measured"
+        ), "P3 应达成 model+rag+act 100% 全实测"
+
+    def rag_scale_100k_check():
+        import csv as _csv  # noqa: PLC0415
+        cfg = PARAMS["rag_scale_corpus"]
+        k_meta = io.read_json(ROOT / cfg["corpus_meta"])
+        e_meta = io.read_json(ROOT / cfg["chunk_embeddings_meta"])
+        assert k_meta["total_unique_docs"] >= 20000 and k_meta["total_chunks"] >= 100000, \
+            f"100k 扩容语料规模不足: {k_meta}"
+        assert e_meta["total_chunks"] == k_meta["total_chunks"] and e_meta["dim"] == 512, \
+            f"100k 块向量元数据不匹配: {e_meta}"
+        sc_p = ROOT / cfg["costs_csv"]
+        assert sc_p.is_file(), f"缺 {cfg['costs_csv']}"
+        sc_rows = list(_csv.DictReader(sc_p.open("r", encoding="utf-8", newline="")))
+        assert len(sc_rows) >= 8, f"rag_rerank_scale_costs 行数不足: {len(sc_rows)}"
+        for r in sc_rows:
+            assert r["measured"] == "1" and not r["mock"], f"rag_rerank_scale_costs 必须全实测: {r}"
+            assert float(r["p50_ms"]) > 0
+        e2e_p50 = float(next(r["p50_ms"] for r in sc_rows if r["stage"] == "e2e_rag"))
+        assert e2e_p50 > 1000.0, f"100k e2e_rag p50 异常偏低: {e2e_p50}"
+        ir_p = ROOT / cfg["ir_eval_csv"]
+        assert ir_p.is_file(), f"缺 {cfg['ir_eval_csv']}"
+        ir_rows = list(_csv.DictReader(ir_p.open("r", encoding="utf-8", newline="")))
+        assert {r["mode"] for r in ir_rows} == {
+            "bm25_only", "dense_only", "hybrid_rrf", "hybrid_rrf_rerank_dynamic"
+        }, "rag_ir_scale_eval 缺少消融模式"
 
     for name, fn in (("成本表", cost_table), ("回退成本表", fallback_cost_table),
                      ("现代 RAG 与 act 工具链实测表", modern_rag_and_act_tables),
                      ("生产级 act 网关压测与价值诊断", act_prod_and_diagnostics),
+                     ("100k 块级 RAG 扩容与实测表", rag_scale_100k_check),
+                     ("多模型 5 大套件与并发实测", model_suite_and_concurrency_check),
                      ("多部署画像契约表", deployment_profiles_check),
                      ("安全复用标签", label_table),
                      ("双视角分歧样本", divergent_cases), ("分支配对", pairs),

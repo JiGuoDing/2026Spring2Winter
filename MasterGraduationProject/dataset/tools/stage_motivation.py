@@ -28,8 +28,22 @@ MAP = {
     "rag_ir_eval.csv": "costs/rag_ir_eval.csv",
     "act_toolchain_costs.csv": "costs/act_toolchain_costs.csv",
     "act_prod_costs.csv": "costs/act_prod_costs.csv",
+    "act_prod_linux_costs.csv": "costs/act_prod_linux_costs.csv",
     "act_value_diagnostics.json": "costs/act_value_diagnostics.json",
     "deployment_profiles.json": "costs/deployment_profiles.json",
+    "fast_calibration_50.csv": "events/fast_calibration_50.csv",
+    "real_calibration_300_gemma-4-26b-a4b.csv": "embeddings/calibration/models/gemma-4-26b-a4b/main_300.csv",
+    "gemma4_suite_summary.json": "embeddings/calibration/models/gemma-4-26b-a4b/suite_summary.json",
+    "qwen3_gpu02_suite_summary.json": "embeddings/calibration/models/qwen3.8-27b-gpu02/suite_summary.json",
+    "model_concurrency_costs.csv": "costs/model_concurrency_costs.csv",
+    "model_comparison.json": "costs/model_comparison.json",
+    "rag_rerank_scale_costs.csv": "costs/rag_rerank_scale_costs.csv",
+    "rag_ir_scale_eval.csv": "costs/rag_ir_scale_eval.csv",
+    "rag_rerank_gpu_costs.csv": "costs/rag_rerank_gpu_costs.csv",
+    "rag_ir_gpu_eval.csv": "costs/rag_ir_gpu_eval.csv",
+    "rag_rerank_scale_gpu_costs.csv": "costs/rag_rerank_scale_gpu_costs.csv",
+    "rag_ir_scale_gpu_eval.csv": "costs/rag_ir_scale_gpu_eval.csv",
+    "trace_grafting_diagnostics.json": "events/trace_grafting_diagnostics.json",
 }
 
 
@@ -58,8 +72,13 @@ def main() -> int:
     note = DST / "README_GENERATED.md"
     note.write_text(
         "# 由 dataset/tools/stage_motivation.py 生成\n\n"
-        "本目录的 5 个文件来自 `dataset/events/`，字段与 `动机实验_gemini_v1.md` 第 2 节一致。\n"
-        "`real_calibration_300.csv` 为 v0.3.0 的 300 条真机标定结果（七列全部实测）。\n"
+        f"本目录的 {len(MAP)} 个文件来自 `dataset/`（`dataset-v0.9.0` 全实测同源投影）。\n"
+        "包含慢模型 (`real_calibration_300.csv`)、双模型对比 (`qwen3_gpu02_suite_summary.json`、"
+        "`real_calibration_300_gemma-4-26b-a4b.csv`、`gemma4_suite_summary.json`)、现代六阶段重排 RAG "
+        "(`rag_rerank_costs.csv` / `rag_rerank_scale_costs.csv` 及 RTX 3090 GPU 对照 `rag_rerank_gpu_costs.csv` / `rag_rerank_scale_gpu_costs.csv`)、"
+        "生产级 444.5 万行 ACT 网关 (`act_prod_costs.csv` 及 64 核 Linux 服务器对照 `act_prod_linux_costs.csv`)、真实生产追踪嫁接诊断 "
+        "(`trace_grafting_diagnostics.json`)、多部署画像 (`deployment_profiles.json`) 与更新影响面 "
+        "(`update_impact_summary.jsonl`)。\n"
         "重新生成：`python dataset/tools/stage_motivation.py`。\n",
         encoding="utf-8", newline="\n")
     print(f"\n完成：{DST}")

@@ -21,7 +21,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+try:
+    import onnxruntime as ort
+except ImportError:  # pragma: no cover
+    ort = None  # type: ignore[assignment]
 from tokenizers import Tokenizer
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,9 +95,22 @@ def sides_repack(items: list[dict], max_chars: int = 8000) -> tuple[list[dict], 
 class ModernRAGPipeline:
     """现代六阶段块级 RAG 流水线（支持 4 种消融模式）。"""
 
-    def __init__(self, load_reranker: bool = True, threads: int = 4) -> None:
+    def __init__(
+        self,
+        load_reranker: bool = True,
+        threads: int = 4,
+        docs_path: Path | None = None,
+        chunk_npz_path: Path | None = None,
+        backend: str = "onnx_cpu",
+        gpu_model_dir: Path | None = None,
+    ) -> None:
+        if backend not in ("onnx_cpu", "torch_gpu"):
+            raise ValueError(f"不支持的 RAG 后端: {backend}")
+        self.backend = backend
         self.ds = labels_build.Dataset()
-        z = np.load(CHUNK_NPZ, allow_pickle=False)
+        npz_path = chunk_npz_path or CHUNK_NPZ
+        d_path = docs_path or DOCS_PATH
+        z = np.load(npz_path, allow_pickle=False)
         self.chunk_keys = [str(x) for x in z["chunk_keys"]]
         self.doc_ids = [str(x) for x in z["doc_ids"]]
         self.versions = z["versions"].astype(np.int32)
@@ -107,13 +123,23 @@ class ModernRAGPipeline:
         self.raw_texts: list[str] = []
         self.ctx_texts: list[str] = []
         self.doc_ver_to_indices: dict[tuple[str, int], list[int]] = defaultdict(list)
+        self.extra_indices_by_perm: dict[int, list[int]] = {1: [], 2: [], 3: []}
         idx = 0
-        for doc in io.read_jsonl(DOCS_PATH):
-            dv = (doc["doc_id"], int(doc["version"]))
+        for doc in io.read_jsonl(d_path):
+            did = doc["doc_id"]
+            ver = int(doc["version"])
+            dv = (did, ver)
+            is_core = did in self.ds.docs
+            plv = labels_build.PRIV[doc["permission"]]
             for ch in doc["chunks"]:
                 self.raw_texts.append(ch["text"])
                 self.ctx_texts.append(contextual_text(doc, ch))
-                self.doc_ver_to_indices[dv].append(idx)
+                if is_core:
+                    self.doc_ver_to_indices[dv].append(idx)
+                else:
+                    for req_p in (1, 2, 3):
+                        if plv <= req_p:
+                            self.extra_indices_by_perm[req_p].append(idx)
                 idx += 1
         assert idx == len(self.chunk_keys), f"块数不一致: {idx} != {len(self.chunk_keys)}"
 
@@ -133,33 +159,82 @@ class ModernRAGPipeline:
             for t, pl in self.postings.items()
         }
 
-        # 加载 Query 实时编码器（bge-small-zh-v1.5 ONNX）
-        self.q_tok = Tokenizer.from_file(str(EMB_CACHE / "tokenizer.json"))
-        self.q_tok.enable_truncation(max_length=512)
-        opts_q = ort.SessionOptions()
-        opts_q.intra_op_num_threads = threads
-        self.q_sess = ort.InferenceSession(
-            str(EMB_CACHE / "onnx" / "model.onnx"), sess_options=opts_q, providers=["CPUExecutionProvider"]
-        )
-        self.q_in_names = {i.name for i in self.q_sess.get_inputs()}
-
-        # 加载现代神经重排器（bge-reranker-v2-m3 INT8 ONNX）
+        self.q_tok = None
+        self.q_sess = None
+        self.q_in_names: set[str] = set()
         self.rerank_sess = None
         self.rerank_tok = None
         self.rerank_in_names: set[str] = set()
-        if load_reranker:
-            onnx_p = RERANK_CACHE / "model_quantized.onnx"
-            tok_p = RERANK_CACHE / "tokenizer.json"
-            assert onnx_p.is_file() and tok_p.is_file(), f"缺少重排模型，请先运行 download_reranker.py: {RERANK_CACHE}"
-            self.rerank_tok = Tokenizer.from_file(str(tok_p))
-            self.rerank_tok.enable_truncation(max_length=512)
-            self.rerank_tok.enable_padding(pad_id=1, pad_token="<pad>")
-            opts_r = ort.SessionOptions()
-            opts_r.intra_op_num_threads = threads
-            self.rerank_sess = ort.InferenceSession(
-                str(onnx_p), sess_options=opts_r, providers=["CPUExecutionProvider"]
+
+        self._torch = None
+        self.q_hf_tok = None
+        self.q_hf_model = None
+        self.rerank_hf_tok = None
+        self.rerank_hf_model = None
+        self.embeddings_gpu = None
+        self._active_gpu_cache: dict[tuple[str, int], object] = {}
+
+        if self.backend == "onnx_cpu":
+            assert ort is not None, "onnxruntime 未安装，无法使用 onnx_cpu 后端"
+            # 加载 Query 实时编码器（bge-small-zh-v1.5 ONNX）
+            self.q_tok = Tokenizer.from_file(str(EMB_CACHE / "tokenizer.json"))
+            self.q_tok.enable_truncation(max_length=512)
+            opts_q = ort.SessionOptions()
+            opts_q.intra_op_num_threads = threads
+            self.q_sess = ort.InferenceSession(
+                str(EMB_CACHE / "onnx" / "model.onnx"), sess_options=opts_q, providers=["CPUExecutionProvider"]
             )
-            self.rerank_in_names = {i.name for i in self.rerank_sess.get_inputs()}
+            self.q_in_names = {i.name for i in self.q_sess.get_inputs()}
+
+            # 加载现代神经重排器（bge-reranker-v2-m3 INT8 ONNX）
+            if load_reranker:
+                onnx_p = RERANK_CACHE / "model_quantized.onnx"
+                tok_p = RERANK_CACHE / "tokenizer.json"
+                assert onnx_p.is_file() and tok_p.is_file(), f"缺少重排模型，请先运行 download_reranker.py: {RERANK_CACHE}"
+                self.rerank_tok = Tokenizer.from_file(str(tok_p))
+                self.rerank_tok.enable_truncation(max_length=512)
+                self.rerank_tok.enable_padding(pad_id=1, pad_token="<pad>")
+                opts_r = ort.SessionOptions()
+                opts_r.intra_op_num_threads = threads
+                self.rerank_sess = ort.InferenceSession(
+                    str(onnx_p), sess_options=opts_r, providers=["CPUExecutionProvider"]
+                )
+                self.rerank_in_names = {i.name for i in self.rerank_sess.get_inputs()}
+        else:
+            import torch  # noqa: PLC0415
+            from transformers import AutoModel, AutoModelForSequenceClassification, AutoTokenizer  # noqa: PLC0415
+
+            assert torch.cuda.is_available(), "torch_gpu 后端需要可用 CUDA GPU"
+            self._torch = torch
+            if gpu_model_dir is not None:
+                model_root = Path(gpu_model_dir)
+            elif Path("/data1/jgd/models/rag_gpu").is_dir():
+                model_root = Path("/data1/jgd/models/rag_gpu")
+            else:
+                model_root = ROOT / "embeddings" / "cache" / "torch_gpu"
+
+            emb_dir = model_root / "bge-small-zh-v1.5"
+            assert emb_dir.is_dir(), f"缺少 GPU 编码模型目录: {emb_dir}"
+            self.q_hf_tok = AutoTokenizer.from_pretrained(str(emb_dir), local_files_only=True)
+            self.q_hf_model = AutoModel.from_pretrained(
+                str(emb_dir), local_files_only=True, torch_dtype=torch.float16
+            ).to("cuda").eval()
+            self.embeddings_gpu = torch.from_numpy(self.embeddings).to(device="cuda", dtype=torch.float16)
+
+            if load_reranker:
+                rr_dir = model_root / "bge-reranker-v2-m3"
+                assert rr_dir.is_dir(), f"缺少 GPU 重排模型目录: {rr_dir}"
+                self.rerank_hf_tok = AutoTokenizer.from_pretrained(str(rr_dir), local_files_only=True)
+                self.rerank_hf_model = AutoModelForSequenceClassification.from_pretrained(
+                    str(rr_dir), local_files_only=True, torch_dtype=torch.float16
+                ).to("cuda").eval()
+
+            # 预热 CUDA 内核，消除首帧编译毛刺
+            for _ in range(3):
+                _ = self.encode_query("预热查询：每日销售总额统计")
+                if self.rerank_hf_model is not None:
+                    _ = self.rerank("预热查询", [0, min(1, self.n_chunks - 1)])
+            torch.cuda.synchronize()
 
         self._active_cache: dict[tuple[str, int], tuple[np.ndarray, set[int]]] = {}
 
@@ -176,6 +251,9 @@ class ModernRAGPipeline:
             for idx in self.doc_ver_to_indices[(doc_id, v)]:
                 if self.perm_levels[idx] <= perm_level:
                     active.append(idx)
+        extra = self.extra_indices_by_perm.get(perm_level)
+        if extra:
+            active.extend(extra)
         arr = np.array(active, dtype=np.int32)
         res = (arr, set(active))
         if len(self._active_cache) < 64:
@@ -183,6 +261,18 @@ class ModernRAGPipeline:
         return res
 
     def encode_query(self, query_text: str) -> np.ndarray:
+        if self.backend == "torch_gpu":
+            torch = self._torch
+            assert torch is not None and self.q_hf_tok is not None and self.q_hf_model is not None
+            batch = self.q_hf_tok(
+                query_text, max_length=512, truncation=True, return_tensors="pt"
+            ).to("cuda")
+            with torch.inference_mode():
+                hidden = self.q_hf_model(**batch).last_hidden_state[:, 0, :].float()
+                hidden = torch.nn.functional.normalize(hidden, p=2, dim=-1)
+            torch.cuda.synchronize()
+            return hidden[0].cpu().numpy().astype(np.float32)
+
         enc = self.q_tok.encode(query_text)
         ids = np.array([enc.ids], dtype=np.int64)
         mask = np.array([enc.attention_mask], dtype=np.int64)
@@ -210,6 +300,25 @@ class ModernRAGPipeline:
         return ranked[:top_k]
 
     def dense_search(self, q_vec: np.ndarray, active_arr: np.ndarray, top_k: int = 30) -> list[tuple[int, float]]:
+        if self.backend == "torch_gpu":
+            torch = self._torch
+            assert torch is not None and self.embeddings_gpu is not None
+            k = min(top_k, len(active_arr))
+            if k <= 0:
+                return []
+            cache_key = id(active_arr)
+            idx_t = self._active_gpu_cache.get(cache_key)
+            if idx_t is None:
+                idx_t = torch.from_numpy(active_arr.astype(np.int64)).to("cuda")
+                if len(self._active_gpu_cache) < 64:
+                    self._active_gpu_cache[cache_key] = idx_t
+            with torch.inference_mode():
+                q_t = torch.from_numpy(q_vec).to(device="cuda", dtype=torch.float16)
+                sims = torch.mv(self.embeddings_gpu.index_select(0, idx_t), q_t)
+                vals, pos = torch.topk(sims, k)
+            torch.cuda.synchronize()
+            return [(int(active_arr[p]), float(v)) for p, v in zip(pos.cpu().tolist(), vals.float().cpu().tolist())]
+
         sims = self.embeddings[active_arr] @ q_vec
         k = min(top_k, len(sims))
         if k <= 0:
@@ -229,9 +338,25 @@ class ModernRAGPipeline:
         return sorted(fused.items(), key=lambda x: x[1], reverse=True)[:top_k]
 
     def rerank(self, query_text: str, cand_indices: list[int]) -> list[tuple[int, float]]:
-        assert self.rerank_sess is not None and self.rerank_tok is not None
         if not cand_indices:
             return []
+        if self.backend == "torch_gpu":
+            torch = self._torch
+            assert torch is not None and self.rerank_hf_tok is not None and self.rerank_hf_model is not None
+            pairs = [(query_text, self.ctx_texts[i]) for i in cand_indices]
+            batch = self.rerank_hf_tok(
+                pairs, padding=True, truncation=True, max_length=512, return_tensors="pt"
+            ).to("cuda")
+            with torch.inference_mode():
+                logits_t = self.rerank_hf_model(**batch).logits.view(-1).float()
+            torch.cuda.synchronize()
+            logits = logits_t.cpu().numpy().astype(np.float64)
+            probs = 1.0 / (1.0 + np.exp(-np.clip(logits, -30.0, 30.0)))
+            scored = [(cand_indices[i], float(probs[i])) for i in range(len(cand_indices))]
+            scored.sort(key=lambda x: x[1], reverse=True)
+            return scored
+
+        assert self.rerank_sess is not None and self.rerank_tok is not None
         pairs = [(query_text, self.ctx_texts[i]) for i in cand_indices]
         encs = self.rerank_tok.encode_batch(pairs)
         ids = np.array([e.ids for e in encs], dtype=np.int64)

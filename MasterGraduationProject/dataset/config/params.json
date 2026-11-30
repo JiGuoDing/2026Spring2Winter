@@ -1,115 +1,7 @@
 {
-  "dataset_version": "0.6.0",
-  "global_seed": 42,
-  "seeds": [
-    42,
-    43,
-    44,
-    45,
-    46
-  ],
-  "semantic_threshold": 0.88,
-  "cache_capacity_tiers": [
-    0.1,
-    0.25,
-    0.5
-  ],
-  "pool_working_set_ref": {
-    "resp": 200,
-    "rag": 4590,
-    "act": 100,
-    "plan": 60,
-    "unit": "resp/act/plan 按条目计，rag 按单快照活跃证据块计；用于 C2 固定分池绝对配额换算"
-  },
-  "stream_splits": {
-    "motivation_seeds": [
-      42,
-      43,
-      44,
-      45,
-      46
-    ],
-    "primary_benchmark": "seed42",
-    "validation": "seed43",
-    "test": [
-      "seed44",
-      "seed45",
-      "seed46"
-    ],
-    "long_stability": [
-      "long_01",
-      "long_02"
-    ]
-  },
-  "stale_penalty_weight": 1.0,
-  "ttl_scale_fractions": {
-    "short": 0.03,
-    "mid": 0.18,
-    "long": 0.75
-  },
-  "db": {
-    "tables": 60,
-    "fields_per_table": 20,
-    "rows_target": 50000,
-    "snapshots": [
-      "v0",
-      "v1",
-      "v2"
-    ],
-    "composition": {
-      "dim": 8,
-      "fact": 34,
-      "agg": 12,
-      "log": 6
-    }
-  },
-  "knowledge": {
-    "field_cards": 1200,
-    "whitepapers": 200,
-    "metrics": 150,
-    "tools": 100,
-    "plans": 60,
-    "notes": 290,
-    "docs_total": 2000,
-    "versions": 3
-  },
-  "tasks": {
-    "total": 200,
-    "single_table": 60,
-    "join": 70,
-    "nested_agg": 70,
-    "claims_per_task": {
-      "1": 0.15,
-      "2": 0.2,
-      "3": 0.3,
-      "4": 0.2,
-      "5": 0.15
-    }
-  },
-  "clusters": {
-    "count": 40,
-    "min_size": 3,
-    "max_size": 6
-  },
-  "updates": {
-    "primary": 40,
-    "ext": 20,
-    "classes": [
-      "metric_revision",
-      "schema_change",
-      "lineage_switch",
-      "codebook_revision",
-      "data_row_change"
-    ],
-    "local_repair_ratio_target": [
-      0.65,
-      0.75
-    ],
-    "negative_control_max": 8
-  },
   "act_plan": {
-    "min_nonempty_ratio": 0.65,
     "min_distinct_downstream_buckets": 4,
+    "min_nonempty_ratio": 0.65,
     "plan_completion_by_steps": {
       "3": [
         0.9,
@@ -129,89 +21,7 @@
       ]
     }
   },
-  "embedding": {
-    "model": "BAAI/bge-small-zh-v1.5",
-    "onnx_repo": "Xenova/bge-small-zh-v1.5",
-    "onnx_revision": "75c43b069aac4d136ba6bc1122f995fedcfd2781",
-    "dim": 512,
-    "normalize": "l2",
-    "path": "embeddings/query_embeddings.npz",
-    "status": "generated",
-    "note": "真实 ONNX 编码，非 TF-IDF 代理；同模型同批序重跑逐字节一致"
-  },
-  "streams": {
-    "primary_len": 3000,
-    "long_len": 5000,
-    "long_count": 2,
-    "seed_copies": 5,
-    "time_span_hours": 18
-  },
-  "calibration": {
-    "requests": 300,
-    "status": "measured",
-    "config": {
-      "max_tokens": 32768,
-      "context_window": 65536,
-      "reasoning_effort": "xhigh",
-      "temperature": 0.0,
-      "timeout_s": 2700,
-      "max_retries": 2,
-      "act_source": "template"
-    },
-    "model": {
-      "slot": "local-qwen3-8-27b",
-      "served_model": "qwen3.8-27b",
-      "deployment": "single GPU, serial"
-    },
-    "measured_at": "2026-11-26",
-    "n_requests": 300,
-    "n_branch_pairs": 30,
-    "resp_truncated": 0,
-    "empty_outputs": 0,
-    "service_restart_at_request": 259
-  },
-  "repair_calibration": {
-    "sample_file": "events/repair_calibration_sample.jsonl",
-    "total_pairs": 40,
-    "strata": {
-      "local_change": 20,
-      "major_change": 10,
-      "doc_only_unchanged": 10
-    },
-    "status": "pending",
-    "note": "先导 40 对样本，全部绑定 real_calibration_300.csv 中已有回答的 req_id；跑完 run_repair_calibration.py --write-back 后改为 measured"
-  },
-  "rag_pipeline": {
-    "version": "modern_v1",
-    "chunk_embeddings_path": "embeddings/chunk_embeddings.npz",
-    "chunk_count": 13770,
-    "chunk_dim": 512,
-    "reranker_model": "BAAI/bge-reranker-v2-m3",
-    "reranker_onnx": "onnx-community/bge-reranker-v2-m3-ONNX (model_quantized.onnx)",
-    "rrf_k": 60,
-    "rerank_top_k": 12,
-    "per_doc_cap": 2,
-    "dynamic_k_range": [
-      3,
-      8
-    ],
-    "status": "measured"
-  },
-  "fast_calibration": {
-    "sample_file": "events/fast_calibration_sample_50.jsonl",
-    "total_requests": 50,
-    "quota_by_difficulty": {
-      "single_table": 15,
-      "join": 18,
-      "nested_agg": 17
-    },
-    "status": "pending",
-    "note": "50 条分层快模型样本（100% 为 300 条主标定子集）；跑完 run_fast_model_calibration.py --write-back 后改为 measured"
-  },
   "act_prod_benchmark": {
-    "scale_factor": 100,
-    "scale_meta": "db/scale/meta.json",
-    "gateway_pool_size": 4,
     "concurrencies": [
       1,
       8,
@@ -219,11 +29,239 @@
     ],
     "costs_csv": "costs/act_prod_costs.csv",
     "diagnostics_json": "costs/act_value_diagnostics.json",
+    "gateway_pool_size": 4,
+    "scale_factor": 100,
+    "scale_meta": "db/scale/meta.json",
     "status": "measured"
+  },
+  "cache_capacity_tiers": [
+    0.1,
+    0.25,
+    0.5
+  ],
+  "calibration": {
+    "config": {
+      "act_source": "template",
+      "context_window": 65536,
+      "max_retries": 2,
+      "max_tokens": 32768,
+      "reasoning_effort": "xhigh",
+      "temperature": 0.0,
+      "timeout_s": 2700
+    },
+    "empty_outputs": 0,
+    "measured_at": "2026-11-26",
+    "model": {
+      "deployment": "single GPU, serial",
+      "served_model": "qwen3.8-27b",
+      "slot": "local-qwen3-8-27b"
+    },
+    "n_branch_pairs": 30,
+    "n_requests": 300,
+    "requests": 300,
+    "resp_truncated": 0,
+    "service_restart_at_request": 259,
+    "status": "measured"
+  },
+  "clusters": {
+    "count": 40,
+    "max_size": 6,
+    "min_size": 3
+  },
+  "dataset_version": "0.9.0",
+  "db": {
+    "composition": {
+      "agg": 12,
+      "dim": 8,
+      "fact": 34,
+      "log": 6
+    },
+    "fields_per_table": 20,
+    "rows_target": 50000,
+    "snapshots": [
+      "v0",
+      "v1",
+      "v2"
+    ],
+    "tables": 60
+  },
+  "embedding": {
+    "dim": 512,
+    "model": "BAAI/bge-small-zh-v1.5",
+    "normalize": "l2",
+    "note": "真实 ONNX 编码，非 TF-IDF 代理；同模型同批序重跑逐字节一致",
+    "onnx_repo": "Xenova/bge-small-zh-v1.5",
+    "onnx_revision": "75c43b069aac4d136ba6bc1122f995fedcfd2781",
+    "path": "embeddings/query_embeddings.npz",
+    "status": "generated"
+  },
+  "fast_calibration": {
+    "model_slot": "gemma-4-26b-a4b",
+    "note": "50 条分层快模型样本（100% 为 300 条主标定子集）；跑完 run_fast_model_calibration.py --write-back 后改为 measured",
+    "quota_by_difficulty": {
+      "join": 18,
+      "nested_agg": 17,
+      "single_table": 15
+    },
+    "sample_file": "events/fast_calibration_sample_50.jsonl",
+    "served_model": "gemma-4-26b-a4b",
+    "status": "measured",
+    "total_requests": 50
+  },
+  "global_seed": 42,
+  "knowledge": {
+    "docs_total": 2000,
+    "field_cards": 1200,
+    "metrics": 150,
+    "notes": 290,
+    "plans": 60,
+    "tools": 100,
+    "versions": 3,
+    "whitepapers": 200
   },
   "labels": {
     "branch_pairs": 120,
-    "safe_reuse": 300,
-    "human_review": 60
+    "human_review": 60,
+    "safe_reuse": 300
+  },
+  "model_suites": {
+    "gemma-4-26b-a4b": {
+      "served_model": "gemma-4-26b-a4b",
+      "status": "measured",
+      "summary_path": "embeddings/calibration/models/gemma-4-26b-a4b/suite_summary.json"
+    },
+    "qwen3.8-27b-gpu02": {
+      "served_model": "qwen3.8-27b",
+      "status": "measured",
+      "summary_path": "embeddings/calibration/models/qwen3.8-27b-gpu02/suite_summary.json"
+    }
+  },
+  "pool_working_set_ref": {
+    "act": 100,
+    "plan": 60,
+    "rag": 4590,
+    "resp": 200,
+    "unit": "resp/act/plan 按条目计，rag 按单快照活跃证据块计；用于 C2 固定分池绝对配额换算"
+  },
+  "rag_pipeline": {
+    "chunk_count": 13770,
+    "chunk_dim": 512,
+    "chunk_embeddings_path": "embeddings/chunk_embeddings.npz",
+    "dynamic_k_range": [
+      3,
+      8
+    ],
+    "per_doc_cap": 2,
+    "rerank_top_k": 12,
+    "reranker_model": "BAAI/bge-reranker-v2-m3",
+    "reranker_onnx": "onnx-community/bge-reranker-v2-m3-ONNX (model_quantized.onnx)",
+    "rrf_k": 60,
+    "status": "measured",
+    "version": "modern_v1"
+  },
+  "rag_scale_corpus": {
+    "active_chunks_v0": 90910,
+    "chunk_dim": 512,
+    "chunk_embeddings_meta": "embeddings/scale/meta.json",
+    "corpus_meta": "knowledge/scale/meta.json",
+    "costs_csv": "costs/rag_rerank_scale_costs.csv",
+    "ir_eval_csv": "costs/rag_ir_scale_eval.csv",
+    "scale_factor_docs": 10,
+    "status": "measured",
+    "total_chunks": 100170,
+    "total_unique_docs": 20000
+  },
+  "real_trace_streams": {
+    "azure": "events/streams/trace_azure_3000.jsonl",
+    "diagnostics_json": "events/trace_grafting_diagnostics.json",
+    "length": 3000,
+    "mooncake": "events/streams/trace_mooncake_3000.jsonl",
+    "sources": [
+      "Mooncake FAST'25 toolagent_trace.jsonl",
+      "Azure LLM Inference OSDI'24 trace2023_conv.csv"
+    ],
+    "status": "generated"
+  },
+  "repair_calibration": {
+    "model_slot": "gemma-4-26b-a4b",
+    "note": "先导 40 对样本，全部绑定 real_calibration_300.csv 中已有回答的 req_id；跑完 run_repair_calibration.py --write-back 后改为 measured",
+    "sample_file": "events/repair_calibration_sample.jsonl",
+    "status": "measured",
+    "strata": {
+      "doc_only_unchanged": 10,
+      "local_change": 20,
+      "major_change": 10
+    },
+    "total_pairs": 40
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "semantic_threshold": 0.88,
+  "stale_penalty_weight": 1.0,
+  "stream_splits": {
+    "long_stability": [
+      "long_01",
+      "long_02"
+    ],
+    "motivation_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "primary_benchmark": "seed42",
+    "test": [
+      "seed44",
+      "seed45",
+      "seed46"
+    ],
+    "validation": "seed43"
+  },
+  "streams": {
+    "long_count": 2,
+    "long_len": 5000,
+    "primary_len": 3000,
+    "seed_copies": 5,
+    "time_span_hours": 18
+  },
+  "tasks": {
+    "claims_per_task": {
+      "1": 0.15,
+      "2": 0.2,
+      "3": 0.3,
+      "4": 0.2,
+      "5": 0.15
+    },
+    "join": 70,
+    "nested_agg": 70,
+    "single_table": 60,
+    "total": 200
+  },
+  "ttl_scale_fractions": {
+    "long": 0.75,
+    "mid": 0.18,
+    "short": 0.03
+  },
+  "updates": {
+    "classes": [
+      "metric_revision",
+      "schema_change",
+      "lineage_switch",
+      "codebook_revision",
+      "data_row_change"
+    ],
+    "ext": 20,
+    "local_repair_ratio_target": [
+      0.65,
+      0.75
+    ],
+    "negative_control_max": 8,
+    "primary": 40
   }
 }

@@ -1,6 +1,11 @@
-stage,p50_ms,p95_ms,mean_ms,min_ms,max_ms,share_of_total_pct
-plan,49705.94,86455.584,51798.14,21478.235,125484.713,26.047
-rag,6.161,11.261,6.372,1.229,39.873,0.003
-act,1.095,1.998,1.435,0.584,15.758,0.001
-resp,98627.388,443188.142,147050.955,18837.222,798023.942,73.944
-total,154297.208,505019.105,198867.052,46585.538,842176.528,100.0
+profile_id,profile_label,stage,p50_ms,p95_ms,mean_ms,share_pct,status
+P2_slow_modern_rag_prod_act,P2 慢模型(qwen3.8-27b)+现代RAG+生产ACT(c=8),plan,49705.94,86455.58,51798.14,25.41,measured
+P2_slow_modern_rag_prod_act,P2 慢模型(qwen3.8-27b)+现代RAG+生产ACT(c=8),rag,1856.43,2400.3,1862.64,0.91,measured
+P2_slow_modern_rag_prod_act,P2 慢模型(qwen3.8-27b)+现代RAG+生产ACT(c=8),act,1489.98,5537.4,3118.03,1.53,measured
+P2_slow_modern_rag_prod_act,P2 慢模型(qwen3.8-27b)+现代RAG+生产ACT(c=8),resp,98627.39,443188.14,147050.95,72.14,measured
+P2_slow_modern_rag_prod_act,P2 慢模型(qwen3.8-27b)+现代RAG+生产ACT(c=8),total,151679.73,537581.43,203829.76,100.0,measured
+P3_fast_modern_rag_prod_act,P3 快模型(gemma-4-26b-a4b)+现代RAG+生产ACT(c=8),plan,3073.94,3728.47,3104.23,25.39,measured
+P3_fast_modern_rag_prod_act,P3 快模型(gemma-4-26b-a4b)+现代RAG+生产ACT(c=8),rag,1856.43,2400.3,1862.64,15.24,measured
+P3_fast_modern_rag_prod_act,P3 快模型(gemma-4-26b-a4b)+现代RAG+生产ACT(c=8),act,1489.98,5537.4,3118.03,25.5,measured
+P3_fast_modern_rag_prod_act,P3 快模型(gemma-4-26b-a4b)+现代RAG+生产ACT(c=8),resp,3951.56,7646.24,4140.82,33.87,measured
+P3_fast_modern_rag_prod_act,P3 快模型(gemma-4-26b-a4b)+现代RAG+生产ACT(c=8),total,10371.91,19312.42,12225.72,100.0,measured

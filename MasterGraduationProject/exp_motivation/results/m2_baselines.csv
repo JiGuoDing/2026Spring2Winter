@@ -1,5 +1,6 @@
-policy,ttl_hours,hits,safe,stale,missed_safe,n,hit_rate_pct,valid_rate_pct,stale_rate_pct,missed_safe_per_1k
-ttl_short,0.54,1386,1160,226,957,3000,46.2,83.69,16.31,319.0
-ttl_mid,3.24,2299,1575,724,175,3000,76.63,68.51,31.49,58.3
-ttl_long,13.5,2715,1095,1620,0,3000,90.5,40.33,59.67,0.0
-semantic_0.88,,2946,1904,1042,0,3000,98.2,64.63,35.37,0.0
+capacity,view,policy,ttl_hours,n_seeds,hit_rate_pct_mean,hit_rate_pct_std,valid_reuse_all_pct_mean,valid_reuse_all_pct_std,valid_among_hits_pct_mean,valid_among_hits_pct_std,unsafe_among_hits_pct_mean,unsafe_among_hits_pct_std,version_stale_among_hits_pct_mean,version_stale_among_hits_pct_std,other_unsafe_among_hits_pct_mean,other_unsafe_among_hits_pct_std,unnecessary_recompute_pct_mean,unnecessary_recompute_pct_std,ttl_expired_safe_per_1k_mean,ttl_expired_safe_per_1k_std
+50,truth,ttl_short,0.54,5,42.84,0.71,36.45,0.68,85.08,1.45,14.92,1.45,3.29,0.91,11.63,1.6,38.95,0.77,64.46,2.13
+50,truth,ttl_mid,3.24,5,50.22,0.62,39.44,1.01,78.53,1.68,21.47,1.68,10.58,1.12,10.89,0.62,31.77,0.78,1.94,0.75
+50,truth,ttl_long,13.5,5,50.57,0.69,37.08,1.39,73.34,2.79,26.66,2.79,16.05,2.69,10.62,0.59,31.43,0.85,0.0,0.0
+50,truth,semantic_0.88,,5,75.55,0.95,37.79,1.18,50.03,1.9,49.97,1.9,2.15,0.3,47.82,1.83,16.85,1.0,0.0,0.0
+50,truth,version_aware_lru,,5,46.99,0.73,46.99,0.73,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,33.35,0.82,0.0,0.0

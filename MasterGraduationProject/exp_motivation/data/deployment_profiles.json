@@ -1,5 +1,5 @@
 {
-  "dataset_version": "0.6.0",
+  "dataset_version": "0.8.0",
   "profiles": [
     {
       "act_stage": {
@@ -84,11 +84,13 @@
       "id": "P3_fast_modern_rag_prod_act",
       "label": "P3 快模型 + 现代六阶段重排RAG（实测） + 百万行网关act(c=8，实测)",
       "model_stage": {
-        "plan_mean_ms": 1200.0,
-        "resp_mean_ms": 2800.0,
-        "source": "costs/tool_cost_model.json (待 run_fast_model_calibration.py --write-back 替换为 50 条实测)",
-        "status": "assumed",
-        "total_mean_ms": 4000.0
+        "model": "gemma-4-26b-a4b",
+        "n": 50,
+        "plan_mean_ms": 3179.66,
+        "resp_mean_ms": 4265.85,
+        "source": "events/fast_calibration_50.csv",
+        "status": "measured",
+        "total_mean_ms": 7445.51
       },
       "rag_stage": {
         "mean_ms": 1862.64,
@@ -98,10 +100,10 @@
         "status": "measured"
       },
       "summary": {
-        "act_share_pct": 34.719,
-        "e2e_mean_ms": 8980.67,
-        "model_share_pct": 44.54,
-        "rag_share_pct": 20.741
+        "act_share_pct": 25.092,
+        "e2e_mean_ms": 12426.18,
+        "model_share_pct": 59.918,
+        "rag_share_pct": 14.99
       }
     },
     {
@@ -116,11 +118,13 @@
       "id": "P4_fast_modern_rag_warehouse",
       "label": "P4 快模型 + 现代六阶段重排RAG（实测） + 跨区企业数仓/长排队（假设）",
       "model_stage": {
-        "plan_mean_ms": 1200.0,
-        "resp_mean_ms": 2800.0,
-        "source": "costs/tool_cost_model.json (待 run_fast_model_calibration.py --write-back 替换为 50 条实测)",
-        "status": "assumed",
-        "total_mean_ms": 4000.0
+        "model": "gemma-4-26b-a4b",
+        "n": 50,
+        "plan_mean_ms": 3179.66,
+        "resp_mean_ms": 4265.85,
+        "source": "events/fast_calibration_50.csv",
+        "status": "measured",
+        "total_mean_ms": 7445.51
       },
       "rag_stage": {
         "mean_ms": 1862.64,
@@ -130,10 +134,10 @@
         "status": "measured"
       },
       "summary": {
-        "act_share_pct": 43.425,
-        "e2e_mean_ms": 10362.64,
-        "model_share_pct": 38.6,
-        "rag_share_pct": 17.975
+        "act_share_pct": 32.589,
+        "e2e_mean_ms": 13808.15,
+        "model_share_pct": 53.921,
+        "rag_share_pct": 13.489
       }
     }
   ],

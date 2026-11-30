@@ -69,7 +69,13 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pool-size", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--out-suffix", default="", help="输出文件后缀，如 _linux，避免覆盖既有基线")
+    ap.add_argument("--env-label", default="", help="追加到 note 中的硬件环境口径说明")
     args = ap.parse_args()
+
+    out_csv = ROOT / "costs" / f"act_prod{args.out_suffix}_costs.csv"
+    out_detail = ROOT / "embeddings" / "calibration" / f"act_prod{args.out_suffix}_300.jsonl"
+    env_tag = f"（{args.env_label}）" if args.env_label else ""
 
     assert SCALE_DB.is_file(), f"缺生产规模库 {SCALE_DB}，请先运行 python dataset/db/build_prod_scale.py"
     samples = list(io.read_jsonl(ROOT / "events" / "calibration_sample.jsonl"))
@@ -96,13 +102,13 @@ def main() -> int:
     detail_by_req: dict[str, dict] = {it["req_id"]: {"req_id": it["req_id"], "difficulty": it["difficulty"]} for it in items}
     stages = ("auth_parse", "pool_wait", "schema_inspect", "sql_validate", "sql_execute", "result_serialize", "e2e_client")
     notes = {
-        "auth_parse": "HTTP 请求解析 + RBAC 鉴权 + SQL 只读校验（真机实测）",
-        "pool_wait": f"有界只读连接池(pool_size={args.pool_size})真实排队等待耗时（真机实测）",
-        "schema_inspect": "pragma_table_info 元数据探查（真机实测）",
-        "sql_validate": "SELECT * FROM (sql) LIMIT 0 执行计划预检（真机实测）",
-        "sql_execute": "150 万行 prod_scale.sqlite 真实分析查询执行（真机实测）",
-        "result_serialize": "compare.normalize 规范化与 JSON 响应序列化（真机实测）",
-        "e2e_client": "含 TCP/HTTP 往返、连接池排队与 4 步工具链的客户端端到端总耗时（真机实测）",
+        "auth_parse": f"HTTP 请求解析 + RBAC 鉴权 + SQL 只读校验（真机实测）{env_tag}",
+        "pool_wait": f"有界只读连接池(pool_size={args.pool_size})真实排队等待耗时（真机实测）{env_tag}",
+        "schema_inspect": f"pragma_table_info 元数据探查（真机实测）{env_tag}",
+        "sql_validate": f"SELECT * FROM (sql) LIMIT 0 执行计划预检（真机实测）{env_tag}",
+        "sql_execute": f"444.5 万行 prod_scale.sqlite 真实分析查询执行（真机实测）{env_tag}",
+        "result_serialize": f"compare.normalize 规范化与 JSON 响应序列化（真机实测）{env_tag}",
+        "e2e_client": f"含 TCP/HTTP 往返、连接池排队与 4 步工具链的客户端端到端总耗时（真机实测）{env_tag}",
     }
 
     try:
@@ -126,7 +132,7 @@ def main() -> int:
             buckets: dict[tuple[str, str], list[float]] = defaultdict(list)
             for res in results:
                 diff = res["difficulty"]
-                if conc in (1, 8):
+                if conc in (1, 8, 16):
                     detail_by_req[res["req_id"]][f"c{conc}_e2e_ms"] = res["e2e_client_ms"]
                     detail_by_req[res["req_id"]][f"c{conc}_pool_wait_ms"] = res["server_timings_ms"]["pool_wait"]
                     detail_by_req[res["req_id"]][f"c{conc}_sql_execute_ms"] = res["server_timings_ms"]["sql_execute"]
@@ -167,14 +173,14 @@ def main() -> int:
         srv.server_close()
         pool.close_all()
 
-    OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
-    with OUT_CSV.open("w", encoding="utf-8", newline="") as f:
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    with out_csv.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=HEADER)
         w.writeheader()
         w.writerows(rows)
 
-    io.write_jsonl(OUT_DETAIL, [detail_by_req[it["req_id"]] for it in items])
-    print(f"已写 {OUT_CSV}（{len(rows)} 行）与 {OUT_DETAIL}（{len(items)} 行）")
+    io.write_jsonl(out_detail, [detail_by_req[it["req_id"]] for it in items])
+    print(f"已写 {out_csv}（{len(rows)} 行）与 {out_detail}（{len(items)} 行）")
     return 0
 
 

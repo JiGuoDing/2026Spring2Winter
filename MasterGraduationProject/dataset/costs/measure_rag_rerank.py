@@ -126,13 +126,44 @@ def calibrate_tau(pipe: rag_pipeline.ModernRAGPipeline, rerank_top_k: int = 12) 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--scale", choices=("base", "prod"), default="base", help="base=13.7k 块基线，prod=100k 块生产级扩容语料")
+    ap.add_argument("--backend", choices=("onnx_cpu", "torch_gpu"), default="onnx_cpu", help="onnx_cpu=CPU INT8 ONNX，torch_gpu=RTX 3090 PyTorch FP16 GPU")
+    ap.add_argument("--gpu-model-dir", type=Path, default=None, help="torch_gpu 后端本地权重目录（默认 /data1/jgd/models/rag_gpu）")
     ap.add_argument("--limit", type=int, default=0, help="仅测前 N 条（0 表示全部 300 条）")
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--rerank-top-k", type=int, default=12)
     args = ap.parse_args()
 
-    pipe = rag_pipeline.ModernRAGPipeline(load_reranker=True, threads=args.threads)
-    print("步骤 1：在独立验证流 seed43 上校准动态截断阈值 tau_rerank ...", flush=True)
+    is_gpu = args.backend == "torch_gpu"
+    if args.scale == "prod":
+        docs_p = ROOT / "knowledge" / "scale" / "docs_scale_100k.jsonl"
+        npz_p = ROOT / "embeddings" / "scale" / "chunk_embeddings_100k.npz"
+        out_costs = ROOT / "costs" / ("rag_rerank_scale_gpu_costs.csv" if is_gpu else "rag_rerank_scale_costs.csv")
+        out_ir = ROOT / "costs" / ("rag_ir_scale_gpu_eval.csv" if is_gpu else "rag_ir_scale_eval.csv")
+        out_detail = ROOT / "embeddings" / "calibration" / (
+            "rag_rerank_scale_gpu_300.jsonl" if is_gpu else "rag_rerank_scale_300.jsonl"
+        )
+        scale_tag = "100,170 块生产级扩容语料"
+    else:
+        docs_p = None
+        npz_p = None
+        out_costs = ROOT / "costs" / ("rag_rerank_gpu_costs.csv" if is_gpu else "rag_rerank_costs.csv")
+        out_ir = ROOT / "costs" / ("rag_ir_gpu_eval.csv" if is_gpu else "rag_ir_eval.csv")
+        out_detail = ROOT / "embeddings" / "calibration" / (
+            "rag_rerank_gpu_300.jsonl" if is_gpu else "rag_rerank_300.jsonl"
+        )
+        scale_tag = "13,770 块基线语料"
+
+    pipe = rag_pipeline.ModernRAGPipeline(
+        load_reranker=True,
+        threads=args.threads,
+        docs_path=docs_p,
+        chunk_npz_path=npz_p,
+        backend=args.backend,
+        gpu_model_dir=args.gpu_model_dir,
+    )
+    backend_tag = "RTX 3090 PyTorch FP16 GPU" if is_gpu else "ONNX CPU"
+    print(f"步骤 1 [{scale_tag} | {backend_tag}]：在独立验证流 seed43 上校准动态截断阈值 tau_rerank ...", flush=True)
     tau = calibrate_tau(pipe, rerank_top_k=args.rerank_top_k)
 
     cal_samples = list(io.read_jsonl(ROOT / "events" / "calibration_sample.jsonl"))
@@ -172,16 +203,28 @@ def main() -> int:
 
     # 写 rag_rerank_costs.csv
     cost_cols = ["stage", "n", "p50_ms", "p95_ms", "mean_ms", "measured", "mock", "note"]
-    notes = {
-        "prefilter": "RBAC (PRIV[doc.perm]<=PRIV[req.perm]) 与 sys_ver(doc,ts) 前置过滤",
-        "query_encode": "bge-small-zh-v1.5 ONNX 实时查询编码",
-        "bm25": "Contextual BM25 块级倒排召回 Top-30",
-        "dense": "13,770 块向量矩阵内积召回 Top-30",
-        "rrf": "Reciprocal Rank Fusion (k=60) 融合至 Top-20",
-        "rerank": "bge-reranker-v2-m3 INT8 ONNX 交叉编码器重排 Top-20",
-        "repack": f"Per-Doc Cap=2 + 动态阈值截断(tau={tau:.2f}, K∈[3,8]) + Sides Repacking",
-        "e2e_rag": "现代六阶段块级 RAG 端到端本地实测耗时（全实测，零伪造）",
-    }
+    if is_gpu:
+        notes = {
+            "prefilter": "RBAC (PRIV[doc.perm]<=PRIV[req.perm]) 与 sys_ver(doc,ts) 前置过滤",
+            "query_encode": "bge-small-zh-v1.5 PyTorch FP16 GPU (RTX 3090) 实时查询编码",
+            "bm25": f"Contextual BM25 块级倒排召回 Top-30（{scale_tag}）",
+            "dense": f"{pipe.n_chunks:,} 块 GPU FP16 张量内积召回 Top-30",
+            "rrf": "Reciprocal Rank Fusion (k=60) 融合至 Top-20",
+            "rerank": f"bge-reranker-v2-m3 PyTorch FP16 GPU (RTX 3090) 交叉重排 Top-{args.rerank_top_k}",
+            "repack": f"Per-Doc Cap=2 + 动态阈值截断(tau={tau:.2f}, K∈[3,8]) + Sides Repacking",
+            "e2e_rag": f"现代六阶段块级 RAG 端到端 GPU 实测耗时（{scale_tag}，RTX 3090 FP16，零伪造）",
+        }
+    else:
+        notes = {
+            "prefilter": "RBAC (PRIV[doc.perm]<=PRIV[req.perm]) 与 sys_ver(doc,ts) 前置过滤",
+            "query_encode": "bge-small-zh-v1.5 ONNX 实时查询编码",
+            "bm25": f"Contextual BM25 块级倒排召回 Top-30（{scale_tag}）",
+            "dense": f"{pipe.n_chunks:,} 块向量矩阵内积召回 Top-30",
+            "rrf": "Reciprocal Rank Fusion (k=60) 融合至 Top-20",
+            "rerank": "bge-reranker-v2-m3 INT8 ONNX 交叉编码器重排 Top-20",
+            "repack": f"Per-Doc Cap=2 + 动态阈值截断(tau={tau:.2f}, K∈[3,8]) + Sides Repacking",
+            "e2e_rag": f"现代六阶段块级 RAG 端到端本地实测耗时（{scale_tag}，全实测，零伪造）",
+        }
     cost_rows = []
     for st in ("prefilter", "query_encode", "bm25", "dense", "rrf", "rerank", "repack", "e2e_rag"):
         vals = stage_timings[st]
@@ -195,7 +238,7 @@ def main() -> int:
             "mock": "",
             "note": notes[st],
         })
-    with OUT_COSTS.open("w", encoding="utf-8", newline="") as f:
+    with out_costs.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cost_cols)
         w.writeheader()
         w.writerows(cost_rows)
@@ -220,13 +263,13 @@ def main() -> int:
             "p95_latency_ms": round(_pct([x["e2e_ms"] for x in bs], 95), 2),
             "tau_rerank": tau if mode == "hybrid_rrf_rerank_dynamic" else "",
         })
-    with OUT_IR.open("w", encoding="utf-8", newline="") as f:
+    with out_ir.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=ir_cols)
         w.writeheader()
         w.writerows(ir_rows)
 
-    io.write_jsonl(OUT_DETAIL, detail_rows)
-    print(f"已写 {OUT_COSTS}、{OUT_IR}、{OUT_DETAIL}")
+    io.write_jsonl(out_detail, detail_rows)
+    print(f"已写 {out_costs}、{out_ir}、{out_detail}")
     for r in ir_rows:
         print(
             f"  {r['mode']:26s} | chunk_R={r['chunk_recall_pct']:5.1f}% | doc_R@5={r['doc_recall_at_5_pct']:5.1f}% "
