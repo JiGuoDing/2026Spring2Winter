@@ -1,12 +1,12 @@
 # DeepSeek Harness (DSH) Windows 本地配置迁移手册
 
-> 非模型配置快照日期：2026-11-27（Asia/Shanghai）；具体模型和 provider 内容保留为 2026-11-19 历史快照，不作为当前配置依据；差异见第 14 节
-> 源环境：Windows 10 专业版 22H2（19045）、DeepSeek Harness Desktop `0.2.2-rc.5`、内置 dsh CLI `0.2.2-rc.5`、profile `desktop`
+> 配置快照日期：2026-12-02（Asia/Shanghai）；插件、技能与模型 provider 均为当日实测，与上一版快照的差异见第 14 节
+> 源环境：Windows 11 专业版 26H2（`10.0.26300`）、DeepSeek Harness Desktop `0.2.2-rc.5`、内置 dsh CLI `0.2.2-rc.5`、profile `desktop`
 > 目标环境：另一台 Windows 电脑
-> 迁移范围：DSH profile（`desktop` / `web` / `acp`，bundle 层 + 用户 patch 层）、模型 provider 目录、插件 bundle、技能（应用自带 / bundle / 用户级）、AGENTS 规则、外观字号和必要依赖
+> 迁移范围：DSH profile（`desktop` / `web` / `acp` / `headless`，bundle 层 + 用户 patch 层）、模型 provider 目录、插件 bundle、技能（应用自带 / bundle / 用户级）、AGENTS 规则、外观字号和必要依赖
 > 不迁移：登录凭据、API token、会话、附件、工作区索引、插件缓存、语音模型缓存和皮肤目录缓存
 
-本文档是一个快照，不是"把整个 `%USERPROFILE%\.dsh` 目录原样复制过去"的教程。DSH 的 `resources\runtime`（以及遗留的 `.dsh\dsh-runtimes`）、`node_modules`、`.plugin-manager`、`.dsh-skin-market` 和 `sessions` 都包含本机哈希、绝对路径或私有数据，必须让新电脑重新生成；`.credentials.yaml` 里是明文密钥，任何情况下都不能进入迁移包。
+本文档是一个快照，不是"把整个 `%USERPROFILE%\.dsh` 目录原样复制过去"的教程。DSH 的 `resources\runtime`、`%USERPROFILE%\.dsh\dsh-runtimes`、`node_modules`、`.plugin-manager`、`.dsh-skin-market` 和 `sessions` 都包含本机哈希、绝对路径或私有数据，必须让新电脑重新生成；`.credentials.yaml` 里是明文密钥，任何情况下都不能进入迁移包。
 
 ---
 
@@ -18,18 +18,18 @@
 2. 在旧电脑运行"第 2 节"的导出命令，生成不含密钥的迁移资源包。
 3. 在新电脑运行"第 3 节"的恢复命令，复制共享技能、用户级技能与 AGENTS 规则。
 4. 按"第 4.3 节"把 `cordis.patch.yml` 的用户层逐条合并进去，不要直接覆盖应用刚生成的 profile。
-5. 在应用内 **设置 → 插件** 重装 10 个第三方 bundle（`ds-bot`、`dsh-ppt`、`dsh-hyperframes`、`genui`、`dsh-skin-market`、`dsh-codex-effort-slider`、`dsh-answer-me-with-html`、`dsh-context`、`agentero-dsh`、`dsh-better-sidebar`）。
-6. 在 **设置 → 模型** 中按新电脑实际需要配置模型与凭据；本文原有具体 provider 配置属于历史快照，不应直接套用。
+5. 在应用内 **设置 → 插件** 重装 9 个第三方 bundle（`dsh-ppt`、`dsh-hyperframes`、`genui`、`dsh-skin-market`、`dsh-codex-effort-slider`、`dsh-answer-me-with-html`、`dsh-context`、`agentero-dsh`、`dsh-better-sidebar`）。
+6. 在 **设置 → 模型** 中按新电脑实际需要配置模型与凭据；本文第 4.2 节只保留 provider 结构，密钥与内网地址不随文档迁移。
 7. 用 GUI 重新打开本地工作区；不要复制旧机器的 `storages\workspace.json` 或 `sessions`。旧机器的 `C:\workspace` 已迁到 `Q:\workspace`，盘符变化时按新路径重新添加。
 8. 运行"第 11 节"的验收命令。
 
 最小验收标准：
 
 - `dsh --version` 输出 `0.2.2-rc.5`（版本可不同，但要与桌面端一致）。
-- `%USERPROFILE%\.dsh\profiles\desktop\package.json` 的 `dsh.profile.bundles` 有 20 项：2 个核心 bundle、10 个第三方 bundle 和 8 个内置实验/可选 bundle。
+- `%USERPROFILE%\.dsh\profiles\desktop\package.json` 的 `dsh.profile.bundles` 有 19 项：2 个核心 bundle、9 个第三方 bundle 和 8 个内置实验/可选 bundle。
 - `%USERPROFILE%\.dsh\profiles\desktop\cordis.patch.yml` 中需要的界面配置已按 `id` 合并；模型自行配置。
 - 新会话的技能目录里能看到 `genui`、`dsh-ppt`、`hyperframes`、`office` 系列、`dsh-doc`、`paper-spine` 系列。
-- 设置里的插件页显示 10 个第三方插件已启用且无加载错误。
+- 设置里的插件页显示 9 个第三方插件已启用且无加载错误。
 - 源 profile 持久默认预设为 `danger-full-access` / `never`；迁移模板不复制该宽松默认值，新电脑自行选择。`never` 表示需要审批的操作直接拒绝，不是自动批准。
 - Web 界面的侧边栏（文件、Git、终端、文件预览）可用。
 
@@ -39,33 +39,34 @@
 
 | 项目 | 当前值 |
 |---|---|
-| 操作系统 | Windows 10 专业版 22H2，`10.0.19045`，64 位，中文系统 |
+| 操作系统 | Windows 11 专业版 26H2，`10.0.26300`，64 位，中文系统 |
 | 应用安装目录 | `%LOCALAPPDATA%\Programs\DeepSeek Harness` |
 | 桌面端版本 | `0.2.2-rc.5`（文件版本 `0.2.2.0`） |
 | dsh CLI | `0.2.2-rc.5` |
 | DSH Home | `%USERPROFILE%\.dsh`（环境变量 `DSH_HOME`） |
 | 当前 profile | `desktop`（环境变量 `DSH_PROFILE`） |
 | profile 目录 | `%USERPROFILE%\.dsh\profiles\desktop`（`DSH_PROFILE_DIR`） |
-| 其他 profile | `web`，只有 `cordis.patch.yml`，由 CLI 启动；`acp`（2026-11-19 新增），bundle 为 `dsh-base` + `dsh-acp-app`，供 ACP 客户端接入 |
+| 其他 profile | 3 个：`web`、`acp`（ACP 客户端接入）、`headless`（一次性任务）。三者 bundle 都只有 `dsh-base` + 各自应用层，且都有非空 `cordis.patch.yml` |
 | 默认 shell | PowerShell（`pwsh`） |
-| 默认模型 provider（2026-11-19 历史值） | `opencode-go`，由 `@deepseek-ai/dsh-llm-pi-ai` 提供 |
-| 默认模型（2026-11-19 历史值） | `deepseek-v4.1-flash`，`contextWindow` 1000000，`maxTokens` 384000，输入 text+image |
-| 推理等级 | `high`（上一版快照为 `max`） |
-| 追加 provider（历史值） | `k8s-15`（OpenAI 兼容内网端点，模型 `qwen3.8-27b`）、`muze-ai`（OpenAI Responses 端点，模型 `gpt-6-luna` / `gpt-6.1-terra` / `gpt-6.2-sol` / `gpt-6.2-astra`） |
-| 凭据引用（历史值） | profile 里写 `apiKeyEnv`：`OPENCODE_GO_API_KEY`、`K8S_15_API_KEY`、`MUZE_AI_API_KEY`，真实密钥存于 `.credentials.yaml` 的 `refs`（仅作历史格式参考） |
-| profile bundle 清单 | 20 个（2 个核心 + 10 个第三方 + 8 个内置实验/可选包）；清单不单独证明所有行已成功加载 |
-| 内置未启用 bundle | 14 个（12 个可选包，其中 CUA 在 Windows 不可用；2 个仅目录可见） |
-| 应用自带 office 技能 | 5 个（`office`、`office-docx`、`office-pptx`、`office-xlsx`、`office-tools`），以当前会话技能目录为准，来源未逐一核验 |
-| agent-preset 打包技能 | 1 个（`dsh-doc`） |
-| bundle 自带技能 | 26 个（`dsh-hyperframes` 23、`dsh-ppt` 1、`genui` 1、`dsh-answer-me-with-html` 1）；另有 DS Bot 的技能，见第 6 节 |
-| 用户级技能目录 | `%USERPROFILE%\.dsh\skills`，11 个（`humanizer`、`i-have-adhd`、`manage-skills`、`paper-spine` 系列 6 个、`ppt-master`、`prompt-master`） |
+| 默认模型 provider | `open-design`（OpenAI 兼容端点 `https://amr-link.open-design.ai/v1`，`@deepseek-ai/dsh-llm-pi-ai`） |
+| 默认模型 | `deepseek-v4.1-flash`，`contextWindow` 1048576，输入 text+image |
+| 推理等级 | `max` |
+| 追加 provider | `opencode-go`、`k8s-15`（OpenAI 兼容内网端点）、`muze-ai`（OpenAI Responses）、`google`（`gemini-4-argon`）、`gpu02`（内网 vLLM 端点，`gemma-4-26b-a4b`） |
+| 凭据引用 | profile 里只写 `apiKeyEnv`：`OPENCODE_GO_API_KEY`、`K8S_15_API_KEY`、`MUZE_AI_API_KEY`、`GOOGLE_API_KEY`、`GPU02_API_KEY`、`OPEN_DESIGN_API_KEY`；真实值在 `.credentials.yaml` 的 `refs`，不迁移 |
+| profile bundle 清单 | 19 个（2 个核心 + 9 个第三方 + 8 个内置实验/可选包）；清单不单独证明所有行已成功加载 |
+| 内置未启用 bundle | 14 个（12 个安装型，其中 CUA 在 Windows 报 `unsupported-platform`；2 个 `availability: missing`） |
+| 应用自带 office 技能 | 4 个（`office`、`office-docx`、`office-pptx`、`office-xlsx`）；`office-tools` 在本版本已不存在 |
+| 打包技能（非文件系统根） | 4 个：`dsh-doc`（agent-preset）、`diagnose-windows-sandbox-acl`（sandbox-windows-acl）、`personalized-pages` / `official-plugins`（personalized-recommendations） |
+| bundle 自带技能 | 26 个（`dsh-hyperframes` 23、`dsh-ppt` 1、`genui` 1、`dsh-answer-me-with-html` 1） |
+| 用户级技能目录 | `%USERPROFILE%\.dsh\skills`，13 个（`paper-spine` 系列 6、`humanizer`、`i-have-adhd`、`manage-skills`、`ppt-master`、`prompt-master`、`gpu-inference-service`、`shared-gpu-server`） |
 | 共享技能目录 | `%USERPROFILE%\.agents\skills`，1 个（`answer-me-with-html`） |
-| 工作区数量 | 3 个（2026-11-19 历史统计，本次未核验） |
-| 会话数量 | 2026-11-19 历史统计；本次未核验，不迁移会话 |
+| 工作区数量 | 5 个（`default-workspace` 23、`2026Spring2Winter` 7、`MasterGraduationProject` 21、`DS Bot` 1、`审稿` 3 条会话归属） |
+| 会话数量 | 94 个会话目录，分布在 7 个路径桶；不迁移会话 |
 | 界面语言 | `zh-CN` |
 | 界面字号 | 正文 15、代码 13、终端 14 |
 | 应用更新通道 | `nightly`，`https://download.deepseek.com/dsh-desk/feeds/win-x64/` |
 | 打包运行时 | Python 3.12.14、Node.js 24.21.0、pnpm 11.28.5 |
+| 系统 Node / Python / Git | Node `26.13.1`、Python `3.14.10`、Git 2.56.1；均与内置运行时并存 |
 | 权限预设（本会话） | `danger-full-access`；源 profile 也持久设置了同名默认预设 |
 | 文件策略（本会话） | `danger-full-access` |
 | 审批策略（本会话） | `never`（本机 profile 默认预设也是 `never`；需要审批的动作直接拒绝、不弹窗） |
@@ -73,10 +74,10 @@
 
 ### 1.1 快照的边界
 
-- 应用版本、bundle 版本和 `@deepseek-ai/*` 包版本会随更新变化。本文档记录当前机器上的版本，不是要求新电脑钉住这些版本。
+- 应用版本、bundle 版本和 `@deepseek-ai/*` 包版本会随更新变化。本文档记录 2026-12-02 本机实测版本，不是要求新电脑钉住这些版本。
 - 新电脑的用户名、`%USERPROFILE%`、Web 端口、`client-connection/browser-session` 密钥和运行时载荷内容都不同。
-- 打包运行时现在是应用目录下的 `resources\runtime\primary-runtime`（`runtime.json` 里有 `payloadDigest` 和 `desktopVersion`），随应用升级重建；`%USERPROFILE%\.dsh\dsh-runtimes` 里那份是旧版遗留（`desktopVersion: 0.2.2-rc.3`），两份都不要复制。
-- `acp` profile 是 `0.2.2-rc.5` 起提供的第三种运行 profile（ACP 自动化接入），没有 GUI 设置页；桌面端只加载 `desktop` profile。
+- 打包运行时有两份：应用目录下的 `resources\runtime\primary-runtime`（随应用发布，`runtime.json` 含 `payloadDigest` 与 `desktopVersion`）和安装到 `%USERPROFILE%\.dsh\dsh-runtimes\dsh-primary-runtime` 的副本。桌面端 `workspace-dependencies` 的 `root` 指向后者，`load_workspace_dependencies` 实际返回的是 `%USERPROFILE%\.dsh\dsh-runtimes\dsh-primary-runtime\...` 下的路径，所以这一份是**当前生效载荷**，不是旧版遗留；两份都不要复制。
+- 共有 4 个 profile：`desktop` 只由桌面应用加载；`web` 由 `dsh web` 启动；`acp` 供 ACP 自动化接入；`headless` 用于一次性任务（`dsh headless "<task>"`）。
 - 外观只有字号写在 profile 里；字体族由系统决定，本机没有在 patch 中覆盖字体，因此不涉及字体文件迁移。
 - 权限预设的**默认选择**可持久写入 profile；本机 `permission.config.defaultPreset` 是 `danger-full-access`，配套 sandbox `danger-full-access` + approval `never`。单个会话还可有自己的选择，与 profile 默认值区分。迁移模板不复制这个宽松默认值；新电脑应知情后自行选择。
 
@@ -90,8 +91,9 @@
 - `%USERPROFILE%\.dsh\attachments\v1\**`：上传附件。
 - `%USERPROFILE%\.dsh\storages\workspace.json`：工作区、会话归属和置顶/归档状态等本地私有元数据。
 - `%USERPROFILE%\.dsh\storages\session_projcache\**`：会话投影缓存（含每条会话的权限/用量/费用明细）。
-- `%USERPROFILE%\.dsh\storages\dsh-context\**`：上下文面板的跨会话总览缓存（`overview-cache.v1.json`）。
-- `%USERPROFILE%\.dsh\dsh-runtimes\**`：旧版运行时载荷（应用现已改用 `resources\runtime`），不要复制。
+- `%USERPROFILE%\.dsh\storages\dsh-context\**`：上下文面板的跨会话总览缓存（`overview-cache.v3\shard-*.json`，当前 46 个分片）和 `price-book.v1.json`。
+- `%USERPROFILE%\.dsh\dsh-runtimes\**`：安装到本机的运行时载荷（当前生效的是 `dsh-primary-runtime`，约 473 MB / 9170 个文件），随应用重新生成，不要复制。
+- `%USERPROFILE%\.dsh\bot\**`：DS Bot 的团队数据（`state.json`、`coordination.sqlite`、`usage.sqlite`、`memory`、`workspace`、`logs`）。装回 `ds-bot` 后按需单独备份，不进基础迁移包。
 - `%USERPROFILE%\.dsh\speech-to-text\**`：本地语音输入模型（SenseVoice），首次使用时重新下载。
 - `%USERPROFILE%\.dsh\.paperspine-skills\**`：`paper-spine` 技能管理器的版本锁与 edition 状态，重新安装即可。
 - `%USERPROFILE%\.dsh\profiles\desktop\node_modules\**`、`.pnpm`、`pnpm-lock.yaml` 之外的安装产物。
@@ -118,7 +120,7 @@ $agentsHome = Join-Path $env:USERPROFILE '.agents'
 $stamp      = Get-Date -Format 'yyyyMMdd-HHmmss'
 $bundleRoot = Join-Path ([Environment]::GetFolderPath('Desktop')) "dsh-migration-$stamp"
 
-foreach ($sub in 'desktop-profile', 'web-profile', 'acp-profile', 'agents-skills', 'dsh-skills', 'fonts') {
+foreach ($sub in 'desktop-profile', 'web-profile', 'acp-profile', 'headless-profile', 'agents-skills', 'dsh-skills', 'fonts') {
   New-Item -ItemType Directory -Path (Join-Path $bundleRoot $sub) -Force | Out-Null
 }
 
@@ -129,7 +131,8 @@ Copy-Item -LiteralPath (Join-Path $profileDir 'package.json')       -Destination
 Copy-Item -LiteralPath (Join-Path $profileDir 'pnpm-lock.yaml')     -Destination (Join-Path $bundleRoot 'desktop-profile') -Force
 Copy-Item -LiteralPath (Join-Path $profileDir 'pnpm-workspace.yaml') -Destination (Join-Path $bundleRoot 'desktop-profile') -Force
 
-# 2) web / acp patch 同样不自动复制；如需迁移，先人工审查和脱敏。
+# 2) web / acp / headless 的 patch 同样不自动复制；如需迁移，先人工审查和脱敏。
+#    三个 profile 当前都只覆盖 llm-pi-ai 的 opencode-go provider，结构相同。
 
 # 3) 共享技能注册信息（.skill-lock.json 只记录来源和哈希，不是密钥）
 $agentsSkill = Join-Path $agentsHome 'skills\answer-me-with-html'
@@ -142,6 +145,8 @@ if (Test-Path -LiteralPath $skillLock) {
 }
 
 # 4) DSH 用户级技能（0.2.2-rc.5 起新增的技能根，纯 Markdown 与资源，可迁移）
+#    当前 13 个，其中 ppt-master 约 38 MB；gpu-inference-service / shared-gpu-server
+#    含内网主机信息，确认后仍可迁移，但不要提交到公开仓库。
 $userSkills = Join-Path $dshHome 'skills'
 if (Test-Path -LiteralPath $userSkills) {
   Copy-Item -Path (Join-Path $userSkills '*') -Destination (Join-Path $bundleRoot 'dsh-skills') -Recurse -Force
@@ -179,9 +184,9 @@ Write-Host "迁移资源包已生成：$zipPath"
 检查点：
 
 - `desktop-profile` 里有 `package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml`；patch 默认不导出，只有人工审查并脱敏后才可放入迁移包。
-- `web-profile` 和 `acp-profile` 默认留空；如需配置，同样先审查脱敏。
+- `web-profile`、`acp-profile`、`headless-profile` 默认留空；如需配置，同样先审查脱敏。
 - `agents-skills\answer-me-with-html` 和根目录的 `.skill-lock.json` 存在。
-- `dsh-skills` 里有 11 个技能目录（`paper-spine` 系列 6 个、`humanizer`、`i-have-adhd`、`manage-skills`、`ppt-master`、`prompt-master`）。
+- `dsh-skills` 里有 13 个技能目录（`paper-spine` 系列 6 个、`humanizer`、`i-have-adhd`、`manage-skills`、`ppt-master`、`prompt-master`、`gpu-inference-service`、`shared-gpu-server`）。
 - `AGENTS.md` 存在。
 - `fonts` 目录为空不算错误；本机也没在 patch 里引用特定字体。
 
@@ -196,6 +201,19 @@ $forbidden = Get-ChildItem -LiteralPath $tmp -Recurse -File -Force |
 if ($forbidden) { $forbidden.FullName; throw '迁移包包含禁止迁移的文件' } else { 'OK：未发现禁止迁移的文件' }
 Remove-Item -LiteralPath $tmp -Recurse -Force
 ```
+
+再自查一遍技能里的内网信息（`gpu-inference-service`、`shared-gpu-server` 会写 GPU 服务器地址和跳板机）：
+
+```powershell
+$tmp = Join-Path $env:TEMP ('dsh-zip-hostcheck-' + [guid]::NewGuid())
+Expand-Archive -LiteralPath $zipPath -DestinationPath $tmp -Force
+Get-ChildItem -LiteralPath (Join-Path $tmp 'dsh-skills') -Recurse -File -Filter '*.md' |
+  Select-String -Pattern '114\.212\.|10\.0\.0\.|gpu02|跳板机' |
+  Select-Object -First 20 -Property Path, LineNumber, Line
+Remove-Item -LiteralPath $tmp -Recurse -Force
+```
+
+命中的内容是否可迁移取决于目标电脑是否在同一内网；不确定时删掉这两个技能目录再压缩。
 
 ---
 
@@ -245,6 +263,8 @@ Write-Host "profile 备份：$backupDir"
 Write-Host "参考清单：$bundleRoot\desktop-profile"
 ```
 
+非 desktop profile 的恢复：`web`、`acp`、`headless` 三个 profile 的 `package.json` 只声明 `@deepseek-ai/dsh-base` 加一个应用层，随应用自带，不需要从旧机器复制。只要按需重建目录、合并第 4.4 节说明的 provider 结构即可。三者都有非空 `cordis.patch.yml`（都只覆盖 `opencode-go` 这一条 provider），如果目标机不需要它，用 `dsh --from-default-profile <name>` 重建更干净。
+
 ### 3.1 AGENTS 规则
 
 除下面的工作区规则外，本机还有 `%USERPROFILE%\.dsh\AGENTS.md` 用户级规则，包含论文协作与写作要求。它可影响用户级会话；迁移前先检查适用范围及隐私，按需单独备份，在目标机与现有规则合并，不要覆盖。上面的脚本只导出工作区规则，不自动导出用户级规则。
@@ -270,7 +290,9 @@ Q:\workspace\2026Spring2Winter\AGENTS.md
 
 这是工作区级规则，不是用户全局规则。不要把它复制到 `.dsh` 根目录，除非你明确希望所有项目都遵守同一条规则。
 
-DSH 侧由 `@deepseek-ai/dsh-agent-instructions` 读取并用 `maxBytes: 65536` 截断。注意组合后的配置里这个行会出现 5 次：`dsh-base` 的 host 行被 `dsh-web-app` 用 `disabled: true` 关掉，真正生效的是 4 个 agent preset（`standard`、`ptc`、`cordis`、`minimal`）各带的一份。所以如果 AGENTS.md 没有被读进来，不要去 `cordis.patch.yml` 里"打开"顶层行——先确认文件层级和大小上限。
+DSH 侧由 `@deepseek-ai/dsh-agent-instructions` 读取并用 `maxBytes: 65536` 截断。2026-12-02 实测组合后的配置里这个行出现 4 次：`dsh-base` 的 host 行被 `dsh-web-app` 用 `disabled: true` 关掉，真正生效的是 4 个 agent preset（`standard`、`ptc`、`minimal`、`cordis`）各带的一份。所以如果 AGENTS.md 没有被读进来，不要去 `cordis.patch.yml` 里"打开"顶层行——先确认文件层级和大小上限。
+
+本机的 `%USERPROFILE%\.dsh\AGENTS.md` 已存在且会被用户级会话读取；它与工作区 `AGENTS.md` 同时生效，两者的内容要分别检查，不要假设只有一份。
 
 ### 3.2 字体
 
@@ -289,17 +311,17 @@ DSH 没有 `config.toml`。它的配置是**分层组合**出来的：profile �
 
 ### 4.1 核心设置摘要
 
-| 配置项 | 当前值 | 迁移建议 |
+| 配置项 | 当前值（2026-12-02 实测） | 迁移建议 |
 |---|---|---|
 | `DSH_HOME` | `%USERPROFILE%\.dsh` | 保留默认 |
-| profile | `desktop`（另有 `web`、`acp`） | 保留 |
-| 默认 provider（2026-11-19 历史值） | `opencode-go`（`@deepseek-ai/dsh-llm-pi-ai`） | 保留名称，密钥重填 |
-| 默认模型（2026-11-19 历史值） | `deepseek-v4.1-flash` | 保留 |
-| 上下文/输出上限（历史值） | 1000000 / 384000 | 保留 |
-| 输入模态（历史值） | text、image | 保留 |
-| `reasoningEffort` | `high` | 保留；也可按任务调高到 `max` |
-| 凭据引用（历史值） | `OPENCODE_GO_API_KEY`、`K8S_15_API_KEY`、`MUZE_AI_API_KEY` | 只迁移变量名，不迁移值 |
-| 追加 provider（历史值） | `k8s-15`（OpenAI 兼容内网端点）、`muze-ai`（OpenAI Responses） | 地址、端口、密钥按新网络重填 |
+| profile | `desktop`（另有 `web`、`acp`、`headless`） | 保留 |
+| 默认 provider | `open-design`（`@deepseek-ai/dsh-llm-pi-ai`） | 保留名称，密钥重填 |
+| 默认模型 | `deepseek-v4.1-flash` | 保留 |
+| 上下文/输出上限 | 1048576（open-design 目录中未声明 `maxTokens`） | 按目标 provider 实际能力重填 |
+| 输入模态 | text、image | 保留 |
+| `reasoningEffort` | `max` | 保留；该 provider 声明 `off`/`low`/`high`/`max` 四档 |
+| 凭据引用 | `OPENCODE_GO_API_KEY`、`K8S_15_API_KEY`、`MUZE_AI_API_KEY`、`GOOGLE_API_KEY`、`GPU02_API_KEY`、`OPEN_DESIGN_API_KEY` | 只迁移变量名，不迁移值 |
+| 追加 provider | `opencode-go`、`k8s-15`（OpenAI 兼容内网端点）、`muze-ai`（OpenAI Responses）、`google`、`gpu02`（内网 vLLM 端点） | 地址、端口、密钥按新网络重填 |
 | 源 profile 默认预设 | `danger-full-access`，sandbox `danger-full-access` + approval `never` | 不自动迁移；新电脑自行选择 |
 | `never` 语义 | 需要审批的操作直接拒绝，不弹窗 | 不是自动批准 |
 | 权限预设（本会话） | `danger-full-access` = sandbox `danger-full-access` + approval `never` | 会话级，不随 profile 迁移 |
@@ -312,15 +334,15 @@ DSH 没有 `config.toml`。它的配置是**分层组合**出来的：profile �
 
 ### 4.2 当前 `cordis.patch.yml` 的参考快照
 
-下面是 2026-11-19 的历史参考快照，尤其模型和 provider 已过期，**不是当前 profile 快照，也不应直接迁移模型配置**。当前非模型变更另见下文。它不含密钥（密钥在 `.credentials.yaml` 里），可以安全地进仓库，但有两处已脱敏：`k8s-15.baseURL` 的内网地址和 `agenteroBin` 里的用户名。**不要把它当作可直接覆盖的文件**——新电脑的 profile 可能已有别的 patch 条目，应当按 `id` 合并而不是整文件替换。
+下面是 2026-12-02 的 desktop profile 用户层实测内容。它不含密钥（密钥在 `.credentials.yaml` 里），可以安全地进仓库，但已脱敏两处：`k8s-15.baseURL` 和 `gpu02.baseURL` 的内网地址、`agenteroBin` 里的用户名。**不要把它当作可直接覆盖的文件**——新电脑的 profile 可能已有别的 patch 条目，应当按 `id` 合并而不是整文件替换；模型部分尤其要按目标机实际情况改写。`vault` 与 `recentVaults` 的 `Q:\vault\paper` 在当前磁盘上并不存在（只有 `Q:\vault`），照抄前先确认目标机的实际知识库路径。
 
 ```yaml
 - id: agent-default-model
   name: "@deepseek-ai/dsh-agent-default-model"
   config:
-    provider: opencode-go
+    provider: open-design
     model: deepseek-v4.1-flash
-    reasoningEffort: high
+    reasoningEffort: max
 - id: ui-settings-account
   name: "@deepseek-ai/dsh-client-ui-settings-account"
   config:
@@ -360,6 +382,11 @@ DSH 没有 `config.toml`。它的配置是**分层组合**出来的：profile �
               - text
               - image
         apiKeyEnv: OPENCODE_GO_API_KEY
+        compat:
+          supportsDeveloperRole: false
+          supportsStore: false
+          maxTokensField: max_tokens
+          requiresReasoningContentOnAssistantMessages: true
       k8s-15:
         displayName: k8s-15
         apiKeyEnv: K8S_15_API_KEY
@@ -375,6 +402,11 @@ DSH 没有 `config.toml`。它的配置是**分层组合**出来的：profile �
               low: low
               medium: medium
               xhigh: xhigh
+        compat:
+          supportsDeveloperRole: false
+          supportsStore: false
+          maxTokensField: max_tokens
+          requiresReasoningContentOnAssistantMessages: true
       muze-ai:
         displayName: Muze AI
         apiKeyEnv: MUZE_AI_API_KEY
@@ -431,6 +463,67 @@ DSH 没有 `config.toml`。它的配置是**分层组合**出来的：profile �
             input:
               - text
               - image
+        compat:
+          supportsDeveloperRole: false
+      google:
+        models:
+          - id: gemini-4-argon
+            name: Gemini 4 Argon
+            contextWindow: 1048576
+            maxTokens: 32768
+            input:
+              - text
+              - image
+        apiKeyEnv: GOOGLE_API_KEY
+      gpu02:
+        displayName: GPU02
+        api: openai-completions
+        baseURL: http://<GPU02_HOST>:38000/v1   # 内网地址已脱敏
+        compat:
+          supportsDeveloperRole: false
+          supportsStore: false
+          maxTokensField: max_tokens
+          requiresReasoningContentOnAssistantMessages: true
+        models:
+          - id: gemma-4-26b-a4b
+            name: gemma-4-26b-a4b
+            contextWindow: 262144
+            maxTokens: 65536
+            reasoningEfforts:
+              off: null
+              low: low
+              medium: medium
+              high: high
+        apiKeyEnv: GPU02_API_KEY
+      open-design:
+        displayName: open design
+        api: openai-completions
+        baseURL: https://amr-link.open-design.ai/v1
+        compat:
+          supportsDeveloperRole: false
+          supportsStore: false
+          maxTokensField: max_tokens
+          requiresReasoningContentOnAssistantMessages: true
+        models:
+          - id: deepseek-v4.1-flash
+            name: deepseek-v4.1-flash
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              off: null
+              low: low
+              high: high
+              max: max
+          - id: deepseek-v4.1-flash-eco
+            name: deepseek-v4.1-flash-eco
+            reasoningEfforts:
+              off: null
+              low: low
+              high: high
+              max: max
+        apiKeyEnv: OPEN_DESIGN_API_KEY
 - id: agentero-host
   name: agentero-dsh-host
   config:
@@ -443,6 +536,24 @@ DSH 没有 `config.toml`。它的配置是**分层组合**出来的：profile �
   name: dsh-better-sidebar
   config:
     agentOpenTools: true
+- id: ui-conversation
+  name: "@deepseek-ai/dsh-client-ui-conversation"
+  config:
+    busyEnter: steer
+- id: permission
+  name: "@deepseek-ai/dsh-permission-presets"
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+      danger-full-access:
+        sandbox: danger-full-access
+        approval: never
+    defaultPreset: danger-full-access
 ```
 
 profile 根的 `cordis.yml` 始终是一个空数组，注释里也写明了"编辑 `cordis.patch.yml`，不要改这个文件"：
@@ -454,7 +565,7 @@ profile 根的 `cordis.yml` 始终是一个空数组，注释里也写明了"编
 []
 ```
 
-`web` profile 的用户层现在只保留 `opencode-go` 的 `deepseek-v4.1-flash`（上一版的 `deepseek-v4-pro`、`glm-5.3`、`glm-5.3-flash` 已移除）：
+`web`、`acp`、`headless` 三个 profile 的用户层内容相同，只覆盖 `llm-pi-ai` 的 `opencode-go` provider（`deepseek-v4.1-flash`，1000000 / 384000）；`headless` 额外带一行 `credentials.disabled: false`：
 
 ```yaml
 - id: llm-pi-ai
@@ -472,16 +583,15 @@ profile 根的 `cordis.yml` 始终是一个空数组，注释里也写明了"编
         apiKeyEnv: OPENCODE_GO_API_KEY
 ```
 
-2026-11-27 核查显示 `acp` 的用户层不再是空数组，含模型 provider 配置；根据本次范围不展开。
-
 重要说明：
 
 - patch 条目是"按 `id` 定向覆盖"的，`name` 要和该 id 对应的模块一致；写错 `name` 会导致该行加载失败，而不是静默忽略。
 - patch 里允许 `!!js` 表达式（composed 配置里 `sandbox-policy.mode` 是 `process.env.DSH_PERMISSION_MODE ?? 'workspace-write'`，`user-approval.policy` 在 `DSH_PERMISSION_MODE=danger-full-access` 时取 `never`，其余取 `ask`）。用户层尽量只用字面量，便于迁移时审查。
-- 2026-11-27 的用户 patch 包含 `permission` 行：`defaultPreset: danger-full-access`，并列出 `read-only`、`workspace-write`、`danger-full-access` 三套预设。可同时存在会话级选择；不要默认将此宽松预设迁移。
-- 新增 `ui-conversation` 行，`busyEnter: steer`。
+- 用户 patch 包含 `permission` 行：`defaultPreset: danger-full-access`，并列出 `read-only`、`workspace-write`、`danger-full-access` 三套预设。可同时存在会话级选择；不要默认将此宽松预设迁移。
+- `ui-conversation.busyEnter: steer`：运行中按回车把输入作为引导消息发出，而不是等当前轮结束。
 - 只改 `ui-theme` 的字号、`agent-default-model` 的模型与推理等级、`llm-pi-ai` 的 provider 目录，是这套配置里最稳定的三处。其余 `ui-*` 条目是界面面板的展开状态，可以照抄也可以让应用重新生成。
-- `agentero-host` 和 `better-sidebar` 两行是 2026-11-19 新增插件的配置行：只有装了对应 bundle 才需要；`agentero-host` 的 `vault` / `agenteroBin` 是旧机器的绝对路径，迁移时按新机器重填。
+- `agentero-host` 和 `better-sidebar` 两行是第三方插件的配置行：只有装了对应 bundle 才需要；`agentero-host` 的 `vault` / `agenteroBin` 是本机绝对路径，迁移时按新机器重填。
+- 6 个 provider 里 `k8s-15`、`gpu02` 是内网端点，`muze-ai` 是第三方中转，它们的可用性取决于目标机网络；其余两个（`opencode-go`、`google`）也用各自的 `apiKeyEnv`。本文不记录真实主机地址与密钥。
 
 ### 4.3 新电脑使用的便携 `cordis.patch.yml` 模板
 
@@ -513,8 +623,6 @@ profile 根的 `cordis.yml` 始终是一个空数组，注释里也写明了"编
 
 ### 4.4 模型 provider 与凭据
 
-**历史资料（2026-11-19）**：本节具体 provider、模型及凭据引用未经本次同步，不代表当前状态；新电脑按实际配置，不要照搬。
-
 DSH 把"provider 目录"和"密钥"彻底分开：
 
 - **provider 目录**写在 profile 的用户层（`llm-pi-ai.config.providers`），是明文、可进仓库。
@@ -544,13 +652,16 @@ refs:
   OPENCODE_GO_API_KEY: <OPENCODE_GO_API_KEY>
   K8S_15_API_KEY: <K8S_15_API_KEY>
   MUZE_AI_API_KEY: <MUZE_AI_API_KEY>
+  GOOGLE_API_KEY: <GOOGLE_API_KEY>
+  GPU02_API_KEY: <GPU02_API_KEY>
+  OPEN_DESIGN_API_KEY: <OPEN_DESIGN_API_KEY>
 ```
 
 迁移要点：
 
-- 新电脑在 **设置 → 模型** 里为每个 provider 重新录入 key，让应用自己写 `refs`；只使用默认 `opencode-go` 时只需要 `OPENCODE_GO_API_KEY`。
+- 新电脑在 **设置 → 模型** 里为每个 provider 重新录入 key，让应用自己写 `refs`；只使用默认 `open-design` 时只需要 `OPEN_DESIGN_API_KEY`。
 - 不要手工把旧 `refs` 粘到新文件里；设备标识和浏览器会话授权都与本机相关。
-- `k8s-15` 是内网端点，`muze-ai` 是第三方 OpenAI Responses 端点，两者的可用性取决于新机器的网络；不确定就不要把这两行 provider 配置带过去。
+- `k8s-15` 和 `gpu02` 是内网端点，`muze-ai` 是第三方 OpenAI Responses 端点，三者的可用性取决于新机器的网络；不确定就不要把这几行 provider 配置带过去。
 - `client-connection/browser-session` 丢了会导致本地 Web 界面直接返回 `401 未经授权`（用 `Invoke-WebRequest` 直接访问当次启动的端口就是 401）。正确做法是从应用窗口打开界面，而不是手拼 URL。
 - 如果怀疑旧机器的 `.credentials.yaml` 曾进入共享目录或压缩包，请在 provider 控制台轮换 key，而不是只删文件。
 
@@ -583,24 +694,23 @@ refs:
 
 所以"装了一个插件"在 DSH 里意味着两件事：`node_modules` 里有这个包，**并且**它出现在 `dsh.profile.bundles` 里。只做前者不会生效。
 
-bundle 里的每个"插件"本质上是一个 cordis 行（row）：`id` + `name`（npm 模块）+ `config`。同名的 row 在不同 profile 里重复出现是正常的——组合后的配置里 `skill-filesystem` 会出现多次：每个 agent preset 各有一份本地技能发现行，各插件 bundle（`genui`、`dsh-hyperframes`、`dsh-ppt`、`dsh-answer-me-with-html`）再各自插入一份指向自己的 `skills/` 根。
+bundle 里的每个"插件"本质上是一个 cordis 行（row）：`id` + `name`（npm 模块）+ `config`。同名的 row 在不同 profile 里重复出现是正常的——组合后的配置里 `skill-filesystem` 会出现多次：顶层有一份被 `dsh-web-app` 关掉的（`disabled: true`），4 个 agent preset 各有一份本地技能发现行，`dsh-answer-me-with-html` bundle 再插入一份 `includeDefaultRoots: false` 的独立行。`genui`、`dsh-ppt`、`dsh-hyperframes` 的技能由各自宿主插件注册（`dsh-ppt` / `dsh-hyperframes` 指向包内 `skills/`，`genui` 读包根的 `SKILL.md`），不额外插入 `skill-filesystem` 行。
 
-### 5.2 desktop profile 清单中的 20 个 bundle
+### 5.2 desktop profile 清单中的 19 个 bundle
 
 | bundle | 版本 | 来源 | 作用 | 迁移方式 |
 |---|---:|---|---|---|
 | `@deepseek-ai/dsh-base` | `0.2.2-rc.5` | 应用内置 | 核心层：LLM、会话、沙箱、审批、权限预设、工具、技能、goal、agent team、subagent、workflow、MCP 资源 | 随应用，不要复制 |
 | `@deepseek-ai/dsh-web-app` | `0.2.2-rc.5` | 应用内置 | 浏览器面：HTTP/API、UI 组件、终端、文件树、schedule、插件管理器、office 技能 | 随应用，不要复制 |
 | `dsh-codex-effort-slider` | `1.1.9` | npm | 把推理等级选择换成一条可拖动的连续滑条 | 重装 |
-| `dsh-skin-market` | `0.1.83` | npm | 皮肤/主题市场与生命周期管理 | 重装 |
+| `dsh-skin-market` | `0.1.85` | npm | 皮肤/主题市场与生命周期管理 | 重装 |
 | `@changfenhuang/dsh-genui` | `0.17.0` | npm | GenUI：`dsh-ui` 代码块内联渲染交互界面 | 重装 |
-| `dsh-hyperframes` | `0.14.0` | npm | HTML→视频工作台（23 个技能 + 工程/渲染工具） | 重装 |
+| `dsh-hyperframes` | `0.14.6` | npm | HTML→视频工作台（23 个技能 + 工程/渲染工具） | 重装 |
 | `dsh-answer-me-with-html` | `0.5.0` | npm | 只用技能、不加工具的 bundle：一页 HTML 回答 | 重装 |
-| `dsh-context` | `0.87.1` | npm | 上下文洞察：Context 面板、Fleet 视图、`/context` 命令 | 重装 |
-| `agentero-dsh` | `0.1.8` | npm | 把 Agentero 文献库 / 笔记 / PDF 阅读器接进 DSH，提供 5 个 `agentero_*` 工具 | 重装，另装 Agentero CLI |
-| `dsh-ppt` | `0.36.0` | npm | 演示文稿三件套：HTML 放映 + 可编辑 PPTX + JSON 工程 | 重装 |
-| `dsh-better-sidebar` | `0.32.1` | npm | 右侧栏增强：文件树、可编辑编辑器、Git、任务、侧边对话、`sidebar_open` 工具 | 重装，注意与宿主版本匹配 |
-| `ds-bot` | `0.3.10`（依赖范围 `^0.3.10`） | npm | 长期 Bot、群聊、记忆及协作；bundle 还覆盖搜索配置与设置界面入口 | 重装；团队数据和凭据分开审查，默认不迁移 |
+| `dsh-context` | `0.89.0` | npm | 上下文洞察：Context 面板、Fleet 视图、`/context` 命令 | 重装 |
+| `agentero-dsh` | `0.2.0` | npm | 把 Agentero 文献库 / 笔记 / PDF 阅读器接进 DSH，提供 5 个 `agentero_*` 工具 | 重装，另装 Agentero CLI 0.18+ |
+| `dsh-ppt` | `1.1.4` | npm | 演示文稿三件套：HTML 放映 + 可编辑 PPTX + JSON 工程 | 重装 |
+| `dsh-better-sidebar` | `0.33.0` | npm | 右侧栏增强：文件树、可编辑编辑器、Git、任务、侧边对话、`sidebar_open` 工具 | 重装，注意与宿主版本匹配 |
 | `@deepseek-ai/dsh-experimental-voice-input-bundle` | `0.2.2-rc.5` | 应用内置 | 本地 SenseVoice 语音输入 | 随应用，开启即可 |
 | `@deepseek-ai/dsh-experimental-plugin-market-bundle` | `0.2.2-rc.5` | 应用内置 | Discover 插件市场 | 随应用，开启即可 |
 | `@deepseek-ai/dsh-experimental-auto-review` | `0.2.2-rc.5` | 应用内置 | Auto 权限预设下的逐工具 LLM 授权审查 | 随应用，开启即可 |
@@ -618,15 +728,14 @@ bundle 里的每个"插件"本质上是一个 cordis 行（row）：`id` + `name
   "private": true,
   "dependencies": {
     "@changfenhuang/dsh-genui": "0.17.0",
-    "agentero-dsh": "0.1.8",
-    "ds-bot": "^0.3.10",
+    "agentero-dsh": "0.2.0",
     "dsh-answer-me-with-html": "0.5.0",
-    "dsh-better-sidebar": "^0.32.1",
+    "dsh-better-sidebar": "0.33.0",
     "dsh-codex-effort-slider": "1.1.9",
-    "dsh-context": "0.87.1",
-    "dsh-hyperframes": "0.14.0",
-    "dsh-ppt": "0.36.0",
-    "dsh-skin-market": "0.1.83"
+    "dsh-context": "0.89.0",
+    "dsh-hyperframes": "0.14.6",
+    "dsh-ppt": "1.1.4",
+    "dsh-skin-market": "0.1.85"
   },
   "dsh": {
     "profile": {
@@ -645,12 +754,11 @@ bundle 里的每个"插件"本质上是一个 cordis 行（row）：`id` + `name
         "@deepseek-ai/dsh-experimental-inspector-profile",
         "dsh-better-sidebar",
         "dsh-codex-effort-slider",
-        "dsh-skin-market",
         "dsh-context",
         "@changfenhuang/dsh-genui",
         "dsh-hyperframes",
         "dsh-ppt",
-        "ds-bot"
+        "dsh-skin-market"
       ]
     }
   }
@@ -658,6 +766,8 @@ bundle 里的每个"插件"本质上是一个 cordis 行（row）：`id` + `name
 ```
 
 bundle 的叠加顺序以 `bundles` 数组为准（数组越靠后越晚叠加）：如果两个 bundle 覆盖同一个 row id，后出现者生效；`dependencies` 只决定包是否装进 `node_modules`，不决定加载顺序。
+
+与上一版快照相比，`ds-bot` 已不在 `dependencies` 和 `bundles` 中（`node_modules\ds-bot` 不存在），`dsh-skin-market` 从 `dsh-context` 之前移到了最后一位。
 
 ### 5.3 安装命令与两条路径的差别
 
@@ -669,8 +779,8 @@ bundle 的叠加顺序以 `bundles` 数组为准（数组越靠后越晚叠加�
 $dsh = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd'
 
 & $dsh --version
-& $dsh plugin --profile desktop list --depth 0     # 查看已装依赖
-& $dsh plugin --profile desktop add dsh-ppt@0.36.0 # 只装包
+& $dsh plugin --profile desktop list --depth 0        # 查看已装依赖，本机 9 个
+& $dsh plugin --profile desktop add dsh-ppt@1.1.4     # 只装包
 ```
 
 注意几个 CLI 的边界：
@@ -686,7 +796,7 @@ $dsh = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\
 
 | bundle | 类型 | 作用 |
 |---|---|---|
-| `@deepseek-ai/dsh-headless` | 运行模式 | 一次性任务：只跑 core Agent/Session，没有 Host、HTTP、浏览器层 |
+| `@deepseek-ai/dsh-headless` | 运行模式 | 一次性任务：只跑 core Agent/Session，没有 Host、HTTP、浏览器层（本机已在 `headless` profile 启用） |
 | `@deepseek-ai/dsh-acp-app` | 运行模式 | ACP：JSON-RPC stdio + 进程生命周期（本机已在 `acp` profile 启用） |
 | `@deepseek-ai/dsh-sdk-app` | 运行模式 | SDK：stdio JSON-RPC 服务，附 `skill-office`、`present`、`schedule`、`ask-user` 工具 |
 | `@deepseek-ai/dsh-sdk-minimal` | 运行模式 | 最小 SDK：JSON-RPC + 单个 DeepSeek 适配器 + 持久 shell |
@@ -697,43 +807,37 @@ $dsh = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\
 | `@deepseek-ai/dsh-experimental-badge-skill-bundle` | 实验 | 让 agent 在产物里加 "powered by dsh" 徽标 |
 | `@deepseek-ai/dsh-experimental-ralph-bundle` | 实验 | 用全新 agent 重复执行显式要求的循环工作 |
 | `@deepseek-ai/dsh-cua-bundle` | 可选 | macOS Computer Use；Windows 上报 `unsupported-platform`，装不上 |
-| `@deepseek-ai/dsh-deepseek-chat-import` | 可选 | 把 DeepSeek 网页版聊天导出导入成本地会话（0.2.2-rc.5 新增） |
+| `@deepseek-ai/dsh-deepseek-chat-import` | 可选 | 把 DeepSeek 网页版聊天导出导入成本地会话 |
 
 另有 2 个只在目录里出现、本机装不上：`@deepseek-ai/dsh-subagent-claude-code`、`@deepseek-ai/dsh-subagent-codex`（`availability: missing`）。
 
-`@deepseek-ai/dsh-experimental-agent-team-profile` 已不存在：agent team 的协作行已并入 `dsh-base`；`team_task_*` 在本次会话未暴露，实际可见性依会话而定。
+`@deepseek-ai/dsh-experimental-agent-team-profile` 已不存在：agent team 的协作行已并入 `dsh-base`。`list_bundles` 里能看到 `agent-team`、`tool-agent-team` 行已启用，本会话也确实暴露了 `team_task_create`、`team_task_get`、`team_task_list`、`team_task_update` 4 个工具，与上一版快照"未暴露"的判断相反。
 
-### 5.5 十个第三方插件的能力说明
+### 5.5 九个第三方插件的能力说明
 
-#### `ds-bot` 0.3.10
+#### `dsh-ppt` 1.1.4
 
-- 提供长期 Bot、群聊和记忆；插件 bundle 同时加入 `web-search-auto`，将 `web` 搜索设为 `auto`，并禁用原 `ui-settings-general` 行。安装顺序与其他搜索/设置插件可能相互影响。
-- 默认团队数据位置为 `%DSH_HOME%\bot`，含用户内容；不纳入基础迁移包。凭据和连接器秘密不复制，确需迁移团队数据应先按官方文档单独审查和备份。当前普通会话未暴露 Bot 专用工具，不应据此声称所有 Bot 工具都可用。
-- 当前会话可见 `ds-bot-manual`、`report-ds-bot-issue` 技能；与团队专用工具的可见性分别验证。
+- **工具面**：`ppt_create`、`ppt_edit`、`ppt_check`、`ppt_render`、`ppt_undo`、`ppt_data`、`ppt_themes`、`ppt_templates`、`ppt_import`、`ppt_absorb`、`ppt_cite`、`ppt_from_office`、`ppt_remotion`，共 13 个。
+- **产物**：一次生成三件套——独立 HTML 放映页、可编辑 PPTX、dsh-ppt JSON 工程；后续修改都基于 JSON 工程，能撤销。1.1.0 起支持 opt-in 1:1 企业模板母版模式（`ppt_absorb({ extractMaster: true })` / `ppt_create({ referencePptx, useTemplateMaster: true })`），1.1.4 起 `ppt_from_office` 可直接转换 LaTeX / Beamer。
+- **渲染**：`ppt_render` 依赖 `@deepseek-ai/libreoffice-kit@0.2.3`（应用 `app.asar.unpacked` 里已 unpack，win32-x64），输出逐页 PNG/PDF 并报告缺失字体；装不上时普通建卡流程仍可用。
+- **技能**：`dsh-ppt`（含 `references/`、`scripts/`）。
+- **迁移要点**：工程文件与 `.dsh-ppt/` 工作区状态（如 `brand-kit.json`、`slide-bank.json`）是普通文件，跟着工作区走；插件本身重装即可。从 0.36.x 升到 1.1.x 后旧工程建议先 `ppt_check` 再改。
 
-#### `dsh-ppt` 0.36.0
-
-- **工具面**：`ppt_create`、`ppt_edit`、`ppt_check`、`ppt_render`、`ppt_undo`、`ppt_data`、`ppt_themes`、`ppt_templates`、`ppt_import`、`ppt_absorb`、`ppt_cite`、`ppt_from_office`、`ppt_remotion`。
-- **产物**：一次生成三件套——独立 HTML 放映页、可编辑 PPTX、dsh-ppt JSON 工程；后续修改都基于 JSON 工程，能撤销。相较上次快照，本会话还可见文献引用、Office 导入和 Remotion 导出工具。
-- **渲染**：`ppt_render` 依赖 `@deepseek-ai/libreoffice-kit@0.2.3`（应用里已 unpack，win32-x64），输出逐页 PNG/PDF 并报告缺失字体；装不上时普通建卡流程仍可用。
-- **技能**：`dsh-ppt`。
-- **迁移要点**：工程文件是普通文件，跟着工作区走；插件本身重装即可。主题、模板是只读参考，不需要迁移。从 0.20.x 升到 0.36.0 后旧工程建议先 `ppt_check` 再改。
-
-#### `dsh-hyperframes` 0.14.0
+#### `dsh-hyperframes` 0.14.6
 
 - **工具面**：`hyperframes_project`（建/读受管理工程）、`hyperframes_render`（准备环境、预览、渲染 MP4、查询/取消任务）、`hyperframes_health`（校验技能文件与宿主注册状态）。
-- **技能面**：这是本机技能最多的插件，23 个，覆盖 `hyperframes`（总入口）、`hyperframes-cli`、`hyperframes-registry`、`media-use`、`figma`、`slideshow`、`remotion-to-hyperframes`，以及 14 个兼容入口（见 6.2）。
-- **数据**：工程在 `%DSH_HOME%\data\dsh-hyperframes\projects`，这是用户内容，可以迁移；但它不是缓存，删了就没了。
+- **技能面**：本机技能最多的插件，23 个，覆盖 `hyperframes`（总入口）、`hyperframes-cli`、`hyperframes-registry`、`media-use`、`figma`、`slideshow`、`remotion-to-hyperframes`、`reverse-any-video`、`style-sampling`，以及 14 个兼容入口（见 6.2）。`hyperframes_health` 实测 23 个技能全部"资源完整且已注册"。
+- **数据**：工程在 `%DSH_HOME%\data\dsh-hyperframes\projects`（本机当前为空目录），这是用户内容，可以迁移；但它不是缓存，删了就没了。
 - **迁移要点**：首次准备渲染环境会下载依赖，所以新电脑第一次渲染一定比旧机器慢；`hyperframes_health` 可以用来确认技能是否重新注册成功。
 
 #### `@changfenhuang/dsh-genui` 0.17.0
 
 - **工具面**：`render_ui`（工具行卡片）、`validate_dsh_ui`（校验 ```dsh-ui 代码块 JSON）。
 - **协议**：回答正文里的 ```dsh-ui 围栏 + 固定组件词表（布局/展示/图表/交互/高级五类）。组件带 `action` 时，交互会以 `[genui-action]` 回传，触发重渲染。
-- **技能**：`genui`。
+- **技能**：`genui`。注意它放在包根目录的 `SKILL.md`，不是 `skills/` 子目录，`cordis.patch.yml` 里也只有一行 `insert: genui`，技能由宿主插件自己注册。
 - **迁移要点**：组件词表和 schema 随版本变化。旧机器生成的页面不要跨版本复用；升级后以 `validate_dsh_ui` 的返回为准。
 
-#### `dsh-skin-market` 0.1.83
+#### `dsh-skin-market` 0.1.85
 
 - **作用**：原生皮肤市场与生命周期管理，浏览/安装社区主题。
 - **缓存**：`%DSH_HOME%\profiles\desktop\.dsh-skin-market\catalog.json` 是市场索引缓存（首次打开市场时生成，本机当前没有该目录）；**不要迁移**，新机器首次打开会自动重建。
@@ -747,30 +851,31 @@ $dsh = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\
 #### `dsh-answer-me-with-html` 0.5.0
 
 - **作用**：只注册技能、不加工具的 bundle，回答复杂问题时产出一页视觉 HTML。
-- **技能**：`answer-me-with-html`，在该 bundle 里通过第二个 `@deepseek-ai/dsh-skill-filesystem` 行（row id `answer-me-with-html-skill`）挂载自己的 `skills/` 目录。
-- **迁移要点**：本机同时在 `%USERPROFILE%\.agents\skills\answer-me-with-html` 有一份共享副本。DSH 侧由 bundle 提供，bundle 是权威来源；共享副本保留无害，但在确认技能发现优先级之前不要删。
+- **技能**：`answer-me-with-html`，在该 bundle 里通过第二个 `@deepseek-ai/dsh-skill-filesystem` 行（row id `answer-me-with-html-skill`）挂载自己的 `skills/` 目录，`includeDefaultRoots: false`。
+- **注意**：本机 `node_modules\dsh-answer-me-with-html` 里只有 `cordis.patch.yml`、`LICENSE`、`package.json`、`README.md`，没有 `skills/` 目录。`answer-me-with-html-skill` 行是 active，但按 `bundledSkillDir` 推算它没有可发现的技能文件。本次会话看到的 `answer-me-with-html` 技能实际上是 `%USERPROFILE%\.agents\skills\answer-me-with-html` 里的那份（rank 500 的 `user-agents` 根），描述文本与该目录的 `SKILL.md` 一致。所以这个技能目前由共享副本提供，不是 bundle。
+- **迁移要点**：本机同时在 `%USERPROFILE%\.agents\skills\answer-me-with-html` 有一份共享副本（含 `SKILL.md`、`am.mjs`、`settings.md`、`video.md` 和字体许可文件）。迁移时**必须复制 `.agents\skills`**，否则这个技能会消失；只装 bundle 不够。共享副本保留无害，但在确认技能发现优先级之前不要删。
 
-#### `dsh-context` 0.87.1
+#### `dsh-context` 0.89.0
 
 - **作用**：上下文洞察与生命周期管理。提供跨会话的 **Context 洞察页**（Token/成本 KPI、活动热力图、组成环形图、会话卡片）、Context / Fleet 侧边栏标签页、Context 面板和 `/context` 命令。
 - **工具面**：不注册模型工具，纯 Host + Web UI 插件。
-- **缓存**：`%DSH_HOME%\storages\dsh-context\overview-cache.v1.json` 是总览缓存，不迁移，首次使用重新统计。
+- **缓存**：`%DSH_HOME%\storages\dsh-context\overview-cache.v3\shard-*.json`（本机 46 个分片）是总览缓存，另有 `price-book.v1.json`；都不迁移，首次使用重新统计。
 - **迁移要点**：改 `dsh.profile.bundles` 后重启应用；面板数据来自本机会话，不需要也不应该从旧机器复制。
 
-#### `agentero-dsh` 0.1.8
+#### `agentero-dsh` 0.2.0
 
-- **作用**：把 [Agentero](https://github.com/poco-ai/Agentero) 的文献库、笔记和 PDF 阅读器接进 DSH。
+- **作用**：把 [Agentero](https://github.com/poco-ai/Agentero) 的文献库、笔记和 PDF 阅读器接进 DSH。0.2.0 起拆成 4 个包：`agentero-dsh`（bundle）+ `agentero-dsh-host` / `-library` / `-notes` / `-pdf`（插件行）。
 - **工具面**：`agentero_discover_arxiv`、`agentero_import_paper`、`agentero_list_papers`、`agentero_read_note`、`agentero_search_notes`。
 - **配置**：`agentero-host` 行（`vault` 知识库根、`agenteroBin` CLI 路径、`recentVaults`）；`vault` 下是 `papers/`、`notes/` 和 `.agentero/catalog.sqlite`。
-- **外部依赖**：Agentero CLI（本机 `%LOCALAPPDATA%\Agentero\cli\agentero.exe`），新电脑要重新安装。
+- **外部依赖**：Agentero CLI 要求 0.18.0+（`agentero-discover` 等子命令被拒时报 `Agentero CLI 0.18.0 or newer is required`）。本机实测 `%LOCALAPPDATA%\Agentero\cli\agentero.exe --version` 为 `0.16.2`，低于要求：`agentero_list_papers` 能返回空列表，`agentero_discover_arxiv` 不可用。新电脑应直接装 0.18+。
 - **迁移要点**：插件重装；vault 是用户内容，单独备份，不要塞进 DSH profile 迁移包。
 
-#### `dsh-better-sidebar` 0.32.1
+#### `dsh-better-sidebar` 0.33.0
 
-- **作用**：把右侧栏扩成双工作台——文件树（Git 着色、搜索、上传）、可编辑 CodeMirror/Markdown+Mermaid 预览、Source Control / Git Graph、任务管理、侧边对话、底部面板多终端。
+- **作用**：把右侧栏扩成双工作台——文件树（Git 着色、搜索、上传）、可编辑 CodeMirror/Markdown+Mermaid 预览、Source Control / Git Graph、任务管理、侧边对话、底部面板多终端；另外向其他插件提供注册侧栏标签和文件查看器的服务。
 - **工具面**：`sidebar_open`（让模型主动打开侧边栏并定位文件/设置页）。
 - **配置**：`better-sidebar` 行（`agentOpenTools: true` 表示允许模型使用 `sidebar_open`）。
-- **版本约束**：本机 0.32.1 要求 DSH `0.2.2-rc.2+`；升级宿主或该插件时保持两者匹配，否则会报版本拒绝错误。
+- **版本约束**：0.33.0 的 `engines.dsh` 是 `>=0.2.2-rc.3 <0.3.0`，宿主 0.2.2-rc.5 满足；升级宿主到 0.3.x 之前不要升这个插件。
 - **迁移要点**：插件重装、配置行照抄；侧边栏布局是会话级 UI 状态，不迁移。
 
 ### 5.6 最容易误判的三点
@@ -794,11 +899,11 @@ DSH 的技能由 `@deepseek-ai/dsh-skill-filesystem` 等提供者按 rank 合并
 | 500 | `user-agents` | `%USERPROFILE%\.agents\skills` |
 | 600 | `bundled` | `Config.bundledSkillDir`（应用/bundle 自带的技能包） |
 
-项目根 = 最近的含 `.git` 的祖先目录；没有 `.git` 时用当前 cwd。除本地根外还有"打包技能提供者"：应用自带的 office 技能、`@deepseek-ai/dsh-agent-preset/skills` 里的 `dsh-doc`、`sandbox-windows-acl` 的 `diagnose-windows-sandbox-acl`，以及个性化推荐 bundle 里的 `personalized-pages` / `official-plugins`。
+项目根 = 最近的含 `.git` 的祖先目录；没有 `.git` 时用当前 cwd。本机工作区 `Q:\workspace\2026Spring2Winter` 没有 `.dsh\skills` 和 `.agents\skills` 两个项目内根，所以实际生效的是 300 以下的用户级根和打包技能提供者。除本地根外还有"打包技能提供者"：应用自带的 office 技能、`@deepseek-ai/dsh-agent-preset/skills` 里的 `dsh-doc`、`sandbox-windows-acl` 的 `diagnose-windows-sandbox-acl`，以及个性化推荐 bundle 里的 `personalized-pages` / `official-plugins`。
 
 ### 6.1 应用自带的 office 技能
 
-当前会话可见以下 office 技能；其中 `office-tools` 的具体来源本次未单独核验，迁移后在新会话中检查：
+当前会话可见以下 4 个 office 技能，`@deepseek-ai/dsh-skill-office` 的 `lib/index.js` 里 `SKILL_NAMES` 也是这 4 个：
 
 | 技能 | 作用 |
 |---|---|
@@ -806,9 +911,10 @@ DSH 的技能由 `@deepseek-ai/dsh-skill-filesystem` 等提供者按 rank 合并
 | `office-docx` | 创建、读取、编辑、校验 Word 文档 |
 | `office-xlsx` | 读取、创建、编辑、校验 Excel 工作簿、数据与公式 |
 | `office-pptx` | 创建、读取、编辑、校验 PowerPoint 演示文稿 |
-| `office-tools` | 离线检查与编辑 Office 文件包 |
 
-0.2.2-rc.5 把上一版的 `office-render`、`office-export-pdf`、`office-recalculate` 三个独立技能合并进了 `office` 路由：**加载 `office` 技能后**，`office_render`、`office_convert`、`office_recalculate` 三个工具从下一步开始可用（未加载时不在工具列表里，这是"渐进加载"/条件工具，不是故障）。渲染依赖应用里的 `@deepseek-ai/libreoffice-kit@0.2.3`（win32-x64 已 unpack），不需要装系统 LibreOffice。Python 环境说明会指向 `load_workspace_dependencies`。
+上一版快照里的 `office-tools` 在 0.2.2-rc.5 已不存在，不要再按它排查。
+
+0.2.2-rc.5 把上一版的 `office-render`、`office-export-pdf`、`office-recalculate` 三个独立技能合并进了 `office` 路由：**加载 `office` 技能后**，`office_render`、`office_convert`、`office_recalculate` 三个工具从下一步开始可用（未加载时不在工具列表里，这是"渐进加载"/条件工具，不是故障）。渲染依赖应用里的 `@deepseek-ai/libreoffice-kit@0.2.3`（win32-x64 已 unpack），不需要装系统 LibreOffice。Python 环境说明会指向 `load_workspace_dependencies`：desktop profile 下该技能走 `workspace-dependencies` 环境，headless/web profile 下回退到系统 `python`。
 
 ### 6.2 bundle 自带技能
 
@@ -817,17 +923,20 @@ DSH 的技能由 `@deepseek-ai/dsh-skill-filesystem` 等提供者按 rank 合并
 | `dsh-hyperframes` | 真实技能：`hyperframes`、`hyperframes-cli`、`hyperframes-registry`、`media-use`、`figma`、`slideshow`、`remotion-to-hyperframes`、`reverse-any-video`、`style-sampling` | 9 |
 | `dsh-hyperframes` | 兼容入口：`hyperframes-animation`、`hyperframes-audio`、`hyperframes-core`、`hyperframes-creative`、`hyperframes-keyframes`、`hyperframes-studio`、`motion-graphics`、`music-to-video`、`pr-to-video`、`product-launch-video`、`faceless-explainer`、`talking-head-recut`、`embedded-captions`、`general-video` | 14 |
 | `dsh-ppt` | `dsh-ppt` | 1 |
-| `@changfenhuang/dsh-genui` | `genui` | 1 |
-| `dsh-answer-me-with-html` | `answer-me-with-html` | 1 |
+| `@changfenhuang/dsh-genui` | `genui`（包根目录的 `SKILL.md`） | 1 |
+| `dsh-answer-me-with-html` | `answer-me-with-html`（bundle 内缺 `skills/`，实际由 `.agents\skills` 提供） | 1 |
 
 上述 14 个是**兼容入口**，SKILL.md 里明确写着"已退役技能 X 的入口，路由到当前官方技能"（大部分路由到 `hyperframes`，`hyperframes-audio` 路由到 `media-use`，`hyperframes-studio` 路由到 `hyperframes-cli`）。不要因为目录名"过时"就删掉它们——旧引用会命中这些入口。
 
-`dsh-skin-market`、`dsh-codex-effort-slider`、`dsh-context`、`agentero-dsh`、`dsh-better-sidebar` 不注册技能（前两个是纯 UI 插件，后三个走面板/工具）。`dsh-doc` 由 agent-preset 打包提供，不在上面的统计里。当前会话另可见 `ds-bot-manual`、`report-ds-bot-issue` 和 `goal-grill`；其发现来源未逐一核验，以会话目录为准。
+`dsh-skin-market`、`dsh-codex-effort-slider`、`dsh-context`、`agentero-dsh`、`dsh-better-sidebar` 不注册技能（前两个是纯 UI 插件，后三个走面板/工具）。`dsh-doc` 由 agent-preset 打包提供，不在上面的统计里。上一版提到的 `ds-bot-manual`、`report-ds-bot-issue`、`goal-grill` 在本次会话技能目录中已不可见，与 `ds-bot` 已从 bundle 清单移除一致。
+
+这里有一处容易误判：`answer-me-with-html` 在会话技能目录里可见，但它的来源是 `.agents\skills`（rank 500）而不是 bundle（rank 600）。判断"技能由谁提供"要看 `skill` 工具返回的 `<skill_resources>` 路径，不要只看 bundle 是否启用。
 
 ### 6.3 用户级技能目录（0.2.2-rc.5 新增）
 
 ```text
 %USERPROFILE%\.dsh\skills\
+├── gpu-inference-service\        # SKILL.md + setup-from-scratch.md + 3 个 .sh
 ├── humanizer\
 ├── i-have-adhd\
 ├── manage-skills\
@@ -837,11 +946,14 @@ DSH 的技能由 `@deepseek-ai/dsh-skill-filesystem` 等提供者按 rank 合并
 ├── paper-spine-followwriting\
 ├── paper-spine-review\
 ├── paper-spine-study\
-├── ppt-master\
-└── prompt-master\
+├── ppt-master\                   # 约 12962 个文件 / 38 MB，含 templates、workflows
+├── prompt-master\
+└── shared-gpu-server\
 ```
 
-这些是用户级技能目录，可能包含 Markdown 和资源；来源与内容须在迁移前逐项检查，不应假定没有私有数据。rank 400，优先级高于 `.agents\skills`（500），低于项目内技能根。迁移时整目录复制即可；`paper-spine` 系列的版本锁在 `%USERPROFILE%\.dsh\.paperspine-skills\`，不迁移，新机器重新安装/更新。
+共 13 个。这些是用户级技能目录，可能包含 Markdown 和资源；来源与内容须在迁移前逐项检查，不应假定没有私有数据。`ppt-master` 体积最大，压缩包会明显变大。rank 400，优先级高于 `.agents\skills`（500），低于项目内技能根。迁移时整目录复制即可；`paper-spine` 系列的版本锁在 `%USERPROFILE%\.dsh\.paperspine-skills\`（当前 edition `6.0.0-beta.2`，`skills-pack`），不迁移，新机器重新安装/更新。
+
+`gpu-inference-service` 和 `shared-gpu-server` 是 2026-11-28 新增的本机技能，内容涉及内网 GPU 服务器地址、跳板机与账号约定。整目录复制之前先确认里面没有不该进仓库的主机名、IP 或凭据。
 
 ### 6.4 共享技能目录
 
@@ -902,7 +1014,7 @@ Use the dsh-doc skill to check how this DSH version handles approvals.
 
 ### 7.2 本机可见的工具族
 
-下表按 2026-11-27 的当前会话工具目录整理（工具面随 bundle 和条件加载变化，以新会话实际目录为准）。
+下表按 2026-12-02 的当前会话工具目录整理（工具面随 bundle 和条件加载变化，以新会话实际目录为准）。
 
 | 来源 | 工具 | 说明 |
 |---|---|---|
@@ -910,7 +1022,7 @@ Use the dsh-doc skill to check how this DSH version handles approvals.
 | base | `todo_write`、`ask_user_question`、`present` | 计划、追问、交付文件声明 |
 | base | `create_goal`、`get_goal`、`update_goal` | 跨轮次目标，自动续跑 |
 | base | `subagent`、`subagent_fork`、`list_agents`、`list_subagent_models`、`send_message`、`wait_agent` | 子代理；`interrupt_agent` 在 rc.5 包里仍有定义，但当前 preset 组合未暴露到本会话目录，以实际会话工具列表为准 |
-| Agent Team | 本次普通会话未列出 `team_task_*` | 是否可见取决于运行环境与会话 |
+| Agent Team | `team_task_create`、`team_task_get`、`team_task_list`、`team_task_update` | 共享任务板；`agent-team` 与 `tool-agent-team` 两行均已 active |
 | base | `workflow` | 用 JS 脚本编排大量子代理 |
 | base | `web_search`、`web_fetch` | 网页搜索与抓取 |
 | base | `skill`、`plugin_manager` | 技能加载、插件/ bundle 管理 |
@@ -953,11 +1065,11 @@ Use the dsh-doc skill to check how this DSH version handles approvals.
 
 ### 8.2 推理等级
 
-当前 `reasoningEffort: high`（上一版快照是 `max`），可用的档位由 provider 目录和 `dsh-codex-effort-slider` 共同决定。注意：
+当前 `reasoningEffort: max`，可用的档位由 provider 目录和 `dsh-codex-effort-slider` 共同决定。注意：
 
-- `reasoningEffort` 的**默认值**写在 `agent-default-model` 里，是持久配置。
+- `reasoningEffort` 的**默认值**写在 `agent-default-model` 里，是持久配置。当前默认 provider `open-design` 只声明 `off` / `low` / `high` / `max` 四档，`max` 在其支持范围内。
 - **滑条**只是改运行时的值，重启后回到默认。
-- 如果 provider 不接受某个档位（常见于自定义 provider），会返回 400 或配置拒绝；此时把 `agent-default-model` 的 `reasoningEffort` 改回 `high` 或更低的档位，再重启。`k8s-15` 的 `qwen3.8-27b` 只声明了 `off` / `low` / `medium` / `xhigh`，没有 `high`/`max`，切换模型时要同时换档位。
+- 如果 provider 不接受某个档位（常见于自定义 provider），会返回 400 或配置拒绝；此时把 `agent-default-model` 的 `reasoningEffort` 改到该 provider 声明的档位，再重启。`k8s-15` 的 `qwen3.8-27b` 只声明了 `off` / `low` / `medium` / `xhigh`，没有 `high`/`max`；`gpu02` 的 `gemma-4-26b-a4b` 只到 `high`。切换模型时要同时换档位。
 
 ### 8.3 界面语言
 
@@ -969,7 +1081,14 @@ Use the dsh-doc skill to check how this DSH version handles approvals.
 
 ### 9.1 应用自带运行时（不要复制，重新生成）
 
-`resources\runtime\primary-runtime\`（在应用安装目录下，随应用升级重建）：
+运行时载荷有两份，内容同源：
+
+| 位置 | 文件数 / 体积 | 用途 |
+|---|---:|---|
+| `resources\runtime\primary-runtime\`（应用目录下） | 6130 / 268 MB | 随应用发布，升级时随之替换 |
+| `%USERPROFILE%\.dsh\dsh-runtimes\dsh-primary-runtime\` | 9170 / 473 MB | 安装到本机的副本，**当前 `load_workspace_dependencies` 实际使用的就是这一份** |
+
+两份的 `runtime.json` 都记录 `desktopVersion: 0.2.2-rc.5`、`payloadDigest`、Python 包清单和 Node/pnpm 版本。`resources\runtime\versions.json` 另存 Node 与 pnpm 版本。目录结构：
 
 | 组件 | 版本 | 位置 |
 |---|---|---|
@@ -977,7 +1096,16 @@ Use the dsh-doc skill to check how this DSH version handles approvals.
 | Node.js | `24.21.0` | `dependencies\node\bin\node.exe` |
 | pnpm | `11.28.5` | `dependencies\pnpm\bin\pnpm.mjs` |
 
-同一目录的 `runtime.json` 记录 `desktopVersion: 0.2.2-rc.5`、`payloadDigest`、Python 包清单和 Node/pnpm 版本；`resources\runtime\versions.json` 另存 Node 与 pnpm 版本。`%USERPROFILE%\.dsh\dsh-runtimes\dsh-primary-runtime\` 是旧版遗留（`desktopVersion: 0.2.2-rc.3`），两份都不要复制。
+`load_workspace_dependencies` 的返回值为：
+
+```text
+python     = %USERPROFILE%\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe
+pythonPackages = ...\dependencies\python\Lib\site-packages
+node       = ...\dependencies\node\bin\node.exe
+pnpm       = ...\dependencies\pnpm\bin\pnpm.mjs
+```
+
+这个工具并不是"读一下路径"就返回：首次调用会校验载荷，必要时从 `resources\runtime\primary-runtime` 复制并替换 `dsh-runtimes\dsh-primary-runtime`。所以新电脑不需要迁移这两份目录中的任何一份，第一次调用会自行准备。
 
 Python 站点包（`dependencies\python\Lib\site-packages`）：
 
@@ -989,25 +1117,25 @@ lxml 6.1.3             XlsxWriter 3.2.9      typing_extensions 4.16.0
 et_xmlfile 2.0.0
 ```
 
-Office 渲染引擎：`@deepseek-ai/libreoffice-kit@0.2.3` + `@deepseek-ai/libreoffice-kit-win32-x64@0.2.3`，位于 `resources\app.asar.unpacked\dsh\node_modules\`，被 `ppt_render` 和 office 技能的条件工具（`office_render` / `office_convert` / `office_recalculate`）使用。
+Office 渲染引擎：`@deepseek-ai/libreoffice-kit@0.2.3` + `@deepseek-ai/libreoffice-kit-win32-x64@0.2.3`，位于 `resources\app.asar.unpacked\dsh\node_modules\@deepseek-ai\`，被 `ppt_render` 和 office 技能的条件工具（`office_render` / `office_convert` / `office_recalculate`）使用。`app.asar.unpacked\dsh\node_modules` 下另有 `node-pty`、`sherpa-onnx-win-x64`、`koffi`、`@img`、`fontkit` 等需要解包的原生模块；`app.asar` 本身体积约 209 MB，unpacked 目录约 266 MB。
 
-0.2.2-rc.5 的 unpacked 目录里还多了语音输入用的 `sherpa-onnx-win-x64` 和终端用的 `node-pty` 等原生模块；语音模型本身在 `%USERPROFILE%\.dsh\speech-to-text\sensevoice\`，首次使用时下载。
+语音模型本身在 `%USERPROFILE%\.dsh\speech-to-text\sensevoice\`，首次使用时下载。
 
 ### 9.2 本机系统工具
 
 | 依赖 | 当前状态 | 说明 |
 |---|---|---|
 | PowerShell | Windows 自带，`pwsh` | 本文档所有命令 |
-| Node.js | `C:\Program Files\nodejs\node.exe` | 系统 Node，与内置运行时并存 |
-| npm | `C:\Program Files\nodejs\npm.ps1` | 系统 npm |
+| Node.js | `%LOCALAPPDATA%\Programs\nodejs\node.exe`（`26.13.1`） | 系统 Node，与内置运行时并存；`where node` 还能看到 `WindowsApps\node.cmd` 别名 |
+| npm | `%LOCALAPPDATA%\Programs\nodejs\npm.ps1` | 系统 npm |
 | pnpm | 不在 PATH 上 | 插件安装用应用内置的那个（`dependencies\pnpm`） |
-| Python | `%USERPROFILE%\.local\bin\python.exe` | 用户级 Python，与内置 3.12 并存 |
-| Git | `C:\Program Files\Git\cmd\git.exe` | 仓库操作、技能安装 |
+| Python | `%LOCALAPPDATA%\Programs\Python\Python314\python.exe`（`3.14.10`） | 用户级 Python，与内置 3.12 并存 |
+| Git | `%LOCALAPPDATA%\Programs\Git\cmd\git.exe`（`2.56.1`），另有 `WindowsApps\git.cmd` 别名 | 仓库操作、技能安装 |
 | ripgrep | 不在 PATH 上 | 文件搜索由内置实现提供，不依赖系统 `rg` |
 | 系统 LibreOffice | 未使用 | Office 转换用内置 LibreOffice Kit |
 | 系统 TeX / R / Pandoc | 未检查 | 本机工作流不需要；若某技能要求，另装并单独验证 |
-| CC Switch | 用于 profile 同步 | 记录 `%USERPROFILE%\.dsh\.cc-switch-profile-sync.json`，内容为 `["web","desktop"]`（不含新增的 `acp`） |
-| Agentero CLI | `%LOCALAPPDATA%\Agentero\cli\agentero.exe` | 供 `agentero-dsh` 读取文献库；新电脑重新安装 CLI 后由 `agentero-host` 配置行指向 |
+| CC Switch | 用于 profile 同步 | 记录 `%USERPROFILE%\.dsh\.cc-switch-profile-sync.json`，当前内容为 `["web","desktop","headless","acp"]` |
+| Agentero CLI | `%LOCALAPPDATA%\Agentero\cli\agentero.exe`，本机 `0.16.2` | `agentero-dsh` 0.2.0 要求 0.18.0+；本机版本偏低，arXiv 发现功能不可用。新电脑直接装 0.18+ |
 
 新电脑建议检查：
 
@@ -1027,15 +1155,17 @@ git --version
 
 ### 10.1 当前工作区
 
-2026-11-19 时 `%USERPROFILE%\.dsh\storages\workspace.json` 记录了 3 个工作区（本次未核验）（**不要迁移这个文件**）：
+`%USERPROFILE%\.dsh\storages\workspace.json` 当前记录 5 个工作区（**不要迁移这个文件**）：
 
 | 工作区 | 路径 | 会话数 |
 |---|---|---:|
-| `MasterGraduationProject` | `Q:\workspace\2026Spring2Winter\MasterGraduationProject` | 10 |
-| `2026Spring2Winter` | `Q:\workspace\2026Spring2Winter` | 2 |
-| `default-workspace` | `C:\Users\<user>\Documents\deepseek-harness\default-workspace` | 15 |
+| `default-workspace` | `C:\Users\<user>\Documents\deepseek-harness\default-workspace` | 23 |
+| `2026Spring2Winter` | `Q:\workspace\2026Spring2Winter` | 7 |
+| `MasterGraduationProject` | `Q:\workspace\2026Spring2Winter\MasterGraduationProject` | 21 |
+| `DS Bot` | `C:\Users\<user>\.dsh\bot\workspace` | 1 |
+| `审稿` | `Q:\workspace\2026Spring2Winter\ThatsNOTMyBusiness\审稿` | 3 |
 
-工作区路径从上一版的 `C:\workspace\...` 变成了 `Q:\workspace\...`（`C:\workspace` 已不存在）；工作区条目是按路径重新添加的，不是简单改盘符。此外 `Q:\vault`（Agentero 知识库）和 Agentero 的 agent cwd 也各有会话目录，但不在这 3 个 GUI 工作区里。
+会话数是 `workspace.json` 里的登记数，与磁盘上的会话目录数不完全相等。工作区路径从上一版的 `C:\workspace\...` 变成了 `Q:\workspace\...`（`C:\workspace` 已不存在）；工作区条目是按路径重新添加的，不是简单改盘符。`DS Bot` 工作区随 `ds-bot` 插件移除后保留在列表里，但对应插件已卸载。
 
 新电脑应通过 GUI 重新打开这些目录并确认权限提示。工作区根路径变化时保留新路径，不要强行复制旧路径。
 
@@ -1047,7 +1177,7 @@ git --version
     └── session.v4.jsonl.zstd
 ```
 
-目录名是工作区路径的编码，文件是压缩后的 v4 JSONL。2026-11-19 时有 52 个会话目录（本次未核验）（分布在 5 个路径桶里：`default-workspace` 16、`MasterGraduationProject` 30、`2026Spring2Winter` 2、`Q:\vault` 2、Agentero agent cwd 2）。这些全部属于"私有历史"，不迁移；新电脑从空白开始。
+目录名是工作区路径的编码，文件是压缩后的 v4 JSONL。当前共 94 个会话目录，分布在 7 个路径桶：`MasterGraduationProject` 55、`default-workspace` 24、`2026Spring2Winter` 7、`审稿` 3、`Q:\vault` 2、Agentero agent cwd 2、DS Bot workspace 1。`storages\session_projcache\sessions\` 里另有 94 个投影缓存文件，与之一一对应。这些全部属于"私有历史"，不迁移；新电脑从空白开始。
 
 ### 10.3 附件
 
@@ -1070,8 +1200,8 @@ $dsh = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\
 重点确认：
 
 - 版本与桌面端一致（本机都是 `0.2.2-rc.5`）。
-- `plugin list` 能列出 10 个第三方依赖及其版本；清单不代表每行成功加载，还需在插件页核实。
-- `--help` 里能看到 `--profile`、`--from-default-profile`、`--patch`、`--dump-config`。
+- `plugin list` 能列出 9 个第三方依赖及其版本；清单不代表每行成功加载，还需在插件页核实。
+- `--help` 里能看到 `--profile`、`--from-default-profile`、`--patch`、`--dump-config`、`--dump-default-config`。
 
 ### 11.2 patch 合并检查
 
@@ -1089,10 +1219,10 @@ Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE '.dsh\skills') -Directory
 
 预期：
 
-- `package.json` 的 `dsh.profile.bundles` 有 20 项。
+- `package.json` 的 `dsh.profile.bundles` 有 19 项。
 - `cordis.yml` 仍是空数组 `[]`。
 - `.agents\skills` 下有 `answer-me-with-html`。
-- `.dsh\skills` 下有 `paper-spine` 系列（6 个）以及 `humanizer`、`i-have-adhd`、`manage-skills`、`ppt-master`、`prompt-master`。
+- `.dsh\skills` 下有 `paper-spine` 系列（6 个）以及 `humanizer`、`i-have-adhd`、`manage-skills`、`ppt-master`、`prompt-master`、`gpu-inference-service`、`shared-gpu-server`，共 13 个。
 
 ### 11.4 功能 smoke test
 
@@ -1105,6 +1235,7 @@ Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE '.dsh\skills') -Directory
 5. 问一句 DSH 自身功能问题，确认 `dsh-doc` 技能可加载。
 6. 打开右侧栏的文件/上下文面板，确认 `dsh-better-sidebar`、`dsh-context` 生效。
 7. 需要视频时再试 `hyperframes_project`（首次会下载渲染依赖，慢是正常的）。
+8. 让 agent 用 `team_task_create` 建一个任务再 `team_task_list` 读回，确认 Agent Team 可用。
 
 ### 11.5 常见问题
 
@@ -1117,16 +1248,17 @@ Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE '.dsh\skills') -Directory
 | 沙箱报 `SetNamedSecurityInfoW failed (Win32 5): grantWrite(<workspace>)` | Windows 文件权限挡住了沙箱授权：工作区目录缺 `WRITE_OWNER`。用沙箱 ACL 修复流程处理，不要关沙箱绕过 |
 | 沙箱报其他拒绝 | Windows 上生效的是 `pwsh-sandbox`；`bash-sandbox` 和 `tool-bash` 本来就被禁用，改它没用 |
 | 需要审批的动作没有弹窗、直接被拒绝 | 当前会话的审批策略是 `never`（`danger-full-access` 预设会同时写入 `never`）。这是"直接拒绝、不询问"的语义；切回 `workspace-write` 预设（= workspace-write + `ask`）才会弹窗。approval 没有独立 UI 开关，它是预设的一部分 |
-| 模型返回 401/403 | `refs` 里是否已有对应 `apiKeyEnv`（`OPENCODE_GO_API_KEY` / `K8S_15_API_KEY` / `MUZE_AI_API_KEY`）；`apiKeyEnv` 名字是否与 `refs` 键一致 |
-| 模型返回 400 | `reasoningEffort` 档位不被 provider 接受：默认 `high`，改回 `high` 或更低；`k8s-15` 的 `qwen3.8-27b` 只有 `off`/`low`/`medium`/`xhigh` |
+| 模型返回 401/403 | `refs` 里是否已有对应 `apiKeyEnv`（`OPEN_DESIGN_API_KEY`、`OPENCODE_GO_API_KEY`、`K8S_15_API_KEY`、`MUZE_AI_API_KEY`、`GOOGLE_API_KEY`、`GPU02_API_KEY`）；`apiKeyEnv` 名字是否与 `refs` 键一致 |
+| 模型返回 400 | `reasoningEffort` 档位不被 provider 接受：默认 `max`，Open Design 支持 `off`/`low`/`high`/`max`；`k8s-15` 的 `qwen3.8-27b` 只有 `off`/`low`/`medium`/`xhigh`；`gpu02` 的 `gemma-4-26b-a4b` 只到 `high` |
 | 技能不可见 | 对应 bundle 是否启用；是否开了新会话；是否只复制了 `SKILL.md` 而漏了 `references/`；用户级技能是否放进了 `%USERPROFILE%\.dsh\skills`（rank 400） |
 | 主题/皮肤丢失 | 正常：皮肤选择不随 profile 迁移，重新在市场里选 |
 | `catalog.json` 缺失 | 正常：皮肤市场首次打开时重建 |
 | 工作区列表为空 | 正常：`storages\workspace.json` 不迁移，用 GUI 重新打开目录 |
 | 语音输入按钮不可用 | `voice-input` bundle 是否启用；首次使用要下载 SenseVoice 运行时（`%USERPROFILE%\.dsh\speech-to-text`）；检查系统麦克风权限 |
-| 右侧栏报版本拒绝/白屏 | `dsh-better-sidebar` 与宿主版本不匹配：0.32.1 要求 DSH `0.2.2-rc.2+`；升级宿主或改钉对应插件版本后硬刷新 |
-| Context 面板数字为空或很旧 | `dsh-context` 的 `storages\dsh-context\overview-cache.v1.json` 是本地缓存，重启应用或重新打开面板让它重建 |
-| `acp` profile 打不开 GUI | 正常：`acp` 是自动化接入 profile（`dsh-base` + `dsh-acp-app`），不是桌面 UI；桌面端只加载 `desktop` |
+| 右侧栏报版本拒绝/白屏 | `dsh-better-sidebar` 与宿主版本不匹配：0.33.0 要求 DSH `>=0.2.2-rc.3 <0.3.0`；升级宿主或改钉对应插件版本后硬刷新 |
+| Context 面板数字为空或很旧 | `dsh-context` 的 `storages\dsh-context\overview-cache.v3\` 是本地缓存，重启应用或重新打开面板让它重建 |
+| `agentero_*` 工具报 `CLI 0.18.0 or newer is required` | 本机 Agentero CLI 只有 0.16.2；升级 CLI，或先用能工作的 `agentero_list_papers` / `agentero_read_note` |
+| `acp` / `headless` profile 打不开 GUI | 正常：两者分别用于 ACP 自动化接入和一次性任务，不是桌面 UI；桌面端只加载 `desktop` |
 
 ---
 
@@ -1136,8 +1268,7 @@ Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE '.dsh\skills') -Directory
 - 版本升级指南：应用内 `docs\upgrade-guide\<版本目录>\`（0.2.2-rc.1 ～ rc.5 的破坏性变更都在这里）
 - dsh CLI 自带帮助：`dsh --help`、`dsh web --help`、`dsh plugin --help`、`dsh --dump-config-schema`
 - bundle 与 row 的权威来源：应用内 设置 → 插件（对应 `plugin_manager` 的 `list_bundles` / `list_plugins`）
-- 十个第三方 bundle 的 npm 包页：
-  - <https://www.npmjs.com/package/ds-bot>
+- 九个第三方 bundle 的 npm 包页：
   - <https://www.npmjs.com/package/dsh-ppt>
   - <https://www.npmjs.com/package/dsh-hyperframes>
   - <https://www.npmjs.com/package/dsh-skin-market>
@@ -1157,31 +1288,61 @@ Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE '.dsh\skills') -Directory
 这份文档可以安全地作为迁移清单保存，但它不是凭据保险箱。任何时候都不要把以下内容写入 `harness/dsh.md` 或以未加密形式提交到 Git：
 
 - `.credentials.yaml` 的任何 `secret` / `token` / `refs` 真实值；
-- `OPENCODE_GO_API_KEY`、`K8S_15_API_KEY`、`MUZE_AI_API_KEY` 的实际 key；
-- `k8s-15` 等内网 provider 的真实 host / IP / 端口（第 4.2 节已用 `<K8S_15_HOST>` 占位）；
-- `sessions\**\session.v4.jsonl.zstd`、`attachments`、`storages\workspace.json`、`storages\session_projcache`；
+- `OPEN_DESIGN_API_KEY`、`OPENCODE_GO_API_KEY`、`K8S_15_API_KEY`、`MUZE_AI_API_KEY`、`GOOGLE_API_KEY`、`GPU02_API_KEY` 的实际 key；
+- `k8s-15`、`gpu02` 等内网 provider 的真实 host / IP / 端口（第 4.2 节已用 `<K8S_15_HOST>`、`<GPU02_HOST>` 占位）；
+- `sessions\**\session.v4.jsonl.zstd`、`attachments`、`storages\workspace.json`、`storages\session_projcache`、`storages\dsh-context`；
 - `%APPDATA%\@deepseek-ai\dsh-desktop\**`（含 `Preferences`、`IndexedDB`、`Local Storage`、`plugin-operations`）；
 - 旧机器的 hostname、IP、端口、SSH identity 和登录凭据；
+- `gpu-inference-service` / `shared-gpu-server` 技能里可能出现的内网主机与账号信息；
 - `.anonymous-user-id`。
 
 补充三条本机专属提醒：
 
 1. **源 profile 默认预设是 `danger-full-access` + `never`**。这既是持久默认配置，也可能被会话单独选择覆盖；不在新电脑上自动复现。`never` 表示需要审批的动作直接被拒绝。
-2. **遇到 `grantWrite` 失败不要关沙箱绕过**。使用 Windows 沙箱 ACL 诊断流程，并先确认实际路径和权限。
-3. **Agentero vault 与 DS Bot 团队数据是用户内容**，不属于基础 profile 迁移包；按需单独审查、备份。
+2. **遇到 `grantWrite` 失败不要关沙箱绕过**。使用 Windows 沙箱 ACL 诊断流程（`diagnose-windows-sandbox-acl` 技能），并先确认实际路径和权限。
+3. **Agentero vault 与 DS Bot 团队数据是用户内容**，不属于基础 profile 迁移包；按需单独审查、备份。`ds-bot` 插件当前已卸载，但 `%USERPROFILE%\.dsh\bot` 数据仍在。
 
 如果迁移过程中发现 `.credentials.yaml` 曾进入共享目录或压缩包，请在 provider 控制台轮换 key，而不是只删除文本。
 
 ---
 
-## 14. 与 2026-11-19 快照的非模型差异
+## 14. 与上一版（2026-11-27/11-19）快照的差异
 
-本次核对日期为 2026-11-27。模型和 provider 未同步；工作区、会话等易变历史统计未重新核验。
+本次实测日期为 2026-12-02，插件、技能、模型 provider 全部重新核对，工作区与会话统计也重新计数。
 
-- desktop profile 的 bundle 清单从 19 项变为 20 项，新增 `ds-bot`；bundle 顺序也已调整，见第 5.2 节。清单本身不证明各行加载成功。
-- 第三方依赖变化：`dsh-ppt` 0.25.0 → 0.36.0、`dsh-hyperframes` 0.11.5 → 0.14.0、`@changfenhuang/dsh-genui` 0.16.0 → 0.17.0、`dsh-context` 0.84.0 → 0.87.1、`dsh-skin-market` 0.1.81 → 0.1.83、`dsh-codex-effort-slider` 1.1.4 → 1.1.9；`ds-bot` 当前安装 0.3.10。
-- HyperFrames 技能目录增加 `reverse-any-video`、`style-sampling`，目前共 23 个；当前会话另可见 `office-tools`、`ds-bot-manual`、`report-ds-bot-issue`、`goal-grill`。
-- 用户 patch 新增 `ui-conversation.busyEnter: steer`，并持久设置 `permission.defaultPreset: danger-full-access`；前者按需迁移，后者不在迁移模板中自动复制。
-- 用户级 `%USERPROFILE%\.dsh\AGENTS.md` 与工作区 `AGENTS.md` 同时存在；脚本只导出后者，前者需按需审查。
-- `acp` 用户 patch 已非空；其模型内容不在本次同步范围。
-- 修正技能复制脚本中的通配符用法，原始 patch 不再自动导出，避免携带未审查的私人配置。
+**插件与 bundle**
+
+- desktop profile 的 bundle 清单从 20 项变为 19 项：`ds-bot` 已卸载（`dependencies` 与 `bundles` 都没有它，`node_modules\ds-bot` 不存在）。`dsh-skin-market` 在叠加顺序里移到末位。
+- 第三方依赖版本变化：`dsh-ppt` 0.36.0 → **1.1.4**、`dsh-hyperframes` 0.14.0 → **0.14.6**、`dsh-context` 0.87.1 → **0.89.0**、`dsh-skin-market` 0.1.83 → **0.1.85**、`dsh-better-sidebar` 0.32.1 → **0.33.0**、`agentero-dsh` 0.1.8 → **0.2.0**（拆成 4 个包）；`@changfenhuang/dsh-genui` 仍是 0.17.0，`dsh-codex-effort-slider` 仍是 1.1.9，`dsh-answer-me-with-html` 仍是 0.5.0。
+- `agentero-dsh` 0.2.0 要求 Agentero CLI 0.18.0+，本机 CLI 是 0.16.2，arXiv 发现类工具不可用。
+- Agent Team 实际可用：`team_task_create` / `get` / `list` / `update` 4 个工具在本会话可用，上一版"未暴露"的判断已过时。
+
+**技能**
+
+- 应用自带 office 技能从 5 个变为 4 个，`office-tools` 在本版本不存在。
+- 用户级技能从 11 个变为 13 个，新增 `gpu-inference-service`、`shared-gpu-server`。
+- 上一版可见的 `ds-bot-manual`、`report-ds-bot-issue`、`goal-grill` 已不在技能目录中。
+- HyperFrames 仍是 23 个技能，但 `hyperframes_health` 现在能逐个确认"资源完整且已注册"。
+
+**模型与配置**
+
+- 默认 provider 从 `opencode-go` 改为 `open-design`（`https://amr-link.open-design.ai/v1`），模型 `deepseek-v4.1-flash` 的 `contextWindow` 从 1000000 变为 1048576，`reasoningEffort` 从 `high` 变为 `max`。
+- provider 目录新增 `google`（`gemini-4-argon`）和 `gpu02`（内网 vLLM，`gemma-4-26b-a4b`）；6 个 provider 都补了 `compat` 段。
+- 凭据引用从 3 个变为 6 个，新增 `GOOGLE_API_KEY`、`GPU02_API_KEY`、`OPEN_DESIGN_API_KEY`。
+- 第 4.2 节的内部地址仍按 `<K8S_15_HOST>` / `<GPU02_HOST>` 占位，未写入真实 IP。
+
+**环境与运行时**
+
+- 操作系统从 Windows 10 22H2（`10.0.19045`）变为 **Windows 11 专业版 26H2（`10.0.26300`）**。
+- 新增 `headless` profile，profile 总数 4 个；`web` / `acp` / `headless` 的用户层内容一致。
+- 修正上一版的错误判断：`%USERPROFILE%\.dsh\dsh-runtimes\dsh-primary-runtime` 不是"旧版遗留"，而是 `load_workspace_dependencies` 实际生效的载荷（473 MB / 9170 文件），`runtime.json` 同为 `0.2.2-rc.5`。
+- 系统 Node `26.13.1`（`%LOCALAPPDATA%\Programs\nodejs`）、系统 Python `3.14.10`、Git `2.56.1`；上一版记的是 `C:\Program Files\nodejs`、`.local\bin\python.exe`、`C:\Program Files\Git`，路径均已变化。
+- CC Switch 的 profile 同步记录从 `["web","desktop"]` 变为 `["web","desktop","headless","acp"]`。
+
+**统计与格式**
+
+- `agent-instructions` 行在组合配置里出现 4 次（上一版写 5 次），生效的是 4 个 agent preset。
+- 工作区从 3 个变为 5 个（新增 `DS Bot`、`审稿`），会话目录从 52 个变为 94 个。
+- `dsh-context` 缓存从 `overview-cache.v1.json` 变为 `overview-cache.v3\shard-*.json`（46 个分片）+ `price-book.v1.json`。
+- 导出/恢复脚本与检查点同步到 13 个用户技能、19 个 bundle、9 个第三方插件、4 个 profile。
+- 补了三条实测结论：`answer-me-with-html` 技能实际来自 `.agents\skills` 而不是 bundle、`load_workspace_dependencies` 会安装而非只读运行时载荷、Agentero CLI 版本不足会让部分工具不可用。

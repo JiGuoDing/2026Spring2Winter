@@ -23,7 +23,13 @@
     - **13,770 块基线**（`rag_rerank_gpu_costs.csv` / `rag_ir_gpu_eval.csv`）：`query_encode` p50 **3.91 ms**、`dense` p50 **0.40 ms**、`rerank` p50 **38.86 ms**（较 CPU INT8 1,822.74 ms 加速 **46.9×**）、端到端 `e2e_rag` p50 **56.19 ms** / p95 **69.53 ms**（较 CPU 1,856.43 ms 加速 **33.0×**）；`MRR@5 = 0.5736`、`NDCG@5 = 0.2556`。
     - **100,170 块扩容**（`rag_rerank_scale_gpu_costs.csv` / `rag_ir_scale_gpu_eval.csv`）：`dense` p50 降至 **0.87 ms**（加速 **71.4×**）、`rerank` p50 降至 **37.41 ms**（加速 **45.3×**），CPU 倒排 `bm25`（p50 **163.47 ms**）反超重排成为最大阶段，端到端 `e2e_rag` p50 **212.98 ms** / p95 **309.74 ms**（较 CPU 1,922.37 ms 加速 **9.0×**）；`MRR@5 = 0.3622`。
   - 新增 `costs/measure_act_prod.py` 的 `--out-suffix` / `--env-label` 支持，在 `10.0.0.9`（64 核 Linux / 251 GiB RAM，444.5 万行 `prod_scale.sqlite`）补跑全量 `c=1/8/16` ACT 网关对照（`act_prod_linux_costs.csv` / `act_prod_linux_300.jsonl`）：`c=1` p50 **146.81 ms**（mean **241.74 ms**）、`c=8` p50 **343.40 ms**（p95 **1,059.61 ms**）、`c=16` p50 **760.09 ms**（p95 **3,197.34 ms**，其中 `pool_wait` p50 **568.42 ms** 占 **74.8%**）。
-- `tools/gen_manifest.py` + `tools/stage_motivation.py` + `verify/verify.py`：清单跳过大体积可一键重建扩容文件（保留 `meta.json`）；动机实验投影增至 28 个文件；验收器升版至 `0.9.0` 并扩至 **62 项断言（62 / 62 PASS）**。
+- **新增第 3 开源模型家族 / 第 4 组模型部署 `gpt-oss-20b` 全套 5 项真机实测**（`gpu02` 单张 A6000 `TP=1`，`MXFP4 MoE 21B-3.6B`，`max_tokens=8192`，`workers=8`，隔离落盘于 `embeddings/calibration/models/gpt-oss-20b/`）：
+  - `main_300`（n=300，零截断、零空输出）：`plan` p50 **9,129.6 ms**（mean 9,368.8 ms），`resp` p50 **9,339.0 ms**（mean 9,919.1 ms），总计 p50 **18,586.5 ms** / p95 **27,590.5 ms** / mean **19,287.9 ms**（`token_total = 653,226`），精准填补 `gemma-4`（7.2 s）与 `qwen3.8-27b`（119.4 s）之间的中速推理档位；
+  - `branch_120`（n=120）：全量 p50 **20,247.9 ms** vs 缓存命中 p50 **6,099.9 ms**（**净省 69.87%**）；
+  - `repair_40`（n=40）：`local_rewrite` p50 **15,401.9 ms**，`dual_verify` p50 **8,771.0 ms**，`full_regen` p50 **16,935.9 ms**，通过率 **13.33%** / 回退率 **86.67%**（随模型推理强度单调收敛：`gemma-4` 66.67% → `gpt-oss-20b` 13.33% → `qwen3-27b` 0.0%）；
+  - `plan_adapt_30`（n=30）：`adapt_plan` p50 **8,167.2 ms** vs `full_plan` p50 **10,043.4 ms**，返工率 **66.67%**；
+  - `concurrency`（48 × 3 档）：`c=1` p50 **4,387.5 ms**、`c=8` p50 **8,766.3 ms**、`c=16` p50 **9,990.3 ms**（mean 4.51 → 8.90 → 10.54 s）；已通过 `writeback_model_suite.py --keep-fast-slot` 汇总进 `path_costs.csv`（238 行）、`model_concurrency_costs.csv`（9 行）与 `model_comparison.json`（4 个模型档案）。
+- `tools/gen_manifest.py` + `tools/stage_motivation.py` + `verify/verify.py`：清单跳过大体积可一键重建扩容文件（保留 `meta.json`）；动机实验投影增至 29 个文件；验收器升版至 `0.9.0` 并扩至 **62 项断言（62 / 62 PASS）**。
 
 ## 2026-11-29 · v0.8.0
 

@@ -4,3 +4,4 @@ resp,resp_sem_invalid_fallback,sem_recall_and_check_fail,3000,0.009600,0.012300,
 rag,rag_stale_fallback,chunk_version_check_fail,3000,0.001300,0.004900,0.002037,1,,证据块版本与哈希校验失败后回退完整检索的额外探测开销；纯本地 perf_counter 实测
 act,act_stale_fallback,signature_state_check_fail,3000,0.000400,0.000900,0.000456,1,,只读工具签名查表+快照/权限校验失败后回退SQL执行的额外探测开销；纯本地 perf_counter 实测
 plan,plan_adapt_rework_fallback,adapt_fail_or_rework,30,3308.3580,3848.1010,3155.5810,backfill,,gemma-4-26b-a4b 真实计划模板适配/返工回退额外开销实测（rework=10.0%，n=30）
+plan,plan_slot_bind_fallback,slot_extract_and_precond_fail,2862,0.007600,0.008300,0.007627,1,,思路1计划槽位绑定前置门控拦截失败回退的纯本地探测开销（不含后续从头规划）；checks=19.63；错配拦截率=100.0%

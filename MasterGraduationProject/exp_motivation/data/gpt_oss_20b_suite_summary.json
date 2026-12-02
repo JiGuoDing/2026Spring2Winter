@@ -1,0 +1,71 @@
+{
+  "branch_120": {
+    "cache_p50_ms": 6099.886,
+    "full_p50_ms": 20247.868,
+    "n": 120,
+    "saving_p50_pct": 69.87,
+    "truncated_cnt": 0
+  },
+  "concurrency": {
+    "c1": {
+      "mean_ms": 4506.021,
+      "n": 48,
+      "p50_ms": 4387.544,
+      "p95_ms": 7439.162
+    },
+    "c16": {
+      "mean_ms": 10539.655,
+      "n": 48,
+      "p50_ms": 9990.254,
+      "p95_ms": 16387.12
+    },
+    "c8": {
+      "mean_ms": 8897.464,
+      "n": 48,
+      "p50_ms": 8766.337,
+      "p95_ms": 14971.965
+    }
+  },
+  "main_300": {
+    "empty_cnt": 0,
+    "n": 300,
+    "plan_mean_ms": 9368.798,
+    "plan_p50_ms": 9129.576,
+    "plan_p95_ms": 13943.703,
+    "resp_mean_ms": 9919.147,
+    "resp_p50_ms": 9338.952,
+    "resp_p95_ms": 16942.91,
+    "token_mean": 2177.4,
+    "token_p50": 2156,
+    "token_total": 653226,
+    "total_mean_ms": 19287.946,
+    "total_p50_ms": 18586.507,
+    "total_p95_ms": 27590.453,
+    "truncated_cnt": 0
+  },
+  "max_tokens": 8192,
+  "model_slot": "gpt-oss-20b",
+  "plan_adapt_30": {
+    "adapt_mean_ms": 9098.618,
+    "adapt_p50_ms": 8167.19,
+    "adapt_p95_ms": 19472.815,
+    "full_plan_p50_ms": 10043.442,
+    "n": 30,
+    "rework_rate_pct": 66.67
+  },
+  "repair_40": {
+    "dual_verify_mean_ms": 9521.119,
+    "dual_verify_p50_ms": 8770.987,
+    "dual_verify_p95_ms": 16760.369,
+    "fallback_rate_pct": 86.67,
+    "full_regen_mean_ms": 17758.615,
+    "full_regen_p50_ms": 16935.882,
+    "local_dual_pass_rate_pct": 13.33,
+    "local_rewrite_mean_ms": 19890.43,
+    "local_rewrite_p50_ms": 15401.892,
+    "local_rewrite_p95_ms": 30775.531,
+    "n_changed": 30,
+    "n_total": 40
+  },
+  "served_model": "gpt-oss-20b"
+}

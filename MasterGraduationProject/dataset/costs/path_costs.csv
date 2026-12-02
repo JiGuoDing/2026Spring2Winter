@@ -231,3 +231,9 @@ plan,generate,qwen3.8-27b-gpu02,1,300,p50,33788.311,backfill,,qwen3.8-27b 全量
 partial_repair,rewrite,qwen3.8-27b-gpu02,1,30,p50,173844.943,backfill,,qwen3.8-27b 真实局部改写实测（非代理）；p50=173844.9ms; p95=368220.2ms; pass=0.0%; n=30
 partial_repair,dual_verify,qwen3.8-27b-gpu02,1,30,p50,34356.227,backfill,,qwen3.8-27b 真实在线双检实测；p50=34356.2ms; p95=56261.2ms; fallback=100.0%; n=30
 plan,adapt,qwen3.8-27b-gpu02,1,30,p50,52056.036,backfill,,qwen3.8-27b 真实计划模板适配实测；p50=52056.0ms; rework=83.33%; n=30
+plan,slot_bind,local-deterministic,1,2862,p50,0.014300,1,,思路1结构化参数模板本地槽位绑定实测（domain+pattern，零LLM调用）；p50=0.0143ms; p95=0.0167ms; mean=0.0146ms; checks=35.29; full954_reuse=96.65%; pa30_saving: gemma=81.95% qwen=83.43%
+full_regen,generate,gpt-oss-20b,1,300,p50,9338.952,backfill,,gpt-oss-20b 全量标定实测；resp p50=9339.0ms; p95=16942.9ms; mean=9919.1ms; n=300
+plan,generate,gpt-oss-20b,1,300,p50,9129.576,backfill,,gpt-oss-20b 全量标定实测；plan p50=9129.6ms; p95=13943.7ms; mean=9368.8ms; n=300
+partial_repair,rewrite,gpt-oss-20b,1,30,p50,15401.892,backfill,,gpt-oss-20b 真实局部改写实测（非代理）；p50=15401.9ms; p95=30775.5ms; pass=13.33%; n=30
+partial_repair,dual_verify,gpt-oss-20b,1,30,p50,8770.987,backfill,,gpt-oss-20b 真实在线双检实测；p50=8771.0ms; p95=16760.4ms; fallback=86.67%; n=30
+plan,adapt,gpt-oss-20b,1,30,p50,8167.190,backfill,,gpt-oss-20b 真实计划模板适配实测；p50=8167.2ms; rework=66.67%; n=30

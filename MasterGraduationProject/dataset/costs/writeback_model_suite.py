@@ -172,10 +172,12 @@ def main() -> int:
     print(f"已写 {MODEL_CONC_CSV}（{len(conc_rows)} 行）")
 
     # 5) 写出 costs/model_comparison.json（自动对比 v0.3.0 qwen3.8-27b 与所有新模型槽位）
+    params = io.read_json(PARAMS_PATH)
+    cur_ver = params.get("dataset_version", "0.9.0")
     with (ROOT / "events" / "real_calibration_300.csv").open("r", encoding="utf-8", newline="") as f:
         q_rows = list(csv.DictReader(f))
     comp = {
-        "dataset_version": "0.8.0",
+        "dataset_version": cur_ver,
         "models": {
             "local-qwen3-8-27b": {
                 "served_model": "qwen3.8-27b (single GPU, xhigh)",
@@ -198,9 +200,9 @@ def main() -> int:
     io.write_json(MODEL_COMP_JSON, comp)
     print(f"已写 {MODEL_COMP_JSON}（含 {len(comp['models'])} 个模型档案）")
 
-    # 6) 更新 params.json 状态
-    params = io.read_json(PARAMS_PATH)
-    params["dataset_version"] = "0.8.0"
+    # 6) 更新 params.json 状态（不降级既有高版本号）
+    if cur_ver < "0.8.0":
+        params["dataset_version"] = "0.8.0"
     if not args.keep_fast_slot:
         if rep:
             params["repair_calibration"]["status"] = "measured"
@@ -216,7 +218,7 @@ def main() -> int:
         "status": "measured",
     }
     io.write_json(PARAMS_PATH, params)
-    print(f"已更新 {PARAMS_PATH}（version=0.8.0）")
+    print(f"已更新 {PARAMS_PATH}（version={params['dataset_version']}）")
     return 0
 
 

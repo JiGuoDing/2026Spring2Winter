@@ -1,12 +1,12 @@
 # Codex Windows 本地配置迁移手册
 
-> 快照日期：2026-11-27（Asia/Shanghai）
+> 快照日期：2026-12-02（Asia/Shanghai）
 > 源环境：Windows 11 Pro `10.0.26300`、Codex Desktop `26.1120.6357.0`、内置 Codex CLI `0.167.2`
 > 目标环境：另一台 Windows 电脑  
 > 迁移范围：Codex 配置、模型提供商、UI、字体、MCP、插件、技能、AGENTS 规则和必要依赖  
 > 不迁移：登录凭据、API token、会话、记忆、历史记录、日志、索引和其他私有状态
 >
-> 本次更新同步插件、技能、Desktop/Runtime 版本及非模型提供商设置。模型提供商相关配置沿用 2026-11-19 记录，未在本次核对。
+> 本次更新同步模型/provider、插件、技能、Desktop/Primary Runtime 版本及非模型提供商设置。所有凭据仍以占位符表示。
 
 本文档是一个快照，不是“把整个 `.codex` 目录原样复制过去”的教程。Codex Desktop、插件缓存、CUA runtime 和 MCP 路径包含版本哈希、用户目录和命名管道，必须让新电脑重新生成；用户自己的技能和规则则需要单独迁移。
 
@@ -20,7 +20,7 @@
 2. 在旧电脑运行“第 2 节”的导出命令，生成不包含密钥的迁移资源包。
 3. 在新电脑运行“第 3 节”的恢复命令，复制技能、模型目录、字体和规则。
 4. 配置 `config.toml`：从“第 4.3 节”的便携模板开始，不要直接覆盖新电脑的自动生成配置。
-5. 用 Codex Plugin Manager 或 `codex plugin add` 重新安装 13 个插件。
+5. 用 Codex Plugin Manager 或 `codex plugin add` 重新安装 14 个插件。
 6. 用 ARS 的 GitHub marketplace 重新安装 `ars-codex`；Windows 更新异常时再使用本地 marketplace 备用方案。
 7. 安装 Maple Mono NF CN 字体，重启 Codex Desktop，检查主题和字体。
 8. 重新添加本地项目；如使用远程连接，再单独添加，不要复制旧机器的凭据或数据库。
@@ -28,11 +28,11 @@
 
 最小验收标准：
 
-- `codex plugin list` 显示 13 个已安装且启用的插件：7 个 `openai-bundled`、5 个 `openai-primary-runtime`、1 个 `ars-codex`。
-- `$CODEX_HOME/skills` 下有 31 个用户技能目录，另有自动维护的 `.system` 目录。
+- `codex plugin list` 显示 14 个已安装且启用的插件：7 个 `openai-bundled`、5 个 `openai-primary-runtime`、1 个 `openai-api-curated`、1 个 `ars-codex`。
+- `$CODEX_HOME/skills` 下有 33 个用户技能目录，另有自动维护的 `.system` 目录。
 - `$HOME/.agents/skills` 下有 `answer-me-with-html`，且 `.skill-lock.json` 存在。
 - 3 个 MCP 记录可见：`node_repl`、`cua_repl`、`codex_app`；当前 `node_repl`、`cua_repl` 启用，`codex_app` 在 CLI 视角为禁用。实际路径应来自新电脑。
-- 模型目录中有 `deepseek-v4.1-flash` 和 `qwen4-max`。
+- 模型目录中有 `deepseek-v4.1-flash` 和 `deepseek-v4.1-flash-eco`。
 - 新电脑打开新对话后，`codex doctor` 不再报告配置语法错误；安全提示和可选依赖缺失可以按需处理。
 
 ---
@@ -44,15 +44,15 @@
 | 操作系统 | Windows 11 Pro `10.0.26300`，64 位，中文系统 |
 | Codex Desktop | `26.1120.6357.0` |
 | Codex CLI | `0.167.2` |
-| Codex Primary Runtime | `26.1123.915.0` |
+| Codex Primary Runtime | `26.1130.1169.0`（插件工具包 `26.1130.11929`） |
 | Codex Home | `%USERPROFILE%\.codex` |
 | 默认 shell | PowerShell |
-| 默认模型提供商 | 自定义 `custom` provider，名称为 `opencode_go` |
-| 默认模型 | `deepseek-v4.1-flash`，reasoning `high` |
+| 默认模型提供商 | 自定义 provider，ID 和名称均为 `custom` |
+| 默认模型 | `deepseek-v4.1-flash`，reasoning `max` |
 | 模型目录 | `%USERPROFILE%\.codex\cc-switch-model-catalog.json` |
-| 子 agent 默认模型 | `deepseek-v4.1-flash` |
-| 已启用插件 | 13 个 |
-| 用户技能 | 31 个目录（包含 `nature-shared`、PaperSpine 六项、`impeccable` 和 `taste-skill`） |
+| 子 agent 默认模型 | `deepseek-v4.1-flash-eco`，reasoning `high` |
+| 已启用插件 | 14 个 |
+| 用户技能 | 33 个目录（包含 `nature-shared`、PaperSpine 六项、`impeccable`、`taste-skill` 和两个 GPU 运维技能） |
 | 系统技能 | 6 个，位于 `.codex\skills\.system` |
 | Hooks | `%CODEX_HOME%\hooks.json` 含 `PostToolUse` 和 `Stop` 配置；Codex 是否加载尚未验证 |
 | 已配置 MCP 记录 | `node_repl`、`cua_repl` 启用；`codex_app` 在 CLI 视角禁用 |
@@ -62,12 +62,13 @@
 
 ### 1.1 快照的边界
 
-- 第 1 节中的模型提供商、默认模型和子 agent 模型值沿用 2026-11-19 记录，本次未核对；请勿把它们当作当前模型设置。
+- 第 1 节中的模型/provider 设置已于 2026-12-02 重新核对。`codex doctor` 当时提示 CLI `0.172.0` 和 Desktop `26.1123.12123.0` 可更新，本次未执行升级。
 - 插件版本和 Codex Desktop 版本会随更新变化。本文档记录的是当前机器上的版本，不是要求新电脑固定使用这些版本。
 - 新电脑的用户名、Codex runtime 哈希、命名管道 ID 和 CLI 路径通常不同。
 - `openai-bundled`、`openai-primary-runtime`、CUA runtime 和插件缓存属于 Codex Desktop 管理的组件，不应从旧电脑复制。
 - 视觉设置可以迁移，但必须满足字体依赖；字体不可用时 Codex 会回退到系统可用字体。
 - 当前配置把 sandbox 设为 `danger-full-access`。这能复现当前工作方式，但不应被误认为安全默认值；新电脑应在知情后选择是否保留。
+- `codex doctor` 当前还提示 Windows elevated sandbox provisioning 不完整或过期；本文只记录现状，不自动执行系统级修复。
 
 ### 1.2 明确不迁移的内容
 
@@ -100,7 +101,7 @@ New-Item -ItemType Directory -Path $bundleRoot -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $bundleRoot 'codex-skills') -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $bundleRoot 'agents-skills') -Force | Out-Null
 
-# 模型目录：deepseek-v4.1-flash / qwen4-max
+# 模型目录：deepseek-v4.1-flash / deepseek-v4.1-flash-eco
 Copy-Item -LiteralPath (Join-Path $codexHome 'cc-switch-model-catalog.json') `
   -Destination $bundleRoot -Force
 
@@ -162,7 +163,7 @@ Write-Host "迁移资源包已生成：$zipPath"
 
 检查点：
 
-- `codex-skills` 中应有 31 个目录。
+- `codex-skills` 中应有 33 个目录。
 - `agents-skills\answer-me-with-html` 和 `.skill-lock.json` 应存在。
 - `AGENTS.global.md` 和工作区 `AGENTS.md` 应存在。
 - `cc-switch-model-catalog.json` 应存在。
@@ -187,7 +188,7 @@ $agentsSkills = Join-Path $agentsHome 'skills'
 New-Item -ItemType Directory -Path $userskills -Force | Out-Null
 New-Item -ItemType Directory -Path $agentsSkills -Force | Out-Null
 
-# 复制 31 个用户技能，保留原有目录名、nature-shared 支持包和 PaperSpine 系列
+# 复制 33 个用户技能，保留原有目录名、nature-shared 支持包和 PaperSpine 系列
 Get-ChildItem -LiteralPath (Join-Path $bundleRoot 'codex-skills') -Directory |
   ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination $userskills -Recurse -Force
@@ -281,18 +282,19 @@ Get-ChildItem -LiteralPath $fontDir -Filter 'MapleMono-NF-CN-*.ttf' |
 
 ### 4.1 核心设置摘要
 
-> 本节的模型/provider 项及第 4.2、4.3 节中的模型提供商配置沿用 2026-11-19 快照，本次未同步；其他配置以本次核对结果为准。
+> 以下模型/provider 项及第 4.2、4.3 节中的配置已于 2026-12-02 重新核对；凭据不写入本文档。
 
 | 配置项 | 当前值 | 迁移建议 |
 |---|---|---|
 | `model_provider` | `custom` | 保留 |
-| provider 名称 | `opencode_go` | 保留名称，token 重新填写 |
-| provider API | `https://opencode.ai/zen/go/v1`，`responses` wire API | 保留，确认新网络可访问 |
+| provider 名称 | `custom` | 保留名称，token 重新填写 |
+| provider API | `https://amr-link.open-design.ai/v1`，`responses` wire API | 保留，确认新网络可访问 |
 | provider 认证 | `requires_openai_auth = false`，明文 bearer token | 文档脱敏；新电脑手动填写 token |
 | 默认模型 | `deepseek-v4.1-flash` | 保留 |
-| reasoning effort | `high` | 保留；也可按任务调低 |
-| 备选模型 | `qwen4-max` | 通过模型目录恢复 |
-| 子 agent 模型 | `deepseek-v4.1-flash` | 保留 |
+| reasoning effort | `max` | 保留；也可按任务调低 |
+| 备选模型 | `deepseek-v4.1-flash-eco` | 通过模型目录恢复 |
+| 子 agent 模型 | `deepseek-v4.1-flash-eco` | 通过模型目录恢复 |
+| 子 agent reasoning effort | `high` | 保留 |
 | `model_catalog_json` | `cc-switch-model-catalog.json` | 连同 JSON 一起恢复 |
 | `sandbox_mode` | `danger-full-access` | 安全风险较高，按需保留 |
 | sandbox 范围 | 文件系统 unrestricted，网络 enabled | 仅在你接受该风险时保留 |
@@ -303,7 +305,7 @@ Get-ChildItem -LiteralPath $fontDir -Filter 'MapleMono-NF-CN-*.ttf' |
 | Desktop theme | 深色 Lobster | 保留 |
 | UI/代码字体 | Maple Mono NF CN | 先安装字体 |
 | code font size | `13` | 保留 |
-| Desktop 行为偏好 | 队列模式 `steer`；显示命令步骤、上下文窗口使用量；纯文本输入；默认工作区全视图；启用环境建议和 confetti | 新电脑逐项按需设置 |
+| Desktop 行为偏好 | 队列模式 `steer`；`conversationDetailMode = "STEPS_PROSE"`；显示上下文窗口使用量；纯文本输入；默认工作区全视图；启用环境建议和 confetti | 新电脑逐项按需设置 |
 | Codex hooks | `hooks.json` 有 `PostToolUse`、`Stop` 配置；未验证 Codex 是否加载 | 在 Settings → Hooks 检查并审阅后再启用 |
 
 ### 4.2 当前 `config.toml` 的脱敏参考
@@ -313,17 +315,17 @@ Get-ChildItem -LiteralPath $fontDir -Filter 'MapleMono-NF-CN-*.ttf' |
 ```toml
 model_provider = "custom"
 model = "deepseek-v4.1-flash"
-model_reasoning_effort = "high"
+model_reasoning_effort = "max"
 model_catalog_json = '<CODEX_HOME>\cc-switch-model-catalog.json'
 sandbox_mode = "danger-full-access"
 
 notify = [ "<CODEX_INSTALL_DIR>\\app\\resources\\cua_node\\bin\\node_modules\\@oai\\sky\\bin\\windows\\codex-computer-use.exe", "turn-ended" ]
 [model_providers.custom]
-name = "opencode_go"
-base_url = "https://opencode.ai/zen/go/v1"
+name = "custom"
+base_url = "https://amr-link.open-design.ai/v1"
 wire_api = "responses"
 requires_openai_auth = false
-experimental_bearer_token = "<OPENCODE_API_KEY>"
+experimental_bearer_token = "<PROVIDER_API_KEY>"
 
 [features]
 memories = true
@@ -333,11 +335,12 @@ generate_memories = true
 use_memories = true
 
 [agents]
-default_subagent_model = "deepseek-v4.1-flash"
+default_subagent_model = "deepseek-v4.1-flash-eco"
+default_subagent_reasoning_effort = "high"
 
 [desktop]
 followUpQueueMode = "steer"
-conversationDetailMode = "STEPS_COMMANDS"
+conversationDetailMode = "STEPS_PROSE"
 ambient-suggestions-enabled = true
 show-context-window-usage = true
 composerPlainTextMode = true
@@ -437,6 +440,9 @@ enabled = true
 [plugins."ars-codex@ars-codex"]
 enabled = true
 
+[plugins."superpowers@openai-api-curated"]
+enabled = true
+
 [mcp_servers.node_repl]
 args = []
 command = '<CODEX_INSTALL_DIR>\app\resources\cua_node\bin\node_repl.exe'
@@ -460,6 +466,7 @@ SKY_CUA_NATIVE_PIPE = "1"
 SKY_CUA_NATIVE_PIPE_DIRECTORY = '\\.\pipe\codex-computer-use-<PIPE_ID>'
 CODEX_CLI_PATH = '<CODEX_INSTALL_DIR>\app\resources\codex.exe'
 NODE_REPL_UNTRUSTED_ENV_ALLOWLIST = "CODEX_WINDOWS_REGISTERED_CORE"
+NODE_REPL_LAZY_TRUSTED_WORKER = "0"
 NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
 
 [projects.'q:\workspace\2026spring2winter']
@@ -483,18 +490,18 @@ trust_level = "trusted"
 %USERPROFILE%\.codex\config.toml
 ```
 
-如果新文件已有内容，逐项合并下列设置，不要直接覆盖应用刚生成的 runtime、marketplace 或 MCP 段。把 `<OPENCODE_API_KEY>` 替换成有效的 provider token。
+如果新文件已有内容，逐项合并下列设置，不要直接覆盖应用刚生成的 runtime、marketplace 或 MCP 段。把 `<PROVIDER_API_KEY>` 替换成有效的 provider token。
 
 ```toml
 model_provider = "custom"
 model = "deepseek-v4.1-flash"
-model_reasoning_effort = "high"
+model_reasoning_effort = "max"
 model_catalog_json = "cc-switch-model-catalog.json"
 sandbox_mode = "danger-full-access"
 
 [desktop]
 followUpQueueMode = "steer"
-conversationDetailMode = "STEPS_COMMANDS"
+conversationDetailMode = "STEPS_PROSE"
 ambient-suggestions-enabled = true
 show-context-window-usage = true
 composerPlainTextMode = true
@@ -540,11 +547,11 @@ diffRemoved = "#ff5c5c"
 skill = "#3b82f6"
 
 [model_providers.custom]
-name = "opencode_go"
-base_url = "https://opencode.ai/zen/go/v1"
+name = "custom"
+base_url = "https://amr-link.open-design.ai/v1"
 wire_api = "responses"
 requires_openai_auth = false
-experimental_bearer_token = "<OPENCODE_API_KEY>"
+experimental_bearer_token = "<PROVIDER_API_KEY>"
 
 [plugins."codex-app-tools@openai-bundled"]
 enabled = true
@@ -585,6 +592,9 @@ enabled = true
 [plugins."ars-codex@ars-codex"]
 enabled = true
 
+[plugins."superpowers@openai-api-curated"]
+enabled = true
+
 [windows]
 sandbox = "elevated"
 
@@ -596,7 +606,8 @@ generate_memories = true
 use_memories = true
 
 [agents]
-default_subagent_model = "deepseek-v4.1-flash"
+default_subagent_model = "deepseek-v4.1-flash-eco"
+default_subagent_reasoning_effort = "high"
 ```
 
 模板故意省略了以下内容：
@@ -672,25 +683,25 @@ default_subagent_model = "deepseek-v4.1-flash"
     },
     {
       "additional_speed_tiers": [],
-      "auto_compact_token_limit": 900000,
+      "auto_compact_token_limit": 943718,
       "availability_nux": null,
       "base_instructions": "You are Codex, a coding agent. You and the user share the same workspace and collaborate to achieve the user's goals.",
-      "context_window": 1000000,
+      "context_window": 1048576,
       "default_reasoning_level": "high",
       "default_reasoning_summary": "none",
-      "description": "qwen4-max",
-      "display_name": "qwen4-max",
+      "description": "deepseek-v4.1-flash-eco",
+      "display_name": "deepseek-v4.1-flash-eco",
       "effective_context_window_percent": 95,
       "experimental_supported_tools": [],
       "input_modalities": [
         "text",
         "image"
       ],
-      "max_context_window": 1000000,
+      "max_context_window": 1048576,
       "priority": 1001,
       "service_tiers": [],
       "shell_type": "shell_command",
-      "slug": "qwen4-max",
+      "slug": "deepseek-v4.1-flash-eco",
       "support_verbosity": false,
       "supported_in_api": true,
       "supported_reasoning_levels": [
@@ -703,8 +714,8 @@ default_subagent_model = "deepseek-v4.1-flash"
           "effort": "high"
         },
         {
-          "description": "Extra high reasoning depth for complex problems",
-          "effort": "xhigh"
+          "description": "Maximum reasoning depth for the hardest problems",
+          "effort": "max"
         }
       ],
       "supports_image_detail_original": false,
@@ -733,17 +744,18 @@ default_subagent_model = "deepseek-v4.1-flash"
 
 ## 5. 插件与 marketplace
 
-### 5.1 三个 marketplace
+### 5.1 四个 marketplace
 
 | Marketplace | 当前根目录（旧机器） | 迁移方式 |
 |---|---|---|
 | `openai-primary-runtime` | `<USERPROFILE>\.cache\codex-runtimes\codex-primary-runtime\plugins\openai-primary-runtime` | Desktop 自动维护，不复制 |
 | `openai-bundled` | `<CODEX_HOME>\.tmp\bundled-marketplaces\openai-bundled` | Desktop 自动维护，不复制 |
+| `openai-api-curated` | `<CODEX_HOME>\.tmp\plugins`（清单位于 `.agents\plugins\api_marketplace.json`） | Desktop 自动发现和维护，不复制；只重装需要的插件 |
 | `ars-codex` | `<CODEX_HOME>\.tmp\marketplaces\ars-codex`（Git 来源） | 优先 GitHub 重装；Windows 异常时使用本地 marketplace 回退 |
 
-另外，`openai-api-curated` 会在某些环境中被自动发现，但当前没有从该 marketplace 安装的插件。它不是本次恢复的必要项。
+`openai-api-curated` 当前列出 51 个插件，其中只安装了 `superpowers`。这个 marketplace 的其余插件不构成本机恢复的必要项。
 
-### 5.2 13 个已启用插件
+### 5.2 14 个已启用插件
 
 #### OpenAI Bundled（7 个）
 
@@ -761,17 +773,25 @@ default_subagent_model = "deepseek-v4.1-flash"
 
 | 插件 | 当前版本 | 用途 | 恢复方式 |
 |---|---:|---|---|
-| `documents` | `26.1123.11515` | Word/文档创建和编辑 | Desktop Plugin Manager 或 `codex plugin add` |
-| `pdf` | `26.1123.11515` | PDF 读取、生成、渲染和验证 | 同上 |
-| `spreadsheets` | `26.1123.11515` | Excel/表格创建、分析和验证 | 同上 |
-| `presentations` | `26.1123.11515` | PPT/演示文稿创建、编辑和渲染 | 同上 |
-| `template-creator` | `26.1123.11515` | 从文档、表格、PPT、图片等创建模板 | 同上 |
+| `documents` | `26.1130.11929` | Word/文档创建和编辑 | Desktop Plugin Manager 或 `codex plugin add` |
+| `pdf` | `26.1130.11929` | PDF 读取、生成、渲染和验证 | 同上 |
+| `spreadsheets` | `26.1130.11929` | Excel/表格创建、分析和验证 | 同上 |
+| `presentations` | `26.1130.11929` | PPT/演示文稿创建、编辑和渲染 | 同上 |
+| `template-creator` | `26.1130.11929` | 从文档、表格、PPT、图片等创建模板 | 同上 |
+
+#### OpenAI API Curated（1 个）
+
+| 插件 | 当前版本 | 用途 | 恢复方式 |
+|---|---:|---|---|
+| `superpowers` | `981b02c0` | 研发工作流、规划、TDD、调试、并行执行和代码审查 | Desktop Plugin Manager 或 `codex plugin add` |
+
+`codex plugin list` 显示的是包的修订标识 `981b02c0`；插件清单声明的产品版本是 `6.3.0`，自带 14 个 Skill。
 
 #### ARS-Codex（1 个）
 
 | 插件 | 当前版本 | 用途 | 恢复方式 |
 |---|---:|---|---|
-| `ars-codex` | `3.24.2` | 学术研究、写作、审稿、筛选和实验规划 | 从 GitHub marketplace 重装 |
+| `ars-codex` | `3.24.5+codex.1` | 学术研究、写作、审稿、筛选和实验规划 | 从 GitHub marketplace 重装 |
 
 ### 5.3 安装命令
 
@@ -779,9 +799,12 @@ default_subagent_model = "deepseek-v4.1-flash"
 
 ```powershell
 codex --version
+codex plugin list
 ```
 
-安装 12 个内置插件：
+`codex plugin list` 应能看到 `openai-api-curated` marketplace。若暂时看不到，先让 Desktop 重新扫描插件；不要把旧机器的 `.tmp\plugins` 直接复制过去。
+
+安装 13 个内置或策展插件（不含 ARS-Codex）：
 
 ```powershell
 $plugins = @(
@@ -796,7 +819,8 @@ $plugins = @(
   'pdf@openai-primary-runtime',
   'spreadsheets@openai-primary-runtime',
   'presentations@openai-primary-runtime',
-  'template-creator@openai-primary-runtime'
+  'template-creator@openai-primary-runtime',
+  'superpowers@openai-api-curated'
 )
 
 foreach ($plugin in $plugins) {
@@ -804,7 +828,7 @@ foreach ($plugin in $plugins) {
 }
 ```
 
-如果某个插件已经安装，允许命令提示“已安装”，不要重复覆盖其缓存。安装完成后打开新对话，让插件重新注册技能和 MCP。
+如果某个插件已经安装，允许命令提示“已安装”，不要重复覆盖其缓存。安装完成后打开新对话，让插件重新注册 Skill 和 MCP；加上下一节的 `ars-codex`，总数应为 14 个。
 
 ### 5.4 ARS-Codex 安装与 Windows 回退
 
@@ -844,7 +868,7 @@ codex plugin add ars-codex@ars-codex
 
 ## 6. 技能清单
 
-### 6.1 用户技能：31 个
+### 6.1 用户技能：33 个
 
 这些目录放在：
 
@@ -858,6 +882,7 @@ codex plugin add ars-codex@ars-codex
 | `deep-research` | 深度文献调查、来源验证、MECE 综合 | 从原机复制；未记录可靠上游 |
 | `domain-modeling` | 维护项目术语、词汇表和 ADR | 从原机复制；未记录可靠上游 |
 | `figure-designer` | 科研论文核心图表的设计和审查建议 | 从原机复制；未记录可靠上游 |
+| `gpu-inference-service` | 在 gpu02 部署和排错 vLLM 等 OpenAI 兼容推理服务 | 本机技能；未记录可靠上游 |
 | `grill-me` | 用连续追问压测计划或设计；入口技能 | 从原机复制；未记录可靠上游 |
 | `grill-with-docs` | 压测设计并同步产出 ADR 和词汇表 | 从原机复制；未记录可靠上游 |
 | `grilling` | 按设计树轮次追问并形成共同理解 | 从原机复制；未记录可靠上游 |
@@ -883,6 +908,7 @@ codex plugin add ars-codex@ars-codex
 | `paper-spine-deliver` | 渲染、检查并打包论文的可编辑交付件 | PaperSpine v6.0.0-beta.2 |
 | `pre-submission-reviewer` | 投稿前的宏观逻辑、写作、语法、LaTeX 和图表审查 | 从原机复制；未记录可靠上游 |
 | `prompt-master` | 为指定 AI 工具生成优化后的提示词 | 从原机复制；未记录可靠上游 |
+| `shared-gpu-server` | 通过跳板机连接和操作公用 GPU 服务器的安全规范 | 本机技能；未记录可靠上游 |
 | `taste-skill` | 网站与产品界面设计、前端实现和视觉质量检查 | GitHub `Leonxlnx/taste-skill`；从原机复制也可 |
 | `tech-paper-template` | 技术论文骨架、逻辑链和贡献结构 | 从原机复制；未记录可靠上游 |
 
@@ -891,6 +917,7 @@ codex plugin add ars-codex@ars-codex
 - `nature-shared` 是支持包，其他 Nature 技能可能通过相邻目录读取它。
 - PaperSpine 六项来自受管理的 `PaperSpine v6.0.0-beta.2` 技能包；更新器元数据位于 `%USERPROFILE%\.codex\.paperspine-skills`。
 - `answer-me-with-html` 同时存在于 `.codex\skills` 和 `.agents\skills`。迁移时保留两份可以复现当前发现状态。
+- `gpu-inference-service` 和 `shared-gpu-server` 面向本机 gpu02 工作流；复制后仍需按目标机的网络、账号和路径调整。
 
 ### 6.2 已知来源的重装命令
 
@@ -972,7 +999,7 @@ if (-not (Test-Path -LiteralPath $dest)) {
 
 不要复制旧机器的 `.system` 目录。新电脑安装 Codex 后让应用重新生成，避免把旧版本的说明和脚本带过去。
 
-### 6.5 插件自带技能：14 个
+### 6.5 插件自带技能：28 个
 
 | 插件 | 自带技能 |
 |---|---|
@@ -986,9 +1013,10 @@ if (-not (Test-Path -LiteralPath $dest)) {
 | `presentations` | `presentations` |
 | `spreadsheets` | `spreadsheets`、`excel-live-control` |
 | `template-creator` | `template-creator` |
+| `superpowers` | `brainstorming`、`dispatching-parallel-agents`、`executing-plans`、`finishing-a-development-branch`、`receiving-code-review`、`requesting-code-review`、`subagent-driven-development`、`systematic-debugging`、`test-driven-development`、`using-git-worktrees`、`using-superpowers`、`verification-before-completion`、`writing-plans`、`writing-skills` |
 | `ars-codex` | `academic-research-suite` |
 
-`codex-app-tools` 和 `unified-computer-use` 主要通过 MCP/runtime 提供能力，不以独立 `SKILL.md` 形式注册。
+`codex-app-tools` 和 `unified-computer-use` 主要通过 MCP/runtime 提供能力，不以独立 `SKILL.md` 形式注册。当前插件自带 Skill 合计 28 个，其中 `superpowers` 提供 14 个研发工作流 Skill。
 
 调用示例（在新对话中测试）：
 
@@ -996,6 +1024,7 @@ if (-not (Test-Path -LiteralPath $dest)) {
 Use $academic-research-suite to review this research plan.
 Use $pdf to inspect a local PDF.
 Use $latex-compile to compile a minimal TeX project.
+Use $systematic-debugging to investigate a failing test.
 ```
 
 ---
@@ -1055,7 +1084,7 @@ codex mcp list --json
 low, medium, high, xhigh, ultra, persistent, max
 ```
 
-`deepseek-v4.1-flash` 在模型目录中声明 `low`、`high`、`max` 三档，默认用 `high`；`qwen4-max` 声明 `low`、`high`、`xhigh` 三档。`ultra`、`persistent` 是 Desktop 的可用选项，不代表自定义 provider 接受每个值；遇到 400 或配置拒绝时，改回当前模型声明的档位。
+`deepseek-v4.1-flash` 和 `deepseek-v4.1-flash-eco` 都在模型目录中声明 `low`、`high`、`max` 三档，目录默认值为 `high`；当前主模型配置使用 `max`，子 agent 使用 `high`。`ultra`、`persistent` 是 Desktop 的可用选项，不代表自定义 provider 接受每个值；遇到 400 或配置拒绝时，改回当前模型声明的档位。
 
 字体族来自当前 Windows 用户字体目录。安装 16 个 `MapleMono-NF-CN-*.ttf` 字体文件后，Codex 才能稳定显示主题指定的字重。
 
@@ -1134,7 +1163,7 @@ codex mcp list --json
 重点确认：
 
 - `codex doctor` 的 `config.toml parse` 为 `ok`。
-- 按目标机当前配置确认模型可用；本次未同步模型提供商设置。
+- 按目标机当前配置确认 provider 与模型可用；`<PROVIDER_API_KEY>` 必须在新电脑填写。
 - 没有旧机器的 runtime 哈希、用户名或管道路径。
 - `model_catalog_json` 能找到新电脑上的 `cc-switch-model-catalog.json`。
 - 插件总数和启用状态与第 5 节一致。
@@ -1152,7 +1181,7 @@ $agentsSkill = Join-Path $env:USERPROFILE '.agents\skills\answer-me-with-html'
 Test-Path -LiteralPath $agentsSkill
 ```
 
-预期用户技能为 31 个目录，另有一个 `.system` 目录。如果 Names 中出现旧版本的重复目录，请先确认来源，不要直接删除仍在使用的副本。
+预期用户技能为 33 个目录，另有一个 `.system` 目录。如果 Names 中出现旧版本的重复目录，请先确认来源，不要直接删除仍在使用的副本。
 
 ### 11.3 插件和模型 smoke test
 
@@ -1160,15 +1189,16 @@ Test-Path -LiteralPath $agentsSkill
 
 1. 选择一个普通项目，发送“只回复 OK”，确认 provider 鉴权正常。
 2. 输入 `Use $academic-research-suite to outline a small literature review.`，确认 ARS 插件被发现。
-3. 输入 `Use $pdf to inspect a local PDF.`，确认 Primary Runtime 插件被发现。
-4. 输入 `Use $latex-compile to compile a minimal LaTeX document.`，确认 LaTeX 工具可用。
-5. 如果需要浏览器或桌面控制，启用 Computer Use 插件后测试一次显式的浏览器/桌面任务。
+3. 输入 `Use $systematic-debugging to investigate a failing test.`，确认 Superpowers 插件被发现。
+4. 输入 `Use $pdf to inspect a local PDF.`，确认 Primary Runtime 插件被发现。
+5. 输入 `Use $latex-compile to compile a minimal LaTeX document.`，确认 LaTeX 工具可用。
+6. 如果需要浏览器或桌面控制，启用 Computer Use 插件后测试一次显式的浏览器/桌面任务。
 
 ### 11.4 常见问题
 
 | 现象 | 优先检查 |
 |---|---|
-| 模型返回 401/403 | `<OPENCODE_API_KEY>` 是否替换；provider 的 `base_url` 和 `wire_api` 是否正确 |
+| 模型返回 401/403 | `<PROVIDER_API_KEY>` 是否替换；provider 的 `base_url` 和 `wire_api` 是否正确 |
 | 模型目录不生效 | JSON 是否放在 `%USERPROFILE%\.codex`，文件名是否拼写一致 |
 | 插件列表为空 | 是否先启动过一次 Codex Desktop；marketplace 是否由应用重新生成 |
 | ARS 安装或更新失败 | 是否需要本地 marketplace 回退；是否有 `marketplace-upgrade-*` 残留 |
@@ -1194,7 +1224,7 @@ Test-Path -LiteralPath $agentsSkill
 
 这份文档可以安全地作为迁移清单保存，但它不是凭据保险箱。任何时候都不要把以下内容写入 `harness/codex.md` 或以未加密形式提交到 Git：
 
-- `<OPENCODE_API_KEY>` 的真实值；
+- `<PROVIDER_API_KEY>` 的真实值；
 - `auth.json`、OAuth、Cookie 或 SSH 私钥；
 - 旧机器的 hostname、IP、SSH identity、端口和登录凭据；
 - `.codex-global-state.json`、会话、记忆、聊天、工作区私有文件和数据库；
