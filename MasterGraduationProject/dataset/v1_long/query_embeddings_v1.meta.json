@@ -1,0 +1,58 @@
+{
+  "artifact": "query_embeddings_v1.npz",
+  "cosine_diagnostics": {
+    "same_cluster_diff_task_hard_negatives": {
+      "max": 0.9633,
+      "mean": 0.7976,
+      "min": 0.5659,
+      "n": 409,
+      "p25": 0.7555,
+      "p50": 0.7999,
+      "p75": 0.8491
+    },
+    "same_task_vs_seen_styles": {
+      "max": 0.9933,
+      "mean": 0.9631,
+      "min": 0.8323,
+      "n": 1400,
+      "p25": 0.963,
+      "p50": 0.9758,
+      "p75": 0.9834
+    },
+    "same_task_vs_unseen_holdout_styles": {
+      "max": 0.9847,
+      "mean": 0.9523,
+      "min": 0.8885,
+      "n": 800,
+      "p25": 0.939,
+      "p50": 0.9543,
+      "p75": 0.9669
+    }
+  },
+  "dim": 512,
+  "dtype": "float32",
+  "matrix_sha256": "7d4e930ff0e44d85147511c6a2ee701972fc393cdc6fdb6c03df06e0f036cb7e",
+  "model": {
+    "id": "BAAI/bge-small-zh-v1.5",
+    "onnx_commit": "75c43b069aac4d136ba6bc1122f995fedcfd2781",
+    "onnx_repo": "Xenova/bge-small-zh-v1.5",
+    "onnx_sha256": "69a0b846f4f116b5e6aabf9546ea6754d02264f3211a13a1bd69b31b8040749a",
+    "tokenizer": "tokenizers"
+  },
+  "n": 2400,
+  "norm_stats": {
+    "max": 1.000000011,
+    "mean": 1.0,
+    "min": 0.999999988
+  },
+  "normalized": "l2",
+  "npz_sha256": "d6b975ea43fef0e740d84416e7506ec6ea28c2b8be27d4b5f62b09db773783a7",
+  "pooling": "cls",
+  "schema_version": 1,
+  "token_length": {
+    "max": 126,
+    "min": 47,
+    "p50": 93,
+    "truncated": 0
+  }
+}

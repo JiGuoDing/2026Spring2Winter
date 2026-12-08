@@ -1,0 +1,94 @@
+{
+  "c1_streams": [
+    "seed43",
+    "seed44",
+    "seed45",
+    "seed46"
+  ],
+  "c2_milp_count": 21,
+  "c2_runs_count": 126,
+  "c3_runs_count": 45,
+  "c4_runs_count": 72,
+  "queue_validation": {
+    "act_mg4_validation": {
+      "c1": {
+        "obs_mean_ms": 1016.93,
+        "pred_mean_ms": 1016.93,
+        "rel_err_pct": 0.0
+      },
+      "c16": {
+        "obs_mean_ms": 5103.18,
+        "pred_mean_ms": 5997.73,
+        "rel_err_pct": 17.53
+      },
+      "c8": {
+        "obs_mean_ms": 3118.03,
+        "pred_mean_ms": 3030.02,
+        "rel_err_pct": 2.82
+      }
+    },
+    "all_heldout_c4_pass_le_15pct": false,
+    "llm_out_of_sample": {
+      "gemma-4-26b-a4b": {
+        "heldout_c4": {
+          "goodput_rel_err_pct": 15.07,
+          "latency_rel_err_pct": 13.1,
+          "obs_mean_ms": 4041.12,
+          "pass_le_15pct": false,
+          "pred_mean_ms": 3511.88
+        },
+        "leave_c8_out": {
+          "latency_rel_err_pct": 9.13,
+          "obs_mean_ms": 4159.72,
+          "pred_mean_ms": 4539.38
+        },
+        "measured_curve_ms": {
+          "1": 2216.21,
+          "4": 4041.124,
+          "8": 4159.716,
+          "16": 5313.771
+        }
+      },
+      "gpt-oss-20b": {
+        "heldout_c4": {
+          "goodput_rel_err_pct": 0.96,
+          "latency_rel_err_pct": 0.97,
+          "obs_mean_ms": 7362.3,
+          "pass_le_15pct": true,
+          "pred_mean_ms": 7433.65
+        },
+        "leave_c8_out": {
+          "latency_rel_err_pct": 1.5,
+          "obs_mean_ms": 8897.46,
+          "pred_mean_ms": 9031.25
+        },
+        "measured_curve_ms": {
+          "1": 4506.021,
+          "4": 7362.3,
+          "8": 8897.464,
+          "16": 10539.655
+        }
+      },
+      "qwen3.8-27b-gpu02": {
+        "heldout_c4": {
+          "goodput_rel_err_pct": 0.05,
+          "latency_rel_err_pct": 0.05,
+          "obs_mean_ms": 70178.98,
+          "pass_le_15pct": true,
+          "pred_mean_ms": 70145.39
+        },
+        "leave_c8_out": {
+          "latency_rel_err_pct": 5.39,
+          "obs_mean_ms": 72493.88,
+          "pred_mean_ms": 76403.69
+        },
+        "measured_curve_ms": {
+          "1": 65448.412,
+          "4": 70178.98,
+          "8": 72493.882,
+          "16": 80055.444
+        }
+      }
+    }
+  }
+}

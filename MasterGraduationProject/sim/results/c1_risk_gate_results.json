@@ -1,0 +1,950 @@
+{
+  "seed43": {
+    "exact_only": {
+      "accuracy_pct": 100.0,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "exact_only",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed43",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 0.0,
+      "fg_goodput_rps": 0.23567,
+      "fg_mean_ci95_ms": [
+        4125.98,
+        4376.12
+      ],
+      "fg_mean_ms": 4243.3,
+      "fg_p50_ms": 4179.92,
+      "fg_p95_ms": 7943.43,
+      "good_requests": 3000,
+      "goodput_rps": 0.23567,
+      "hits": {
+        "act": 808,
+        "plan": 0,
+        "rag": 570,
+        "resp_exact": 629,
+        "resp_sem": 0,
+        "resp_sem_unsafe": 0
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12729.91
+    },
+    "fixed_cosine": {
+      "accuracy_pct": 63.667,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "fixed_cosine",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed43",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 36.333,
+      "fg_goodput_rps": 0.23442,
+      "fg_mean_ci95_ms": [
+        2567.01,
+        2879.25
+      ],
+      "fg_mean_ms": 2715.94,
+      "fg_p50_ms": 3966.93,
+      "fg_p95_ms": 7637.07,
+      "good_requests": 1910,
+      "goodput_rps": 0.23442,
+      "hits": {
+        "act": 459,
+        "plan": 0,
+        "rag": 281,
+        "resp_exact": 372,
+        "resp_sem": 1105,
+        "resp_sem_unsafe": 1090
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 8147.83
+    },
+    "oracle_cluster_c1": {
+      "accuracy_pct": 97.333,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "oracle_cluster_c1",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed43",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 2.667,
+      "fg_goodput_rps": 0.2366,
+      "fg_mean_ci95_ms": [
+        3989.81,
+        4252.4
+      ],
+      "fg_mean_ms": 4113.92,
+      "fg_p50_ms": 4179.93,
+      "fg_p95_ms": 7943.42,
+      "good_requests": 2920,
+      "goodput_rps": 0.2366,
+      "hits": {
+        "act": 791,
+        "plan": 0,
+        "rag": 541,
+        "resp_exact": 618,
+        "resp_sem": 81,
+        "resp_sem_unsafe": 80
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12341.76
+    },
+    "route_y_c1": {
+      "accuracy_pct": 97.333,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "route_y_c1",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed43",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 2.667,
+      "fg_goodput_rps": 0.2366,
+      "fg_mean_ci95_ms": [
+        3989.81,
+        4252.4
+      ],
+      "fg_mean_ms": 4113.92,
+      "fg_p50_ms": 4179.93,
+      "fg_p95_ms": 7943.42,
+      "good_requests": 2920,
+      "goodput_rps": 0.2366,
+      "hits": {
+        "act": 791,
+        "plan": 0,
+        "rag": 541,
+        "resp_exact": 618,
+        "resp_sem": 81,
+        "resp_sem_unsafe": 80
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12341.76
+    },
+    "ungated_semantic": {
+      "accuracy_pct": 47.3,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "ungated_semantic",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed43",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 52.7,
+      "fg_goodput_rps": 0.25989,
+      "fg_mean_ci95_ms": [
+        1684.45,
+        1970.59
+      ],
+      "fg_mean_ms": 1820.0,
+      "fg_p50_ms": 1.41,
+      "fg_p95_ms": 7256.96,
+      "good_requests": 1419,
+      "goodput_rps": 0.25989,
+      "hits": {
+        "act": 297,
+        "plan": 0,
+        "rag": 174,
+        "resp_exact": 356,
+        "resp_sem": 1612,
+        "resp_sem_unsafe": 1581
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 5460.0
+    }
+  },
+  "seed44": {
+    "exact_only": {
+      "accuracy_pct": 100.0,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "exact_only",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed44",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 0.0,
+      "fg_goodput_rps": 0.23245,
+      "fg_mean_ci95_ms": [
+        4164.55,
+        4432.71
+      ],
+      "fg_mean_ms": 4301.99,
+      "fg_p50_ms": 4279.45,
+      "fg_p95_ms": 7943.43,
+      "good_requests": 3000,
+      "goodput_rps": 0.23245,
+      "hits": {
+        "act": 831,
+        "plan": 0,
+        "rag": 586,
+        "resp_exact": 627,
+        "resp_sem": 0,
+        "resp_sem_unsafe": 0
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12905.98
+    },
+    "fixed_cosine": {
+      "accuracy_pct": 64.533,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "fixed_cosine",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed44",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 35.467,
+      "fg_goodput_rps": 0.22895,
+      "fg_mean_ci95_ms": [
+        2664.42,
+        2961.01
+      ],
+      "fg_mean_ms": 2818.65,
+      "fg_p50_ms": 3966.93,
+      "fg_p95_ms": 7637.08,
+      "good_requests": 1936,
+      "goodput_rps": 0.22895,
+      "hits": {
+        "act": 486,
+        "plan": 0,
+        "rag": 315,
+        "resp_exact": 363,
+        "resp_sem": 1076,
+        "resp_sem_unsafe": 1064
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 8455.96
+    },
+    "oracle_cluster_c1": {
+      "accuracy_pct": 96.867,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "oracle_cluster_c1",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed44",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 3.133,
+      "fg_goodput_rps": 0.23557,
+      "fg_mean_ci95_ms": [
+        3973.81,
+        4229.41
+      ],
+      "fg_mean_ms": 4112.0,
+      "fg_p50_ms": 4179.93,
+      "fg_p95_ms": 7637.09,
+      "good_requests": 2906,
+      "goodput_rps": 0.23557,
+      "hits": {
+        "act": 780,
+        "plan": 0,
+        "rag": 534,
+        "resp_exact": 628,
+        "resp_sem": 94,
+        "resp_sem_unsafe": 94
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12336.01
+    },
+    "route_y_c1": {
+      "accuracy_pct": 96.867,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "route_y_c1",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed44",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 3.133,
+      "fg_goodput_rps": 0.23557,
+      "fg_mean_ci95_ms": [
+        3973.81,
+        4229.41
+      ],
+      "fg_mean_ms": 4112.0,
+      "fg_p50_ms": 4179.93,
+      "fg_p95_ms": 7637.09,
+      "good_requests": 2906,
+      "goodput_rps": 0.23557,
+      "hits": {
+        "act": 780,
+        "plan": 0,
+        "rag": 534,
+        "resp_exact": 628,
+        "resp_sem": 94,
+        "resp_sem_unsafe": 94
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12336.01
+    },
+    "ungated_semantic": {
+      "accuracy_pct": 45.133,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "ungated_semantic",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed44",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 54.867,
+      "fg_goodput_rps": 0.24858,
+      "fg_mean_ci95_ms": [
+        1676.22,
+        1963.67
+      ],
+      "fg_mean_ms": 1815.65,
+      "fg_p50_ms": 1.41,
+      "fg_p95_ms": 7424.09,
+      "good_requests": 1354,
+      "goodput_rps": 0.24858,
+      "hits": {
+        "act": 289,
+        "plan": 0,
+        "rag": 188,
+        "resp_exact": 317,
+        "resp_sem": 1669,
+        "resp_sem_unsafe": 1646
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 5446.94
+    }
+  },
+  "seed45": {
+    "exact_only": {
+      "accuracy_pct": 100.0,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "exact_only",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed45",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 0.0,
+      "fg_goodput_rps": 0.23295,
+      "fg_mean_ci95_ms": [
+        4138.91,
+        4452.41
+      ],
+      "fg_mean_ms": 4292.75,
+      "fg_p50_ms": 4179.92,
+      "fg_p95_ms": 7943.43,
+      "good_requests": 3000,
+      "goodput_rps": 0.23295,
+      "hits": {
+        "act": 866,
+        "plan": 0,
+        "rag": 565,
+        "resp_exact": 648,
+        "resp_sem": 0,
+        "resp_sem_unsafe": 0
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12878.26
+    },
+    "fixed_cosine": {
+      "accuracy_pct": 64.833,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "fixed_cosine",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed45",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 35.167,
+      "fg_goodput_rps": 0.23541,
+      "fg_mean_ci95_ms": [
+        2623.74,
+        2895.47
+      ],
+      "fg_mean_ms": 2754.09,
+      "fg_p50_ms": 3966.93,
+      "fg_p95_ms": 7637.07,
+      "good_requests": 1945,
+      "goodput_rps": 0.23541,
+      "hits": {
+        "act": 498,
+        "plan": 0,
+        "rag": 285,
+        "resp_exact": 381,
+        "resp_sem": 1071,
+        "resp_sem_unsafe": 1055
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 8262.27
+    },
+    "oracle_cluster_c1": {
+      "accuracy_pct": 96.867,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "oracle_cluster_c1",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed45",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 3.133,
+      "fg_goodput_rps": 0.23533,
+      "fg_mean_ci95_ms": [
+        3964.53,
+        4274.07
+      ],
+      "fg_mean_ms": 4116.27,
+      "fg_p50_ms": 4179.93,
+      "fg_p95_ms": 7637.09,
+      "good_requests": 2906,
+      "goodput_rps": 0.23533,
+      "hits": {
+        "act": 807,
+        "plan": 0,
+        "rag": 510,
+        "resp_exact": 635,
+        "resp_sem": 97,
+        "resp_sem_unsafe": 94
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12348.82
+    },
+    "route_y_c1": {
+      "accuracy_pct": 96.867,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "route_y_c1",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed45",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 3.133,
+      "fg_goodput_rps": 0.23533,
+      "fg_mean_ci95_ms": [
+        3964.53,
+        4274.07
+      ],
+      "fg_mean_ms": 4116.27,
+      "fg_p50_ms": 4179.93,
+      "fg_p95_ms": 7637.09,
+      "good_requests": 2906,
+      "goodput_rps": 0.23533,
+      "hits": {
+        "act": 807,
+        "plan": 0,
+        "rag": 510,
+        "resp_exact": 635,
+        "resp_sem": 97,
+        "resp_sem_unsafe": 94
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12348.82
+    },
+    "ungated_semantic": {
+      "accuracy_pct": 46.567,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "ungated_semantic",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed45",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 53.433,
+      "fg_goodput_rps": 0.26637,
+      "fg_mean_ci95_ms": [
+        1611.26,
+        1902.66
+      ],
+      "fg_mean_ms": 1748.19,
+      "fg_p50_ms": 1.41,
+      "fg_p95_ms": 7256.96,
+      "good_requests": 1397,
+      "goodput_rps": 0.26637,
+      "hits": {
+        "act": 275,
+        "plan": 0,
+        "rag": 173,
+        "resp_exact": 384,
+        "resp_sem": 1626,
+        "resp_sem_unsafe": 1603
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 5244.56
+    }
+  },
+  "seed46": {
+    "exact_only": {
+      "accuracy_pct": 100.0,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "exact_only",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed46",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 0.0,
+      "fg_goodput_rps": 0.23066,
+      "fg_mean_ci95_ms": [
+        4200.1,
+        4468.42
+      ],
+      "fg_mean_ms": 4335.35,
+      "fg_p50_ms": 4279.45,
+      "fg_p95_ms": 7943.43,
+      "good_requests": 3000,
+      "goodput_rps": 0.23066,
+      "hits": {
+        "act": 819,
+        "plan": 0,
+        "rag": 597,
+        "resp_exact": 618,
+        "resp_sem": 0,
+        "resp_sem_unsafe": 0
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 13006.05
+    },
+    "fixed_cosine": {
+      "accuracy_pct": 65.267,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "fixed_cosine",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed46",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 34.733,
+      "fg_goodput_rps": 0.23271,
+      "fg_mean_ci95_ms": [
+        2667.45,
+        2948.2
+      ],
+      "fg_mean_ms": 2804.63,
+      "fg_p50_ms": 3966.93,
+      "fg_p95_ms": 7637.08,
+      "good_requests": 1958,
+      "goodput_rps": 0.23271,
+      "hits": {
+        "act": 483,
+        "plan": 0,
+        "rag": 303,
+        "resp_exact": 377,
+        "resp_sem": 1067,
+        "resp_sem_unsafe": 1042
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 8413.9
+    },
+    "oracle_cluster_c1": {
+      "accuracy_pct": 96.867,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "oracle_cluster_c1",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed46",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 3.133,
+      "fg_goodput_rps": 0.23154,
+      "fg_mean_ci95_ms": [
+        4050.96,
+        4316.82
+      ],
+      "fg_mean_ms": 4183.5,
+      "fg_p50_ms": 4279.45,
+      "fg_p95_ms": 7943.43,
+      "good_requests": 2906,
+      "goodput_rps": 0.23154,
+      "hits": {
+        "act": 786,
+        "plan": 0,
+        "rag": 564,
+        "resp_exact": 602,
+        "resp_sem": 95,
+        "resp_sem_unsafe": 94
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12550.51
+    },
+    "route_y_c1": {
+      "accuracy_pct": 96.867,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "route_y_c1",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed46",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 3.133,
+      "fg_goodput_rps": 0.23154,
+      "fg_mean_ci95_ms": [
+        4050.96,
+        4316.82
+      ],
+      "fg_mean_ms": 4183.5,
+      "fg_p50_ms": 4279.45,
+      "fg_p95_ms": 7943.43,
+      "good_requests": 2906,
+      "goodput_rps": 0.23154,
+      "hits": {
+        "act": 786,
+        "plan": 0,
+        "rag": 564,
+        "resp_exact": 602,
+        "resp_sem": 95,
+        "resp_sem_unsafe": 94
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 12550.51
+    },
+    "ungated_semantic": {
+      "accuracy_pct": 47.3,
+      "bg_maint_s": 0.0,
+      "config": {
+        "arrival_compression": 1.0,
+        "c1_mode": "ungated_semantic",
+        "c2_policy": "route_y_c2",
+        "c3_policy": "lazy_ondemand",
+        "model_slot": "gemma-4-26b-a4b",
+        "rag_mode": "gpu_100k",
+        "stream": "seed46",
+        "tier": 0.25,
+        "use_queue_c4": true
+      },
+      "delta_acc_pct": 52.7,
+      "fg_goodput_rps": 0.25908,
+      "fg_mean_ci95_ms": [
+        1695.93,
+        1964.01
+      ],
+      "fg_mean_ms": 1825.68,
+      "fg_p50_ms": 1.41,
+      "fg_p95_ms": 7424.08,
+      "good_requests": 1419,
+      "goodput_rps": 0.25908,
+      "hits": {
+        "act": 271,
+        "plan": 0,
+        "rag": 192,
+        "resp_exact": 353,
+        "resp_sem": 1616,
+        "resp_sem_unsafe": 1581
+      },
+      "known_stale_hits": 0,
+      "maintenance": {
+        "commits_discarded": 0,
+        "commits_ok": 0,
+        "full_regens": 0,
+        "local_repairs": 0
+      },
+      "n_requests": 3000,
+      "queue_wait_s": {
+        "act_wait_s": 0.0,
+        "llm_wait_s": 0.0
+      },
+      "total_fg_s": 5477.05
+    }
+  }
+}

@@ -386,7 +386,7 @@ def plot_ch4_update_impact(m3_rows: list[dict]) -> None:
     ax.bar(
         x + w / 2, loc_v, width=w,
         color=COLORS["green"], edgecolor="#265934", linewidth=0.65, hatch="///",
-        label="主张级局部修复 (ρ < 0.5)", zorder=3,
+        label="主张级低影响候选 (ρ < 0.5)", zorder=3,
     )
     ax.bar(
         x + w / 2, maj_v, width=w, bottom=loc_v,

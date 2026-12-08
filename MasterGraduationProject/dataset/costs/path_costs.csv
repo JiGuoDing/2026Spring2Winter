@@ -193,7 +193,7 @@ partial_repair,locate_full_scan,api-large-placeholder,32,40800,p50,0.060100,1,,�
 partial_repair,locate_full_scan,api-large-placeholder,32,40800,p95,0.068900,1,,完整性基线:不用索引逐claim逐块扫描;给索引定位定上限对照; 模型未参与该阶段计时（两条 model 行共用同一批样本）; 系统视角 8/1=1.10(持平) 32/1=1.09(持平) 无显著差异（无吞吐收益）; 请求视角 8/1=7.96 32/1=20.89 延迟上升(排队/GIL)（未做显著性检验）
 partial_repair,locate_full_scan,api-large-placeholder,32,40800,mean,1.318165,1,,完整性基线:不用索引逐claim逐块扫描;给索引定位定上限对照; 模型未参与该阶段计时（两条 model 行共用同一批样本）; 系统视角 8/1=1.10(持平) 32/1=1.09(持平) 无显著差异（无吞吐收益）; 请求视角 8/1=7.96 32/1=20.89 延迟上升(排队/GIL)（未做显著性检验）
 partial_repair,locate_full_scan,api-large-placeholder,32,40800,wall_ms_per_item,0.068912,1,,完整性基线:不用索引逐claim逐块扫描;给索引定位定上限对照; 模型未参与该阶段计时（两条 model 行共用同一批样本）; 系统视角 8/1=1.10(持平) 32/1=1.09(持平) 无显著差异（无吞吐收益）; 请求视角 8/1=7.96 32/1=20.89 延迟上升(排队/GIL)（未做显著性检验）
-partial_repair,rewrite,local-qwen3-8-27b,1,300,pending_model_measure,49705.940,backfill,,作者模型 qwen3.8-27b 实测（run_model_calibration.py；alias=local-small-7b）；value=p50(plan)=49705.940ms；p95=86455.584ms；n=300
+partial_repair,rewrite,local-qwen3-8-27b,1,300,pending_model_measure,49705.940,backfill,,[DEPRECATED_PROXY] 作者模型 qwen3.8-27b 旧代理（run_model_calibration.py；alias=local-small-7b）；value=p50(plan)=49705.940ms 充当局部改写代理，已由真实局部修复实测行替代；p95=86455.584ms；n=300
 partial_repair,rewrite,api-large-placeholder,1,0,pending_model_measure,,,pending,一次轻量模型改写; 必须由作者用 api-large-placeholder 实测回填; 本仓库未跑模型; 与并发无关; 见 README 第 5 节
 full_regen,retrieve,local-qwen3-8-27b,1,6000,p50,1.421250,1,,BM25 top20+上下文拼装8000字符预算;不含生成; 模型未参与该阶段计时（两条 model 行共用同一批样本）; 系统视角 8/1=1.02(持平) 32/1=1.04(持平) 无显著差异（无吞吐收益）; 请求视角 8/1=7.94 32/1=28.75 延迟上升(排队/GIL)（未做显著性检验）
 full_regen,retrieve,local-qwen3-8-27b,1,6000,p95,1.922610,1,,BM25 top20+上下文拼装8000字符预算;不含生成; 模型未参与该阶段计时（两条 model 行共用同一批样本）; 系统视角 8/1=1.02(持平) 32/1=1.04(持平) 无显著差异（无吞吐收益）; 请求视角 8/1=7.94 32/1=28.75 延迟上升(排队/GIL)（未做显著性检验）
@@ -237,3 +237,9 @@ plan,generate,gpt-oss-20b,1,300,p50,9129.576,backfill,,gpt-oss-20b 全量标定�
 partial_repair,rewrite,gpt-oss-20b,1,30,p50,15401.892,backfill,,gpt-oss-20b 真实局部改写实测（非代理）；p50=15401.9ms; p95=30775.5ms; pass=13.33%; n=30
 partial_repair,dual_verify,gpt-oss-20b,1,30,p50,8770.987,backfill,,gpt-oss-20b 真实在线双检实测；p50=8771.0ms; p95=16760.4ms; fallback=86.67%; n=30
 plan,adapt,gpt-oss-20b,1,30,p50,8167.190,backfill,,gpt-oss-20b 真实计划模板适配实测；p50=8167.2ms; rework=66.67%; n=30
+partial_repair,rewrite_sql_v2,gemma-4-26b-a4b,1,30,p50,3597.390,backfill,,gemma-4-26b-a4b SQL数值注入版局部改写实测(v2); p50=3597.4ms; p95=7401.9ms; dual_pass=96.67%; gold_num_pass=86.67%; n=30
+partial_repair,dual_verify_sql_v2,gemma-4-26b-a4b,1,30,p50,1060.060,backfill,,gemma-4-26b-a4b SQL数值注入版在线双检实测(v2); p50=1060.1ms; p95=1560.3ms; fallback=3.33%; e2e_gold_pass=86.67%; n=30
+partial_repair,rewrite_sql_v2,gpt-oss-20b,1,30,p50,8153.260,backfill,,gpt-oss-20b SQL数值注入版局部改写实测(v2); p50=8153.3ms; p95=21562.3ms; dual_pass=90.00%; gold_num_pass=73.33%; n=30
+partial_repair,dual_verify_sql_v2,gpt-oss-20b,1,30,p50,4144.890,backfill,,gpt-oss-20b SQL数值注入版在线双检实测(v2); p50=4144.9ms; p95=13886.0ms; fallback=10.00%; e2e_gold_pass=76.67%; n=30
+partial_repair,rewrite_sql_v2,qwen3.8-27b-gpu02,1,30,p50,124942.960,backfill,,qwen3.8-27b-gpu02 SQL数值注入版局部改写实测(v2); p50=124943.0ms; p95=339271.5ms; dual_pass=33.33%; gold_num_pass=70.00%; n=30
+partial_repair,dual_verify_sql_v2,qwen3.8-27b-gpu02,1,30,p50,49823.130,backfill,,qwen3.8-27b-gpu02 SQL数值注入版在线双检实测(v2); p50=49823.1ms; p95=95478.2ms; fallback=66.67%; e2e_gold_pass=70.00%; n=30
