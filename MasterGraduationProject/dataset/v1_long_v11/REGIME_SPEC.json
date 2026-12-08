@@ -1,0 +1,95 @@
+{
+  "dataset_id": "v1_long_v11",
+  "honest_gap_stratum": {
+    "count_per_stream": 20,
+    "criteria": "obs_doc_task_fanout == 0 AND gold_doc_task_fanout > 0 AND non-bundle AND non-note",
+    "distribution": {
+      "etl_prepeak_burst": 8,
+      "hotspot_storm_mixed": 6,
+      "steady_uniform": 6
+    },
+    "non_placebo_share": 0.1176
+  },
+  "pool_working_set_ref": {
+    "act": 80,
+    "plan": 32,
+    "rag": 300,
+    "resp": 800
+  },
+  "regimes": {
+    "cold_antihot": {
+      "count": 30,
+      "days": "2 (hours 48..71)",
+      "obs_hot_cohort_fanout_rule": "== 0 (strictly excluded hot_a/hot_b/hot_c)",
+      "obs_total_fanout_rule": "1..3 (cold tail only, non-bundle)"
+    },
+    "etl_prepeak_burst": {
+      "count": 56,
+      "days": "3-4",
+      "gap_stratum_count": 8,
+      "high_fanout_burst_count": 16,
+      "low_mid_obs_count": 32,
+      "notification_delay_s": [
+        120,
+        600
+      ],
+      "windows": [
+        "Day3 08:15-08:40",
+        "Day3 13:15-13:40",
+        "Day4 08:15-08:40",
+        "Day4 13:15-13:40"
+      ]
+    },
+    "hotspot_storm_mixed": {
+      "count": 48,
+      "days": "5-6",
+      "gap_stratum_count": 6,
+      "high_fanout_burst_count": 12,
+      "low_mid_obs_count": 30,
+      "notification_delay_s": [
+        120,
+        900
+      ],
+      "rho_balance": "50% major/multi-chunk + 50% local/single-chunk",
+      "windows": [
+        "Day5 09:00-11:00",
+        "Day5 14:00-16:00",
+        "Day6 09:00-11:00"
+      ]
+    },
+    "placebo_codebook": {
+      "count": 30,
+      "days": "0-6 (interleaved)",
+      "gold_fanout_rule": "== 0",
+      "negative_control": true,
+      "obs_fanout_rule": "== 0"
+    },
+    "steady_uniform": {
+      "count": 36,
+      "days": "0-1 (hours 0..47)",
+      "gap_stratum_count": 6,
+      "obs_fanout_rule": "1..15 (non-bundle, no high-fanout waves)",
+      "observed_count": 30
+    }
+  },
+  "schema_version": 1,
+  "snapshot_schedule_hours": {
+    "s0": 0,
+    "s1": 24,
+    "s2": 48,
+    "s3": 72,
+    "s4": 96,
+    "s5": 120,
+    "s6": 144,
+    "s7": 162
+  },
+  "spec_sha256": "7cef0a65572972b8cd18e8af47dc03c873a425d3f2c94c1bc4c68deab3302bc7",
+  "timing_permutation_placebo": {
+    "requests": "verbatim copy of v1_test_1.jsonl",
+    "source_stream": "v1_test_1",
+    "stream_name": "v1_timing_placebo",
+    "updates": "exact same 200 (doc_id, old_ver, new_ver, changed_chunk_ids) multiset; burst regimes shifted to off-peak hours 22:00-04:59"
+  },
+  "updates_per_stream": 200,
+  "zero_gold_selection_bias_for_observed_updates": true
+}

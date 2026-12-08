@@ -16,8 +16,8 @@
 | **论文当前主稿** | [thesis/ch1/第一章_改后初稿_第三版.md](thesis/ch1/第一章_改后初稿_第三版.md) | 第一章最新改稿（写于 12-04，待同步 12-08 `v1_long` 与 Stage 1B 实测结果升级第四版） |
 | **第一章现行设计索引** | [design/current/README.md](design/current/README.md) | 仅保留 12-07/12-08 权威主线文档；12-07 前旧稿已无损归档至 `design/archive/ch1_pre_1207/` |
 | **第二章系统规格** | [design/ch2/第一章_路径承诺缓存设计规格_2026-12-04.md](design/ch2/第一章_路径承诺缓存设计规格_2026-12-04.md) | 已从第一章剥离的 Flink Agents 路径承诺缓存实现章节规格 |
-| **仿真与盲测结果** | [sim/results/v1_long/summary_report.json](sim/results/v1_long/summary_report.json) · [summary_tables.csv](sim/results/v1_long/summary_tables.csv) | C1–C4（含李雅普诺夫 + MCKP 与 `MILP-OPT`）210 组预注册盲测与 23 项完整指标 |
-| **数据集总入口** | [dataset/DATASET_CARD.md](dataset/DATASET_CARD.md) · [dataset/v1_long/MANIFEST.json](dataset/v1_long/MANIFEST.json) | 冻结底座 `v0.9.0`（62/62 PASS）+ 追加式 7 天长程扩展集 `v1_long`（5 项硬不变量 PASS） |
+| **仿真与盲测结果** | [sim/results/v1_long_v11/summary_report.json](sim/results/v1_long_v11/summary_report.json) · [summary_tables.csv](sim/results/v1_long_v11/summary_tables.csv) | 最新 v1.1 版 C1–C4（232 组盲测 + 600 更新窗口分层 Bootstrap + 反作弊安慰剂） |
+| **数据集总入口** | [dataset/DATASET_CARD.md](dataset/DATASET_CARD.md) · [dataset/v1_long_v11/MANIFEST.json](dataset/v1_long_v11/MANIFEST.json) | 冻结底座 `v0.9.0`（62/62 PASS）+ 最新主扩展集 `v1_long_v11`（5 项硬不变量 PASS；大体积生成内容不入库，可用构建脚本重建） |
 | **动机实验汇总** | [exp_motivation/RESULTS.md](exp_motivation/RESULTS.md) | M0–M3 动机实验结果总览与图表索引 |
 | **GPU 服务运维** | [docs/gpu02推理服务使用说明.md](docs/gpu02推理服务使用说明.md) | `gpu02` 推理服务部署、启停与调用说明（当前已停服清卡） |
 | **协作与写作规范** | [AGENTS.md](AGENTS.md) | 科研写作风格、证据约束与协作成员约定 |
@@ -59,7 +59,8 @@ MasterGraduationProject/
 │   ├── tasks/                   # 任务定义与评测集
 │   ├── tools/                   # 只读工具网关与模型标定脚本
 │   ├── verify/                  # 原始冻结数据集审计脚本（verify.py --all, 62/62 PASS）
-│   └── v1_long/                 # 【追加式 7 天长程扩展集】60,000 请求 / 800 更新 / 8 快照 / 2,400 改写
+│   ├── v1_long/                 # 【v1.0 扩展集】保留作前后对照
+│   └── v1_long_v11/             # 【最新主评测集 v1.1】单快照工作集对齐、午夜日切、高扇出突发与时间置换安慰剂
 │
 ├── sim/                         # 【离散事件仿真与 C1–C4 评测】
 │   ├── contracts.py             # 成本画像加载、零泄漏门卫与 8 条硬不变量检测
@@ -97,7 +98,7 @@ MasterGraduationProject/
 
 ```powershell
 python dataset/verify/verify.py --all
-python dataset/v1_long/verify_v1_long.py
+python dataset/v1_long_v11/verify_v1_long_v11.py
 python -m unittest discover -s dataset/costs/tests -v
 python -m unittest discover -s sim/tests -v
 python -m sim.c4_queue_and_runner --validate-queue

@@ -119,6 +119,42 @@ class HeterogeneousCache:
             del self.resp_pool[k]
         return len(stale_keys)
 
+    def purge_superseded_snapshot(self, active_snapshot: str) -> int:
+        """Evict dead entries belonging to superseded snapshots so old snapshots never starve active capacity."""
+        removed = 0
+        old_resp = [k for k, v in self.resp_pool.items() if v.snapshot != active_snapshot]
+        for k in old_resp:
+            del self.resp_pool[k]
+            removed += 1
+        old_act = [k for k in self.act_pool.keys() if isinstance(k, tuple) and len(k) >= 3 and k[2] != active_snapshot]
+        for k in old_act:
+            del self.act_pool[k]
+            removed += 1
+        return removed
+
+    def purge_cluster_stale_siblings(
+        self,
+        online_cid: str,
+        keep_key: Any,
+        doc_id: str | None = None,
+        protected_keys: set[Any] | None = None,
+    ) -> int:
+        """Cluster-level repair propagation: clear known-stale siblings in the same online_cid on COMMIT,
+        excluding any sibling that currently has an active in-flight repair in `protected_keys`."""
+        prot = protected_keys or set()
+        victims = [
+            k
+            for k, v in self.resp_pool.items()
+            if k != keep_key
+            and k not in prot
+            and v.online_cid == online_cid
+            and v.known_stale
+            and (doc_id is None or doc_id in v.doc_ids)
+        ]
+        for k in victims:
+            del self.resp_pool[k]
+        return len(victims)
+
     def record_q_rep(self, item: QRepItem) -> None:
         self._step += 1
         win = self._q_rep_by_snap[item.snapshot]

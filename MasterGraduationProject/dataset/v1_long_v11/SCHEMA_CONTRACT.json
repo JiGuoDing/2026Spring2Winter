@@ -1,0 +1,129 @@
+{
+  "base_frozen_core_version": "0.3.0 / 0.9.0",
+  "dataset_id": "v1_long_v11",
+  "doc_version_range": [
+    1,
+    12
+  ],
+  "horizon_days": 7,
+  "horizon_hours": 168,
+  "pool_working_set_ref": {
+    "act": 80,
+    "plan": 32,
+    "rag": 300,
+    "resp": 800
+  },
+  "regimes": [
+    "placebo_codebook",
+    "steady_uniform",
+    "cold_antihot",
+    "etl_prepeak_burst",
+    "hotspot_storm_mixed"
+  ],
+  "requests_per_stream": 15000,
+  "schema_version": 2,
+  "snapshot_schedule_hours": {
+    "s0": 0,
+    "s1": 24,
+    "s2": 48,
+    "s3": 72,
+    "s4": 96,
+    "s5": 120,
+    "s6": 144,
+    "s7": 162
+  },
+  "snapshots": [
+    "s0",
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7"
+  ],
+  "streams": [
+    "v1_val",
+    "v1_test_1",
+    "v1_test_2",
+    "v1_test_3",
+    "v1_timing_placebo"
+  ],
+  "tables": {
+    "request_stream_v1_long": {
+      "eval_only_keys": [
+        "task_id",
+        "cluster_id",
+        "difficulty",
+        "style_id",
+        "style_split",
+        "regime_tag",
+        "hour_idx",
+        "day_idx",
+        "is_burst",
+        "is_hard_negative_sibling",
+        "tenant",
+        "gold_doc_ids",
+        "gold_fact_spans",
+        "truth_snapshot",
+        "truth_value_hash",
+        "truth_canonical_hash"
+      ],
+      "eval_only_namespace": "eval_only",
+      "online_visible": [
+        "req_id",
+        "timestamp",
+        "query_text",
+        "query_emb",
+        "plan_id",
+        "act_key",
+        "domain",
+        "permission",
+        "snapshot",
+        "obj_types",
+        "observed_rag_chunks",
+        "observed_doc_ids",
+        "rag_bundle_ids"
+      ]
+    },
+    "update_events_v1_long": {
+      "eval_only_keys": [
+        "effective_at",
+        "notification_delay_s",
+        "regime_tag",
+        "hour_idx",
+        "day_idx",
+        "negative_control",
+        "is_gap_stratum",
+        "is_high_fanout_burst",
+        "burst_window_id",
+        "answer_impact",
+        "affected_doc_tasks",
+        "affected_claim_tasks",
+        "task_rho",
+        "max_rho",
+        "mean_rho",
+        "affected_task_count",
+        "affected_observed_query_count",
+        "obs_doc_task_fanout",
+        "obs_chunk_task_fanout",
+        "obs_hot_cohort_task_fanout",
+        "gold_doc_task_fanout"
+      ],
+      "eval_only_namespace": "eval_only",
+      "online_visible": [
+        "event_id",
+        "timestamp",
+        "doc_id",
+        "old_ver",
+        "new_ver",
+        "changed_chunk_ids",
+        "change_type",
+        "change_op",
+        "domain",
+        "permission"
+      ]
+    }
+  },
+  "updates_per_stream": 200
+}

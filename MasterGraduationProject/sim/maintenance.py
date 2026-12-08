@@ -487,6 +487,7 @@ class LyapunovMCKPController(MaintenanceControllerC3):
         avg_budget_ms: float = 15000.0,
         round_budget_ms: float = 45000.0,
         lyapunov_v: float = 1.0,
+        lambda_0: float = 0.25,
         fallback_reserve_ratio: float = 0.20,
         d_slo_ms: float | None = None,
     ) -> None:
@@ -499,6 +500,7 @@ class LyapunovMCKPController(MaintenanceControllerC3):
             lyapunov_v=lyapunov_v,
             d_slo_ms=d_slo_ms,
         )
+        self.lambda_0: float = max(0.0, float(lambda_0))
         self.z_queue: float = 0.0
         self.z_history: list[float] = []
 
@@ -516,8 +518,8 @@ class LyapunovMCKPController(MaintenanceControllerC3):
         by_cid = self._dedup_by_online_cluster(stale_entries)
         c = self.cost
         z_price = self.z_queue / max(1.0, self.avg_budget_ms)
-        # Baseline marginal opportunity cost = 1.0 + Z_t / B_bar so cold/zero-demand entries are dropped even at Z_t=0
-        eff_price = 1.0 + z_price
+        # Explicit pre-registered base price lambda_0 + virtual-queue shadow price Z_t / B_bar
+        eff_price = self.lambda_0 + z_price
 
         cands: list[RepairCandidate] = []
         for cid, e in sorted(by_cid.items()):
@@ -580,6 +582,7 @@ def make_c3_controller(
     round_budget_ms: float = 30000.0,
     avg_budget_ms: float | None = None,
     lyapunov_v: float = 1.0,
+    lambda_0: float = 0.25,
     fallback_reserve_ratio: float = 0.20,
     d_slo_ms: float | None = None,
 ) -> MaintenanceControllerC3:
@@ -591,6 +594,7 @@ def make_c3_controller(
             avg_budget_ms=b_bar,
             round_budget_ms=round_budget_ms,
             lyapunov_v=lyapunov_v,
+            lambda_0=lambda_0,
             fallback_reserve_ratio=fallback_reserve_ratio,
             d_slo_ms=d_slo_ms,
         )

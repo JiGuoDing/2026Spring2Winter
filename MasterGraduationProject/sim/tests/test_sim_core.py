@@ -499,6 +499,70 @@ class TestSimCore(unittest.TestCase):
         self.assertTrue(g.hard_valid("restricted", "public", "v0", "v0", False, False))
         self.assertFalse(g.hard_valid("restricted", "public", "v1", "v0", False, False))
 
+    def test_superseded_snapshot_purge_and_cluster_sibling_propagation(self) -> None:
+        """Verify superseded-snapshot eviction and cluster-level stale sibling cleanup on COMMIT."""
+        cost = load_cost_profile("gemma-4-26b-a4b", "cpu_100k", "prod_c1")
+        hc = HeterogeneousCache(PoolQuotas(resp=10, plan=4, act=10, rag_chunks=20), policy="route_y_c2", cost=cost)
+        emb = np.ones(8, dtype=np.float32) / np.sqrt(8.0)
+
+        e_old = RespCacheEntry(
+            key=("q_old", "public", "s0"), req_id="r0", query_text="q_old", query_emb=emb,
+            domain="sales", permission="public", snapshot="s0", online_cid="c1",
+            sys_epoch=1, doc_ids=frozenset({"d1"}), chunk_ids=frozenset({"d1#p1"}),
+        )
+        e_rep = RespCacheEntry(
+            key=("q_rep", "public", "s1"), req_id="r1", query_text="q_rep", query_emb=emb,
+            domain="sales", permission="public", snapshot="s1", online_cid="c2",
+            sys_epoch=1, doc_ids=frozenset({"d1"}), chunk_ids=frozenset({"d1#p1"}),
+            known_stale=False,
+        )
+        e_sib = RespCacheEntry(
+            key=("q_sib", "public", "s1"), req_id="r2", query_text="q_sib", query_emb=emb,
+            domain="sales", permission="public", snapshot="s1", online_cid="c2",
+            sys_epoch=1, doc_ids=frozenset({"d1"}), chunk_ids=frozenset({"d1#p1"}),
+            known_stale=True,
+        )
+        hc.resp_pool[e_old.key] = e_old
+        hc.resp_pool[e_rep.key] = e_rep
+        hc.resp_pool[e_sib.key] = e_sib
+        hc.act_pool[("a1", "public", "s0")] = 1
+        hc.act_pool[("a1", "public", "s1")] = 1
+
+        purged_snap = hc.purge_superseded_snapshot("s1")
+        self.assertEqual(purged_snap, 2)
+        self.assertNotIn(e_old.key, hc.resp_pool)
+        self.assertNotIn(("a1", "public", "s0"), hc.act_pool)
+
+        purged_sib = hc.purge_cluster_stale_siblings("c2", e_rep.key, doc_id="d1")
+        self.assertEqual(purged_sib, 1)
+        self.assertIn(e_rep.key, hc.resp_pool)
+        self.assertNotIn(e_sib.key, hc.resp_pool)
+
+    def test_explicit_lambda0_and_post_update_30m_windows(self) -> None:
+        """Verify explicit lambda_0 pricing and post-update 30-min burst window reporting."""
+        bundle = DatasetBundle()
+        raws = bundle.get_stream("seed42")[:300]
+        upds = bundle.updates[:10]
+        res = run_simulation(
+            bundle,
+            SimConfig(
+                stream_name="seed42",
+                c3_policy="lyapunov_mckp",
+                lyapunov_v=2.0,
+                lyapunov_lambda_0=0.25,
+                avg_budget_ms=10000.0,
+                round_budget_ms=30000.0,
+                purge_old_snapshots=True,
+                include_update_windows_detail=True,
+            ),
+            raws_override=raws,
+            updates_override=upds,
+        )
+        self.assertIn("post_update_windows_30m", res)
+        self.assertIn("budget_ratio", res)
+        self.assertIsInstance(res["update_windows_detail"], list)
+        self.assertEqual(len(res["update_windows_detail"]), len(upds))
+
 
 if __name__ == "__main__":
     unittest.main()

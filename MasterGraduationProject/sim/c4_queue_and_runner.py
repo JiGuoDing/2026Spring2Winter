@@ -20,6 +20,7 @@ Queue Model (Empirically Calibrated, Zero-Leakage):
 from __future__ import annotations
 
 import argparse
+import bisect
 import csv
 import hashlib
 import heapq
@@ -660,8 +661,45 @@ class DatasetBundle:
         for t in self.tasks_by_id.values():
             self._eval_q_to_tid.setdefault(t["question"], t["task_id"])
 
+        # Load optional static pool_working_set_ref from v1_long SCHEMA_CONTRACT.json (zero future-stream peeking!)
+        self.v1_pool_working_set_ref: dict[str, int] | None = None
+        if self.v1_long_dir is not None:
+            sc_path = self.v1_long_dir / "SCHEMA_CONTRACT.json"
+            if sc_path.is_file():
+                try:
+                    sc = io.read_json(sc_path)
+                    ws_ref = sc.get("pool_working_set_ref")
+                    if isinstance(ws_ref, dict) and all(k in ws_ref for k in ("resp", "act", "plan", "rag")):
+                        self.v1_pool_working_set_ref = {
+                            "resp": int(ws_ref["resp"]),
+                            "act": int(ws_ref["act"]),
+                            "plan": int(ws_ref["plan"]),
+                            "rag": int(ws_ref["rag"]),
+                        }
+                except Exception:
+                    self.v1_pool_working_set_ref = None
+
         self._stream_cache: dict[str, list[dict[str, Any]]] = {}
         self._updates_cache: dict[str, list[dict[str, Any]]] = {}
+
+    def effective_working_set_ref(self, override: dict[str, int] | None = None) -> dict[str, int]:
+        """Return static schema-derived single-snapshot working-set reference for all 4 pools."""
+        if override is not None:
+            return {
+                "resp": int(override["resp"]),
+                "act": int(override["act"]),
+                "plan": int(override["plan"]),
+                "rag": int(override["rag"]),
+            }
+        if self.v1_pool_working_set_ref is not None:
+            return dict(self.v1_pool_working_set_ref)
+        ref_ws = self.params["pool_working_set_ref"]
+        return {
+            "resp": int(ref_ws["resp"]),
+            "act": int(ref_ws["act"]),
+            "plan": int(ref_ws["plan"]),
+            "rag": min(int(ref_ws.get("rag", 650)), 650),
+        }
 
     def get_stream(self, name: str) -> list[dict[str, Any]]:
         if name not in self._stream_cache:
@@ -902,6 +940,11 @@ class OfflineEvaluator:
         self.neg_ctrl_total_events: int = 0
         self.neg_ctrl_triggered_events: int = 0
 
+        # Post-decision 30-min post-update burst-window raw logs (100% eval_only, zero online touch)
+        self._req_ts_records: list[tuple[float, int, float]] = []  # (raw_ts_s, slo_ok, fg_ms)
+        self._upd_window_records: list[dict[str, Any]] = []
+        self._round_full_demands_ms: list[float] = []
+
         # Post-decision stratified accumulators (100% eval_only, zero feedback into online loop)
         self._by_regime: dict[str, dict[str, Any]] = defaultdict(
             lambda: {
@@ -973,16 +1016,43 @@ class OfflineEvaluator:
         else:
             et.accurate = self._base_task_accurate(et.task_id, et.difficulty)
 
-    def on_update_round(self, u_raw: dict[str, Any], non_drop_actions: int, round_spend_ms: float = 0.0) -> None:
+    def on_update_round(
+        self,
+        u_raw: dict[str, Any],
+        non_drop_actions: int,
+        round_spend_ms: float = 0.0,
+        *,
+        upd_raw_ts_s: float = 0.0,
+        invalidated_cnt: int = 0,
+        dedup_cids: int = 0,
+        full_demand_ms: float = 0.0,
+        dropped_cnt: int = 0,
+    ) -> None:
         if bool(self.bundle.eval_field(u_raw, "negative_control", False)):
             self.neg_ctrl_total_events += 1
             if non_drop_actions > 0:
                 self.neg_ctrl_triggered_events += 1
         reg = str(self.bundle.eval_field(u_raw, "regime_tag", "unspecified"))
+        is_gap = bool(self.bundle.eval_field(u_raw, "is_gap_stratum", False))
         st = self._by_regime[reg]
         st["upd_rounds"] += 1
         st["upd_non_drop"] += int(non_drop_actions)
         st["bg_cost_ms"] += float(round_spend_ms)
+        self._round_full_demands_ms.append(float(full_demand_ms))
+        self._upd_window_records.append(
+            {
+                "event_id": str(u_raw.get("event_id", "")),
+                "raw_ts_s": float(upd_raw_ts_s),
+                "regime_tag": reg,
+                "is_gap_stratum": is_gap,
+                "invalidated_cnt": int(invalidated_cnt),
+                "dedup_cids": int(dedup_cids),
+                "repaired_cnt": int(non_drop_actions),
+                "dropped_cnt": int(dropped_cnt),
+                "full_demand_ms": round(float(full_demand_ms), 2),
+                "round_spend_ms": round(float(round_spend_ms), 2),
+            }
+        )
 
     def check_sem_opportunity(
         self,
@@ -1085,6 +1155,7 @@ class OfflineEvaluator:
         slo_ok = accurate and safe and (fg_ms <= self.d_slo_ms)
         self.slo_pass_flags.append(1 if slo_ok else 0)
         self.slo_viol_flags.append(1 if (fg_ms > self.d_slo_ms) else 0)
+        self._req_ts_records.append((float(raw_ts_s), 1 if slo_ok else 0, float(fg_ms)))
 
         # Stratified post-decision eval_only breakdown
         reg = str(self.bundle.eval_field(r_raw, "regime_tag", "unspecified"))
@@ -1149,6 +1220,62 @@ class OfflineEvaluator:
             }
         return by_reg, by_style
 
+    def summarize_update_windows(self, window_s: float = 1800.0) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        """Compute exact post-update `[t_u, t_u + window_s)` SLO & P95 metrics in O(U log N) (100% eval_only)."""
+        if not self._upd_window_records or not self._req_ts_records:
+            return {}, []
+        req_sorted = sorted(self._req_ts_records, key=lambda x: x[0])
+        req_ts = [x[0] for x in req_sorted]
+        t0 = req_ts[0]
+
+        per_upd: list[dict[str, Any]] = []
+        for rec in self._upd_window_records:
+            tu = rec["raw_ts_s"]
+            lo = bisect.bisect_left(req_ts, tu)
+            hi = bisect.bisect_left(req_ts, tu + window_s)
+            slice_rows = req_sorted[lo:hi]
+            n_w = len(slice_rows)
+            if n_w > 0:
+                slo_rate = 100.0 * sum(r[1] for r in slice_rows) / n_w
+                lats = [r[2] for r in slice_rows]
+                p95_w = _pct(lats, 95)
+                mean_w = statistics.fmean(lats)
+            else:
+                slo_rate = None
+                p95_w = None
+                mean_w = None
+            row = dict(rec)
+            row["hour_block_3h"] = int(max(0.0, tu - t0) // 10800.0)
+            row["n_req_30m"] = n_w
+            row["slo_pass_rate_30m"] = round(slo_rate, 3) if slo_rate is not None else None
+            row["fg_mean_30m"] = round(mean_w, 2) if mean_w is not None else None
+            row["fg_p95_30m"] = round(p95_w, 2) if p95_w is not None else None
+            per_upd.append(row)
+
+        def _agg_slice(rows: list[dict[str, Any]]) -> dict[str, Any]:
+            valid = [r for r in rows if r["n_req_30m"] > 0 and r["slo_pass_rate_30m"] is not None]
+            return {
+                "n_windows": len(rows),
+                "n_active_windows": len(valid),
+                "mean_invalidated": round(statistics.fmean(r["invalidated_cnt"] for r in rows), 2) if rows else 0.0,
+                "max_invalidated": max((r["invalidated_cnt"] for r in rows), default=0),
+                "mean_repaired": round(statistics.fmean(r["repaired_cnt"] for r in rows), 2) if rows else 0.0,
+                "slo_pass_rate_30m_mean": round(statistics.fmean(r["slo_pass_rate_30m"] for r in valid), 3) if valid else None,
+                "fg_mean_30m_mean": round(statistics.fmean(r["fg_mean_30m"] for r in valid), 2) if valid else None,
+                "fg_p95_30m_mean": round(statistics.fmean(r["fg_p95_30m"] for r in valid), 2) if valid else None,
+            }
+
+        summary = {
+            "all_non_placebo": _agg_slice([r for r in per_upd if r["regime_tag"] != "placebo_codebook"]),
+            "burst_only": _agg_slice([r for r in per_upd if r["regime_tag"] in ("etl_prepeak_burst", "hotspot_storm_mixed")]),
+            "high_fanout_bursts": _agg_slice([r for r in per_upd if r["invalidated_cnt"] >= 5]),
+            "etl_prepeak_burst": _agg_slice([r for r in per_upd if r["regime_tag"] == "etl_prepeak_burst"]),
+            "hotspot_storm_mixed": _agg_slice([r for r in per_upd if r["regime_tag"] == "hotspot_storm_mixed"]),
+            "steady_uniform": _agg_slice([r for r in per_upd if r["regime_tag"] == "steady_uniform"]),
+            "cold_antihot": _agg_slice([r for r in per_upd if r["regime_tag"] == "cold_antihot"]),
+        }
+        return summary, per_upd
+
 
 # ---------------------------------------------------------------------------
 # 5. End-to-End Zero-Leakage Discrete-Event Simulation Engine (C1 + C2 + C3 + C4)
@@ -1171,9 +1298,13 @@ class SimConfig:
     round_budget_ms: float = 45000.0
     avg_budget_ms: float | None = None
     lyapunov_v: float = 1.0
+    lyapunov_lambda_0: float = 0.25
     d_slo_ms: float | None = None
     arrival_compression: float = 1.0
     use_queue_c4: bool = True
+    purge_old_snapshots: bool = False
+    working_set_override: dict[str, int] | None = None
+    include_update_windows_detail: bool = False
     seed: int = 42
 
 
@@ -1195,12 +1326,11 @@ def run_simulation(
     d_slo_ms = float(cfg.d_slo_ms) if cfg.d_slo_ms is not None else cost.default_d_slo_ms()
     avg_budget_ms = float(cfg.avg_budget_ms) if cfg.avg_budget_ms is not None else float(cfg.round_budget_ms) * 0.5
 
-    # Compute pool quotas strictly from static params.json (ZERO scanning of future `raws`!)
+    # Compute pool quotas strictly from static schema working-set ref (ZERO scanning of future `raws`!)
     wl_req = bundle.req_whitelist_with_obs
     wl_upd = bundle.whitelists["update_events"]
-    ref_ws = bundle.params["pool_working_set_ref"]
-    # Active single-snapshot RAG chunk working set (static prior from corpus schema, never peeking at future requests)
-    static_rag_ws = min(int(ref_ws.get("rag", 650)), 650)
+    ref_ws = bundle.effective_working_set_ref(cfg.working_set_override)
+    purge_old_snaps = bool(cfg.purge_old_snapshots or (bundle.v1_pool_working_set_ref is not None))
 
     if cfg.capacity_tier <= 0.0:
         quotas = PoolQuotas(resp=0, act=0, plan=0, rag_chunks=0)
@@ -1209,7 +1339,7 @@ def run_simulation(
             resp=max(1, int(round(ref_ws["resp"] * cfg.capacity_tier))),
             act=max(1, int(round(ref_ws["act"] * cfg.capacity_tier))),
             plan=max(1, int(round(ref_ws["plan"] * cfg.capacity_tier))),
-            rag_chunks=max(10, int(round(static_rag_ws * cfg.capacity_tier))),
+            rag_chunks=max(10, int(round(ref_ws["rag"] * cfg.capacity_tier))),
         )
 
     # Zero-leakage online components
@@ -1233,6 +1363,7 @@ def run_simulation(
         round_budget_ms=cfg.round_budget_ms,
         avg_budget_ms=avg_budget_ms,
         lyapunov_v=cfg.lyapunov_v,
+        lambda_0=cfg.lyapunov_lambda_0,
         d_slo_ms=d_slo_ms,
     )
     demand_est = OnlineDemandEstimator()
@@ -1295,7 +1426,9 @@ def run_simulation(
     bg_commits_ok = 0
     bg_commits_discarded = 0
     # Hold in-flight repair entry snapshots so M_no stale cleanup does not drop entries before async COMMIT
-    pending_repairs: dict[tuple[Any, int], RespCacheEntry] = {}
+    pending_repairs: dict[tuple[Any, int, int], RespCacheEntry] = {}
+    current_active_snap: str | None = None
+    last_doc_repair_epoch: dict[str, int] = {}
 
     first_req_t_s: float | None = None
     last_req_finish_t_s: float = 0.0
@@ -1310,6 +1443,8 @@ def run_simulation(
             sys_epoch += 1
             doc_id = u_online["doc_id"]
             doc_sys_ver[doc_id] = max(doc_sys_ver[doc_id] + 1, int(u_online["new_ver"]))
+            # Coalescing: supersede any older in-flight repair targeting this doc_id
+            last_doc_repair_epoch[doc_id] = sys_epoch
             changed_chunks = set(u_online["changed_chunk_ids"])
 
             classified = c3.three_state_recheck(list(cache.resp_pool.values()), doc_id, changed_chunks)
@@ -1319,6 +1454,11 @@ def run_simulation(
                 e.suspended = True
 
             upd_raw_ts_s = parse_iso_ts(u_online["timestamp"])
+            dedup_cids_cnt = len({e.online_cid for e in stale_entries})
+            full_llm_ref = cost.repair_full_regen_llm_ms if not is_unresolvable(cost.repair_full_regen_llm_ms) else cost.resp_gen_ms
+            unit_full_ms = cost.rag_retrieve_ms + cost.act_exec_p50_ms + full_llm_ref
+            round_full_demand_ms = float(dedup_cids_cnt) * unit_full_ms
+
             actions = c3.plan_round(
                 stale_entries,
                 changed_chunks,
@@ -1329,11 +1469,13 @@ def run_simulation(
 
             round_spend_ms = 0.0
             non_drop_actions = 0
+            round_drops = 0
             bg_arr_ms = ev_t_s * 1000.0
 
             for act in actions:
                 if act.action == 0:
                     bg_drop_count += 1
+                    round_drops += 1
                     continue
                 non_drop_actions += 1
                 if act.action == 1:
@@ -1374,6 +1516,7 @@ def run_simulation(
                     bg_maint_cost_ms += compute_ms
                     src_doc_vers = {d: doc_sys_ver[d] for d in e_obj.doc_ids} if e_obj is not None else {doc_id: doc_sys_ver[doc_id]}
                     src_store_seq = e_obj.store_seq if e_obj is not None else -1
+                    src_snap = e_obj.snapshot if e_obj is not None else (current_active_snap or "")
                     if e_obj is not None:
                         pending_repairs[(act.entry_key, src_store_seq, sys_epoch)] = e_obj
                     eq.push(
@@ -1381,7 +1524,7 @@ def run_simulation(
                         PRIO_BG_COMMIT,
                         rid,
                         f"commit_{eid}_{act.entry_key}",
-                        ("COMMIT", act.entry_key, src_store_seq, sys_epoch, src_doc_vers, 1 if passed else 2),
+                        ("COMMIT", act.entry_key, src_store_seq, sys_epoch, src_doc_vers, 1 if passed else 2, doc_id, src_snap),
                     )
 
                 elif act.action == 2:
@@ -1402,6 +1545,7 @@ def run_simulation(
                     bg_maint_cost_ms += compute_ms
                     src_doc_vers = {d: doc_sys_ver[d] for d in e_obj.doc_ids} if e_obj is not None else {doc_id: doc_sys_ver[doc_id]}
                     src_store_seq = e_obj.store_seq if e_obj is not None else -1
+                    src_snap = e_obj.snapshot if e_obj is not None else (current_active_snap or "")
                     if e_obj is not None:
                         pending_repairs[(act.entry_key, src_store_seq, sys_epoch)] = e_obj
                     eq.push(
@@ -1409,13 +1553,22 @@ def run_simulation(
                         PRIO_BG_COMMIT,
                         rid,
                         f"commit_{eid}_{act.entry_key}",
-                        ("COMMIT", act.entry_key, src_store_seq, sys_epoch, src_doc_vers, 2),
+                        ("COMMIT", act.entry_key, src_store_seq, sys_epoch, src_doc_vers, 2, doc_id, src_snap),
                     )
 
             # Update Lyapunov virtual queue on every update round (drains debt on idle/placebo rounds)
             c3.update_virtual_queue(round_spend_ms)
-            # Post-decision offline negative-control & per-regime tracking
-            evaluator.on_update_round(u_raw, non_drop_actions, round_spend_ms=round_spend_ms)
+            # Post-decision offline negative-control, per-regime & 30m burst-window tracking
+            evaluator.on_update_round(
+                u_raw,
+                non_drop_actions,
+                round_spend_ms=round_spend_ms,
+                upd_raw_ts_s=upd_raw_ts_s,
+                invalidated_cnt=len(stale_entries),
+                dedup_cids=dedup_cids_cnt,
+                full_demand_ms=round_full_demand_ms,
+                dropped_cnt=round_drops,
+            )
             continue
 
         if kind == "REQ_FINISH":
@@ -1424,16 +1577,27 @@ def run_simulation(
             continue
 
         if kind == "COMMIT":
-            _, entry_key, src_store_seq, src_epoch, src_doc_vers, eff_act_type = payload
+            _, entry_key, src_store_seq, src_epoch, src_doc_vers, eff_act_type, trigger_doc_id, src_snap = payload
             repaired_snap = pending_repairs.pop((entry_key, src_store_seq, src_epoch), None)
-            # Per-document version match (unrelated/placebo doc updates do not abort this repair!)
-            ver_fresh = all(inv.check_async_commit(v, doc_sys_ver[d]) for d, v in src_doc_vers.items())
-            if ver_fresh:
+            # Coalescing + per-document version match + explicit snapshot-generation guard
+            not_superseded = (src_epoch >= last_doc_repair_epoch.get(trigger_doc_id, 0))
+            ver_fresh = not_superseded and all(inv.check_async_commit(v, doc_sys_ver[d]) for d, v in src_doc_vers.items())
+            snap_fresh = (
+                (not purge_old_snaps)
+                or (current_active_snap is None)
+                or (src_snap == current_active_snap)
+            )
+            if ver_fresh and snap_fresh:
+                protected_keys = {k for (k, _, _) in pending_repairs.keys()}
                 entry = cache.resp_pool.get(entry_key)
                 if entry is not None and entry.store_seq == src_store_seq:
                     entry.known_stale = False
                     entry.suspended = False
                     entry.sys_epoch = sys_epoch
+                    # Cluster-level repair propagation: clear known-stale siblings in the same online_cid
+                    cache.purge_cluster_stale_siblings(
+                        entry.online_cid, entry.key, doc_id=trigger_doc_id, protected_keys=protected_keys
+                    )
                     bg_commits_ok += 1
                     evaluator.on_bg_commit(entry, ev_t_s * cfg.arrival_compression, eff_act_type, sys_epoch)
                 elif entry is None and repaired_snap is not None:
@@ -1442,6 +1606,9 @@ def run_simulation(
                     repaired_snap.suspended = False
                     repaired_snap.sys_epoch = sys_epoch
                     if cache.admit_resp(repaired_snap):
+                        cache.purge_cluster_stale_siblings(
+                            repaired_snap.online_cid, repaired_snap.key, doc_id=trigger_doc_id, protected_keys=protected_keys
+                        )
                         bg_commits_ok += 1
                         evaluator.on_bg_commit(repaired_snap, ev_t_s * cfg.arrival_compression, eff_act_type, sys_epoch)
                     else:
@@ -1472,6 +1639,13 @@ def run_simulation(
             first_req_t_s = ev_t_s
 
         snap = req_onl["snapshot"]["index"]
+        if purge_old_snaps and current_active_snap is not None and snap != current_active_snap:
+            cache.purge_superseded_snapshot(snap)
+            # Also drop any stale-snapshot in-flight repairs so they cannot commit after rotation
+            old_pend = [pk for pk, pe in pending_repairs.items() if pe.snapshot != snap]
+            for pk in old_pend:
+                del pending_repairs[pk]
+        current_active_snap = snap
         objs = frozenset(req_onl["obj_types"])
         diff = bundle.task_difficulty(req_onl)
         # oracle_cluster_c1 is an explicit offline upper-bound baseline only
@@ -1864,6 +2038,12 @@ def run_simulation(
         },
         "by_regime": evaluator.summarize_strata()[0],
         "by_style_split": evaluator.summarize_strata()[1],
+        "post_update_windows_30m": evaluator.summarize_update_windows(1800.0)[0],
+        "update_windows_detail": (
+            evaluator.summarize_update_windows(1800.0)[1] if cfg.include_update_windows_detail else None
+        ),
+        "round_full_demands_ms": list(evaluator._round_full_demands_ms),
+        "budget_ratio": round(bg_maint_cost_ms / denom_budget_ms, 4),
         "neg_ctrl_false_trigger_rate_pct": round(neg_ctrl_false_trigger_rate_pct, 3),
         # --- Backward-compatible summary fields ---
         "known_stale_hits": inv.known_stale_hits,
@@ -1912,9 +2092,9 @@ def compute_milp_opt_for_stream(
     """Solve offline MILP-OPT separately per frozen snapshot partition using online-observed keys."""
     cost = load_cost_profile(model_slot, rag_mode, "prod_c1")
     raws = bundle.get_stream(stream_name)
-    ref_ws = bundle.params["pool_working_set_ref"]
+    ref_ws = bundle.effective_working_set_ref()
     wl_req = bundle.req_whitelist_with_obs
-    plan_enabler = PlanSlotBindEnabler(cap=60, acts_by_key=bundle.acts_by_key)
+    plan_enabler = PlanSlotBindEnabler(cap=max(32, ref_ws["plan"]), acts_by_key=bundle.acts_by_key)
 
     all_rag_chunks: set[str] = set()
     by_snap: dict[str, list[QRepItem]] = defaultdict(list)
@@ -1944,7 +2124,7 @@ def compute_milp_opt_for_stream(
         resp=max(1, int(round(ref_ws["resp"] * tier))),
         act=max(1, int(round(ref_ws["act"] * tier))),
         plan=max(1, int(round(ref_ws["plan"] * tier))),
-        rag_chunks=max(10, int(round(max(40, len(all_rag_chunks)) * tier))),
+        rag_chunks=max(10, int(round(ref_ws["rag"] * tier))),
     )
 
     tot_save = 0.0
