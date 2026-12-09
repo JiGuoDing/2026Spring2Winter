@@ -1,0 +1,54 @@
+{
+  "dataset_id": "v1_long_v12",
+  "honest_gap_stratum": {
+    "count_per_stream": 20,
+    "distribution": {
+      "etl_prepeak_burst": 8,
+      "hotspot_storm_mixed": 6,
+      "steady_uniform": 6
+    },
+    "non_placebo_share": 0.1176
+  },
+  "horizon_hours": 48,
+  "operational_compression": 1.0,
+  "pool_working_set_ref": {
+    "act": 80,
+    "plan": 32,
+    "rag": 300,
+    "resp": 800
+  },
+  "regimes": {
+    "cold_antihot": {
+      "count": 30
+    },
+    "etl_prepeak_burst": {
+      "count": 56,
+      "gap_stratum_count": 8,
+      "high_fanout_burst_count": 16,
+      "low_mid_obs_count": 32
+    },
+    "hotspot_storm_mixed": {
+      "count": 48,
+      "gap_stratum_count": 6,
+      "high_fanout_burst_count": 12,
+      "low_mid_obs_count": 30
+    },
+    "placebo_codebook": {
+      "count": 30,
+      "negative_control": true
+    },
+    "steady_uniform": {
+      "count": 36,
+      "gap_stratum_count": 6,
+      "observed_count": 30
+    }
+  },
+  "schema_version": 1,
+  "snapshot_schedule_hours": {
+    "s0": 0,
+    "s1": 24,
+    "s2": 42
+  },
+  "spec_sha256": "7a968163d3c0201885aa24d642229d1213701350004399b4350654d26ca403df",
+  "updates_per_stream": 200
+}

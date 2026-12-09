@@ -12,7 +12,7 @@ Queue Model (Empirically Calibrated, Zero-Leakage):
      (`preemptible_idle`, `reserved_bg`, `shared_fifo`).
   4. Zero-Leakage Online Path: all online caching, retrieval (`OnlineObservedRetriever`),
      C1 semantic risk gating (`verify_online_consistency`), C2 EWMA-aged `Q_rep`,
-     and C3 Lyapunov+MCKP demand estimation read strictly `online_visible` fields.
+     and C3 MCKP demand estimation read strictly `online_visible` fields.
      All `eval_only` metrics (accurate, safe, silent_stale, paired cluster bootstrap
      `delta_acc_ucb_pct`, negative-control false trigger rate) are computed in an
      isolated post-decision `OfflineEvaluator` that NEVER feeds back into online state.
@@ -30,7 +30,7 @@ import random
 import re
 import statistics
 import sys
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -45,6 +45,10 @@ from .contracts import (
     PARAMS_PATH,
     PERM_RANK,
     PRIO_BG_COMMIT,
+    PRIO_BG_STAGE,
+    PRIO_FG_ACQUIRE,
+    PRIO_FG_FINISH,
+    PRIO_FG_RELEASE,
     PRIO_METRIC_TICK,
     PRIO_REQ_ARRIVAL,
     PRIO_UPDATE_NOTIFY,
@@ -132,6 +136,8 @@ class MGKPoolQueue:
         self._free_at: list[float] = [0.0] * self.k_servers
         # Separate tracker for preemptible_idle background jobs (never delays fg)
         self._bg_idle_free_at: float = 0.0
+        self.last_start_ms: float = 0.0
+        self.last_finish_ms: float = 0.0
 
     def submit(self, arrival_ms: float, service_ms: float) -> tuple[float, float]:
         """Submit foreground job at `arrival_ms`; returns `(wait_ms, total_ms)`."""
@@ -144,7 +150,11 @@ class MGKPoolQueue:
         else:
             mult = 1.0
         eff_svc = service_ms * mult
-        finish_ms = start_ms + eff_svc
+        finish_s = max(start_ms / 1000.0, (start_ms + eff_svc) / 1000.0)
+        finish_ms = finish_s * 1000.0
+        eff_svc = finish_ms - start_ms
+        self.last_start_ms = start_ms
+        self.last_finish_ms = finish_ms
         heapq.heappush(self._free_at, finish_ms)
         return wait_ms, wait_ms + eff_svc
 
@@ -213,10 +223,12 @@ class LLMConcurrencyQueue:
             self._bg_reserved_max = max(1, int(reserved_bg_slots))
         self._idle_bg_max = max(1, int(idle_bg_concurrency))
 
-        # Min-heaps of active finish timestamps (ms)
-        self._active_finishes: list[float] = []
-        self._bg_reserved_finishes: list[float] = []
-        self._bg_idle_finishes: list[float] = []
+        # Fixed-size min-heaps of per-server busy-until timestamps (ms), matching MGKPoolQueue
+        self._active_finishes: list[float] = [0.0] * self.max_active
+        self._bg_reserved_finishes: list[float] = [0.0] * self._bg_reserved_max
+        self._bg_idle_finishes: list[float] = [0.0] * self._idle_bg_max
+        self.last_start_ms: float = 0.0
+        self.last_finish_ms: float = 0.0
 
     def predict_mean_ms(self, concurrency: int) -> float:
         c = max(1, int(concurrency))
@@ -229,21 +241,16 @@ class LLMConcurrencyQueue:
 
     def submit(self, arrival_ms: float, base_service_ms: float) -> tuple[float, float, int]:
         """Submit foreground LLM job at `arrival_ms`; returns `(wait_ms, total_ms, inflight)`."""
-        while self._active_finishes and self._active_finishes[0] <= arrival_ms:
-            heapq.heappop(self._active_finishes)
-
-        wait_ms = 0.0
-        start_ms = arrival_ms
-        if len(self._active_finishes) >= self.max_active:
-            earliest = heapq.heappop(self._active_finishes)
-            start_ms = max(arrival_ms, earliest)
-            wait_ms = max(0.0, start_ms - arrival_ms)
-            while self._active_finishes and self._active_finishes[0] <= start_ms:
-                heapq.heappop(self._active_finishes)
-
-        inflight = len(self._active_finishes) + 1
+        earliest = heapq.heappop(self._active_finishes)
+        start_ms = max(arrival_ms, earliest)
+        wait_ms = max(0.0, start_ms - arrival_ms)
+        inflight = 1 + sum(1 for ft in self._active_finishes if ft > start_ms)
         eff_service = base_service_ms * self.service_multiplier(inflight)
-        finish_ms = start_ms + eff_service
+        finish_s = max(start_ms / 1000.0, (start_ms + eff_service) / 1000.0)
+        finish_ms = finish_s * 1000.0
+        eff_service = finish_ms - start_ms
+        self.last_start_ms = start_ms
+        self.last_finish_ms = finish_ms
         heapq.heappush(self._active_finishes, finish_ms)
         return wait_ms, wait_ms + eff_service, inflight
 
@@ -254,38 +261,30 @@ class LLMConcurrencyQueue:
             return self.submit(arrival_ms, base_service_ms)
 
         if m == "reserved_bg":
-            while self._bg_reserved_finishes and self._bg_reserved_finishes[0] <= arrival_ms:
-                heapq.heappop(self._bg_reserved_finishes)
-            start_ms = arrival_ms
-            if len(self._bg_reserved_finishes) >= self._bg_reserved_max:
-                earliest = heapq.heappop(self._bg_reserved_finishes)
-                start_ms = max(arrival_ms, earliest)
-                while self._bg_reserved_finishes and self._bg_reserved_finishes[0] <= start_ms:
-                    heapq.heappop(self._bg_reserved_finishes)
+            earliest = heapq.heappop(self._bg_reserved_finishes)
+            start_ms = max(arrival_ms, earliest)
             wait_ms = max(0.0, start_ms - arrival_ms)
-            inflight = len(self._bg_reserved_finishes) + 1
+            inflight = 1 + sum(1 for ft in self._bg_reserved_finishes if ft > start_ms)
             eff_svc = base_service_ms * self.service_multiplier(inflight)
-            heapq.heappush(self._bg_reserved_finishes, start_ms + eff_svc)
+            finish_s = max(start_ms / 1000.0, (start_ms + eff_svc) / 1000.0)
+            finish_ms = finish_s * 1000.0
+            eff_svc = finish_ms - start_ms
+            heapq.heappush(self._bg_reserved_finishes, finish_ms)
             return wait_ms, wait_ms + eff_svc, inflight
 
         # preemptible_idle: never mutates foreground `_active_finishes`!
         # Waits until fg has at least one free slot (low-load gap) and bg idle concurrency allows.
         fg_active = [ft for ft in self._active_finishes if ft > arrival_ms]
-        fg_ready_ms = arrival_ms
-        if len(fg_active) >= self.max_active:
-            fg_ready_ms = min(fg_active)
-        while self._bg_idle_finishes and self._bg_idle_finishes[0] <= fg_ready_ms:
-            heapq.heappop(self._bg_idle_finishes)
-        start_ms = fg_ready_ms
-        if len(self._bg_idle_finishes) >= self._idle_bg_max:
-            earliest_bg = heapq.heappop(self._bg_idle_finishes)
-            start_ms = max(fg_ready_ms, earliest_bg)
-            while self._bg_idle_finishes and self._bg_idle_finishes[0] <= start_ms:
-                heapq.heappop(self._bg_idle_finishes)
+        fg_ready_ms = min(fg_active) if len(fg_active) >= self.max_active else arrival_ms
+        earliest_bg = heapq.heappop(self._bg_idle_finishes)
+        start_ms = max(fg_ready_ms, earliest_bg)
         wait_ms = max(0.0, start_ms - arrival_ms)
-        inflight = len(self._bg_idle_finishes) + 1
+        inflight = 1 + sum(1 for ft in self._bg_idle_finishes if ft > start_ms)
         eff_svc = base_service_ms * self.service_multiplier(inflight)
-        heapq.heappush(self._bg_idle_finishes, start_ms + eff_svc)
+        finish_s = max(start_ms / 1000.0, (start_ms + eff_svc) / 1000.0)
+        finish_ms = finish_s * 1000.0
+        eff_svc = finish_ms - start_ms
+        heapq.heappush(self._bg_idle_finishes, finish_ms)
         return wait_ms, wait_ms + eff_svc, inflight
 
 
@@ -442,25 +441,27 @@ class OnlineObservedRetriever:
 
     def __init__(self, online_doc_rows: list[dict[str, Any]], top_k: int = 5) -> None:
         self.top_k = max(1, int(top_k))
-        # Deduplicate base chunks by chunk_id using earliest version (version==1) plus any unique added chunks
-        seen_chunk_ids: set[str] = set()
-        self._chunks_meta: list[tuple[str, str, str, str, str]] = []  # (chunk_id, doc_id, domain, perm, doc_type)
+        # Index all (chunk_id, doc_id, version) tuples deterministically so BM25 respects causal version bounds
+        seen_chunk_vers: set[tuple[str, str, int]] = set()
+        self._chunks_meta: list[tuple[str, str, str, str, str, int]] = []  # (chunk_id, doc_id, dom, perm, type, ver)
         self._postings: dict[str, list[tuple[int, int]]] = defaultdict(list)
         self._doc_lens: list[int] = []
 
-        # Sort by (version, doc_id) so v1 base chunks populate deterministically first
+        # Sort by (version, doc_id) for deterministic BM25 indexing
         for d in sorted(online_doc_rows, key=lambda x: (int(x.get("version", 1)), str(x["doc_id"]))):
             doc_id = str(d["doc_id"])
+            ver = int(d.get("version", 1))
             dom = str(d.get("domain", "meta"))
             perm = str(d.get("permission", "public"))
             dtype = str(d.get("doc_type", "field"))
             for ch in d.get("chunks", []):
                 cid = str(ch["chunk_id"])
-                if cid in seen_chunk_ids:
+                cv_key = (cid, doc_id, ver)
+                if cv_key in seen_chunk_vers:
                     continue
-                seen_chunk_ids.add(cid)
+                seen_chunk_vers.add(cv_key)
                 idx = len(self._chunks_meta)
-                self._chunks_meta.append((cid, doc_id, dom, perm, dtype))
+                self._chunks_meta.append((cid, doc_id, dom, perm, dtype, ver))
                 tf = Counter(_tokenize_zh_bm25(ch.get("text", "")))
                 self._doc_lens.append(max(1, sum(tf.values())))
                 for tok, cnt in tf.items():
@@ -472,19 +473,28 @@ class OnlineObservedRetriever:
             tok: math.log((n_chunks - len(pl) + 0.5) / (len(pl) + 0.5) + 1.0)
             for tok, pl in self._postings.items()
         }
-        self._memo: dict[tuple[str, str, str, int], list[tuple[str, str]]] = {}
+        self._memo: dict[tuple[str, str, str, int, tuple[tuple[str, int], ...]], list[tuple[str, str]]] = {}
 
-    def retrieve_bm25(self, query_text: str, domain: str, permission: str, top_k: int | None = None) -> list[tuple[str, str]]:
-        """Deterministic online BM25 returning `[(chunk_id, doc_id), ...]`."""
+    def retrieve_bm25(
+        self,
+        query_text: str,
+        domain: str,
+        permission: str,
+        top_k: int | None = None,
+        *,
+        max_ver_by_doc: dict[str, int] | None = None,
+    ) -> list[tuple[str, str]]:
+        """Deterministic causal online BM25 returning `[(chunk_id, doc_id), ...]`."""
         k = top_k if top_k is not None else self.top_k
-        mkey = (query_text, domain, permission, k)
+        ver_sig = tuple(sorted((d, int(v)) for d, v in max_ver_by_doc.items() if int(v) > 1)) if max_ver_by_doc else ()
+        mkey = (query_text, domain, permission, k, ver_sig)
         cached = self._memo.get(mkey)
         if cached is not None:
             return cached
 
         p_rank = PERM_RANK.get(permission, 1)
         q_toks = set(_tokenize_zh_bm25(query_text))
-        scores: dict[int, float] = defaultdict(float)
+        scores_by_idx: dict[int, float] = defaultdict(float)
         avgdl = self._avgdl
         for tok in q_toks:
             pl = self._postings.get(tok)
@@ -492,7 +502,10 @@ class OnlineObservedRetriever:
                 continue
             w = self._idf[tok]
             for idx, tf in pl:
-                _, _, c_dom, c_perm, c_type = self._chunks_meta[idx]
+                _, c_doc, c_dom, c_perm, c_type, c_ver = self._chunks_meta[idx]
+                cur_v = int(max_ver_by_doc.get(c_doc, 1)) if max_ver_by_doc is not None else 1
+                if c_ver > cur_v:
+                    continue
                 if c_dom != domain and c_dom != "meta":
                     continue
                 if PERM_RANK.get(c_perm, 1) > p_rank:
@@ -503,10 +516,19 @@ class OnlineObservedRetriever:
                     s *= 1.15
                 if c_type in ("metric", "whitepaper"):
                     s *= 1.15
-                scores[idx] += s
+                scores_by_idx[idx] += s
 
-        top = sorted(scores.items(), key=lambda x: (-x[1], self._chunks_meta[x[0]][0]))[:k]
-        out = [(self._chunks_meta[idx][0], self._chunks_meta[idx][1]) for idx, _ in top]
+        # Deduplicate across historical versions per (chunk_id, doc_id), keeping latest causal version <= cur_v
+        best_per_chunk: dict[tuple[str, str], tuple[int, float]] = {}
+        for idx, sc in scores_by_idx.items():
+            cid, c_doc, _, _, _, c_ver = self._chunks_meta[idx]
+            ck = (cid, c_doc)
+            prev = best_per_chunk.get(ck)
+            if prev is None or c_ver > prev[0]:
+                best_per_chunk[ck] = (c_ver, sc)
+
+        top = sorted(best_per_chunk.items(), key=lambda x: (-x[1][1], x[0][0]))[:k]
+        out = [(ck[0], ck[1]) for ck, _ in top]
         self._memo[mkey] = out
         return out
 
@@ -515,6 +537,8 @@ class OnlineObservedRetriever:
         req_onl: OnlineViewGuard,
         snap: str,
         top_k: int | None = None,
+        *,
+        doc_sys_ver: dict[str, int] | None = None,
     ) -> tuple[frozenset[tuple[str, str]], frozenset[str], frozenset[str]]:
         """Return `(rag_chunk_keys_with_snap, observed_doc_ids, observed_chunk_ids)` strictly online."""
         pre = req_onl.get("observed_rag_chunks", None) if "observed_rag_chunks" in req_onl.keys() else None
@@ -536,6 +560,7 @@ class OnlineObservedRetriever:
                 req_onl["domain"],
                 req_onl["permission"],
                 top_k=top_k,
+                max_ver_by_doc=doc_sys_ver,
             )
 
         rag_keys = frozenset((cid, snap) for cid, _ in pairs)
@@ -566,10 +591,13 @@ class DatasetBundle:
         self.acts_by_key = {
             a["act_key"]: a for a in io.read_json(ACT_PLAN_POOL_PATH).get("acts", [])
         }
-        self.updates = sorted(
-            list(io.read_jsonl(DATASET_ROOT / "events" / "update_events.jsonl")),
-            key=lambda u: (u["timestamp"], u["event_id"]),
-        )
+        if self.v1_long_dir is None:
+            self.updates = sorted(
+                list(io.read_jsonl(DATASET_ROOT / "events" / "update_events.jsonl")),
+                key=lambda u: (u["timestamp"], u["event_id"]),
+            )
+        else:
+            self.updates = []
 
         # Load docs_versioned: split online-visible fields vs offline `updated_at`
         online_doc_rows: list[dict[str, Any]] = []
@@ -578,16 +606,13 @@ class DatasetBundle:
         self._doc_truth_timeline: dict[str, list[tuple[float, int]]] = defaultdict(list)
         self._doc_sys_timeline: dict[str, list[tuple[float, int]]] = defaultdict(list)
 
-        doc_files = [DATASET_ROOT / "events" / "docs_versioned.jsonl"]
         if self.v1_long_dir is not None:
-            for cand_p in (
-                self.v1_long_dir / "docs_v1_long.jsonl",
-                self.v1_long_dir / "docs_versioned.jsonl",
-                self.v1_long_dir / "events" / "docs_versioned.jsonl",
-            ):
-                if cand_p.is_file():
-                    doc_files.append(cand_p)
-                    break
+            v1_doc = self.v1_long_dir / "docs_v1_long.jsonl"
+            if not v1_doc.is_file():
+                raise FileNotFoundError(f"Fail-closed DatasetBundle: missing required {v1_doc}")
+            doc_files = [v1_doc]
+        else:
+            doc_files = [DATASET_ROOT / "events" / "docs_versioned.jsonl"]
 
         for dpath in doc_files:
             for row in io.read_jsonl(dpath):
@@ -609,20 +634,16 @@ class DatasetBundle:
                     }
                 )
 
-        # Merge optional v1_long query embeddings if present
+        # Merge required v1_long query embeddings (fail-closed when v1_long_dir is set)
         if self.v1_long_dir is not None:
-            for cand_e in (
-                self.v1_long_dir / "query_embeddings_v1.npz",
-                self.v1_long_dir / "query_embeddings.npz",
-                self.v1_long_dir / "embeddings" / "query_embeddings.npz",
-            ):
-                if cand_e.is_file():
-                    z = np.load(cand_e, allow_pickle=False)
-                    texts = z["query_texts"].tolist()
-                    embs = z["embeddings"].astype(np.float32)
-                    for i, t in enumerate(texts):
-                        self.emb_map[t] = embs[i]
-                    break
+            v1_emb = self.v1_long_dir / "query_embeddings_v1.npz"
+            if not v1_emb.is_file():
+                raise FileNotFoundError(f"Fail-closed DatasetBundle: missing required {v1_emb}")
+            z = np.load(v1_emb, allow_pickle=False)
+            texts = z["query_texts"].tolist()
+            embs = z["embeddings"].astype(np.float32)
+            for i, t in enumerate(texts):
+                self.emb_map[t] = embs[i]
 
         # Precompute notified_at(doc, ver) timeline from legacy updates
         self.notified_at: dict[tuple[str, int], float] = dict(self.doc_updated_at)
@@ -661,23 +682,22 @@ class DatasetBundle:
         for t in self.tasks_by_id.values():
             self._eval_q_to_tid.setdefault(t["question"], t["task_id"])
 
-        # Load optional static pool_working_set_ref from v1_long SCHEMA_CONTRACT.json (zero future-stream peeking!)
+        # Load required static pool_working_set_ref from v1_long SCHEMA_CONTRACT.json (fail-closed)
         self.v1_pool_working_set_ref: dict[str, int] | None = None
         if self.v1_long_dir is not None:
             sc_path = self.v1_long_dir / "SCHEMA_CONTRACT.json"
-            if sc_path.is_file():
-                try:
-                    sc = io.read_json(sc_path)
-                    ws_ref = sc.get("pool_working_set_ref")
-                    if isinstance(ws_ref, dict) and all(k in ws_ref for k in ("resp", "act", "plan", "rag")):
-                        self.v1_pool_working_set_ref = {
-                            "resp": int(ws_ref["resp"]),
-                            "act": int(ws_ref["act"]),
-                            "plan": int(ws_ref["plan"]),
-                            "rag": int(ws_ref["rag"]),
-                        }
-                except Exception:
-                    self.v1_pool_working_set_ref = None
+            if not sc_path.is_file():
+                raise FileNotFoundError(f"Fail-closed DatasetBundle: missing SCHEMA_CONTRACT.json in {self.v1_long_dir}")
+            sc = io.read_json(sc_path)
+            ws_ref = sc.get("pool_working_set_ref")
+            if not (isinstance(ws_ref, dict) and all(k in ws_ref for k in ("resp", "act", "plan", "rag"))):
+                raise ValueError(f"Fail-closed DatasetBundle: invalid pool_working_set_ref in {sc_path}")
+            self.v1_pool_working_set_ref = {
+                "resp": int(ws_ref["resp"]),
+                "act": int(ws_ref["act"]),
+                "plan": int(ws_ref["plan"]),
+                "rag": int(ws_ref["rag"]),
+            }
 
         self._stream_cache: dict[str, list[dict[str, Any]]] = {}
         self._updates_cache: dict[str, list[dict[str, Any]]] = {}
@@ -703,37 +723,33 @@ class DatasetBundle:
 
     def get_stream(self, name: str) -> list[dict[str, Any]]:
         if name not in self._stream_cache:
-            candidates: list[Path] = []
             if self.v1_long_dir is not None:
-                candidates.extend(
-                    [
-                        self.v1_long_dir / "streams" / f"{name}.jsonl",
-                        self.v1_long_dir / f"{name}.jsonl",
-                    ]
-                )
-            candidates.append(DATASET_ROOT / "events" / "streams" / f"{name}.jsonl")
+                candidates = [
+                    self.v1_long_dir / "streams" / f"{name}.jsonl",
+                    self.v1_long_dir / f"{name}.jsonl",
+                ]
+            else:
+                candidates = [DATASET_ROOT / "events" / "streams" / f"{name}.jsonl"]
             found = next((p for p in candidates if p.is_file()), None)
             if found is None:
-                raise FileNotFoundError(f"Stream '{name}' not found in {candidates}")
+                raise FileNotFoundError(f"Fail-closed DatasetBundle: stream '{name}' not found in {candidates}")
             self._stream_cache[name] = list(io.read_jsonl(found))
         return self._stream_cache[name]
 
     def get_updates(self, stream_name: str) -> list[dict[str, Any]]:
-        """Load stream-specific updates from `v1_long_dir` if available, else legacy updates."""
+        """Load stream-specific updates from `v1_long_dir` (fail-closed), else legacy updates."""
         if stream_name not in self._updates_cache:
-            found: Path | None = None
             if self.v1_long_dir is not None:
-                for cand in (
+                candidates = [
                     self.v1_long_dir / "updates" / f"{stream_name}_updates.jsonl",
                     self.v1_long_dir / "updates" / f"{stream_name}.jsonl",
                     self.v1_long_dir / f"update_events_{stream_name}.jsonl",
-                    self.v1_long_dir / "update_events.jsonl",
-                    self.v1_long_dir / "events" / "update_events.jsonl",
-                ):
-                    if cand.is_file():
-                        found = cand
-                        break
-            if found is not None:
+                ]
+                found = next((p for p in candidates if p.is_file()), None)
+                if found is None:
+                    raise FileNotFoundError(
+                        f"Fail-closed DatasetBundle: updates for '{stream_name}' not found in {candidates}"
+                    )
                 upds = sorted(list(io.read_jsonl(found)), key=lambda u: (u["timestamp"], u["event_id"]))
                 self._updates_cache[stream_name] = upds
             else:
@@ -943,6 +959,7 @@ class OfflineEvaluator:
         # Post-decision 30-min post-update burst-window raw logs (100% eval_only, zero online touch)
         self._req_ts_records: list[tuple[float, int, float]] = []  # (raw_ts_s, slo_ok, fg_ms)
         self._upd_window_records: list[dict[str, Any]] = []
+        self._upd_regime_by_eid: dict[str, str] = {}
         self._round_full_demands_ms: list[float] = []
 
         # Post-decision stratified accumulators (100% eval_only, zero feedback into online loop)
@@ -1033,6 +1050,7 @@ class OfflineEvaluator:
             if non_drop_actions > 0:
                 self.neg_ctrl_triggered_events += 1
         reg = str(self.bundle.eval_field(u_raw, "regime_tag", "unspecified"))
+        self._upd_regime_by_eid[str(u_raw.get("event_id", ""))] = reg
         is_gap = bool(self.bundle.eval_field(u_raw, "is_gap_stratum", False))
         st = self._by_regime[reg]
         st["upd_rounds"] += 1
@@ -1053,6 +1071,10 @@ class OfflineEvaluator:
                 "round_spend_ms": round(float(round_spend_ms), 2),
             }
         )
+
+    def record_bg_stage_cost(self, origin_event_id: str, amt_ms: float) -> None:
+        reg = self._upd_regime_by_eid.get(origin_event_id, "unspecified")
+        self._by_regime[reg]["bg_cost_ms"] += float(amt_ms)
 
     def check_sem_opportunity(
         self,
@@ -1281,6 +1303,360 @@ class OfflineEvaluator:
 # 5. End-to-End Zero-Leakage Discrete-Event Simulation Engine (C1 + C2 + C3 + C4)
 # ---------------------------------------------------------------------------
 @dataclass
+class _BgJob:
+    job_id: str
+    entry_key: Any
+    src_store_seq: int
+    src_epoch: int
+    src_doc_vers: dict[str, int]
+    trigger_doc_id: str
+    src_snap: str
+    entry_snapshot: RespCacheEntry | None
+    action: int  # 1=local_repair, 2=full_regen
+    passed_verify: bool
+    rw_ms: float
+    vf_ms: float
+    full_llm_ms: float
+    rag_ms: float
+    act_ms: float
+    locate_ms: float
+    planned_cost_ms: float
+    reserved_rem_ms: float
+    origin_event_id: str = ""
+    has_started: bool = False
+    stage: str = "init_wait"
+    rem_work_ms: float = 0.0
+    stage_charged: bool = False
+    started_cost_ms: float = 0.0
+
+
+class _PreemptiveBgScheduler:
+    """Event-driven preemptive background scheduler enforcing `active_fg + active_bg <= K`."""
+
+    def __init__(
+        self,
+        llm_queue: LLMConcurrencyQueue,
+        act_queue: MGKPoolQueue,
+        inv: InvariantChecker,
+        eq: DeterministicEventQueue,
+        *,
+        is_fresh_fn,
+        on_stage_bill_fn,
+        on_discard_fn,
+        on_commit_ready_fn,
+    ) -> None:
+        self.llm_queue = llm_queue
+        self.act_queue = act_queue
+        self.inv = inv
+        self.eq = eq
+        self._is_fresh_fn = is_fresh_fn
+        self._on_stage_bill_fn = on_stage_bill_fn
+        self._on_discard_fn = on_discard_fn
+        self._on_commit_ready_fn = on_commit_ready_fn
+
+        self.llm_k = llm_queue.max_active
+        self.idle_bg_llm_max = llm_queue._idle_bg_max
+        self.idle_bg_rag_max = max(1, self.idle_bg_llm_max)
+        self.act_k = act_queue.k_servers
+        self.act_mult_full = act_queue.full_load_svc_mult
+
+        self.fg_active_llm: int = 0
+        self.fg_active_act: int = 0
+        self.last_t_ms: float = 0.0
+
+        self.rag_waiting: deque[_BgJob] = deque()
+        self.rag_running: list[_BgJob] = []
+        self.act_waiting: deque[_BgJob] = deque()
+        self.act_running: list[_BgJob] = []
+        self.llm_waiting: deque[_BgJob] = deque()
+        self.llm_running: list[_BgJob] = []
+
+        self.unbilled_started_ms: float = 0.0
+        self.total_started_ms: float = 0.0
+        self.total_reserved_ms: float = 0.0
+        self.sched_gen: int = 0
+
+    def _act_rate(self) -> float:
+        if self.act_k <= 1:
+            return 1.0
+        occ = max(0, self.fg_active_act + len(self.act_running) - 1)
+        mult = 1.0 + (self.act_mult_full - 1.0) * (occ / (self.act_k - 1))
+        return 1.0 / max(1.0, mult)
+
+    def _llm_rate(self) -> float:
+        occ = max(1, self.fg_active_llm + len(self.llm_running))
+        return 1.0 / max(1.0, self.llm_queue.service_multiplier(occ))
+
+    def _charge_stage(self, job: _BgJob, amount_ms: float) -> None:
+        amt = max(0.0, float(amount_ms))
+        job.started_cost_ms += amt
+        job.reserved_rem_ms = max(0.0, job.reserved_rem_ms - amt)
+        self.unbilled_started_ms += amt
+        self.total_started_ms += amt
+        self._on_stage_bill_fn(job, amt)
+
+    def pending_reserved_ms(self) -> float:
+        tot = 0.0
+        for q in (
+            self.rag_running,
+            self.rag_waiting,
+            self.act_running,
+            self.llm_running,
+            self.act_waiting,
+            self.llm_waiting,
+        ):
+            for j in q:
+                tot += j.reserved_rem_ms
+        return tot
+
+    def est_backlog_ms(self) -> float:
+        rag_tot = sum(j.rem_work_ms for j in self.rag_running) + sum(j.rem_work_ms for j in self.rag_waiting)
+        act_tot = sum(j.rem_work_ms for j in self.act_running) + sum(j.rem_work_ms for j in self.act_waiting)
+        llm_tot = sum(j.rem_work_ms for j in self.llm_running) + sum(
+            (j.planned_cost_ms if j.stage == "init_wait" else j.rem_work_ms) for j in self.llm_waiting
+        )
+        return (
+            rag_tot / max(1, self.idle_bg_rag_max)
+            + act_tot / max(1, self.act_k)
+            + llm_tot / max(1, self.idle_bg_llm_max)
+        )
+
+    def pop_unbilled_started_ms(self) -> float:
+        val = self.unbilled_started_ms
+        self.unbilled_started_ms = 0.0
+        return val
+
+    def enqueue(self, job: _BgJob) -> None:
+        self.total_reserved_ms += job.planned_cost_ms
+        self.llm_waiting.append(job)
+
+    def _schedule_next_stage_event(self, now_ms: float) -> None:
+        dt_candidates: list[float] = []
+        for j in self.rag_running:
+            dt_candidates.append(max(0.0, j.rem_work_ms))
+        if self.act_running:
+            r_act = self._act_rate()
+            for j in self.act_running:
+                dt_candidates.append(max(0.0, j.rem_work_ms) / r_act)
+        if self.llm_running:
+            r_llm = self._llm_rate()
+            for j in self.llm_running:
+                dt_candidates.append(max(0.0, j.rem_work_ms) / r_llm)
+        if not dt_candidates:
+            return
+        next_ms = now_ms + min(dt_candidates)
+        self.sched_gen += 1
+        self.eq.push(
+            next_ms / 1000.0,
+            PRIO_BG_STAGE,
+            self.sched_gen,
+            f"bg_stage_{self.sched_gen}",
+            ("BG_STAGE", self.sched_gen),
+        )
+
+    def advance(self, now_ms: float, d_fg_llm: int = 0, d_fg_act: int = 0, *, dispatch: bool = True) -> None:
+        now_ms = max(self.last_t_ms, float(now_ms))
+        dt = now_ms - self.last_t_ms
+
+        # 1. Advance running jobs over [last_t_ms, now_ms] under prevailing foreground load
+        if dt > 1e-9:
+            for j in self.rag_running:
+                j.rem_work_ms = max(0.0, j.rem_work_ms - dt)
+            if self.act_running:
+                adv_act = dt * self._act_rate()
+                for j in self.act_running:
+                    j.rem_work_ms = max(0.0, j.rem_work_ms - adv_act)
+            if self.llm_running:
+                adv_llm = dt * self._llm_rate()
+                for j in self.llm_running:
+                    j.rem_work_ms = max(0.0, j.rem_work_ms - adv_llm)
+
+        self.last_t_ms = now_ms
+
+        # 2. Transition completed stages
+        still_rag: list[_BgJob] = []
+        for j in self.rag_running:
+            if j.rem_work_ms <= 1e-6:
+                j.stage = "act" if j.stage == "rag" else "fb_act"
+                j.rem_work_ms = j.act_ms
+                j.stage_charged = False
+                self.act_waiting.append(j)
+            else:
+                still_rag.append(j)
+        self.rag_running = still_rag
+
+        still_act: list[_BgJob] = []
+        for j in self.act_running:
+            if j.rem_work_ms <= 1e-6:
+                j.stage = "full_llm" if j.stage == "act" else "fb_llm"
+                j.rem_work_ms = j.full_llm_ms
+                j.stage_charged = False
+                self.llm_waiting.append(j)
+            else:
+                still_act.append(j)
+        self.act_running = still_act
+
+        still_llm: list[_BgJob] = []
+        for j in self.llm_running:
+            if j.rem_work_ms <= 1e-6:
+                if j.stage == "rewrite":
+                    j.stage = "verify"
+                    j.rem_work_ms = j.vf_ms
+                    j.stage_charged = False
+                    self.llm_waiting.append(j)
+                elif j.stage == "verify":
+                    if j.passed_verify:
+                        j.reserved_rem_ms = 0.0
+                        j.stage = "done"
+                        self._on_commit_ready_fn(now_ms, j, 1)
+                    else:
+                        ok, reason = self._is_fresh_fn(j)
+                        if not ok:
+                            j.reserved_rem_ms = 0.0
+                            j.stage = "discarded"
+                            self._on_discard_fn(j, reason if reason == "snapshot_rotated" else "superseded_inflight")
+                        else:
+                            fb_need = j.rag_ms + j.act_ms + j.full_llm_ms
+                            if fb_need > j.reserved_rem_ms:
+                                self.total_reserved_ms += fb_need - j.reserved_rem_ms
+                                j.reserved_rem_ms = fb_need
+                            j.stage = "fb_rag"
+                            j.rem_work_ms = j.rag_ms
+                            j.stage_charged = False
+                            self.rag_waiting.append(j)
+                else:  # full_llm or fb_llm
+                    j.reserved_rem_ms = 0.0
+                    j.stage = "done"
+                    self._on_commit_ready_fn(now_ms, j, 2)
+            else:
+                still_llm.append(j)
+        self.llm_running = still_llm
+
+        # 3. Apply foreground occupancy delta at now_ms
+        self.fg_active_llm = max(0, self.fg_active_llm + d_fg_llm)
+        self.fg_active_act = max(0, self.fg_active_act + d_fg_act)
+
+        # 4. Preempt excess running background jobs if foreground surged
+        avail_llm = min(self.idle_bg_llm_max, max(0, self.llm_k - self.fg_active_llm))
+        while len(self.llm_running) > avail_llm:
+            preempted = self.llm_running.pop()
+            self.llm_waiting.appendleft(preempted)
+
+        avail_act = max(0, self.act_k - self.fg_active_act)
+        while len(self.act_running) > avail_act:
+            preempted = self.act_running.pop()
+            self.act_waiting.appendleft(preempted)
+
+        avail_rag = self.idle_bg_rag_max if self.fg_active_llm < self.llm_k else 0
+        while len(self.rag_running) > avail_rag:
+            preempted = self.rag_running.pop()
+            self.rag_waiting.appendleft(preempted)
+
+        # 5. Cancel any unstarted queued jobs already superseded (0 compute spent)
+        if self.llm_waiting:
+            kept: deque[_BgJob] = deque()
+            while self.llm_waiting:
+                j = self.llm_waiting.popleft()
+                if not j.has_started:
+                    ok, reason = self._is_fresh_fn(j)
+                    if not ok:
+                        j.reserved_rem_ms = 0.0
+                        j.stage = "discarded"
+                        self._on_discard_fn(j, reason)
+                        continue
+                kept.append(j)
+            self.llm_waiting = kept
+
+        # 6. Dispatch waiting jobs into free slots (deferred if same-timestamp FG events still pending)
+        if not dispatch:
+            if (
+                (avail_llm > len(self.llm_running) and self.llm_waiting)
+                or (avail_act > len(self.act_running) and self.act_waiting)
+                or (avail_rag > len(self.rag_running) and self.rag_waiting)
+            ):
+                self.sched_gen += 1
+                self.eq.push(
+                    now_ms / 1000.0,
+                    PRIO_BG_STAGE,
+                    self.sched_gen,
+                    f"bg_disp_{self.sched_gen}",
+                    ("BG_STAGE", self.sched_gen),
+                )
+        while dispatch and len(self.rag_running) < avail_rag and self.rag_waiting:
+            j = self.rag_waiting.popleft()
+            if not j.stage_charged:
+                self._charge_stage(j, j.rag_ms)
+                j.stage_charged = True
+            self.rag_running.append(j)
+
+        while dispatch and self.llm_waiting and (len(self.llm_running) < avail_llm or len(self.rag_running) < avail_rag):
+            j = self.llm_waiting[0]
+            if not j.has_started:
+                if j.action == 2 and len(self.rag_running) >= avail_rag:
+                    if len(self.llm_running) >= avail_llm:
+                        break
+                    # Move blocked action=2 to rag_waiting so started/action=1 jobs in llm_waiting are not blocked
+                    self.llm_waiting.popleft()
+                    ok, reason = self._is_fresh_fn(j)
+                    if not ok:
+                        j.reserved_rem_ms = 0.0
+                        j.stage = "discarded"
+                        self._on_discard_fn(j, reason)
+                        continue
+                    j.has_started = True
+                    j.stage = "rag"
+                    j.rem_work_ms = j.rag_ms
+                    j.stage_charged = False
+                    self.rag_waiting.append(j)
+                    continue
+                if j.action != 2 and len(self.llm_running) >= avail_llm:
+                    break
+                self.llm_waiting.popleft()
+                ok, reason = self._is_fresh_fn(j)
+                if not ok:
+                    j.reserved_rem_ms = 0.0
+                    j.stage = "discarded"
+                    self._on_discard_fn(j, reason)
+                    continue
+                j.has_started = True
+                if j.action == 2:
+                    j.stage = "rag"
+                    j.rem_work_ms = j.rag_ms
+                    self._charge_stage(j, j.rag_ms)
+                    j.stage_charged = True
+                    self.rag_running.append(j)
+                    continue
+                j.stage = "rewrite"
+                j.rem_work_ms = j.rw_ms
+                self._charge_stage(j, j.locate_ms + j.rw_ms)
+                j.stage_charged = True
+                self.llm_running.append(j)
+                continue
+            if len(self.llm_running) >= avail_llm:
+                break
+            self.llm_waiting.popleft()
+            if not j.stage_charged:
+                self._charge_stage(j, j.rem_work_ms)
+                j.stage_charged = True
+            self.llm_running.append(j)
+
+        while dispatch and len(self.act_running) < avail_act and self.act_waiting:
+            j = self.act_waiting.popleft()
+            if not j.stage_charged:
+                self._charge_stage(j, j.rem_work_ms)
+                j.stage_charged = True
+            self.act_running.append(j)
+
+        # 7. Enforce hard concurrency cap invariants across all three BG pools
+        self.inv.check_concurrency_cap(self.fg_active_llm, len(self.llm_running), self.llm_k)
+        self.inv.check_concurrency_cap(self.fg_active_act, len(self.act_running), self.act_k)
+        self.inv.check_concurrency_cap(0, len(self.rag_running), self.idle_bg_rag_max)
+
+        # 8. Schedule next stage completion wakeup
+        self._schedule_next_stage_event(now_ms)
+
+
+@dataclass
 class SimConfig:
     stream_name: str
     model_slot: str = "gemma-4-26b-a4b"
@@ -1289,7 +1665,7 @@ class SimConfig:
     capacity_tier: float = 0.25
     c1_mode: str = "route_y_c1"
     c2_policy: str = "route_y_c2"
-    c3_policy: str = "lyapunov_mckp"
+    c3_policy: str = "single_round_fair"
     bg_queue_mode: str = "preemptible_idle"
     tau_cls: float = 0.94
     sim_threshold: float = 0.88
@@ -1297,8 +1673,6 @@ class SimConfig:
     decay_gamma: float = 0.985
     round_budget_ms: float = 45000.0
     avg_budget_ms: float | None = None
-    lyapunov_v: float = 1.0
-    lyapunov_lambda_0: float = 0.25
     d_slo_ms: float | None = None
     arrival_compression: float = 1.0
     use_queue_c4: bool = True
@@ -1306,6 +1680,10 @@ class SimConfig:
     working_set_override: dict[str, int] | None = None
     include_update_windows_detail: bool = False
     seed: int = 42
+    budget_rate_ms_per_s: float | None = None
+    bucket_cap_ms: float | None = None
+    snapshot_boundaries_s: tuple[float, ...] = ()
+    fixed_eval_window_s: float | None = None
 
 
 def run_simulation(
@@ -1362,9 +1740,10 @@ def run_simulation(
         cost=cost,
         round_budget_ms=cfg.round_budget_ms,
         avg_budget_ms=avg_budget_ms,
-        lyapunov_v=cfg.lyapunov_v,
-        lambda_0=cfg.lyapunov_lambda_0,
         d_slo_ms=d_slo_ms,
+        budget_rate_ms_per_s=cfg.budget_rate_ms_per_s,
+        bucket_cap_ms=cfg.bucket_cap_ms,
+        snapshot_boundaries_s=cfg.snapshot_boundaries_s,
     )
     demand_est = OnlineDemandEstimator()
 
@@ -1388,7 +1767,7 @@ def run_simulation(
         updates_for_truth=updates_list,
     )
 
-    # Build deterministic 5-event priority queue
+    # Build deterministic multi-event priority queue
     eq = DeterministicEventQueue()
     for idx, r in enumerate(raws):
         t_s = parse_iso_ts(r["timestamp"]) / max(1e-6, cfg.arrival_compression)
@@ -1425,10 +1804,121 @@ def run_simulation(
     bg_full_regens = 0
     bg_commits_ok = 0
     bg_commits_discarded = 0
+    bg_committed_ms = 0.0
+    bg_discard_reasons: dict[str, int] = {
+        "superseded_before_start": 0,
+        "superseded_inflight": 0,
+        "snapshot_rotated": 0,
+        "replaced_by_newer_store": 0,
+        "evicted_on_admit": 0,
+    }
     # Hold in-flight repair entry snapshots so M_no stale cleanup does not drop entries before async COMMIT
     pending_repairs: dict[tuple[Any, int, int], RespCacheEntry] = {}
     current_active_snap: str | None = None
     last_doc_repair_epoch: dict[str, int] = {}
+    seen_upd_round = False
+    use_preemptive_bg = bool(cfg.use_queue_c4 and cfg.bg_queue_mode == "preemptible_idle")
+
+    def _is_bg_fresh(job: _BgJob) -> tuple[bool, str]:
+        snap_ok = (not purge_old_snaps) or (current_active_snap is None) or (job.src_snap == current_active_snap)
+        if not snap_ok:
+            return False, "snapshot_rotated"
+        not_sup = job.src_epoch >= last_doc_repair_epoch.get(job.trigger_doc_id, 0)
+        ver_ok = not_sup and all(inv.check_async_commit(v, doc_sys_ver[d]) for d, v in job.src_doc_vers.items())
+        if not ver_ok:
+            return False, "superseded_before_start"
+        return True, ""
+
+    def _on_bg_stage_bill(job: _BgJob, amt_ms: float) -> None:
+        nonlocal bg_maint_cost_ms
+        bg_maint_cost_ms += amt_ms
+        evaluator.record_bg_stage_cost(job.origin_event_id, amt_ms)
+
+    def _on_bg_discard(job: _BgJob, reason: str) -> None:
+        nonlocal bg_commits_discarded
+        pending_repairs.pop((job.entry_key, job.src_store_seq, job.src_epoch), None)
+        cur_e = cache.resp_pool.get(job.entry_key)
+        if cur_e is not None and cur_e.store_seq == job.src_store_seq and cur_e.known_stale:
+            cache.resp_pool.pop(job.entry_key, None)
+        bg_commits_discarded += 1
+        bg_discard_reasons[reason] = bg_discard_reasons.get(reason, 0) + 1
+
+    def _on_bg_commit_ready(now_ms: float, job: _BgJob, eff_act: int) -> None:
+        eq.push(
+            now_ms / 1000.0,
+            PRIO_BG_COMMIT,
+            job.src_epoch,
+            f"commit_{job.job_id}",
+            (
+                "COMMIT",
+                job.entry_key,
+                job.src_store_seq,
+                job.src_epoch,
+                job.src_doc_vers,
+                eff_act,
+                job.trigger_doc_id,
+                job.src_snap,
+                job.started_cost_ms,
+            ),
+        )
+
+    bg_sched = _PreemptiveBgScheduler(
+        llm_queue=llm_queue,
+        act_queue=act_queue,
+        inv=inv,
+        eq=eq,
+        is_fresh_fn=_is_bg_fresh,
+        on_stage_bill_fn=_on_bg_stage_bill,
+        on_discard_fn=_on_bg_discard,
+        on_commit_ready_fn=_on_bg_commit_ready,
+    ) if use_preemptive_bg else None
+
+    def _commit_fg_response(
+        req_onl_data: dict[str, Any],
+        r_raw_ref: dict[str, Any],
+        start_raw_ts_s: float,
+        finish_ts_s: float,
+        diff_lbl: str,
+        src_doc_vers: dict[str, int],
+        src_snap: str,
+        plan_admit_req: OnlineViewGuard | None,
+        rag_admit_info: tuple[Any, frozenset[str], str] | None,
+        act_admit_info: tuple[Any, str, str] | None,
+    ) -> None:
+        nonlocal store_seq_counter
+        snap_ok = (not purge_old_snaps) or (current_active_snap is None) or (src_snap == current_active_snap)
+        if not snap_ok:
+            return
+        ver_ok = all(doc_sys_ver[d] == v for d, v in src_doc_vers.items())
+        if not ver_ok:
+            return
+        if plan_admit_req is not None:
+            plan_enabler.admit_template(plan_admit_req)
+            cache.admit_plan(req_onl_data["plan_key"], src_snap)
+        if rag_admit_info is not None:
+            cache.admit_rag(*rag_admit_info)
+        if act_admit_info is not None:
+            cache.admit_act(*act_admit_info)
+        store_seq_counter += 1
+        new_entry = RespCacheEntry(
+            key=req_onl_data["resp_key"],
+            req_id=req_onl_data["req_id"],
+            query_text=req_onl_data["query_text"],
+            query_emb=req_onl_data["query_emb"],
+            domain=req_onl_data["domain"],
+            permission=req_onl_data["permission"],
+            snapshot=src_snap,
+            online_cid=req_onl_data["online_cid"],
+            sys_epoch=sys_epoch,
+            doc_ids=req_onl_data["obs_doc_ids"],
+            chunk_ids=req_onl_data["obs_chunk_ids"],
+            plan_id=req_onl_data["plan_id"],
+            act_key=req_onl_data["act_key"],
+            store_seq=store_seq_counter,
+            last_access_ts_s=finish_ts_s,
+        )
+        if cache.admit_resp(new_entry):
+            evaluator.on_store_entry(new_entry, r_raw_ref, start_raw_ts_s, diff_lbl)
 
     first_req_t_s: float | None = None
     last_req_finish_t_s: float = 0.0
@@ -1437,7 +1927,217 @@ def run_simulation(
         ev_t_s, prio, rid, eid, payload = eq.pop()
         kind = payload[0]
 
+        if kind == "BG_STAGE":
+            if bg_sched is not None and payload[1] == bg_sched.sched_gen:
+                bg_sched.advance(ev_t_s * 1000.0)
+            continue
+
+        if kind == "FG_RES":
+            if bg_sched is not None:
+                _, res_kind, delta = payload
+                if res_kind == "llm":
+                    bg_sched.advance(ev_t_s * 1000.0, d_fg_llm=int(delta), dispatch=False)
+                else:
+                    bg_sched.advance(ev_t_s * 1000.0, d_fg_act=int(delta), dispatch=False)
+            continue
+
+        if kind == "FG_STAGE":
+            _, st_name, rctx = payload
+            objs_s = rctx["objs"]
+            if st_name == "plan":
+                if "plan" in objs_s:
+                    plan_eligible += 1
+                    p_key = rctx["plan_key"]
+                    req_o = rctx["req_onl"]
+                    if p_key in cache.plan_pool:
+                        p_ok, p_ov = plan_enabler.try_bind(req_o)
+                        if p_ok:
+                            plan_hits += 1
+                            cache.plan_pool.move_to_end(p_key)
+                            eq.push(
+                                ev_t_s + p_ov / 1000.0,
+                                PRIO_FG_ACQUIRE,
+                                rid,
+                                f"fg_rag_{rid}",
+                                ("FG_STAGE", "rag", rctx),
+                            )
+                        else:
+                            rctx["plan_admit_req"] = req_o
+                            eq.push(
+                                ev_t_s + p_ov / 1000.0,
+                                PRIO_FG_ACQUIRE,
+                                rid,
+                                f"fg_pllm_{rid}",
+                                ("FG_STAGE", "plan_llm", rctx),
+                            )
+                    else:
+                        rctx["plan_admit_req"] = req_o
+                        eq.push(ev_t_s, PRIO_FG_ACQUIRE, rid, f"fg_pllm_{rid}", ("FG_STAGE", "plan_llm", rctx))
+                else:
+                    eq.push(ev_t_s, PRIO_FG_ACQUIRE, rid, f"fg_rag_{rid}", ("FG_STAGE", "rag", rctx))
+                continue
+
+            if st_name == "plan_llm":
+                fg_tokens_used += cost.token_mean_plan
+                if cfg.use_queue_c4:
+                    w_ms, _, _ = llm_queue.submit(ev_t_s * 1000.0, cost.plan_gen_ms)
+                    rctx["llm_wait_ms"] += w_ms
+                    st_s = max(ev_t_s, llm_queue.last_start_ms / 1000.0)
+                    fn_s = max(st_s, llm_queue.last_finish_ms / 1000.0)
+                    if bg_sched is not None and fn_s > st_s:
+                        if st_s <= ev_t_s + 1e-12:
+                            bg_sched.advance(ev_t_s * 1000.0, d_fg_llm=+1, dispatch=False)
+                        else:
+                            eq.push(st_s, PRIO_FG_ACQUIRE, rid, f"fg_pllm_acq_{rid}", ("FG_RES", "llm", +1))
+                        eq.push(fn_s, PRIO_FG_RELEASE, rid, f"fg_pllm_rel_{rid}", ("FG_RES", "llm", -1))
+                    next_t_s = fn_s
+                else:
+                    next_t_s = ev_t_s + cost.plan_gen_ms / 1000.0
+                eq.push(next_t_s, PRIO_FG_ACQUIRE, rid, f"fg_rag_{rid}", ("FG_STAGE", "rag", rctx))
+                continue
+
+            if st_name == "rag":
+                if "rag" in objs_s:
+                    rag_eligible += 1
+                    rchunks = rctx["rag_chunks"]
+                    if cache.has_rag_complete(rchunks):
+                        rag_hits += 1
+                        next_t_s = ev_t_s + cost.rag_reuse_hit_ms / 1000.0
+                    else:
+                        if cache.has_rag_any(rchunks):
+                            rag_partial_fails += 1
+                        rctx["rag_admit_info"] = (rctx["rag_bundle_key"], rchunks, rctx["snap"])
+                        next_t_s = ev_t_s + (cost.rag_stale_fallback_ms + cost.rag_retrieve_ms) / 1000.0
+                else:
+                    next_t_s = ev_t_s
+                eq.push(next_t_s, PRIO_FG_ACQUIRE, rid, f"fg_act_{rid}", ("FG_STAGE", "act", rctx))
+                continue
+
+            if st_name == "act":
+                if "act" in objs_s:
+                    act_eligible += 1
+                    a_key = rctx["act_key"]
+                    if a_key in cache.act_pool:
+                        act_hits += 1
+                        cache.act_pool.move_to_end(a_key)
+                        eq.push(
+                            ev_t_s + cost.act_reuse_hit_ms / 1000.0,
+                            PRIO_FG_ACQUIRE,
+                            rid,
+                            f"fg_resp_{rid}",
+                            ("FG_STAGE", "resp", rctx),
+                        )
+                    else:
+                        rctx["act_admit_info"] = (a_key, rctx["snap"], rctx["diff"])
+                        eq.push(
+                            ev_t_s + cost.act_stale_fallback_ms / 1000.0,
+                            PRIO_FG_ACQUIRE,
+                            rid,
+                            f"fg_aex_{rid}",
+                            ("FG_STAGE", "act_exec", rctx),
+                        )
+                else:
+                    eq.push(ev_t_s, PRIO_FG_ACQUIRE, rid, f"fg_resp_{rid}", ("FG_STAGE", "resp", rctx))
+                continue
+
+            if st_name == "act_exec":
+                diff_s = rctx["diff"]
+                req_o = rctx["req_onl"]
+                if cfg.use_queue_c4 and cfg.act_mode != "local_sqlite" and bundle.act_emp_by_diff.get(diff_s):
+                    emp_pool = bundle.act_emp_by_diff[diff_s]
+                    h_act = hashlib.blake2b(f"{cfg.seed}|{req_o['req_id']}|act".encode("utf-8"), digest_size=8).digest()
+                    act_svc = emp_pool[int.from_bytes(h_act, "big") % len(emp_pool)]
+                else:
+                    act_svc = cost.act_exec_by_diff_p50.get(diff_s, cost.act_exec_p50_ms)
+                if cfg.use_queue_c4:
+                    w_ms, _ = act_queue.submit(ev_t_s * 1000.0, act_svc)
+                    rctx["act_wait_ms"] += w_ms
+                    st_s = max(ev_t_s, act_queue.last_start_ms / 1000.0)
+                    fn_s = max(st_s, act_queue.last_finish_ms / 1000.0)
+                    if bg_sched is not None and fn_s > st_s:
+                        if st_s <= ev_t_s + 1e-12:
+                            bg_sched.advance(ev_t_s * 1000.0, d_fg_act=+1, dispatch=False)
+                        else:
+                            eq.push(st_s, PRIO_FG_ACQUIRE, rid, f"fg_act_acq_{rid}", ("FG_RES", "act", +1))
+                        eq.push(fn_s, PRIO_FG_RELEASE, rid, f"fg_act_rel_{rid}", ("FG_RES", "act", -1))
+                    next_t_s = fn_s
+                else:
+                    next_t_s = ev_t_s + act_svc / 1000.0
+                eq.push(next_t_s, PRIO_FG_ACQUIRE, rid, f"fg_resp_{rid}", ("FG_STAGE", "resp", rctx))
+                continue
+
+            # st_name == "resp"
+            fg_tokens_used += cost.token_mean_resp
+            if cfg.use_queue_c4:
+                w_ms, _, _ = llm_queue.submit(ev_t_s * 1000.0, cost.resp_gen_ms)
+                rctx["llm_wait_ms"] += w_ms
+                st_s = max(ev_t_s, llm_queue.last_start_ms / 1000.0)
+                fn_s = max(st_s, llm_queue.last_finish_ms / 1000.0)
+                if bg_sched is not None and fn_s > st_s:
+                    if st_s <= ev_t_s + 1e-12:
+                        bg_sched.advance(ev_t_s * 1000.0, d_fg_llm=+1, dispatch=False)
+                    else:
+                        eq.push(st_s, PRIO_FG_ACQUIRE, rid, f"fg_resp_acq_{rid}", ("FG_RES", "llm", +1))
+                    eq.push(fn_s, PRIO_FG_RELEASE, rid, f"fg_resp_rel_{rid}", ("FG_RES", "llm", -1))
+                finish_sim_t_s = fn_s
+            else:
+                finish_sim_t_s = ev_t_s + cost.resp_gen_ms / 1000.0
+
+            fg_ms_fin = max(0.0, (finish_sim_t_s - rctx["start_sim_t_s"]) * 1000.0)
+            req_o = rctx["req_onl"]
+            raw_ts_fin = rctx["raw_ts_s"]
+            wb_payload = {
+                "req_onl_data": {
+                    "resp_key": rctx["resp_key"],
+                    "plan_key": rctx["plan_key"],
+                    "req_id": req_o["req_id"],
+                    "query_text": req_o["query_text"],
+                    "query_emb": req_o["query_emb"],
+                    "domain": req_o["domain"],
+                    "permission": req_o["permission"],
+                    "online_cid": rctx["online_cid"],
+                    "obs_doc_ids": rctx["obs_doc_ids"],
+                    "obs_chunk_ids": rctx["obs_chunk_ids"],
+                    "plan_id": str(req_o.get("plan_id", "")),
+                    "act_key": str(req_o.get("act_key", "")),
+                },
+                "r_raw_ref": rctx["r_raw"],
+                "start_raw_ts_s": raw_ts_fin,
+                "finish_ts_s": raw_ts_fin + fg_ms_fin / 1000.0,
+                "diff_lbl": rctx["diff"],
+                "src_doc_vers": rctx["src_doc_vers_fg"],
+                "src_snap": rctx["snap"],
+                "plan_admit_req": rctx["plan_admit_req"],
+                "rag_admit_info": rctx["rag_admit_info"],
+                "act_admit_info": rctx["act_admit_info"],
+            }
+            eq.push(
+                finish_sim_t_s,
+                PRIO_FG_FINISH,
+                rid,
+                f"fin_{req_o['req_id']}",
+                ("REQ_FINISH", fg_ms_fin, rctx["act_wait_ms"], rctx["llm_wait_ms"], wb_payload),
+            )
+            inv.check_billing_once(req_o["req_id"], fg_ms_fin)
+            last_req_finish_t_s = max(last_req_finish_t_s, finish_sim_t_s)
+            evaluator.record_request_outcome(
+                r_raw=rctx["r_raw"],
+                raw_ts_s=raw_ts_fin,
+                diff=rctx["diff"],
+                hit_kind="miss",
+                served_entry=None,
+                fg_ms=fg_ms_fin,
+                act_wait_ms=rctx["act_wait_ms"],
+                llm_wait_ms=rctx["llm_wait_ms"],
+            )
+            continue
+
         if kind == "UPD":
+            if bg_sched is not None:
+                bg_sched.advance(ev_t_s * 1000.0)
+                if seen_upd_round:
+                    c3.refill_to(ev_t_s)
+                    c3.record_round_spend(bg_sched.pop_unbilled_started_ms())
             u_raw = payload[1]
             u_online = OnlineViewGuard("update_events", u_raw, wl_upd)
             sys_epoch += 1
@@ -1454,6 +2154,7 @@ def run_simulation(
                 e.suspended = True
 
             upd_raw_ts_s = parse_iso_ts(u_online["timestamp"])
+            demand_est.record_update_arrival(upd_raw_ts_s)
             dedup_cids_cnt = len({e.online_cid for e in stale_entries})
             full_llm_ref = cost.repair_full_regen_llm_ms if not is_unresolvable(cost.repair_full_regen_llm_ms) else cost.resp_gen_ms
             unit_full_ms = cost.rag_retrieve_ms + cost.act_exec_p50_ms + full_llm_ref
@@ -1465,7 +2166,17 @@ def run_simulation(
                 cluster_recent_hits,
                 now_s=upd_raw_ts_s,
                 demand_estimator=demand_est,
+                sim_now_s=ev_t_s,
+                bg_backlog_ms=(bg_sched.est_backlog_ms() if bg_sched is not None else 0.0),
+                pending_reserved_ms=(bg_sched.pending_reserved_ms() if bg_sched is not None else 0.0),
             )
+
+            # Immediately evict non-representative stale siblings AND dropped representatives (no zombie entries)
+            scheduled_keys = {act.entry_key for act in actions if act.action > 0}
+            prot_keys = {k for (k, _, _) in pending_repairs.keys()}
+            for e in stale_entries:
+                if e.key not in scheduled_keys and e.key not in prot_keys:
+                    cache.resp_pool.pop(e.key, None)
 
             round_spend_ms = 0.0
             non_drop_actions = 0
@@ -1478,32 +2189,75 @@ def run_simulation(
                     round_drops += 1
                     continue
                 non_drop_actions += 1
+                e_obj = cache.resp_pool.get(act.entry_key)
+                src_doc_vers = {d: doc_sys_ver[d] for d in e_obj.doc_ids} if e_obj is not None else {doc_id: doc_sys_ver[doc_id]}
+                src_store_seq = e_obj.store_seq if e_obj is not None else -1
+                src_snap = e_obj.snapshot if e_obj is not None else (current_active_snap or "")
+                full_llm_ms = cost.repair_full_regen_llm_ms if not is_unresolvable(cost.repair_full_regen_llm_ms) else cost.resp_gen_ms
+                rw_ms = cost.repair_local_rewrite_ms if not is_unresolvable(cost.repair_local_rewrite_ms) else cost.resp_gen_ms
+                vf_ms = cost.repair_dual_verify_ms if not is_unresolvable(cost.repair_dual_verify_ms) else 1000.0
+
                 if act.action == 1:
                     bg_local_repairs += 1
-                    e_obj = cache.resp_pool.get(act.entry_key)
                     rho = (len(e_obj.chunk_ids & changed_chunks) / max(1, len(e_obj.chunk_ids))) if e_obj else 0.3
                     p_pass = cost.repair_dual_pass_rate_local if rho < 0.5 else cost.repair_dual_pass_rate_major
                     p_pass = 0.0 if is_unresolvable(p_pass) else p_pass
                     h_rep = hashlib.blake2b(f"{cfg.seed}|{eid}|{act.entry_key}|rep".encode("utf-8"), digest_size=8).digest()
                     passed = (int.from_bytes(h_rep, "big") / float(1 << 64)) < p_pass
+                else:
+                    bg_full_regens += 1
+                    passed = True
 
-                    rw_ms = cost.repair_local_rewrite_ms if not is_unresolvable(cost.repair_local_rewrite_ms) else cost.resp_gen_ms
-                    vf_ms = cost.repair_dual_verify_ms if not is_unresolvable(cost.repair_dual_verify_ms) else 1000.0
-                    full_llm_ms = cost.repair_full_regen_llm_ms if not is_unresolvable(cost.repair_full_regen_llm_ms) else cost.resp_gen_ms
-
-                    cur_ms = bg_arr_ms + cost.locate_index_ms
-                    compute_ms = cost.locate_index_ms + rw_ms + vf_ms
-                    if cfg.use_queue_c4:
-                        _, t_rw, _ = llm_queue.submit_bg(cur_ms, rw_ms)
-                        cur_ms += t_rw
-                        _, t_vf, _ = llm_queue.submit_bg(cur_ms, vf_ms)
-                        cur_ms += t_vf
+                if bg_sched is not None:
+                    if e_obj is not None:
+                        pending_repairs[(act.entry_key, src_store_seq, sys_epoch)] = e_obj
+                    job = _BgJob(
+                        job_id=f"{eid}_{act.entry_key}",
+                        entry_key=act.entry_key,
+                        src_store_seq=src_store_seq,
+                        src_epoch=sys_epoch,
+                        src_doc_vers=src_doc_vers,
+                        trigger_doc_id=doc_id,
+                        src_snap=src_snap,
+                        entry_snapshot=e_obj,
+                        action=act.action,
+                        passed_verify=passed,
+                        rw_ms=rw_ms,
+                        vf_ms=vf_ms,
+                        full_llm_ms=full_llm_ms,
+                        rag_ms=cost.rag_retrieve_ms,
+                        act_ms=cost.act_exec_p50_ms,
+                        locate_ms=cost.locate_index_ms,
+                        planned_cost_ms=act.budget_cost_ms,
+                        reserved_rem_ms=act.budget_cost_ms,
+                        origin_event_id=str(eid),
+                    )
+                    bg_sched.enqueue(job)
+                    round_spend_ms += act.budget_cost_ms
+                else:
+                    if act.action == 1:
+                        cur_ms = bg_arr_ms + cost.locate_index_ms
+                        compute_ms = cost.locate_index_ms + rw_ms + vf_ms
+                        if cfg.use_queue_c4:
+                            _, t_rw, _ = llm_queue.submit_bg(cur_ms, rw_ms)
+                            cur_ms += t_rw
+                            _, t_vf, _ = llm_queue.submit_bg(cur_ms, vf_ms)
+                            cur_ms += t_vf
+                        else:
+                            cur_ms += rw_ms + vf_ms
+                        if not passed:
+                            compute_ms += cost.rag_retrieve_ms + cost.act_exec_p50_ms + full_llm_ms
+                            cur_ms += cost.rag_retrieve_ms
+                            if cfg.use_queue_c4:
+                                _, t_act = act_queue.submit_bg(cur_ms, cost.act_exec_p50_ms)
+                                cur_ms += t_act
+                                _, t_llm, _ = llm_queue.submit_bg(cur_ms, full_llm_ms)
+                                cur_ms += t_llm
+                            else:
+                                cur_ms += cost.act_exec_p50_ms + full_llm_ms
                     else:
-                        cur_ms += rw_ms + vf_ms
-
-                    if not passed:
-                        compute_ms += cost.rag_retrieve_ms + cost.act_exec_p50_ms + full_llm_ms
-                        cur_ms += cost.rag_retrieve_ms
+                        compute_ms = cost.rag_retrieve_ms + cost.act_exec_p50_ms + full_llm_ms
+                        cur_ms = bg_arr_ms + cost.rag_retrieve_ms
                         if cfg.use_queue_c4:
                             _, t_act = act_queue.submit_bg(cur_ms, cost.act_exec_p50_ms)
                             cur_ms += t_act
@@ -1514,9 +2268,6 @@ def run_simulation(
 
                     round_spend_ms += compute_ms
                     bg_maint_cost_ms += compute_ms
-                    src_doc_vers = {d: doc_sys_ver[d] for d in e_obj.doc_ids} if e_obj is not None else {doc_id: doc_sys_ver[doc_id]}
-                    src_store_seq = e_obj.store_seq if e_obj is not None else -1
-                    src_snap = e_obj.snapshot if e_obj is not None else (current_active_snap or "")
                     if e_obj is not None:
                         pending_repairs[(act.entry_key, src_store_seq, sys_epoch)] = e_obj
                     eq.push(
@@ -1524,62 +2275,46 @@ def run_simulation(
                         PRIO_BG_COMMIT,
                         rid,
                         f"commit_{eid}_{act.entry_key}",
-                        ("COMMIT", act.entry_key, src_store_seq, sys_epoch, src_doc_vers, 1 if passed else 2, doc_id, src_snap),
+                        ("COMMIT", act.entry_key, src_store_seq, sys_epoch, src_doc_vers, 1 if (act.action == 1 and passed) else 2, doc_id, src_snap, compute_ms),
                     )
 
-                elif act.action == 2:
-                    bg_full_regens += 1
-                    e_obj = cache.resp_pool.get(act.entry_key)
-                    full_llm_ms = cost.repair_full_regen_llm_ms if not is_unresolvable(cost.repair_full_regen_llm_ms) else cost.resp_gen_ms
-                    compute_ms = cost.rag_retrieve_ms + cost.act_exec_p50_ms + full_llm_ms
-                    cur_ms = bg_arr_ms + cost.rag_retrieve_ms
-                    if cfg.use_queue_c4:
-                        _, t_act = act_queue.submit_bg(cur_ms, cost.act_exec_p50_ms)
-                        cur_ms += t_act
-                        _, t_llm, _ = llm_queue.submit_bg(cur_ms, full_llm_ms)
-                        cur_ms += t_llm
-                    else:
-                        cur_ms += cost.act_exec_p50_ms + full_llm_ms
-
-                    round_spend_ms += compute_ms
-                    bg_maint_cost_ms += compute_ms
-                    src_doc_vers = {d: doc_sys_ver[d] for d in e_obj.doc_ids} if e_obj is not None else {doc_id: doc_sys_ver[doc_id]}
-                    src_store_seq = e_obj.store_seq if e_obj is not None else -1
-                    src_snap = e_obj.snapshot if e_obj is not None else (current_active_snap or "")
-                    if e_obj is not None:
-                        pending_repairs[(act.entry_key, src_store_seq, sys_epoch)] = e_obj
-                    eq.push(
-                        cur_ms / 1000.0,
-                        PRIO_BG_COMMIT,
-                        rid,
-                        f"commit_{eid}_{act.entry_key}",
-                        ("COMMIT", act.entry_key, src_store_seq, sys_epoch, src_doc_vers, 2, doc_id, src_snap),
-                    )
-
-            # Update Lyapunov virtual queue on every update round (drains debt on idle/placebo rounds)
-            c3.update_virtual_queue(round_spend_ms)
-            # Post-decision offline negative-control, per-regime & 30m burst-window tracking
-            evaluator.on_update_round(
-                u_raw,
-                non_drop_actions,
-                round_spend_ms=round_spend_ms,
-                upd_raw_ts_s=upd_raw_ts_s,
-                invalidated_cnt=len(stale_entries),
-                dedup_cids=dedup_cids_cnt,
-                full_demand_ms=round_full_demand_ms,
-                dropped_cnt=round_drops,
-            )
+            seen_upd_round = True
+            if bg_sched is not None:
+                bg_sched.advance(bg_arr_ms)
+                evaluator.on_update_round(
+                    u_raw,
+                    non_drop_actions,
+                    round_spend_ms=0.0,  # realized bg_cost_ms is credited strictly as stages start
+                    upd_raw_ts_s=upd_raw_ts_s,
+                    invalidated_cnt=len(stale_entries),
+                    dedup_cids=dedup_cids_cnt,
+                    full_demand_ms=round_full_demand_ms,
+                    dropped_cnt=round_drops,
+                )
+            else:
+                c3.record_round_spend(round_spend_ms)
+                evaluator.on_update_round(
+                    u_raw,
+                    non_drop_actions,
+                    round_spend_ms=round_spend_ms,
+                    upd_raw_ts_s=upd_raw_ts_s,
+                    invalidated_cnt=len(stale_entries),
+                    dedup_cids=dedup_cids_cnt,
+                    full_demand_ms=round_full_demand_ms,
+                    dropped_cnt=round_drops,
+                )
             continue
 
         if kind == "REQ_FINISH":
-            _, fin_fg_ms, fin_act_w, fin_llm_w = payload
+            _, fin_fg_ms, fin_act_w, fin_llm_w, wb_payload = payload
             demand_est.record_completion(fg_ms=fin_fg_ms, act_wait_ms=fin_act_w, llm_wait_ms=fin_llm_w)
+            if wb_payload is not None:
+                _commit_fg_response(**wb_payload)
             continue
 
         if kind == "COMMIT":
-            _, entry_key, src_store_seq, src_epoch, src_doc_vers, eff_act_type, trigger_doc_id, src_snap = payload
+            _, entry_key, src_store_seq, src_epoch, src_doc_vers, eff_act_type, trigger_doc_id, src_snap, job_cost_ms = payload
             repaired_snap = pending_repairs.pop((entry_key, src_store_seq, src_epoch), None)
-            # Coalescing + per-document version match + explicit snapshot-generation guard
             not_superseded = (src_epoch >= last_doc_repair_epoch.get(trigger_doc_id, 0))
             ver_fresh = not_superseded and all(inv.check_async_commit(v, doc_sys_ver[d]) for d, v in src_doc_vers.items())
             snap_fresh = (
@@ -1587,21 +2322,32 @@ def run_simulation(
                 or (current_active_snap is None)
                 or (src_snap == current_active_snap)
             )
-            if ver_fresh and snap_fresh:
+            if not snap_fresh:
+                cur_e = cache.resp_pool.get(entry_key)
+                if cur_e is not None and cur_e.store_seq == src_store_seq and cur_e.known_stale:
+                    cache.resp_pool.pop(entry_key, None)
+                bg_commits_discarded += 1
+                bg_discard_reasons["snapshot_rotated"] += 1
+            elif not ver_fresh:
+                cur_e = cache.resp_pool.get(entry_key)
+                if cur_e is not None and cur_e.store_seq == src_store_seq and cur_e.known_stale:
+                    cache.resp_pool.pop(entry_key, None)
+                bg_commits_discarded += 1
+                bg_discard_reasons["superseded_inflight"] += 1
+            else:
                 protected_keys = {k for (k, _, _) in pending_repairs.keys()}
                 entry = cache.resp_pool.get(entry_key)
                 if entry is not None and entry.store_seq == src_store_seq:
                     entry.known_stale = False
                     entry.suspended = False
                     entry.sys_epoch = sys_epoch
-                    # Cluster-level repair propagation: clear known-stale siblings in the same online_cid
                     cache.purge_cluster_stale_siblings(
                         entry.online_cid, entry.key, doc_id=trigger_doc_id, protected_keys=protected_keys
                     )
                     bg_commits_ok += 1
+                    bg_committed_ms += float(job_cost_ms)
                     evaluator.on_bg_commit(entry, ev_t_s * cfg.arrival_compression, eff_act_type, sys_epoch)
                 elif entry is None and repaired_snap is not None:
-                    # Re-admit repaired entry that was purged by M_no while repair was in flight
                     repaired_snap.known_stale = False
                     repaired_snap.suspended = False
                     repaired_snap.sys_epoch = sys_epoch
@@ -1610,14 +2356,16 @@ def run_simulation(
                             repaired_snap.online_cid, repaired_snap.key, doc_id=trigger_doc_id, protected_keys=protected_keys
                         )
                         bg_commits_ok += 1
+                        bg_committed_ms += float(job_cost_ms)
                         evaluator.on_bg_commit(repaired_snap, ev_t_s * cfg.arrival_compression, eff_act_type, sys_epoch)
                     else:
                         bg_commits_discarded += 1
+                        bg_discard_reasons["evicted_on_admit"] += 1
                 else:
-                    # A newer entry with different store_seq already replaced this key; never overwrite it!
+                    if entry is not None and entry.store_seq == src_store_seq and entry.known_stale:
+                        cache.resp_pool.pop(entry_key, None)
                     bg_commits_discarded += 1
-            else:
-                bg_commits_discarded += 1
+                    bg_discard_reasons["replaced_by_newer_store"] += 1
             continue
 
         # ------------------------------------------------------------------
@@ -1659,7 +2407,9 @@ def run_simulation(
         act_key = (req_onl["act_key"], req_onl["permission"], snap)
 
         # Online-only RAG retrieval observation (ZERO gold_doc_ids / gold_fact_spans!)
-        rag_chunks, obs_doc_ids, obs_chunk_ids = bundle.online_retriever.observe_for_request(req_onl, snap)
+        rag_chunks, obs_doc_ids, obs_chunk_ids = bundle.online_retriever.observe_for_request(
+            req_onl, snap, doc_sys_ver=doc_sys_ver
+        )
         rag_bundle_key = (rag_chunks if rag_chunks else req_onl["req_id"], snap)
 
         # Token accounting (foreground baseline vs actual)
@@ -1766,114 +2516,50 @@ def run_simulation(
             )
         )
 
-        # Step 3: Serial fallback execution when `resp` missed (plan -> rag -> act -> resp_gen)
+        # Step 3: Discrete multi-stage fallback execution (`plan -> rag -> act -> resp`)
         if not hit_resp:
-            # 3a. plan (with aligned canonical key `(domain, query_pattern)`)
-            if "plan" in objs:
-                plan_eligible += 1
-                if plan_key in cache.plan_pool:
-                    p_ok, p_ov = plan_enabler.try_bind(req_onl)
-                    if p_ok:
-                        plan_hits += 1
-                        fg_ms += p_ov
-                        cache.plan_pool.move_to_end(plan_key)
-                    else:
-                        fg_ms += p_ov
-                        fg_tokens_used += cost.token_mean_plan
-                        if cfg.use_queue_c4:
-                            w_ms, tot_ms, _ = llm_queue.submit(arrival_ms + fg_ms, cost.plan_gen_ms)
-                            req_llm_wait_ms += w_ms
-                            fg_ms += tot_ms
-                        else:
-                            fg_ms += cost.plan_gen_ms
-                        plan_enabler.admit_template(req_onl)
-                        cache.admit_plan(plan_key, snap)
-                else:
-                    fg_tokens_used += cost.token_mean_plan
-                    if cfg.use_queue_c4:
-                        w_ms, tot_ms, _ = llm_queue.submit(arrival_ms + fg_ms, cost.plan_gen_ms)
-                        req_llm_wait_ms += w_ms
-                        fg_ms += tot_ms
-                    else:
-                        fg_ms += cost.plan_gen_ms
-                    plan_enabler.admit_template(req_onl)
-                    cache.admit_plan(plan_key, snap)
-
-            # 3b. rag (AND complete bundle)
-            if "rag" in objs:
-                rag_eligible += 1
-                if cache.has_rag_complete(rag_chunks):
-                    rag_hits += 1
-                    fg_ms += cost.rag_reuse_hit_ms
-                else:
-                    if cache.has_rag_any(rag_chunks):
-                        rag_partial_fails += 1
-                    fg_ms += cost.rag_stale_fallback_ms + cost.rag_retrieve_ms
-                    cache.admit_rag(rag_bundle_key, rag_chunks, snap)
-
-            # 3c. act (read-only gateway with M/G/K pool queue & empirical heavy-tail sampling)
-            if "act" in objs:
-                act_eligible += 1
-                if act_key in cache.act_pool:
-                    act_hits += 1
-                    fg_ms += cost.act_reuse_hit_ms
-                    cache.act_pool.move_to_end(act_key)
-                else:
-                    if cfg.use_queue_c4 and cfg.act_mode != "local_sqlite" and bundle.act_emp_by_diff.get(diff):
-                        emp_pool = bundle.act_emp_by_diff[diff]
-                        # Common Random Numbers (CRN) keyed by (seed, req_id) so cache-hit shifts never re-roll heavy-tail SQL latency
-                        h_act = hashlib.blake2b(f"{cfg.seed}|{req_onl['req_id']}|act".encode("utf-8"), digest_size=8).digest()
-                        act_svc = emp_pool[int.from_bytes(h_act, "big") % len(emp_pool)]
-                    else:
-                        act_svc = cost.act_exec_by_diff_p50.get(diff, cost.act_exec_p50_ms)
-
-                    if cfg.use_queue_c4:
-                        w_ms, tot_ms = act_queue.submit(arrival_ms + fg_ms, act_svc)
-                        req_act_wait_ms += w_ms
-                        fg_ms += cost.act_stale_fallback_ms + tot_ms
-                    else:
-                        fg_ms += cost.act_stale_fallback_ms + act_svc
-                    cache.admit_act(act_key, snap, diff)
-
-            # 3d. resp generation
-            fg_tokens_used += cost.token_mean_resp
-            if cfg.use_queue_c4:
-                w_ms, tot_ms, _ = llm_queue.submit(arrival_ms + fg_ms, cost.resp_gen_ms)
-                req_llm_wait_ms += w_ms
-                fg_ms += tot_ms
-            else:
-                fg_ms += cost.resp_gen_ms
-
-            # Admit new resp entry with 100% online-observed provenance!
-            store_seq_counter += 1
-            new_entry = RespCacheEntry(
-                key=resp_key,
-                req_id=req_onl["req_id"],
-                query_text=req_onl["query_text"],
-                query_emb=req_onl["query_emb"],
-                domain=req_onl["domain"],
-                permission=req_onl["permission"],
-                snapshot=snap,
-                online_cid=online_cid,
-                sys_epoch=sys_epoch,
-                doc_ids=obs_doc_ids,
-                chunk_ids=obs_chunk_ids,
-                plan_id=str(req_onl.get("plan_id", "")),
-                act_key=str(req_onl.get("act_key", "")),
-                store_seq=store_seq_counter,
-                last_access_ts_s=raw_ts_s,
+            demand_est.record_arrival_only(t_s=raw_ts_s, online_cid=online_cid)
+            req_ctx = {
+                "rid": rid,
+                "r_raw": r_raw,
+                "req_onl": req_onl,
+                "raw_ts_s": raw_ts_s,
+                "start_sim_t_s": ev_t_s,
+                "diff": diff,
+                "objs": objs,
+                "resp_key": resp_key,
+                "plan_key": plan_key,
+                "act_key": act_key,
+                "snap": snap,
+                "online_cid": online_cid,
+                "obs_doc_ids": obs_doc_ids,
+                "obs_chunk_ids": obs_chunk_ids,
+                "rag_bundle_key": rag_bundle_key,
+                "rag_chunks": rag_chunks,
+                "src_doc_vers_fg": {d: doc_sys_ver[d] for d in obs_doc_ids},
+                "act_wait_ms": 0.0,
+                "llm_wait_ms": 0.0,
+                "plan_admit_req": None,
+                "rag_admit_info": None,
+                "act_admit_info": None,
+            }
+            eq.push(
+                ev_t_s + fg_ms / 1000.0,
+                PRIO_FG_ACQUIRE,
+                rid,
+                f"fg_plan_{rid}",
+                ("FG_STAGE", "plan", req_ctx),
             )
-            if cache.admit_resp(new_entry):
-                evaluator.on_store_entry(new_entry, r_raw, raw_ts_s, diff)
+            continue
 
-        # Strictly causal demand estimator: arrival count at wall-clock raw_ts_s, latency EMA ONLY at completion time!
+        # Hit path finishes immediately after resp hit overhead
         demand_est.record_arrival_only(t_s=raw_ts_s, online_cid=online_cid)
         eq.push(
             ev_t_s + fg_ms / 1000.0,
-            PRIO_METRIC_TICK,
+            PRIO_FG_FINISH,
             rid,
             f"fin_{req_onl['req_id']}",
-            ("REQ_FINISH", fg_ms, req_act_wait_ms, req_llm_wait_ms),
+            ("REQ_FINISH", fg_ms, req_act_wait_ms, req_llm_wait_ms, None),
         )
 
         # Single-billing invariant check & observation window tracking
@@ -1892,7 +2578,15 @@ def run_simulation(
             llm_wait_ms=req_llm_wait_ms,
         )
 
+    if bg_sched is not None and seen_upd_round:
+        c3.refill_to(max(last_req_finish_t_s, bg_sched.last_t_ms / 1000.0))
+        c3.record_round_spend(bg_sched.pop_unbilled_started_ms())
+
     inv.assert_all_clean()
+    scheduled_bg_jobs = bg_local_repairs + bg_full_regens
+    assert (bg_commits_ok + bg_commits_discarded) == scheduled_bg_jobs, (
+        f"BG job conservation violated: ok={bg_commits_ok} + disc={bg_commits_discarded} != {scheduled_bg_jobs}"
+    )
 
     # ------------------------------------------------------------------
     # Compute all 23 metrics (1 Primary + 22 Diagnostics)
@@ -1903,14 +2597,15 @@ def run_simulation(
     total_all_ms = total_fg_ms + bg_maint_cost_ms
 
     obs_window_s = max(1e-3, last_req_finish_t_s - (first_req_t_s if first_req_t_s is not None else 0.0))
+    eval_window_s = float(cfg.fixed_eval_window_s) if cfg.fixed_eval_window_s is not None else obs_window_s
 
     acc_cnt = sum(evaluator.accurate_flags)
     good_cnt = sum(1 for a, s in zip(evaluator.accurate_flags, evaluator.safe_flags) if a and s)
     slo_pass_cnt = sum(evaluator.slo_pass_flags)
     slo_viol_cnt = sum(evaluator.slo_viol_flags)
 
-    # Primary endpoint: SLO-compliant goodput over observation window
-    slo_goodput_rps = slo_pass_cnt / obs_window_s
+    # Primary endpoint: SLO-compliant goodput over evaluation window
+    slo_goodput_rps = slo_pass_cnt / max(1e-3, eval_window_s)
     slo_pass_rate_pct = 100.0 * slo_pass_cnt / max(1, n_req)
     slo_violation_rate_pct = 100.0 * slo_viol_cnt / max(1, n_req)
     raw_goodput_rps = good_cnt / max(1e-6, total_all_ms / 1000.0)
@@ -1955,9 +2650,12 @@ def run_simulation(
         else None
     )
 
-    # Maintenance & Lyapunov stats
-    z_st = c3.z_stats()
-    denom_budget_ms = max(1e-6, max(1, c3.rounds_count) * avg_budget_ms)
+    # Maintenance budget utilization stats
+    if cfg.budget_rate_ms_per_s is not None:
+        init_credit = min(float(cfg.bucket_cap_ms or avg_budget_ms), avg_budget_ms)
+        denom_budget_ms = max(1e-6, init_credit + float(cfg.budget_rate_ms_per_s) * eval_window_s)
+    else:
+        denom_budget_ms = max(1e-6, max(1, c3.rounds_count) * avg_budget_ms)
     bg_budget_util_pct = 100.0 * bg_maint_cost_ms / denom_budget_ms
     neg_ctrl_false_trigger_rate_pct = (
         100.0 * evaluator.neg_ctrl_triggered_events / evaluator.neg_ctrl_total_events
@@ -1980,7 +2678,6 @@ def run_simulation(
             "d_slo_ms": round(d_slo_ms, 2),
             "avg_budget_ms": round(avg_budget_ms, 2),
             "round_budget_ms": round(cfg.round_budget_ms, 2),
-            "lyapunov_v": cfg.lyapunov_v,
             "arrival_compression": cfg.arrival_compression,
             "use_queue_c4": cfg.use_queue_c4,
             "local_repair_gate_enabled": cost.local_repair_gate_enabled,
@@ -2024,13 +2721,9 @@ def run_simulation(
         "rag_partial_block_fail_rate_pct": round(rag_partial_block_fail_rate_pct, 3),
         "token_saving_pct": round(token_saving_pct, 3),
         "gap_to_milp_opt_pct": gap_to_milp_opt_pct,
-        # --- Maintenance / Lyapunov (4+) ---
+        # --- Maintenance ---
         "bg_maint_cost_s": round(bg_maint_cost_ms / 1000.0, 3),
         "bg_budget_util_pct": round(bg_budget_util_pct, 3),
-        "lyapunov_z_mean": z_st["mean"],
-        "lyapunov_z_p95": z_st["p95"],
-        "lyapunov_z_max": z_st["max"],
-        "lyapunov_z_final": z_st["final"],
         "repair_actions_breakdown": {
             "drop": bg_drop_count,
             "local_repair": bg_local_repairs,
@@ -2072,6 +2765,10 @@ def run_simulation(
             "full_regens": bg_full_regens,
             "commits_ok": bg_commits_ok,
             "commits_discarded": bg_commits_discarded,
+            "discard_reasons": dict(bg_discard_reasons),
+            "reserved_ms": round(bg_sched.total_reserved_ms, 2) if bg_sched is not None else round(bg_maint_cost_ms, 2),
+            "started_ms": round(bg_maint_cost_ms, 2),
+            "committed_ms": round(bg_committed_ms, 2),
             "neg_ctrl_total": evaluator.neg_ctrl_total_events,
             "neg_ctrl_triggered": evaluator.neg_ctrl_triggered_events,
         },
@@ -2198,8 +2895,8 @@ def run_all_benchmarks() -> dict[str, Any]:
                     c2_results["runs"].append(res)
     io.write_json(RESULTS_DIR / "c2_scheduling_results.json", c2_results)
 
-    # 4. C3 maintenance comparison across all 3 models (including lyapunov_mckp)
-    c3_policies = ["lazy_ondemand", "full_regen_all", "always_local_repair", "token_bucket_fixed", "single_round_mckp", "lyapunov_mckp"]
+    # 4. C3 maintenance comparison across all 3 models
+    c3_policies = ["lazy_ondemand", "single_round_fair", "token_bucket_fair", "full_regen_all", "always_local_repair"]
     c3_results: dict[str, Any] = {"runs": []}
     for slot in ("gemma-4-26b-a4b", "gpt-oss-20b", "qwen3.8-27b-gpu02"):
         cost = load_cost_profile(slot, "gpu_100k", "prod_c1")
@@ -2234,7 +2931,7 @@ def run_all_benchmarks() -> dict[str, Any]:
                     ("no_cache", "lru", "lazy_ondemand", 0.0),
                     ("lru_lazy", "lru", "lazy_ondemand", 0.25),
                     ("resp_residual_lazy", "per_pool_resp_residual", "lazy_ondemand", 0.25),
-                    ("route_y_full", "route_y_c2", "lyapunov_mckp", 0.25),
+                    ("route_y_full", "route_y_c2", "single_round_fair", 0.25),
                 ):
                     res = run_simulation(
                         bundle,

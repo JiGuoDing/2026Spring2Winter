@@ -6,9 +6,9 @@ Covers:
   - PlanSlotBindEnabler positive `plan_hits > 0` test (~90%+ on nested_agg)
   - RAG bundle ref_count protection & Q_rep EWMA aging adaptation to locality shifts
   - MILP-OPT brute-force exactness & MCKP DP exactness
-  - Lyapunov virtual queue stability & strict Stage 1B CI lower-bound model x deployment gate
+  - C3 single-round/token-bucket MCKP budget control & strict Stage 1B CI lower-bound model x deployment gate
   - C4 queue monotonicity, 3 bg_queue_mode isolation semantics, and 4-level LOCO validation
-  - Full 23-metric schema completeness test
+  - Full metric schema completeness test
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ import copy
 import itertools
 import math
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -43,7 +44,7 @@ from sim.contracts import (
     load_online_whitelists,
 )
 from sim.maintenance import (
-    LyapunovMCKPController,
+    MaintenanceControllerC3,
     OnlineDemandEstimator,
     RepairCandidate,
     solve_exact_mckp,
@@ -88,13 +89,9 @@ REQUIRED_23_METRIC_KEYS = (
     "rag_partial_block_fail_rate_pct",
     "token_saving_pct",
     "gap_to_milp_opt_pct",
-    # Maintenance / Lyapunov (4+ sub-keys)
+    # Maintenance / C3 (4 sub-keys)
     "bg_maint_cost_s",
     "bg_budget_util_pct",
-    "lyapunov_z_mean",
-    "lyapunov_z_p95",
-    "lyapunov_z_max",
-    "lyapunov_z_final",
     "repair_actions_breakdown",
     "neg_ctrl_false_trigger_rate_pct",
 )
@@ -123,7 +120,7 @@ class TestSimCore(unittest.TestCase):
 
     def test_zero_leakage_flip_delete_invariance(self) -> None:
         """Flipping/scrambling/deleting ALL eval_only fields MUST leave online actions,
-        hit counts, maintenance decisions, Lyapunov Z stats, and queue latencies 100% identical."""
+        hit counts, maintenance decisions, and queue latencies 100% identical."""
         bundle = self.get_bundle()
         mini_reqs = copy.deepcopy(bundle.get_stream("seed43")[:250])
         mini_upds = copy.deepcopy(bundle.updates[:20])
@@ -155,7 +152,7 @@ class TestSimCore(unittest.TestCase):
             capacity_tier=0.25,
             c1_mode="route_y_c1",
             c2_policy="route_y_c2",
-            c3_policy="lyapunov_mckp",
+            c3_policy="single_round_fair",
             bg_queue_mode="preemptible_idle",
             arrival_compression=10.0,
             use_queue_c4=True,
@@ -184,10 +181,6 @@ class TestSimCore(unittest.TestCase):
             "token_saving_pct",
             "bg_maint_cost_s",
             "bg_budget_util_pct",
-            "lyapunov_z_mean",
-            "lyapunov_z_p95",
-            "lyapunov_z_max",
-            "lyapunov_z_final",
             "repair_actions_breakdown",
         ):
             self.assertEqual(res_clean[key], res_corrupt[key], f"Online leakage detected in metric '{key}'")
@@ -236,7 +229,7 @@ class TestSimCore(unittest.TestCase):
         self.assertGreater(hits_v1, 10)
 
     def test_23_metrics_schema_completeness(self) -> None:
-        """Assert ALL 23 required metric keys exist and are finite/well-typed."""
+        """Assert ALL required metric keys exist and are finite/well-typed."""
         bundle = self.get_bundle()
         mini_reqs = bundle.get_stream("seed43")[:120]
         cfg = SimConfig(
@@ -246,7 +239,7 @@ class TestSimCore(unittest.TestCase):
             capacity_tier=0.25,
             c1_mode="route_y_c1",
             c2_policy="route_y_c2",
-            c3_policy="lyapunov_mckp",
+            c3_policy="single_round_fair",
             bg_queue_mode="preemptible_idle",
             use_queue_c4=True,
         )
@@ -378,8 +371,8 @@ class TestSimCore(unittest.TestCase):
         self.assertLessEqual(tot_cost, 500.0)
         self.assertAlmostEqual(tot_gain, 1100.0, places=3)
 
-    def test_lyapunov_virtual_queue_stability_and_model_gate(self) -> None:
-        """Verify Lyapunov Z_t bounds long-term average spend and enforces Stage 1B CI > 0 gate."""
+    def test_c3_mckp_budget_cap_and_model_gate(self) -> None:
+        """Verify single_round_fair MCKP respects per-round budget cap and enforces Stage 1B CI > 0 gate."""
         # 1. Strict Stage 1B model x deployment gate check
         c_gemma_cpu = load_cost_profile("gemma-4-26b-a4b", "cpu_100k", "act_c8")
         c_gemma_gpu = load_cost_profile("gemma-4-26b-a4b", "gpu_100k", "prod_c1")
@@ -391,14 +384,14 @@ class TestSimCore(unittest.TestCase):
         self.assertFalse(c_gpt_cpu.local_repair_gate_enabled)
         self.assertFalse(c_qwen_cpu.local_repair_gate_enabled)
 
-        # 2. Virtual queue stability over 60 alternating burst/quiet rounds
+        # 2. Single-round budget cap over 60 alternating burst/quiet rounds
         b_bar = 10000.0
         b_max = 30000.0
-        ctrl = LyapunovMCKPController(
+        ctrl = MaintenanceControllerC3(
+            policy="single_round_fair",
             cost=c_gemma_cpu,
             avg_budget_ms=b_bar,
             round_budget_ms=b_max,
-            lyapunov_v=1.0,
             fallback_reserve_ratio=0.20,
         )
         est = OnlineDemandEstimator()
@@ -406,12 +399,10 @@ class TestSimCore(unittest.TestCase):
 
         for r in range(60):
             now_s = float(r * 600)
-            # Record moderate arrivals
             for cid_idx in range(4):
                 est.record_arrival(now_s, f"cid_{cid_idx}", fg_ms=9000.0, act_wait_ms=200.0, llm_wait_ms=800.0)
 
             if r % 3 == 0:
-                # Burst round with 4 stale entries (rho = 0.25 < 0.5)
                 stale = [
                     RespCacheEntry(
                         key=f"k_{r}_{i}", req_id=f"rq_{r}_{i}", query_text="q", query_emb=emb,
@@ -421,23 +412,19 @@ class TestSimCore(unittest.TestCase):
                     )
                     for i in range(4)
                 ]
-                acts = ctrl.plan_round(stale, {"d1#p1"}, {}, now_s=now_s, demand_estimator=est)
+                acts = ctrl.plan_round(stale, {"d1#p1"}, {}, now_s=now_s, demand_estimator=est, sim_now_s=now_s)
                 spend = sum(a.budget_cost_ms for a in acts if a.action > 0)
                 self.assertLessEqual(spend, b_max * 0.80 + 1e-6)
             else:
-                # Quiet / placebo round
                 spend = 0.0
-            ctrl.update_virtual_queue(spend)
+            ctrl.record_round_spend(spend)
 
-        zs = ctrl.z_stats()
-        self.assertEqual(len(ctrl.z_history), 60)
-        # Long-term average spend must obey telescoping drift bound: avg_spend <= B_bar + Z_final / T
+        self.assertEqual(ctrl.rounds_count, 60)
         avg_spend = ctrl.total_spend_ms / ctrl.rounds_count
-        self.assertLessEqual(avg_spend, b_bar + zs["final"] / ctrl.rounds_count + 1.0)
-        self.assertLess(zs["max"], b_max * 3.0)
+        self.assertLessEqual(avg_spend, b_max * 0.80 + 1.0)
 
-        # 3. Verify gpt-oss NEVER schedules action=1 (local_repair) under LyapunovMCKPController
-        ctrl_gpt = LyapunovMCKPController(cost=c_gpt_cpu, avg_budget_ms=30000.0, round_budget_ms=60000.0, lyapunov_v=2.0)
+        # 3. Verify gpt-oss NEVER schedules action=1 (local_repair) under single_round_fair
+        ctrl_gpt = MaintenanceControllerC3(policy="single_round_fair", cost=c_gpt_cpu, avg_budget_ms=30000.0, round_budget_ms=60000.0)
         stale_gpt = [
             RespCacheEntry(
                 key="kg1", req_id="rqg1", query_text="q", query_emb=emb,
@@ -538,8 +525,8 @@ class TestSimCore(unittest.TestCase):
         self.assertIn(e_rep.key, hc.resp_pool)
         self.assertNotIn(e_sib.key, hc.resp_pool)
 
-    def test_explicit_lambda0_and_post_update_30m_windows(self) -> None:
-        """Verify explicit lambda_0 pricing and post-update 30-min burst window reporting."""
+    def test_post_update_30m_windows_and_budget_ratio(self) -> None:
+        """Verify post-update 30-min burst window reporting and budget_ratio output under single_round_fair."""
         bundle = DatasetBundle()
         raws = bundle.get_stream("seed42")[:300]
         upds = bundle.updates[:10]
@@ -547,9 +534,7 @@ class TestSimCore(unittest.TestCase):
             bundle,
             SimConfig(
                 stream_name="seed42",
-                c3_policy="lyapunov_mckp",
-                lyapunov_v=2.0,
-                lyapunov_lambda_0=0.25,
+                c3_policy="single_round_fair",
                 avg_budget_ms=10000.0,
                 round_budget_ms=30000.0,
                 purge_old_snapshots=True,
@@ -562,6 +547,223 @@ class TestSimCore(unittest.TestCase):
         self.assertIn("budget_ratio", res)
         self.assertIsInstance(res["update_windows_detail"], list)
         self.assertEqual(len(res["update_windows_detail"]), len(upds))
+
+    def test_fail_closed_dataset_bundle(self) -> None:
+        """DatasetBundle with explicit v1_long_dir MUST fail closed on missing artifacts."""
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            with self.assertRaises(FileNotFoundError):
+                DatasetBundle(v1_long_dir=d)
+
+    def test_d1_causal_writeback_stampede_and_version_cas(self) -> None:
+        """D1: in-flight miss must NOT populate cache before REQ_FINISH, and mid-flight update blocks stale CAS."""
+        bundle = self.get_bundle()
+        base_r = copy.deepcopy(bundle.get_stream("seed43")[0])
+        base_r["timestamp"] = "2024-05-15T00:00:00Z"
+        r2 = copy.deepcopy(base_r)
+        r2["req_id"] = "r_stampede_2"
+        r2["timestamp"] = "2024-05-15T00:00:01Z"  # arrives 1s later while r1 (~6s) is still in flight
+        r3 = copy.deepcopy(base_r)
+        r3["req_id"] = "r_after_finish_3"
+        r3["timestamp"] = "2024-05-15T00:00:30Z"  # arrives after r1 & r2 finished
+
+        cfg = SimConfig(
+            stream_name="seed43",
+            model_slot="gemma-4-26b-a4b",
+            rag_mode="cpu_100k",
+            capacity_tier=0.25,
+            c1_mode="exact_only",
+            c2_policy="lru",
+            c3_policy="lazy_ondemand",
+            use_queue_c4=True,
+            arrival_compression=1.0,
+        )
+        res = run_simulation(bundle, cfg, raws_override=[base_r, r2, r3], updates_override=[])
+        # r1 and r2 both miss (stampede exposed!); r3 hits exact
+        self.assertEqual(res["hits"]["resp_exact"], 1)
+
+        # Now inject an update at t=2s touching one of base_r's observed docs -> blocks stale REQ_FINISH CAS!
+        wl_req = bundle.req_whitelist_with_obs
+        obs_docs = sorted(
+            bundle.online_retriever.observe_for_request(
+                OnlineViewGuard("request_stream", base_r, wl_req, extra_online={"query_emb": bundle.emb_map[base_r["query_text"]]}),
+                base_r["snapshot"]["index"],
+            )[1]
+        )
+        if obs_docs:
+            upd_mid = {
+                "event_id": "u_mid_cas",
+                "timestamp": "2024-05-15T00:00:02Z",
+                "doc_id": obs_docs[0],
+                "old_ver": 1,
+                "new_ver": 2,
+                "changed_chunk_ids": [f"{obs_docs[0]}#p01"],
+                "effective_at": "2024-05-15T00:00:01Z",
+                "answer_impact": "changed",
+                "negative_control": False,
+            }
+            res_cas = run_simulation(bundle, cfg, raws_override=[base_r, r3], updates_override=[upd_mid])
+            # r1 started before u_mid_cas and finished after u_mid_cas -> CAS rejects stale writeback (resp + plan/rag/act)
+            self.assertEqual(res_cas["hits"]["resp_exact"], 0)
+            self.assertEqual(res_cas["hits"]["plan"], 0)
+            self.assertEqual(res_cas["hits"]["rag"], 0)
+            self.assertEqual(res_cas["hits"]["act"], 0)
+
+    def test_d5_preemptible_capacity_cap_and_ledgers(self) -> None:
+        """D5: preemptible_idle enforces fg+bg<=K, tracks 3 ledgers & 5-category discards cleanly."""
+        bundle = self.get_bundle()
+        mini_reqs = copy.deepcopy(bundle.get_stream("seed43")[:200])
+        mini_upds = copy.deepcopy(bundle.updates[:15])
+        res = run_simulation(
+            bundle,
+            SimConfig(
+                stream_name="seed43",
+                model_slot="gemma-4-26b-a4b",
+                rag_mode="cpu_100k",
+                capacity_tier=0.25,
+                c1_mode="route_y_c1",
+                c2_policy="route_y_c2",
+                c3_policy="token_bucket_fair",
+                bg_queue_mode="preemptible_idle",
+                budget_rate_ms_per_s=200.0,
+                bucket_cap_ms=30000.0,
+                avg_budget_ms=10000.0,
+                round_budget_ms=30000.0,
+                arrival_compression=10.0,
+                use_queue_c4=True,
+            ),
+            raws_override=mini_reqs,
+            updates_override=mini_upds,
+        )
+        m = res["maintenance"]
+        self.assertEqual(
+            m["commits_ok"] + sum(m["discard_reasons"].values()),
+            m["local_repairs"] + m["full_regens"],
+        )
+        self.assertEqual(m["commits_discarded"], sum(m["discard_reasons"].values()))
+        self.assertAlmostEqual(m["started_ms"], res["bg_maint_cost_s"] * 1000.0, places=0)
+
+    def test_d2_fair_baselines_behavior(self) -> None:
+        """D2: token_bucket_fair refills on empty rounds; U_i(a) attenuates at snap boundary; refill-before-deduct ordering holds."""
+        cost = load_cost_profile("gemma-4-26b-a4b", "cpu_100k", "act_c8")
+        tb = MaintenanceControllerC3(
+            policy="token_bucket_fair",
+            cost=cost,
+            avg_budget_ms=5000.0,
+            round_budget_ms=20000.0,
+            budget_rate_ms_per_s=10.0,
+            bucket_cap_ms=20000.0,
+        )
+        # Empty round at t=500s MUST still refill bucket (+5000ms)
+        acts_empty = tb.plan_round([], set(), {}, now_s=500.0, sim_now_s=500.0)
+        self.assertEqual(acts_empty, [])
+        self.assertAlmostEqual(tb.bucket_tokens_ms, 10000.0, places=3)
+
+        # Snapshot boundary gate: utility drops to 0.0 when repair cannot finish before snapshot rotation
+        est = OnlineDemandEstimator()
+        for t in (10.0, 20.0, 30.0):
+            est.record_arrival(t, "c1", fg_ms=9000.0, act_wait_ms=100.0, llm_wait_ms=200.0)
+        u_ok, _ = est.estimate_action_utility_ms(
+            cost, "c1", now_s=100.0, entry_freq=5, entry_last_ts_s=90.0,
+            d_slo_ms=8000.0, action_cost_ms=5000.0, bg_backlog_ms=0.0, next_snap_s=1000.0,
+        )
+        u_late, _ = est.estimate_action_utility_ms(
+            cost, "c1", now_s=998.0, entry_freq=5, entry_last_ts_s=990.0,
+            d_slo_ms=8000.0, action_cost_ms=5000.0, bg_backlog_ms=0.0, next_snap_s=1000.0,
+        )
+        self.assertGreater(u_ok, 0.0)
+        self.assertEqual(u_late, 0.0)
+
+        # Verify refill-before-deduct ordering on token_bucket_fair:
+        # Spend down to 0 at t=500, wait 200s (refill +2000ms), then bill 1500ms -> remaining must be 500ms (not 0!).
+        tb.record_round_spend(10000.0)
+        self.assertAlmostEqual(tb.bucket_tokens_ms, 0.0, places=3)
+        tb.refill_to(700.0)
+        tb.record_round_spend(1500.0)
+        self.assertAlmostEqual(tb.bucket_tokens_ms, 500.0, places=3)
+
+    def test_zero_leakage_flip_delete_invariance_token_bucket(self) -> None:
+        """Flipping/scrambling/deleting ALL eval_only fields leaves token_bucket_fair 100% invariant."""
+        bundle = self.get_bundle()
+        mini_reqs = copy.deepcopy(bundle.get_stream("seed43")[:200])
+        mini_upds = copy.deepcopy(bundle.updates[:15])
+        corrupted_reqs = copy.deepcopy(mini_reqs)
+        for i, r in enumerate(corrupted_reqs):
+            r["cluster_id"] = f"BAD_{i}"
+            r["gold_doc_ids"] = []
+            r["gold_fact_spans"] = []
+        corrupted_upds = copy.deepcopy(mini_upds)
+        for u in corrupted_upds:
+            u["effective_at"] = "2024-05-15T00:00:00Z"
+            u["answer_impact"] = "unchanged"
+            u["negative_control"] = not bool(u.get("negative_control", False))
+
+        cfg = SimConfig(
+            stream_name="seed43",
+            model_slot="gemma-4-26b-a4b",
+            rag_mode="cpu_100k",
+            capacity_tier=0.25,
+            c1_mode="route_y_c1",
+            c2_policy="route_y_c2",
+            c3_policy="token_bucket_fair",
+            bg_queue_mode="preemptible_idle",
+            budget_rate_ms_per_s=200.0,
+            bucket_cap_ms=30000.0,
+            arrival_compression=10.0,
+            use_queue_c4=True,
+            seed=42,
+        )
+        r1 = run_simulation(bundle, cfg, raws_override=mini_reqs, updates_override=mini_upds)
+        r2 = run_simulation(bundle, cfg, raws_override=corrupted_reqs, updates_override=corrupted_upds)
+        for k in ("fg_mean_ms", "fg_p95_ms", "bg_maint_cost_s"):
+            self.assertEqual(r1[k], r2[k], f"Online leakage in '{k}' under token_bucket_fair")
+        for mk in (
+            "rounds", "drops", "local_repairs", "full_regens",
+            "commits_ok", "commits_discarded", "discard_reasons",
+            "reserved_ms", "started_ms", "committed_ms",
+        ):
+            self.assertEqual(r1["maintenance"][mk], r2["maintenance"][mk], f"Online leakage in maintenance.{mk}")
+
+    def test_llm_queue_burst_never_exceeds_max_active(self) -> None:
+        """Simultaneous burst > 16 requests must never push fg_active_llm > llm_k."""
+        from sim.c4_queue_and_runner import LLMConcurrencyQueue
+
+        q = LLMConcurrencyQueue({1: 1000.0, 4: 1500.0, 8: 2000.0, 16: 2500.0}, max_active=16)
+        # First 16 start immediately at t=0; 17..30 MUST wait strictly after earliest finish
+        fin_first16 = []
+        for i in range(30):
+            w, _, _ = q.submit(100.0 if i >= 16 else 0.0, 2000.0)
+            if i < 16:
+                self.assertEqual(w, 0.0)
+                fin_first16.append(q.last_finish_ms)
+            else:
+                self.assertGreaterEqual(q.last_start_ms, min(fin_first16))
+
+        # Full simulator burst check with 30 simultaneous requests + updates + preemptible_idle
+        bundle = self.get_bundle()
+        base = copy.deepcopy(bundle.get_stream("seed43")[:30])
+        for i, r in enumerate(base):
+            r["timestamp"] = f"2024-05-15T00:00:{i % 2:02d}Z"
+        res = run_simulation(
+            bundle,
+            SimConfig(
+                stream_name="seed43",
+                model_slot="gemma-4-26b-a4b",
+                rag_mode="cpu_100k",
+                capacity_tier=0.25,
+                c1_mode="route_y_c1",
+                c2_policy="route_y_c2",
+                c3_policy="single_round_fair",
+                bg_queue_mode="preemptible_idle",
+                budget_rate_ms_per_s=200.0,
+                bucket_cap_ms=30000.0,
+                arrival_compression=1.0,
+                use_queue_c4=True,
+            ),
+            raws_override=base,
+            updates_override=copy.deepcopy(bundle.updates[:5]),
+        )
+        self.assertGreater(res["fg_mean_ms"], 0.0)
 
 
 if __name__ == "__main__":

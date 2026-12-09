@@ -1,0 +1,43 @@
+{
+  "base_frozen_core_version": "0.3.0 / 0.9.0",
+  "dataset_id": "v1_long_v12",
+  "doc_version_range": [
+    1,
+    12
+  ],
+  "horizon_days": 2,
+  "horizon_hours": 48,
+  "pool_working_set_ref": {
+    "act": 80,
+    "plan": 32,
+    "rag": 300,
+    "resp": 800
+  },
+  "regimes": [
+    "placebo_codebook",
+    "steady_uniform",
+    "cold_antihot",
+    "etl_prepeak_burst",
+    "hotspot_storm_mixed"
+  ],
+  "requests_per_stream": 15000,
+  "schema_version": 2,
+  "snapshot_schedule_hours": {
+    "s0": 0,
+    "s1": 24,
+    "s2": 42
+  },
+  "snapshots": [
+    "s0",
+    "s1",
+    "s2"
+  ],
+  "streams": [
+    "v1_val_2",
+    "v1_test_4",
+    "v1_test_5",
+    "v1_test_6",
+    "v1_timing_placebo_v12"
+  ],
+  "updates_per_stream": 200
+}

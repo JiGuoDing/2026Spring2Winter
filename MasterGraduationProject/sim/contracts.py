@@ -39,10 +39,14 @@ UNRESOLVABLE = float("nan")
 
 # Event priorities for deterministic tie-breaking at equal timestamp
 PRIO_UPDATE_NOTIFY = 0
-PRIO_BG_COMMIT = 1
-PRIO_REQ_ARRIVAL = 2
-PRIO_BG_START = 3
-PRIO_METRIC_TICK = 4
+PRIO_FG_RELEASE = 1
+PRIO_FG_FINISH = 2
+PRIO_BG_COMMIT = 3
+PRIO_FG_ACQUIRE = 4
+PRIO_BG_STAGE = 5
+PRIO_BG_START = PRIO_BG_STAGE
+PRIO_REQ_ARRIVAL = 6
+PRIO_METRIC_TICK = 7
 
 PERM_RANK = {"public": 1, "staff": 2, "restricted": 3}
 SNAP_TO_VER = {"v0": 1, "v1": 2, "v2": 3, "s0": 1, "s1": 2, "s2": 3, "s3": 4, "s4": 5, "s5": 6, "s6": 7, "s7": 8}
@@ -376,6 +380,7 @@ class InvariantChecker:
     stale_async_commits: int = 0
     neg_latency_errors: int = 0
     leakage_violations: int = 0
+    concurrency_cap_errors: int = 0
     _billed_reqs: set[str] = field(default_factory=set)
 
     def check_request_snapshot(self, req_time_s: float, snap_as_of_s: float) -> None:
@@ -413,6 +418,13 @@ class InvariantChecker:
             return False  # safely discarded; not a violation unless committed
         return True
 
+    def check_concurrency_cap(self, fg_active: int, bg_active: int, max_k: int) -> None:
+        if fg_active + bg_active > max_k:
+            self.concurrency_cap_errors += 1
+            raise AssertionError(
+                f"Invariant violation: fg+bg concurrency cap exceeded ({fg_active}+{bg_active} > {max_k})"
+            )
+
     def assert_all_clean(self) -> None:
         total = (
             self.known_stale_hits
@@ -423,6 +435,7 @@ class InvariantChecker:
             + self.stale_async_commits
             + self.neg_latency_errors
             + self.leakage_violations
+            + self.concurrency_cap_errors
         )
         assert total == 0, f"Simulation invariants violated: {self}"
 
