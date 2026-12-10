@@ -73,6 +73,30 @@ class TestMeasureRepairV2(unittest.TestCase):
         self.assertLessEqual(ci["ci95_lo"], ci["point"])
         self.assertGreaterEqual(ci["ci95_hi"], ci["point"])
 
+    def test_numeric_parser_regressions_2026_12_10(self) -> None:
+        """回归：修复千分位拆分 bug，并改为按候选显示精度容忍四舍五入。"""
+        # 1) 不带千分位逗号的 4 位以上数字不得被拆开（5844.23 -> 584 + 4.23）
+        toks = rv2.extract_numbers_from_text("平均耗时 5844.23 毫秒；合计 14321.39 元；环比 +704686.30")
+        for expected in (5844.23, 14321.39, 704686.30):
+            self.assertTrue(any(abs(t - expected) < 1e-9 for t in toks), f"missing {expected}")
+        self.assertFalse(any(abs(t - 584.0) < 1e-9 for t in toks))
+
+        # 2) 无逗号输出也必须能通过金标数值校验（标量与表格）
+        self.assertTrue(rv2.evaluate_gold_numeric("合计 14321.39 元", ["amount"], [[14321.39]])["gold_num_pass"])
+        table = "| RG05 | 14321.39 |\n| RG03 | 13208.11 |\n| RG01 | 14131.79 |"
+        res_tbl = rv2.evaluate_gold_numeric(
+            table, ["region", "amount"],
+            [["RG05", 14321.39], ["RG03", 13208.11], ["RG01", 14131.79]],
+        )
+        self.assertTrue(res_tbl["gold_num_pass"])
+
+        # 3) 允许候选按自己显示的精度四舍五入
+        self.assertTrue(rv2.evaluate_gold_numeric("合计 5,556,902 元", ["amount"], [[5556902.19]])["gold_num_pass"])
+        self.assertTrue(rv2.evaluate_gold_numeric("合计 5556902.2 元", ["amount"], [[5556902.19]])["gold_num_pass"])
+
+        # 4) 相近但错误的大数不得因相对误差放行（旧 rel_tol=1e-3 会误判通过）
+        self.assertFalse(rv2.evaluate_gold_numeric("合计 1,884,900 元", ["amount"], [[1883904.42]])["gold_num_pass"])
+
     def test_real_sql_injection_on_all_40_pairs(self) -> None:
         ctx = rv2.RepairV2Context("gemma-4-26b-a4b")
         self.assertEqual(len(ctx.repair_40), 40)

@@ -1,0 +1,329 @@
+{
+  "fixtures": {
+    "membership_order_duplicates": true,
+    "missing_binding": true,
+    "truncated_prefix": true,
+    "hidden_change": true,
+    "scope_mismatch": true,
+    "commit_advanced": true,
+    "type_change": true,
+    "signed_zero": true
+  },
+  "timing_repeats": 61,
+  "cohorts": {
+    "event": {
+      "candidates": 40,
+      "exclusions": {
+        "query_contract_not_established": 3,
+        "missing_candidate_sql": 26,
+        "no_forward_snapshot": 9,
+        "permission_negative": 1
+      },
+      "statuses": {
+        "measured": 1
+      },
+      "all": {
+        "pairs": 1,
+        "measured": 1,
+        "clusters": 1,
+        "arms": {
+          "rebuild": {
+            "renders": 1,
+            "faithful": 1,
+            "equals_rebuild": 1,
+            "gold": 0,
+            "routes": {
+              "rebuild": 1
+            },
+            "wall_us": 3.8,
+            "one_update_us": 24417.2
+          },
+          "equivalence": {
+            "renders": 0,
+            "faithful": 1,
+            "equals_rebuild": 1,
+            "gold": 0,
+            "routes": {
+              "unchanged": 1
+            },
+            "wall_us": 1.8,
+            "one_update_us": 24415.2
+          },
+          "patch": {
+            "renders": 0,
+            "faithful": 1,
+            "equals_rebuild": 1,
+            "gold": 0,
+            "routes": {
+              "unchanged": 1
+            },
+            "wall_us": 1.7,
+            "one_update_us": 24416.0
+          }
+        }
+      },
+      "reference_changed": {
+        "pairs": 0,
+        "measured": 0,
+        "clusters": 0,
+        "arms": {
+          "rebuild": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          },
+          "equivalence": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          },
+          "patch": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          }
+        }
+      },
+      "changed_both_strict_correct": {
+        "pairs": 0,
+        "measured": 0,
+        "clusters": 0,
+        "arms": {
+          "rebuild": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          },
+          "equivalence": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          },
+          "patch": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          }
+        }
+      },
+      "changed_both_positional_correct": {
+        "pairs": 0,
+        "measured": 0,
+        "clusters": 0,
+        "arms": {
+          "rebuild": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          },
+          "equivalence": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          },
+          "patch": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          }
+        }
+      }
+    },
+    "coverage": {
+      "candidates": 30,
+      "exclusions": {
+        "permission_negative": 12,
+        "no_forward_snapshot": 5
+      },
+      "statuses": {
+        "measured": 13
+      },
+      "all": {
+        "pairs": 13,
+        "measured": 13,
+        "clusters": 2,
+        "arms": {
+          "rebuild": {
+            "renders": 48,
+            "faithful": 13,
+            "equals_rebuild": 13,
+            "gold": 0,
+            "routes": {
+              "rebuild": 13
+            },
+            "wall_us": 115.4,
+            "one_update_us": 190340.6
+          },
+          "equivalence": {
+            "renders": 12,
+            "faithful": 13,
+            "equals_rebuild": 13,
+            "gold": 0,
+            "routes": {
+              "unchanged": 9,
+              "rebuild": 4
+            },
+            "wall_us": 82.5,
+            "one_update_us": 190307.7
+          },
+          "patch": {
+            "renders": 6,
+            "faithful": 13,
+            "equals_rebuild": 13,
+            "gold": 0,
+            "routes": {
+              "unchanged": 9,
+              "patch": 4
+            },
+            "wall_us": 79.5,
+            "one_update_us": 190343.8
+          }
+        }
+      },
+      "reference_changed": {
+        "pairs": 4,
+        "measured": 4,
+        "clusters": 1,
+        "arms": {
+          "rebuild": {
+            "renders": 12,
+            "faithful": 4,
+            "equals_rebuild": 4,
+            "gold": 0,
+            "routes": {
+              "rebuild": 4
+            },
+            "wall_us": 29.9,
+            "one_update_us": 54560.2
+          },
+          "equivalence": {
+            "renders": 12,
+            "faithful": 4,
+            "equals_rebuild": 4,
+            "gold": 0,
+            "routes": {
+              "rebuild": 4
+            },
+            "wall_us": 30.2,
+            "one_update_us": 54560.5
+          },
+          "patch": {
+            "renders": 6,
+            "faithful": 4,
+            "equals_rebuild": 4,
+            "gold": 0,
+            "routes": {
+              "patch": 4
+            },
+            "wall_us": 29.1,
+            "one_update_us": 54569.8
+          }
+        }
+      },
+      "changed_both_strict_correct": {
+        "pairs": 0,
+        "measured": 0,
+        "clusters": 0,
+        "arms": {
+          "rebuild": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          },
+          "equivalence": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          },
+          "patch": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          }
+        }
+      },
+      "changed_both_positional_correct": {
+        "pairs": 0,
+        "measured": 0,
+        "clusters": 0,
+        "arms": {
+          "rebuild": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          },
+          "equivalence": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          },
+          "patch": {
+            "renders": 0,
+            "faithful": 0,
+            "equals_rebuild": 0,
+            "gold": 0,
+            "routes": {},
+            "wall_us": 0,
+            "one_update_us": 0
+          }
+        }
+      }
+    }
+  }
+}

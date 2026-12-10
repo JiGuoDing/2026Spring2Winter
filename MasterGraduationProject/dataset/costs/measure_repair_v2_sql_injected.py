@@ -191,22 +191,50 @@ def parse_verify_json(text: str) -> tuple[bool, bool, bool, str]:
 # ---------------------------------------------------------------------------
 # 独立客观金标数值评测器（不依赖 LLM 自判）
 # ---------------------------------------------------------------------------
-_NUM_RE = re.compile(r"(?<![A-Za-z0-9_])(-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?)\s*(%?)")
+# 2026-12-10 修复：旧正则 `-?\d{1,3}(?:,\d{3})*(?:\.\d+)?` 的第一个分支只能匹配
+# 1–3 位开头，会把**不带千分位逗号**的 4 位以上数字拆开（5844.23 -> 584 + 4.23，
+# 14321.39 -> 143 + 21.39），导致输出表格不带逗号的模型被系统性误判为数值错误。
+# 现在直接匹配完整数字串；并引入“按候选显示精度四舍五入”的容差。
+_NUM_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_])-?\d[\d,]*(?:\.\d+)?\s*(%?)")
+
+
+def extract_number_tokens(text: str) -> list[tuple[float, int]]:
+    """返回 (数值, 小数位数)；百分号会额外给出 /100 的归一化数值。"""
+    tokens: list[tuple[float, int]] = []
+    for m in _NUM_TOKEN_RE.finditer(text or ""):
+        raw = m.group(0).strip().rstrip("%").strip().replace(",", "")
+        if raw in ("", "-", ".", "-."):
+            continue
+        try:
+            value = float(raw)
+        except ValueError:
+            continue
+        decimals = len(raw.split(".", 1)[1]) if "." in raw else 0
+        tokens.append((value, decimals))
+        if m.group(1) == "%":
+            tokens.append((value / 100.0, decimals + 2))
+    return tokens
 
 
 def extract_numbers_from_text(text: str) -> list[float]:
-    vals: list[float] = []
-    for m in _NUM_RE.finditer(text):
-        raw = m.group(1).replace(",", "")
-        pct = m.group(2) == "%"
-        try:
-            v = float(raw)
-        except ValueError:
-            continue
-        vals.append(v)
-        if pct:
-            vals.append(v / 100.0)
-    return vals
+    """兼容旧接口：只返回值列表。"""
+    return [v for v, _ in extract_number_tokens(text)]
+
+
+def _num_tolerance(candidate_decimals: int) -> float:
+    """允许候选四舍五入到它实际显示的位数（如 5556902.19 写成 5,556,902）。"""
+    return 0.5 * (10.0 ** (-int(candidate_decimals))) + 1e-9
+
+
+def _num_close(gold: float, cand_items: list) -> bool:
+    for item in cand_items:
+        if isinstance(item, tuple):
+            cand, decimals = item
+        else:  # 兼容旧调用：裸 float 按 2 位小数处理
+            cand, decimals = float(item), 2
+        if abs(gold - cand) <= _num_tolerance(decimals):
+            return True
+    return False
 
 
 def extract_gold_sql_numbers(columns: list[str], rows: list[list[Any]]) -> list[float]:
@@ -230,16 +258,6 @@ def extract_gold_sql_numbers(columns: list[str], rows: list[list[Any]]) -> list[
     return target_vals if target_vals else fallback_vals
 
 
-def _num_close(gold: float, cand_nums: list[float]) -> bool:
-    for c in cand_nums:
-        if math.isclose(gold, c, rel_tol=1e-3, abs_tol=0.05):
-            return True
-        # Handle ratio expressed as percentage (e.g. gold=0.2602 vs cand=26.02)
-        if 0.0 < abs(gold) <= 1.0 and math.isclose(gold * 100.0, c, rel_tol=1e-3, abs_tol=0.05):
-            return True
-    return False
-
-
 def evaluate_gold_numeric(answer_text: str, columns: list[str], rows: list[list[Any]]) -> dict[str, Any]:
     """纯程序化校验候选回答是否准确覆盖 target_snap SQL 客观真值数值。"""
     if not answer_text or not answer_text.strip():
@@ -247,8 +265,8 @@ def evaluate_gold_numeric(answer_text: str, columns: list[str], rows: list[list[
     gold_nums = extract_gold_sql_numbers(columns, rows)
     if not gold_nums:
         return {"gold_num_total": 0, "gold_num_matched": 0, "gold_num_recall": 1.0, "gold_num_pass": True}
-    cand_nums = extract_numbers_from_text(answer_text)
-    matched = sum(1 for g in gold_nums if _num_close(g, cand_nums))
+    cand_tokens = extract_number_tokens(answer_text)
+    matched = sum(1 for g in gold_nums if _num_close(g, cand_tokens))
     recall = matched / len(gold_nums)
     # Scalar (1-2 gold numbers): require 100% match; table (>=3 numbers): require >=80% match
     threshold = 1.0 if len(gold_nums) <= 2 else 0.80
