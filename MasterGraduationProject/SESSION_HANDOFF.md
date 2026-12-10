@@ -1,40 +1,38 @@
-# Session Handoff: MasterGraduationProject 第一章方案定稿与全会话完整交接
+# Session Handoff: 流式智能体异质缓存第一章第四版定稿与多路线迭代交接
 
-> 本交接文档完整记录 2026-12-09 会话的全局决策演进、`v1_long_v12` 仿真纠偏与公平对比、RTX 3090 异构改写扩展实现与阻塞状态、李雅普诺夫组件全量归档摘除、`v1_long_v12_clean` 纯净重测实证结果及现行第一章精简权威定稿；新会话或新 Agent 可仅凭本文件接续绘制第一章正式图表、升级论文第四版并推进第二章。
+> 接手本会话请先阅读本交接文档，向作者确认《改后初版_第四版_gemini_审阅意见_20261211.md》中的路线选择（方向一单章瘦身，或方向二情景 A/B 双章拆分）、章节编号及是否补跑实验，随后在零数据编造前提下推进文本重构、正式制图与未完成实证闭环。
 
 | Field | Value |
 |---|---|
-| Generated | 2026-12-09 14:25, Asia/Shanghai (UTC+8) |
-| Source agent / session | Antigravity (`conversation 485f8095-2953-419b-aaa3-34b1e5557542`, machine-specific ID) |
-| Handoff scope | Session plus project state（同步上下文 → 阶段 A `v1_long_v12` 纠偏与公平实测 → 阶段 B 3090 异构脚本与镜像阻塞 → 归档并摘除李雅普诺夫 → `v1_long_v12_clean` 纯净验证 → 定稿文档与全套校验） |
-| Project root | `MasterGraduationProject/`（本机路径：`q:\workspace\2026Spring2Winter\MasterGraduationProject`；上一级 Git 仓库根目录：`q:\workspace\2026Spring2Winter`） |
-| Repository state | Branch `main` at `eb485ef` (`添加会话交接文档与3090异构改写扩展方案`)；**存在未提交变更**：<br>- Modified (`M`): `README.md`, `SESSION_HANDOFF.md`, `design/current/README.md`, `docs/毕设交接_2026-12-08.md`, `sim/c4_queue_and_runner.py`, `sim/contracts.py`, `sim/maintenance.py`, `sim/run_v1_long_benchmarks.py`, `sim/tests/test_sim_core.py`<br>- Deleted/Moved (`D`, 已迁入归档): `design/current/第一章_v1_long数据集扩充与Lyapunov整合实施计划_2026-12-08.md`, `design/current/第一章_全会话讨论与决策演进总结_2026-12-07.md`, `docs/cowork/2026-12-07_dataset-v1-expansion-lyapunov_codex-cowork.md`<br>- Untracked (`??`): `dataset/costs/measure_repair_v2_hetero_3090.py`, `dataset/costs/tests/test_measure_repair_v2_hetero_3090.py`, `dataset/v1_long_v12/`, `design/archive/lyapunov_2026-12-09/`, `design/current/第一章_最新方案设计定稿_2026-12-09.md`, `sim/archive/`, `sim/results/v1_long_v12/`, `sim/results/v1_long_v12_clean/` |
-| Target environment | Windows PowerShell 5.1（命令分隔用 `;`，禁用 `&&`/`||`）、Python `3.14.10`、任意新 Agent 会话或同机/跨机接手 |
-| Document completeness | Complete with listed gaps（已通过全套 7 项现时验证，已如实列明 `gpu3090` 阻塞、人工标注待办与未提交状态） |
+| Generated | 2026-12-11 01:12, Asia/Shanghai (UTC+8) |
+| Source agent / session | Antigravity（会话 ID `352f0621-5747-4259-8a47-0a6af881cbf5`，本机标识）+ 本地 OpenAI Codex CLI（`gpt-6.2-astra`、`high`、只读沙箱）协同 |
+| Handoff scope | Session plus project state（覆盖第一章第四版撰写与五轮 Codex 审稿、依赖感知局部修复框架融入方案、`k8s-15` 远程数据集目录整理、工作区新引入的 Gemini 审阅与瘦身/拆章建议书；并索引并行的 `SESSION_HANDOFF_2026-12-10_DSH_k8s15-stageB.md`） |
+| Project root | `MasterGraduationProject/`（本机路径：`c:\workspace\2026Spring2Winter\MasterGraduationProject`；上级 Git 仓库根目录：`c:\workspace\2026Spring2Winter`） |
+| Repository state | 分支 `main` 位于 `b0443b7`（`补充 DARP 试验、修复成本评估与会话交接材料`）；**存在未提交变更与未跟踪文件**：<br>- Modified (`M`): `SESSION_HANDOFF.md`（本交接文件更新）<br>- Untracked (`??`): `design/research/DARP融入第一章与实验设计方案_2026-12-10.md`、`design/research/DARP融入第一章与实验设计方案_第二轮审阅意见_2026-12-10.md`、`design/research/改后初版_第四版_gemini_审阅意见_20261211.md`、`docs/cowork/2026-12-10_ch1-v4-drafting_codex-cowork.md`、`thesis/ch1/第一章_改后初稿_第四版.md` |
+| Target environment | Windows PowerShell 5.1（命令分隔符用 `;`，禁用 `&&`/`||`）、Python `3.14.10`、Codex CLI（经 `../.agents/skills/local-codex/scripts/invoke-codex.ps1`）；远程集群 `k8s-15` 推理与数据集节点（仅路径与状态说明） |
+| Document completeness | Complete with listed gaps（已通过全量文本自动化与 Codex 五轮核验；待办与决策差距见第 8、11 节） |
 
 ---
 
 ## 1. 60-second continuation brief
 
-- **Objective:** 完成硕士毕设第一章（“面向流式智能体的异质缓存机制与生命周期管理策略”）实验图表生成与正文第四版定稿（完全对齐现行非李雅普诺夫精简主线 `C1–C4` 及 `sim/results/v1_long_v12_clean/` 实证结果），视作者意愿决定是否解决 `gpu3090` 镜像阻塞以补跑 Stage B 扩展消融，随后转入第二章（Flink Agents + 路径承诺缓存 / `single-flight`）。
+- **Objective:** 完成硕士学位论文研究主体“面向流式智能体的异质缓存机制与生命周期管理策略”的学术正文定稿与实证闭环——既保持 `v1_long_v12_clean`、`Stage 1B`、`plan_slot_binding` 与队列校准的 100% 数据溯源严谨性，又通过结构重构（单章瘦身或双章拆分 + 表转图 + 符号表 + 伪代码）达到课题组硕士毕业论文的清晰呈现标准。
 - **Definition of done:**
-  1. 作者本人完成 `dataset/labels/to_review.csv` 60 条人工安全标签复核并产出一致率统计；
-  2. 基于 `sim/results/v1_long_v12_clean/` 绘制第一章 C1–C4 正式论文图表；
-  3. 依据 `design/current/第一章_最新方案设计定稿_2026-12-09.md` 将正文升级为 `thesis/ch1/第一章_改后初稿_第四版.md`（保留第三版为历史快照，彻底清除双价格 `λ_resp·c_new`、在线 LP 与李雅普诺夫表述）；
-  4. 用户决定当前工作区未提交变更何时入库提交，以及是否重启 Stage B（3090 异构改写实测）。
+  1. 作者在 **方向一（单章深度瘦身，~20 页，移出尚未跑通的答案层 DARP）** 与 **方向二（连续双章拆分：情景 A 补跑 DARP 答案层实验 vs. 情景 B 立足已闭环实证）** 之间拍板并确定章节编号；
+  2. 完成重构定稿文本、新增《主要符号说明表》与算法伪代码、完成 C1–C4 正式可视化图表替换高密度表格（并修正 `fig1_1_hard_measured.png` 横轴标签 `Qwen3-27B` → `Qwen3.8-27B`）；
+  3. 明确完成或确认边界：若选择情景 A 则完成 DARP 阶段 0 八板块简报与 `M1/M2/M3` 答案层 LLM 对照；若需要人工一致性锚点则由作者本人完成 60 条 `dataset/labels/to_review.csv` 复核；若条件允许，在 C4 补充逐层消融基线 `c1_lru_lazy`；
+  4. 用户决定是否将当前未跟踪定稿与文档纳入 Git 提交。
 - **Current state:**
-  - **第一章主干全面收敛并验证全绿**：已将李雅普诺夫相关文档（`README.md` + 6 份文档）归档至 `design/archive/lyapunov_2026-12-09/`、控制器类快照备份至 `sim/archive/lyapunov_controllers.py`，并从活跃仿真 `sim/` 与 `design/current/` 完全摘除。
-  - **纯净全量盲测已落盘**：在 `dataset/v1_long_v12/`（`v1_val_2` 验证集锁参 SHA-256 `1a4e8265c992b414`）上对全新未见流 `v1_test_4..6` 运行 `213` 组测试并写入 `sim/results/v1_long_v12_clean/`，主策略锁定为 `single_round_fair`。
-  - **7 项核验全通过**：`rg` 现行代码零残留、`verify.py --all`（62 项）、`verify_v1_long_v11.py`（5/5）、`verify_v1_long_v12.py`（5/5）、`dataset/costs/tests`（18 tests）、`sim/tests`（22 tests）、`--validate-queue`（`all_pass: true`）。
-  - **Stage B（RTX 3090 异构改写实测）**：本地脚本与单测已就绪，但远程 `gpu3090` 拉取镜像发生 `ImagePullBackOff`，已将 Deployment 缩容回 `0` 并安全暂停。
-- **Next move:** 先与用户确认 Section 11 的优先事项（当前未提交改动是否做 Git 提交、是否需要解决 `gpu3090` 镜像以补跑 Stage B、以及何时推进 `to_review.csv` 60 条人工复核），随后进入 C1–C4 正式制图与第四版定稿。
-- **Main uncertainty:** Stage B 远程 `gpu3090` 部署依赖镜像仓库恢复或本地替代容器镜像路径；此外 `thesis/ch1/第一章_改后初稿_第三版.md` 仍停留在 12-04 含旧公式版本，尚未重写为第四版。
+  - **第一章第四版已撰就并通过 Codex 五轮双轨审校（`ZERO_P0_P1: YES`）：** `thesis/ch1/第一章_改后初稿_第四版.md`（593 行、64,347 字符）全面对齐现行非李雅普诺夫 `C1–C4` 主线及 `sim/results/v1_long_v12_clean/` 213 次运行数据，全部 P0/P1 已关闭，自动化校验全通过（5 个本地链接有效、`[1]–[27]` 连续一致、`表 1-1` 至 `表 1-14` 与 `图 1-1` 至 `图 1-4` 连续、零禁用词）。
+  - **DARP 融入方案与远程 `k8s-15` 数据集已整理就绪：** `design/research/DARP融入第一章与实验设计方案_2026-12-10.md` 已完成两轮优化与定稿；`k8s-15:/data1/jgd/workplace/agent_trace_dataset` 已建立索引、代理操作规范与校验文件清单。
+  - **新出现的架构迭代输入（未执行）：** 工作区新出现 `design/research/改后初版_第四版_gemini_审阅意见_20261211.md`，指出第四版虽数据零硬伤但存在“单章机制超载（7 块内容 / 30–35 页）”“开篇 DARP 钩子与未接入主表的预期错位”“三处背景—设计逻辑断层与四处实验归因短板”“代码审计口吻与 14 张高密度表格疲劳”等结构病灶，提出方向一（单章瘦身）与方向二（双章拆分）执行蓝图与强制作业红线。
+- **Next move:** 执行《改后初版_第四版_gemini_审阅意见_20261211.md》第 6.1 节规定的 **第 0 步强制确认**：先请用户明确选定方向一还是方向二（情景 A/B）、目标章节编号，以及本轮是否同步绘图与补跑实验，获准后再输出大纲与图表映射表并动手改写。
+- **Main uncertainty:** 用户尚未选定“单章瘦身”还是“双章拆分（情景 A 补 DARP vs. 情景 B 不补 DARP）”；同时 `k8s-15` 并行会话的轻量修复器选型（E2B vs. E4B + 程序化 SQL 门控）与 60 条人工复核 `κ` 均处于待批准/待执行状态。
 - **Must preserve:**
-  1. 6 个 `v0.3.0` 冻结核心文件、`dataset/`、`exp_motivation/` 目录名与位置、`dataset/costs/repair_v2/`、`dataset/costs/path_costs.csv`、`dataset/v1_long/`、`dataset/v1_long_v11/`、`dataset/v1_long_v12/`、`sim/results/v1_long_v11/`、`sim/results/v1_long_v12/` 与 `thesis/ch1/第一章_改后初稿_第三版.md` 均不得修改或覆盖；
-  2. `sim/` 在线路径严禁读取任何 `eval_only` 字段；
-  3. `dataset/labels/to_review.csv` 仅限作者本人填写；
-  4. 第一章不引入在途请求合并（`single-flight` 归第二章）；Stage B RTX 3090 仅作独立补充消融，不混入 C3 主表；
-  5. 上一级 Git 仓库位于项目目录外层，严禁执行 `git add -A`。
+  1. **冻结资产零改动：** `thesis/ch1/第一章_改后初稿_第三版.md`、`design/current/第一章_最新方案设计定稿_2026-12-09.md`、`dataset/`、`sim/`、`exp_motivation/` 及既有归档不得擅改或覆盖；
+  2. **写作与人设分工：** 遵守 `MasterGraduationProject/AGENTS.md`（观点先行、肯定句、完整研究名称代称、不默认生成 HTML、禁用“遗憾的是”“效果有限”）；正文须由主执行 Agent 亲自执笔润色，Codex（`gpt-6.2-astra`、`high`）仅作只读顾问/红队审查；
+  3. **五条内容红线：** 严禁编造或篡改任何数值与统计显著性（如 Holm 校正 `p_holm=0.124`、逐流超限、`Qwen` 3 流样本局限）；严禁混淆离散事件仿真、真机执行与部署画像合成（含 `Stage 1B` 目标 SQL 已可用假设）口径；严禁把未跑的 DARP 答案层实验写成已发生结果；严禁删丢四大核心学术护城河；正文中清除代码审计味（路径、SHA-256、函数名与置零死分支）；
+  4. **Git 安全：** Git 仓库根目录位于外层目录 `2026Spring2Winter/`，严禁使用 `git add -A`。
 
 ---
 
@@ -42,50 +40,40 @@
 
 ### Goal
 
-用户在同步既有项目交接文档后，推动完成硕士毕设第一章的实质性落地与去伪存真：
-1. 批准确立 `路线 A`（在 `v1_long_v12` 上完成 D1/D2/D3/D5 仿真纠偏与 `1×` 真实时间轴公平测试）与 RTX 3090 异构改写扩展实测（阶段 B）并行推进，并要求引入本地 Codex 辅助审计；
-2. 明确拒绝“为了复杂而堆砌过程”与“为了迎合简洁而四处删改”，要求形成**完备、有说服力且有实证证据**的设计方案，并在沟通中使用通俗易懂的直接解释，禁用未加阐释的黑话（如“一次性盲测”“时间置换安慰剂”应解释其真实做法）；
-3. 在见证公平对照下李雅普诺夫动态定价未能显著胜出后，明确要求**将李雅普诺夫相关部分完整归档并从毕设中彻底摘除**，同时清晰梳理非李雅普诺夫最新定稿方案并生成本完整会话交接文档。
+用户在 2026-12-10 至 2026-12-11 期间先后推动完成四项核心目标：
+1. 全面评估并设计**依赖感知局部修复框架（DARP）**如何自然融入第一章与联合实验设计，覆盖多类真实企业取数智能体拓扑而非局限于单月度环比；
+2. 核查并整理远程节点 `k8s-15` 上的数据集目录，设立强制审计回查约束；
+3. 综合项目全部最新材料（非李雅普诺夫 `v1_long_v12_clean`、`Stage 1B`、`plan_slot_binding`、`DARP` 方案），由 Antigravity 亲自执笔、Codex（`gpt-6.2-astra`, `high`）多轮红队协同打磨，交付高质量的**第一章改后初稿第四版**；
+4. 当前需要形成完整可接续的会话交接文档，以便新会话围绕已落地的第四版初稿与最新提出的双轨瘦身/拆章审阅意见继续定稿。
 
 ### Deliverables
 
 | ID | Deliverable | Required form | Acceptance criteria | Status |
 |---|---|---|---|---|
-| `D-01` | 阶段 A：`v1_long_v12` 仿真纠偏（D1/D2/D3/D5）与公平对照实测 | 代码更新 + `dataset/v1_long_v12/` + `sim/results/v1_long_v12/` | `verify_v1_long_v12.py` 5/5 PASS，`232` 组公平测试完成并得出 D2 降级实证 | Done |
-| `D-02` | 阶段 B：RTX 3090 异构改写实测脚本、单测与远程部署尝试 | `dataset/costs/measure_repair_v2_hetero_3090.py` + 单测 | 本地 18 tests PASS；远程实测因 `gpu3090` `ImagePullBackOff` 安全止损暂停 | Done（本地）/ Blocked（远程执行） |
-| `D-03` | 李雅普诺夫彻底归档与源码/文档摘除 | `design/archive/lyapunov_2026-12-09/` + `sim/archive/lyapunov_controllers.py` + 活跃文件清理 | 活跃 `sim/` `rg` 扫描零命中，`sim/tests` 22/22 PASS，`--validate-queue` PASS | Done |
-| `D-04` | 纯净非李雅普诺夫全量验证（`single_round_fair` 主策略） | `sim/results/v1_long_v12_clean/summary_report.json` 等 4 文件 | `v1_val_2` 锁参冻结后在 `v1_test_4..6` 运行 `213` 组并落盘全指标 | Done |
-| `D-05` | 第一章最新权威方案设计定稿与文档体系同步 | `design/current/第一章_最新方案设计定稿_2026-12-09.md` + 索引/README/旧交接横幅 + `SESSION_HANDOFF.md` | 100% 对齐 `sim/` 代码与 `v1_long_v12_clean` JSON，无虚假或过时口径 | Done |
-| `D-06` | 人工复核、第一章正式制图与正文第四版升级 | `to_review.csv` + 图表 + `thesis/ch1/第一章_改后初稿_第四版.md` | 作者本人填表；图表与第四版严格对应 `v1_long_v12_clean` 与定稿规范 | Pending（后续工作） |
+| `D-01` | 远程数据集目录整理与审计规范 | `k8s-15` 节点 `INDEX.md`、`AGENTS.md`、`AUDIT_LOG.md`、SHA-256 清单 | 包含全目录树、强制操作审计提醒与 `v1_long_v12` 校验记录 | Done（已在远程节点完成） |
+| `D-02` | DARP 融入第一章与实验设计定稿方案 | `design/research/DARP融入第一章与实验设计方案_2026-12-10.md` | 纳入 4 类拓扑、两阶段预算合同、统一终点方程，完成 Codex 审阅打磨 | Done（未提交 Git） |
+| `D-03` | 第一章改后初稿第四版（完整实证核验版） | `thesis/ch1/第一章_改后初稿_第四版.md` | 零 P0/P1（Codex 5 轮终审签署 `ZERO_P0_P1: YES`）、自动化链接/引文/JSON 全对 | Done（未提交 Git） |
+| `D-04` | 多轮 Codex Cowork 决策记录 | `docs/cowork/2026-12-10_ch1-v4-drafting_codex-cowork.md` | 完整记录 Phase 1 与 Rounds 1–5 采信/纠偏轨迹 | Done（未提交 Git） |
+| `D-05` | 完整可迁移会话交接文档 | `SESSION_HANDOFF.md` | 符合 `session-handoff` 技能规范，全引用路径可验证，无凭据泄漏 | Done（本次更新） |
+| `D-06` | 第四版学术体例重构（瘦身/拆章 + 图表 + 伪代码） | `thesis/ch1/` 重构定稿与正式实验图 | 按用户选定的方向一或方向二落地，满足审阅意见 Checklist | Pending（待用户确认方向） |
+| `D-07` | 待补实证闭环（DARP 答案层试点、`c1_lru_lazy`、60 条人工 `κ`） | 实验数据与汇总日志 | 真实执行后落盘，按口径回填论文 | Pending（依路线决定） |
 
 ### Scope
 
-- **Included:**
-  - `sim/` 仿真核心纠偏（因果写回 `REQ_FINISH`、公平基线修复、`1×` 真实时间轴协议、抢占式空闲执行三账本与 `fail-closed` 数据校验）及后续李雅普诺夫完全摘除；
-  - `dataset/v1_long_v12/` 构建与全部不变量检验、纯净版 `v1_long_v12_clean` 全量实验运行；
-  - `dataset/costs/measure_repair_v2_hetero_3090.py` 与对应单测编写、`gpu3090` 服务拉起诊断与安全清场；
-  - `design/archive/lyapunov_2026-12-09/` 与 `sim/archive/` 归档、`design/current/第一章_最新方案设计定稿_2026-12-09.md` 定稿及 `SESSION_HANDOFF.md` 全量交接。
-- **Excluded:**
-  - 不修改 6 个 `v0.3.0` 冻结核心文件、`repair_v2/`、`path_costs.csv`、`v1_long_v11/`、`v1_long_v12/`；
-  - 不覆盖历史快照 [thesis/ch1/第一章_改后初稿_第三版.md](thesis/ch1/第一章_改后初稿_第三版.md)；
-  - 不代作者填写 [dataset/labels/to_review.csv](dataset/labels/to_review.csv)；
-  - 未经用户决定不强行继续修改或重试 `gpu3090` 容器环境，不擅自执行上级 Git `commit`/`add -A`。
-- **Constraints:**
-  - Windows PowerShell 5.1 语法限制（`;` 分隔命令）；
-  - `AGENTS.md` 规范：默认纯 Markdown 输出（不自动创建 HTML 页面）；结论先行、避免“不是……而是……”对比句式、正面与负面/不显著边界同等如实汇报、所有引用数值必须可由磁盘实测结果或测试日志直接印证；
-  - 严格保密规则：不在任何文件内写入 API Key、Token 或路径凭据，仅引用环境变量名。
-- **Success priorities:** 数据集契约零破坏与零真值泄漏 > 方法、代码与论文表述 100% 实证一致 > 结论简洁通俗且有完整证据支撑 > 工程进度推进。
+- **Included:** 第一章第四版写作、红队核验、DARP 方案衔接、交接文档生成、按 `改后初版_第四版_gemini_审阅意见_20261211.md` 准备下一阶段论文结构重构的准备工作。
+- **Excluded:** 在用户确认方向前擅自大改或拆分第四版正文结构；擅自运行未授权的重型 LLM 实验；擅自执行 `git commit` / `git add -A`；修改第三版快照或 `dataset/`/`sim/`/`exp_motivation/` 冻结数据；默认生成 HTML 回复。
+- **Constraints:** Windows PowerShell 5.1 语法约束；`MasterGraduationProject/AGENTS.md` 写作与科研诚信规范；所有结论仅基于真实工具输出与仓库源码/JSON/CSV 核验；严禁编造或推断未运行的实验结果。
+- **Success priorities:** 数据与归因真实准确 > 学术叙事与逻辑自洽 > 篇幅精简与可视化清晰。
 
 ### User preferences and decision-critical wording
 
 | ID | Preference or quotation | Why it matters | Source |
 |---|---|---|---|
-| `U-01` | “关于3090上的那个专用于判断、修复等操作的模型推理服务，就用之前在3090上启动过的推理服务，路径是`/data1/jgd/workplace/infer`，是qwen3.8-27b的量化版本……配置就和之前启动的一致吧。” | 规定 Stage B 3090 异构扩展必须沿用既有的 `/data1/jgd/workplace/infer` 服务配置与非思考模式 | User message (2026-12-09 10:41) |
-| `U-02` | “我不是让你去做精简，而是让你去重新审视整个设计方案……你的目标应当是形成一个完备的、有说服力且有证据证明效果的设计方案，而不是为了复杂而堆砌过程，也不是为了迎合我所说的逻辑简洁而四处删改。” | 确立“以证据完备性与论证说服力为核心，避免无根据凑复杂度或盲目砍机制”的取舍准绳 | User message (2026-12-09 10:55) |
-| `U-03` | “对于你的回答中类似‘一次性盲测’‘时间置换安慰剂’这种表述都给我替换掉，换成通俗易懂的解释，不要为了追求节省字数而省略了解释” | 与用户交流（及面向读者解释）时须直白解释实验设计动机，不能仅抛缩写或学术黑话 | User message (2026-12-09 11:02) |
-| `U-04` | “好的，认可你的方案了，阶段AB都要做，记得让 codex 辅助你进行任务。” | 授权同时实施阶段 A 仿真重测与阶段 B 3090 脚本/实测，并以 Codex 协同审计 | User message (2026-12-09 11:10) |
-| `U-05` | “把李雅普诺夫的部分归档一下，然后从我的毕设中完全摘出去吧。然后梳理一下最新的方案设计是怎样的，逻辑清晰语言简洁地给我说明。” | 最终定案命令：保留历史归档目录，但现行主线设计与代码体系中不再保留任何李雅普诺夫机制 | User message (2026-12-09 13:43) |
-| `U-06` | 用户批准实施推荐方案：主策略选用 `single_round_fair`、`thesis/ch1/第一章_改后初稿_第三版.md` 原样冻结作快照并新建定稿规范 | 锁定第四版修订前的双轨对照基准与唯一主方法配置 | User message (2026-12-09 ~13:50) |
+| `U-01` | “这个只保留候选吧，正式论文中应该不会有单独的消融章节” | 实验三/DARP 的消融应融入对应实验评估或机制拆解子段，不单辟独立消融章 | 用户对实验设计计划的确认（会话第 9 轮） |
+| `U-02` | “为什么要长周期月度环比底座构造？为什么要把场景限定死了？难道 data agent 只有这种任务吗？” | 严禁把 DARP 局限于“月度环比报表”，必须涵盖多板块分析、多实体分组、时序邻接与全局耦合回退 4 类真实取数拓扑 | 用户纠正（会话第 10 轮） |
+| `U-03` | “最终初稿成文我希望是你看来执笔，codex只是你思考过程中的顾问、队友和辅助。调用codex时使用astra模型，推理强度使用high。” | 主笔权归 Antigravity；调用本地 Codex 固定参数 `-Model "gpt-6.2-astra" -ReasoningEffort high`（只读沙箱） | 用户明确授权（会话第 14–15 轮） |
+| `U-04` | “在其中提醒后续的 Agent，每次对这个数据集目录进行操作时，要做好记录，以便后续审计与回查。” | `k8s-15` 数据集目录任何变动均须先记 `AUDIT_LOG.md` 并遵循该目录下 `AGENTS.md` | 用户要求（会话第 7 轮） |
+| `U-05` | 不得默认创建 HTML 页面；必须用完整名称指代研究内容；严禁“遗憾的是”“效果有限”及高频“不是……而是……”对比句式。 | 全局与项目级强制规范，违反即构成审阅退修项 | `AGENTS.md`（根目录与项目目录） |
 
 ---
 
@@ -93,16 +81,20 @@
 
 | ID | Status | Decision or fact | Rationale and evidence | Consequence | Source |
 |---|---|---|---|---|---|
-| `K-01` | **Confirmed** | **C1：零泄漏在线分簇 + 两阶段语义风险门控**（`tau_cls=0.94`, `sim_threshold=0.88`, `risk_budget=0.03`） | 在 `v1_long_v12_clean` 下，仅 `route_y_c1` 将准确率损失上界控制到 `2.54% <= 3%`（`fixed_cosine` 达 `6.06%`，`ungated_semantic` 达 `25.62%`），同时将有效吞吐提升 `+28.8%` | 保留为主方法第一级准入防线 | `sim/online_cluster.py`, `v1_long_v12_clean/summary_report.json` |
-| `K-02` | **Confirmed** | **C2：AND-OR 路径集合边际调度 + `rag` Bundle 引用计数 + 离线 `MILP-OPT` 上界**（`decay_gamma=0.95`），淘汰早期在线周期 LP 与 `λ_resp·c_new` | GPU `t=25%` 下 `route_y_c2` 稳定优于 `LRU`/`GDSF`/独立分池，`rag` 完整包命中率 `22.85%`（`+5.3~11.7 pp`），`t=50%` 距全知 `MILP-OPT` 上界仅差 `11.57%` | 论文方法与代码统一采用 `EvalDelta` 增量重算，彻底弃用早期双价格在线 LP | `sim/set_scheduler.py`, `第一章_最新方案设计定稿_2026-12-09.md` |
-| `K-03` | **Confirmed** | **D1：`REQ_FINISH` 因果写回与统一版本 CAS**；`single-flight` 留归第二章 | 修正旧仿真在到达时刻提前写入 `resp` 池导致的在途惊群抹平漏洞；与第二章“路径承诺缓存”保持清晰边界 | 前台与后台写入共用 `commit_response(...)` 原子版本校验 | `sim/c4_queue_and_runner.py`, `sim/tests/test_sim_core.py` |
-| `K-04` | **Confirmed** | **D3：`v1_long_v12` 协议全面切换为 `1×` 真实时间轴（`48 h / 172,800 s`）与 `D_SLO = 1.5 × T0_p50`** | 消除 `25×` 时间压缩压扁更新提前窗、以及旧 `D_SLO = 0.75 × no_cache_p50` 对慢模型过松的问题 | 新盲测统一在未见过的新流 `v1_test_4..6` 运行，无 HARKing 污染 | `dataset/v1_long_v12/`, `preregistered_lock.json` |
-| `K-05` | **Confirmed** | **D5：`preemptible_idle` 真实可抢占并发槽位 + 三账本 + 5 类丢弃统计 + `DatasetBundle` fail-closed + LLM 突峰硬并发上限** | 强制 `fg+bg <= K`、修正 `fg_active_llm > 16` 突峰超限问题，并以 `reserved/started/committed` 账本封死口径误差 | 所有 22 项核心仿真单测通过 | `sim/contracts.py`, `sim/c4_queue_and_runner.py` |
-| `K-06` | **Superseded** | **李雅普诺夫虚拟队列 + 动态影子定价（`LyapunovMCKPController` / `v2`）及其配套长流规划** | 在补齐公平基线（相同未来效用估计 + 墙钟充能 + 精确 MCKP）后，于 `sim/results/v1_long_v12` 232 组测试中未能稳定击败 `single_round_fair` 与 `token_bucket_fair`（Holm `p=1.0`，`gpt-oss` 甚至微幅落后） | **已全量归档并从现行代码与论文方案中彻底摘除**，不得再写回主方法或新正文 | `design/archive/lyapunov_2026-12-09/README.md`, `sim/archive/lyapunov_controllers.py`, User `U-05` |
-| `K-07` | **Confirmed** | **C3 最新主方案锁定为 `single_round_fair`（Stage 1B 成本门控 + 快照/截止期感知效用 $U_i(a)$ + 轮内精确 MCKP + `preemptible_idle`）** | 相比需要跨轮结转参数的 `token_bucket_fair`，`single_round_fair` 更简单且算力更省，同时在 `Gemma-4 CPU` 30 分钟窗口显著提升 SLO 达标率（`+0.87 pp`, `p=0.0002`）且零丢弃，在 `Qwen3.8` 拦住 `5.90×` 算力爆炸 | 作为现行代码 `SimConfig.c3_policy` 默认值及第四版主方法描述 | `sim/maintenance.py`, `sim/results/v1_long_v12_clean/summary_report.json`, User `U-06` |
-| `K-08` | **Confirmed** | **`thesis/ch1/第一章_改后初稿_第三版.md` 保持原样不改，新建 `design/current/第一章_最新方案设计定稿_2026-12-09.md` 作为第四版唯一基准** | 保留 12-04 改稿历史快照用于过程追溯；避免在第三版上零敲碎打造成旧公式残留 | 未来撰写第四版正文直接新建 `第一章_改后初稿_第四版.md` | User `U-06`, `docs/毕设交接_2026-12-08.md` |
-| `K-09` | **Deferred** | **Stage B：RTX 3090 异构轻量非思考改写模型补充消融** | 本地脚本与单测已完成；远程 `gpu3090` 拉取 `docker.io/vllm/vllm-openai:qwen38` 遇到 `ImagePullBackOff`（鉴权失败/CloudFront EOF），且本机环境 `import vllm` `std::bad_alloc` | Deployment 缩容回 `0`（GPU 空闲 `15 MiB`），安全暂停，不影响第一章主干结题 | `dataset/costs/measure_repair_v2_hetero_3090.py`, `test_measure_repair_v2_hetero_3090.py` |
-| `K-10` | **Superseded** | `docs/毕设交接_2026-12-08.md` 中“全流与突峰对所有基线 `p_holm=0.000`”及“2026-12-09 09:17 交接等待选路线 A/B”表述 | 已被实测复核推翻或由本会话执行完毕；`docs/毕设交接_2026-12-08.md` 顶部已加替代警告横幅 | 任何新会话禁止再参考旧交接中的李雅普诺夫或“双显著”表述 | `docs/毕设交接_2026-12-08.md`, `v1_long_v12_clean` |
+| `K-01` | Confirmed | 现行主线为非李雅普诺夫精简方案（`C1–C4`，主策略 `route_y_full` = `route_y_c1 + route_y_c2 + single_round_fair`），已完整摘除在线周期 LP 预筛与跨轮李雅普诺夫虚拟队列。 | 活跃 `sim/` 源码与 `v1_long_v12_clean` 全量盲测结果均已切换至单轮精确 MCKP + 实证双门槛门控；第四版扫描李雅普诺夫残影为 0。 | 不得在正文中将已废弃的周期 LP 或对偶影子价格恢复为现行策略。 | `design/current/第一章_最新方案设计定稿_2026-12-09.md`；第四版自动化审计 |
+| `K-02` | Confirmed | `v1_long_v12_clean` 主仿真尚未接入 DARP 单条答案单元级修复分支；DARP 定位于动作 `a=1` 的内层拓扑自适应扩展，目前仅完成原生 200 题 SQL 审计、数据库聚合层先导回放与 3090 Stage B 整段改写内部测试。 | `sim/c4_queue_and_runner.py` 写回状态未保存 `K_v` 与单元片段；`summary_report.json` 主表由 `single_round_fair` + `Stage 1B` 驱动。 | 第四版及后续改写中，严禁把表 1-14 的 `2.04× / 2.19×` 吞吐增益归因于 DARP 单元级修复。 | Round 1 Track A/B 审查；`sim/c4_queue_and_runner.py:1876-1921` |
+| `K-03` | Confirmed | 安全准确率损失约束 `delta_acc_ucb_pct` 须精确区分为“逐流单侧 95% 聚类上界的算术均值”与“逐流独立表现”。 | `C1` 主策略三流均值 `2.54 pp`，逐流 `1.168 / 3.341 / 3.106 pp`（1 条低于 3 pp，2 条略高）；`C4 2×` 均值 `2.39 pp`，逐流 `0.774 / 2.878 / 3.515 pp`；`C2 t=50%` 均值 `4.47 pp`（`3.051 / 5.601 / 4.749 pp`）。 | 不得写“所有未见流均严格低于 3%”，大口径指标与逐流越界必须透明并报。 | `sim/results/v1_long_v12_clean/summary_tables.csv`；`sim/c4_queue_and_runner.py:2622` |
+| `K-04` | Confirmed | 多负载压测 `C4` 的 `slo_goodput_rps` 按 `0.5× / 1× / 2×` 对应 `96 h (345,600 s) / 48 h (172,800 s) / 24 h (86,400 s)` 缩放评价窗；联合 SLO 达标率分子同时要求“准确、安全且按时”。 | 验证自 `sim/run_v1_long_benchmarks.py:827-836` 与 `sim/c4_queue_and_runner.py:1175-1179`；每流保持 `15,000` 请求，纯时延超限率单独记录。 | 第四版表 1-7 与表 1-14 已对齐此定义；后续转图须保留一致口径。 | `sim/run_v1_long_benchmarks.py:827-836`；`sim/c4_queue_and_runner.py:1175` |
+| `K-05` | Confirmed | `Stage 1B` 中 `Gemma-4 + cpu_100k + c8` 唯一开启局部修复开关的 `+30.65% [+12.39%, +42.93%]` 结论**依赖“决策时目标 SQL 结果已可用、局部路径不额外支付 `ACT` 重取开销”的假设**。 | Codex Round 3 复算证实：同一 20 对局部变更样本若须额外支付一次 `1,489.98 ms` 的 `ACT` 成本，净省时点估计降至 `+9.86% [-9.43%, +22.61%]`，区间跨零不再过双门槛。 | 表 1-12 与任何后续讨论必须明示这一前提与敏感性结果。 | `dataset/costs/measure_repair_v2_sql_injected.py:55,666`；`r4_final_gate` 复核 |
+| `K-06` | Confirmed | 外层维护（C3）跨部署与时间窗统计边界：`Qwen3.8` 全流对 `full_regen_all`/`token_bucket_fair` 仅含 3 个同号流级差值，`p_holm=0.0` 不支持大样本显著性外推；`Gemma-4 CPU` 在 `all_non_placebo`（`+0.8686 pp, p=0.0002`）有改善但跨 4 部署主比较族 `burst_only` 经 Holm 校正为 `p_holm=0.124`（未达显著）；时序安慰剂配对 `v1_test_4` 后台工作量降幅为 `68.7%`（`352.283 → 110.417 s`）。 | 验证自 `sim/run_v1_long_benchmarks.py:123-148, 938-975` 与 `summary_report.json`；全流吞吐与 `lazy_ondemand` 差仅 `-0.0001` 至 `+0.0006 req/s`。 | 任何重构改写均不得将 `p_holm=0.124` 或 3 流重采样结果粉饰为全域统计显著。 | `sim/results/v1_long_v12_clean/summary_report.json`；`summary_tables.csv:87,177` |
+| `K-07` | Confirmed | 计划槽位绑定 `Gemma-4` 端到端质量检验（`plan_e2e_quality_30.jsonl`）覆盖 `30` 条配对请求（`26` 道母题），按时间序冷启动组 SQL 可执行非空率为 **`30/30（100.00%）`**，`EX_value`（`ordered=False` 无序多重集比对）为 `18/30（60.00%）`，纯绑定组为 `30/30` 与 `19/30（63.33%）`，McNemar `p=1.000` 不作等效断言。 | Round 2 Track B 从 `plan_e2e_quality_30.jsonl` 逐行核出此前表 1-10 冷启动组误写为 `29/30` 并已修正；`verify_plan_e2e_quality.py:476` 显式传 `ordered=False`。 | 第四版表 1-10 已完全修正，后续简表须沿用 `30/30` 与 `26` 道母题口径。 | `dataset/costs/plan_e2e_quality_30.jsonl`；`dataset/costs/verify_plan_e2e_quality.py:476,560` |
+| `K-08` | Confirmed | 原生 200 题 SQL 审计结果与接口边界：`64` 单标量 + `69` 纯分组 `plain_groupby`（全部 69 题含全局主张，`v0→v1 / v1→v2` 全变化 `20/8`、两端均 $\ge 3$ 行变动交集 `14/7`）+ `8` `window_monthly_top1` + `8` `window_monthly_mom` + `8` `two_stage_entity_agg` + `5` 单行多列聚合 + `38` 强全局耦合 = 严格 200 题；既有模式分类器对 `124/200` 题返回 `unknown`。 | 由 Codex Track B 在 3 个 SQLite 快照上逐题只读执行 600 次参考 SQL 完整复现。 | 第四版已修正旧称“5 道明细表”为“5 道单行多列聚合”，并取消容易引起混淆的“12 桶”计数。 | `dataset/tasks/tasks.jsonl`；`design/research/DARP融入第一章与实验设计方案_2026-12-10.md` |
+| `K-09` | Confirmed | DARP 两阶段契约排序：`unknown`/无契约条目自阶段 A 报价起全程走完整刷新，不经过 $\operatorname{Assemble}_{Q,v'}$；进入探测后按 `B1 定位与重绑 → B2 签名比对（含契约变化重生成）确定 m → B3 剩余成本选路及（含原路线涨价）补额 → B4 执行所选路线并发布`。 | 解决 Round 2–3 发现的“模型调用早于选路补额”及“无契约全文调组装函数”逻辑冲突。 | 后续编写 DARP 伪代码时必须严格遵循此无冲突流程。 | 第四版 `§1.3.3(2)` |
+| `K-10` | Confirmed | `fig1_1_real_reusability.png` 中 Spider/BIRD 实测为由 SQL 提取的结构重复代理（同库表集合/算子签名/规范化 SQL），非实际 RAG 检索命中；`fig1_1_hard_measured.png` 左图为实测阶段耗时均值合成画像，右图含 `Gemma-4` 模型与 `ACT` 两组并发 P95，且图内横轴标签 `Qwen3-27B` 指正文 `Qwen3.8-27B`。 | 核对自 `exp_motivation/scripts/m0_real_benchmark_reuse.py` 与 `plot_fig1_1.py:189`；`exp_motivation/` 目录在撰写第四版期间被列为冻结目录未改图。 | 若后续决定解冻制图脚本，应同步修改 `plot_fig1_1.py` 图内横轴与纵轴标签，消除图文补丁感。 | `exp_motivation/scripts/plot_fig1_1.py`；`m0_real_benchmark_reuse.py` |
+| `K-11` | Confirmed | `k8s-15:/data1/jgd/workplace/agent_trace_dataset` 已整理完成索引 `INDEX.md`、行为规范 `AGENTS.md`、审计日志 `AUDIT_LOG.md` 与 `v1_long_v12` 上传校验文件，核心文件数 124 个（另含 `v1_long_v12` 目录）。 | 在会话第 6–7 轮经 SSH 直接核对并写入。 | 后续若需从远程取数或上传实验产物，须先更新 `AUDIT_LOG.md`。 | 远程节点 `k8s-15:/data1/jgd/workplace/agent_trace_dataset/`（机器路径） |
+| `K-12` | Proposed | 将《第一章_改后初稿_第四版.md》按课题组硕士论文标尺进一步重构为**方向一（单章深度瘦身，~20 页，剥离未闭环 DARP 至展望章）**或**方向二（按请求流 vs. 更新流拆分为连续两章：情景 A 补跑 DARP 答案层，或情景 B 立足现有闭环）**，并执行“去代码审计化”与“14 密表转图+符号表+2 段伪代码”。 | 来源于最新落盘的 `design/research/改后初版_第四版_gemini_审阅意见_20261211.md`；第四版目前内容约 30–35 页、14 张表、无伪代码，且存在审阅意见所指三处断层与四处归因短板。 | **尚未获用户拍板**，是下一会话最优先的确认事项。 | `design/research/改后初版_第四版_gemini_审阅意见_20261211.md` |
+| `K-13` | Superseded | 第四版第 1 稿与第 2 稿中的“全流严格满足 3% 约束”“Qwen 全局显著”“表 1-11 `0.2000/0.2059`”“表 1-10 冷启动 `29/30`”“图 1-3 `act` 在 `rag` 前”等表述。 | 已在第四版 Rounds 1–5 迭代中全部核实修正。 | 以当前磁盘上的第四版定稿文本为准，不得回退早期草稿数值。 | `docs/cowork/2026-12-10_ch1-v4-drafting_codex-cowork.md` |
+| `K-14` | Unknown | 两个尚未执行的经验实证：① `dataset/labels/to_review.csv` 60 条分层人工安全标签一致性 `κ`；② DARP 阶段 0 八板块简报、同模型 `M1/M2/M3` 答案层拆解及非数值主张盲态核查结果（含与 `Stage B` `gemma-4-e2b` 程序化 SQL 门控接入正式 pipeline 的消融）。 | 代码/协议已就绪，实际评测尚未在 LLM 端跑完或由作者标注。 | 在实测完成前，只陈述已制定协议或标明未覆盖，绝不预写数值。 | 第四版 `§1.4.4(3)` 与 `§1.4.6`；`SESSION_HANDOFF_2026-12-10_DSH_k8s15-stageB.md` |
 
 ---
 
@@ -112,43 +104,34 @@
 
 | ID | Work | Output | Verification | Status |
 |---|---|---|---|---|
-| `W-01` | 构建 `1×` 真实时间轴评测集 `v1_long_v12` 与未见流 `v1_test_4..6` | `dataset/v1_long_v12/` | `verify_v1_long_v12.py` **5/5 硬不变量 PASS**（25/25 SHA-256） | Verified |
-| `W-02` | 完成阶段 A `D1/D2/D3/D5` 仿真纠偏与包含 `lyapunov_mckp_v2` 的公平对决（232 组） | `sim/results/v1_long_v12/summary_report.json` | 落盘验证 `lyapunov_mckp_v2` 无显著增量优势 | Verified |
-| `W-03` | 实现阶段 B RTX 3090 异构改写实测脚本与单元测试，诊断并安全清场 `gpu3090` | `dataset/costs/measure_repair_v2_hetero_3090.py` + `tests/test_measure_repair_v2_hetero_3090.py` | `unittest discover -s dataset/costs/tests -v` **18 tests PASS**；`gpu3090` 缩容至 `0` | Verified |
-| `W-04` | 完整归档并摘除李雅普诺夫组件（代码、单测、计划与辩论记录） | `design/archive/lyapunov_2026-12-09/`（7 文件）、`sim/archive/lyapunov_controllers.py`、活跃 `sim/` 清理 | `rg` 扫描现行 `sim/` 零命中；`sim/tests` **22 tests PASS** | Verified |
-| `W-05` | 运行去李雅普诺夫纯净盲测（`single_round_fair` 主策略，213 组） | `sim/results/v1_long_v12_clean/`（`preregistered_lock.json`, `summary_report.json`, `summary_tables.csv`, `all_metrics_raw.jsonl`） | `--lock-val` 退 0 + `--run-test` 耗时 `21m39s` 退 0（`total_runs=213`） | Verified |
-| `W-06` | 撰写现行权威设计定稿并更新全局索引/交接/旧文档警示横幅 | `design/current/第一章_最新方案设计定稿_2026-12-09.md`, `design/current/README.md`, `README.md`, `docs/毕设交接_2026-12-08.md`, `SESSION_HANDOFF.md` | 核对文件存在与全部 7 项现时检查全绿 | Verified |
+| `W-01` | 远程 `k8s-15` 数据集整理与审计建立 | 远程目录 `INDEX.md`、`AGENTS.md`、`AUDIT_LOG.md`、`UPLOAD_SHA256_20261210_v1_long_v12.txt` | 会话第 7 轮 SSH 校验上传与清单完整性 | Verified（当时）/ 本会话未重新 SSH |
+| `W-02` | DARP 融入第一章与联合实验方案定稿 | `design/research/DARP融入第一章与实验设计方案_2026-12-10.md` | 完成两轮审阅与用户确认后的边界打磨 | Verified |
+| `W-03` | 第一章改后初稿第四版撰写与五轮 Codex 红队收敛 | `thesis/ch1/第一章_改后初稿_第四版.md`（593 行） | Codex Round 5 `ZERO_P0_P1: YES` + 末次编辑后 `audit_ch1_v4.py` 全绿 | Verified |
+| `W-04` | 多轮协同审稿决策归档 | `docs/cowork/2026-12-10_ch1-v4-drafting_codex-cowork.md` | 与 Rounds 1–5 输出一致 | Verified |
+| `W-05` | 外部引入的第四版深度审阅意见书（新输入） | `design/research/改后初版_第四版_gemini_审阅意见_20261211.md`（217 行） | 已通读全篇，作为下阶段重构与决策蓝本 | Verified（作为建议书，待用户裁决） |
 
 ### Current implementation and workspace state
 
-- **Verified at:** `2026-12-09 14:24 +08:00`
-- **Repository:** `main` at `eb485ef`（上一级 Git 仓库根目录 `q:\workspace\2026Spring2Winter`，当前有未提交的新增、修改与移入归档文件，详见顶部 `Repository state`）
-- **Running services or jobs:** 无后台运行任务，无本地推理服务；远程 `gpu02` 已清卡（前期定案），远程 `gpu3090` (`fluid-sinapis-jgd-test/qwen3-8-27b`) Deployment 处于安全缩容 `0` 状态（GPU 空闲）。
-- **Build / test status（全部于 2026-12-09 14:22 现时跑通）:**
-  1. `rg -n -i "lyapunov|李雅普诺夫" sim/ design/current/ README.md SESSION_HANDOFF.md --glob "!sim/archive/**" --glob "!sim/results/**"`: 活跃 `sim/` **0 处命中**；文档仅余归档路径指针与移除说明。
-  2. `python dataset/verify/verify.py --all`: **62 项底座检验与 6/6 核心 SHA-256 PASS**。
-  3. `python dataset/v1_long_v11/verify_v1_long_v11.py`: **ALL 5 HARD INVARIANTS PASSED**（30/30 SHA-256）。
-  4. `python dataset/v1_long_v12/verify_v1_long_v12.py`: **ALL 5 HARD INVARIANTS PASSED**（25/25 SHA-256）。
-  5. `python -m unittest discover -s dataset/costs/tests -v`: **Ran 18 tests — OK**。
-  6. `python -m unittest discover -s sim/tests -v`: **Ran 22 tests — OK**。
-  7. `python -m sim.c4_queue_and_runner --validate-queue`: **`all_pass: true`**（ACT `M/G/4` 与 LLM 3 模型 4 档并发留出检验误差均 **$\le 11.34\% \le 15\%$**）。
-- **Known incomplete areas:**
-  - `dataset/labels/to_review.csv`（60 条人工复核样本）待作者本人填表；
-  - 第一章正式插图与 `thesis/ch1/第一章_改后初稿_第四版.md` 尚未生成（第三版为 12-04 历史稿）；
-  - Stage B RTX 3090 异构改写实测因远程容器镜像拉取阻塞未运行。
+- **Verified at:** `2026-12-11 01:12 +08:00`
+- **Repository:** `MasterGraduationProject/`（所属上级仓库 `2026Spring2Winter`），branch `main` at `b0443b7`；工作区存在上述 5 个未跟踪文件及已更新的 `SESSION_HANDOFF.md`；冻结的 `v0.3.0`/`第三版.md`/`dataset/`/`sim/`/`exp_motivation/` 在本会话全程未改动。
+- **Running services or jobs:** 本机无运行中的后台脚本或 Codex 任务；远程 `k8s-15` 截至 2026-12-10 15:20（见 `SESSION_HANDOFF_2026-12-10_DSH_k8s15-stageB.md`）处于 `gemma-4-e2b`（NodePort `30811`）运行状态、`E4B` 与 `27B` 缩容为 `0`（本次未重新核查 `k8s-15` 在线状态）。
+- **Build / test status:**
+  - 第四版定稿末次编辑后自动化审计（`audit_ch1_v4.py`）：`5` 处本地图片/文件链接 `Broken: []`；正文引文首次出现 `[1]–[27]` 与末尾 `27` 条文献严格 1-to-1 匹配；`表 1-1` 至 `表 1-14`、`图 1-1` 至 `图 1-4` 连续；禁用表达与李雅普诺夫残影均命中 `0`；核心 JSON 交叉验证全部 `True`；
+  - 历史 `verify.py --all`、`dataset/costs/tests`、`sim/tests` 等在上一轮交接已全绿，本会话未改动 `sim/` 与 `dataset/`。
+- **Known incomplete areas:** 见第 8 节（未定重构路线、DARP 答案层 LLM 实验待跑、`c1_lru_lazy` 缺位、60 条人工标注待完成、正文仍为高密度代码审计体/待画正式实验图）。
 
 ### Evidence and experiment results
 
-以下结果均直接核对自 [sim/results/v1_long_v12_clean/summary_report.json](sim/results/v1_long_v12_clean/summary_report.json)（锁定哈希 `1a4e8265c992b414`，`3` 条未见 `48 h` 测试流均值）：
-
 | ID | Question | Setup or comparison | Result | Interpretation status | Evidence |
 |---|---|---|---|---|---|
-| `E-01` | Stage 1B 同模型局部修复门控依据 | 3 模型 SQL 注入真机实测（`n=20` 低影响候选） | 仅 `Gemma-4 + cpu_100k` 净省时为正 **`+30.65%`**（95% CI `[+12.39%, +42.93%]`）；`Gemma GPU` `-15.78%`、`gpt-oss` CPU `-48.05%`/GPU `-107.70%`、`Qwen3.8` CPU `-212.84%`/GPU `-221.64%` | Supported | `dataset/costs/repair_v2/repair_v2_summary.json` |
-| `E-02` | C1 语义风险门控是否守住风险上限且提升吞吐？ | `route_y_c1` vs `exact_only` / `fixed_cosine` / `ungated_semantic` | `route_y_c1`: `gp=0.05370`（较 `exact_only` `0.04170` **`+28.8%`**）, `slo%=61.82%`, `fg_mean=3361.3 ms`, **`delta_acc_ucb=2.54% <= 3%`**（未见风格精确率 `96.73%`）；`fixed_cosine` `6.06%` 越界、`ungated` `25.62%` 越界 | Supported | `v1_long_v12_clean/summary_report.json` (`C1`) |
-| `E-03` | C2 路径集合与 `rag` Bundle 保护是否优于常规基线？ | GPU `t=25%` 下 `route_y_c2` vs `lru`/`gdsf`/`per_pool_independent`/`per_pool_resp_residual`/`lfu`/`milp_opt` | `route_y_c2`: `gp=0.05370`, `slo%=61.82%`, `rag_hit=22.85%` > `lru` (`0.05310`/`15.60%`), `gdsf` (`0.05240`/`11.15%`), `per_pool_independent` (`0.05330`/`17.52%`)；距 `MILP-OPT` 差距 `30.86%`（`t=50%` 缩至 `11.57%`）。（诚实对照：无衰减 `lfu` 靠热点集中度达 `0.05650`，但 `rag_hit` 塌缩至 `5.89%`） | Supported (with tradeoff noted) | `v1_long_v12_clean/summary_report.json` (`C2`) |
-| `E-04` | 为何移除 `lyapunov_mckp_v2`？ | `v1_long_v12` 公平同台比较（`232` runs，同效用与同 MCKP） | `Gemma CPU`: `lyap_v2 70.018%` vs `single_round_fair 69.705%` / `token_bucket_fair 69.680%`（Holm `p=1.0`，30m 突峰 `-0.035 pp`/`-0.114 pp`）；`Gemma GPU`: `61.840%` vs `61.740%` (`p=1.0`)；`gpt-oss`: `56.976%` < `single 57.146%` | Supported (justified removal) | `sim/results/v1_long_v12/summary_report.json` |
-| `E-05` | 现行 C3 `single_round_fair` 主测表现与预算纪律如何？ | 4 配置 × 5 策略（`v1_long_v12_clean`, `213` runs） | 严守 `br=0.163–0.285`、`known_stale=0.00%`；`Gemma CPU` 30m 全非安慰剂窗较 `lazy` **`+0.87 pp`**（`p=0.0002`）、较 `full_regen_all` **`+0.96 pp`**（`p=0.0012`）且 `65.0 ok / 0.0 disc`；`Qwen3.8` 以 `br=0.163` 击败 `full_regen_all`（`p_holm=0.0`, 突峰 `fg_p95 -17.84 s`）和 `token_bucket_fair`（`p_holm=0.0`, 算力 `-38.2%`），拦住 `always_local_repair` `5.90×` 算力失控（`364.0` 丢弃）。夜间平滑 `C3_TIMING_PLACEBO` 使算力回落 `67.7%`（`341.8 s -> 110.4 s`）。（边界：48h 全流总均值与 `lazy` 差幅 `<= +0.0006 rps`） | Supported (scoped to burst recovery & budget guard) | `v1_long_v12_clean/summary_report.json` (`C3`, `C3_TIMING_PLACEBO`) |
-| `E-06` | C4 端到端在加压并发下能否抵抗排队雪崩？ | `Gemma CPU` `comp0.5x / comp1x / comp2x` | `comp1x`: `route_y_full` `gp=0.06050` (`69.70%`, `p95=10.61 s`) vs `lru_lazy` `0.04970` (`57.26%`, `14.88 s`) vs `no_cache` `0.02960` (`34.16%`, `28.36 s`)；`comp2x`: `route_y_full` **`0.10830` (`62.37%`, `p95=15.42 s`)** vs `lru_lazy` `0.08250` (`47.50%`, `49.88 s`) vs `no_cache` `0.04940` (`28.44%`, `184.74 s`) | Supported | `v1_long_v12_clean/summary_report.json` (`C4`) |
+| `E-01` | 零泄漏在线风险门控能否在可控质量代价下提升吞吐（`C1`） | `Gemma-4 \| gpu_100k \| 25%` 3 条未见流，对比 `exact_only`、`ungated_semantic`、`fixed_cosine(0.95)` | `route_y_c1` 较 `exact_only` 有效吞吐 `+28.7%`（`0.0417 → 0.0537 req/s`），已知过期 `0.00%`，未见风格精确率 `96.73%`；逐流损失上界均值 `2.54 pp`（逐流 `1.168 / 3.341 / 3.106 pp`） | Supported（均值低于 `3.0 pp`，2 条单流略超；欠人工 `κ` 锚定） | `sim/results/v1_long_v12_clean/summary_report.json`；`summary_tables.csv` |
+| `E-02` | 参数化计划槽位绑定能否消除同模型自由改写返工 | `plan_slot_binding` 954 并发与 30 配对请求（26 母题）真机 SQLite 执行 | 命中微基准 P50 `0.0143–0.0147 ms`；Gemma-4 30 请求均耗时从 `3,344.2 ms` 降至 `603.7 ms`（`-81.95%`）；结构错配 `24/24` 拦截；SQL 可执行率 `30/30`，`EX_value`（`ordered=False`）`19/30`（含冷回退 `30/30`、`18/30`） | Supported（点估计不劣于从头规划，小样本 `p=1.000` 不宣称统计学等效） | `dataset/costs/plan_slot_binding_summary.json`；`plan_e2e_quality_30.jsonl` |
+| `E-03` | 有限容量路径集合调度能否保护 `rag` 完整证据包（`C2`） | `Gemma-4 \| gpu_100k (10/25/50%)` 与 `cpu_100k (25%)` | `gpu 25%` `rag` 完整包命中率 `22.85%`（较 `GDSF` `+11.69 pp`、较 `LRU` `+7.25 pp`、较 `per_pool_resp_residual` `+3.28 pp`）；`cpu 25%` `raw_goodput` `0.1856 → 0.1927`、较 MILP 差缩小 `4.92 pp`；`gpu 50%` 较 MILP 差 `11.57%`（伴随损失上界 `4.47 pp`） | Supported（组合优势显著；`gpu 25%` 因检索占比小端到端吞吐与残差基线持平 `0.0537 req/s`） | `sim/results/v1_long_v12_clean/summary_report.json` |
+| `E-04` | 同模型局部改写+自核验的真实成本边界（`Stage 1B`） | 3 模型 × 2 部署（40 对/槽位，15 更新事件聚类 Bootstrap） | 仅 `Gemma-4 + cpu_100k + c8` 在“目标 SQL 证据已可用”下双下界 $>0$（`+30.65% [+12.39%, +42.93%]`）；加计 `ACT 1,489.98 ms` 降为 `+9.86% [-9.43%, +22.61%]`；其余 5 组（含 `Qwen3.8` 局部 20 对均值 `190.2 s`）区间跨零或全负 | Supported（关键负收益发现，高度依赖目标 SQL 可用前提） | `dataset/costs/repair_v2/repair_v2_summary.json`；`measure_repair_v2_sql_injected.py` |
+| `E-05` | 外层单轮精确 MCKP 维护收益与代价（`C3`） | 4 部署 × 5 策略全量盲测 + 30 分钟块 Bootstrap + 时序安慰剂 | 消除无约束 `2.27×–5.90×` 算力越界及 `Qwen` 高达 `364.0` 次（`62.8%`）丢弃，压控在 `16.3%–28.5%`；`Gemma CPU` `all_non_placebo` SLO `+0.8686 pp (p=0.0002)`、`burst_only` `p_holm=0.124`；时序安慰剂配对 `v1_test_4` 工作量降 `68.7%` | Supported（防失控价值充分，全流均值与按需近持平 `-0.0001~+0.0006 req/s`） | `sim/results/v1_long_v12_clean/summary_report.json`；`summary_tables.csv` |
+| `E-06` | 高负载压测下完整闭环的端到端系统收益（`C4`） | `Gemma-4 \| cpu_100k \| 25%`，`0.5× (96h) / 1× (48h) / 2× (24h)` | `2×` 负载下 `route_y_full` 吞吐达 `0.1083 req/s`（无缓存 `2.19×`、`lru_lazy` `+31.3%`），前台 P95 尾延迟从无缓存 `184.74 s`、强基线 `49.88 s` 降至 `15.42 s`（降 `69.1%`），三流损失上界均值 `2.39 pp`（逐流 `0.774 / 2.878 / 3.515 pp`） | Supported（缺 `c1_lru_lazy` 逐层消融基线） | `sim/results/v1_long_v12_clean/summary_report.json`；`summary_tables.csv` |
+| `E-07` | 队列校准误差校验 | 现行 `sim/c4_queue_and_runner.py` 重算原始实测 | ACT `M/G/4`（争用 `1.5538×`）在 `c=1/8/16` 误差 `0.00% / 8.56% / 5.18%`；3 模型并发对数线性留出与分时块均值误差全 $\le 11.34\%$ | Supported | `sim/c4_queue_and_runner.py:298-427` |
+| `E-08` | DARP 先导审计、聚合层回放与 3090 轻量测试 | 原生 200 题 SQL + `source_02/03.json` + RTX 3090 `E2B` | 200 题互斥审计、`69/69` 纯分组含全局主张、`124/200 unknown`；`source_02/03` 10 对全通过参照，3 实质变更对耗中和降 `12.0%/12.8%`（微秒级）；3090 E2B `local_change` P50 `1.63–2.29 s`，全串序列相似度 `0.954/0.960/0.987` | Supported（先导/微基准级别；答案层 LLM 闭环待执行） | `dataset/tasks/tasks.jsonl`；`exp_motivation/darp_pilot/source_02.json`、`source_03.json`；`dataset/costs/repair_v2_hetero_3090/hetero_summary_e2b.json` |
 
 ---
 
@@ -156,11 +139,12 @@
 
 | ID | Option | Status | Reason | Conditions that would justify revisiting |
 |---|---|---|---|---|
-| `A-01` | 将李雅普诺夫虚拟队列 + 动态影子定价保留在主方法或消融代码路径中 | **Rejected / Archived** | 在公平基线同台测试中无显著稳定优势；用户明确决定归档并从毕设设计中彻底摘除，不堆砌多余动态参数壳 | 仅当用户后续主动要求重新引入跨期随机控制理论才考虑从 `sim/archive/` 与 `design/archive/lyapunov_2026-12-09/` 取回 |
-| `A-02` | 继续保留在线周期 LP 预筛与双价格 `λ_resp·c_new` | **Superseded / Rejected** | 存在时标错配，且代码实际一直运行增量 `EvalDelta` + `MILP-OPT` 上界对比 | 无（已在第二版后废止） |
-| `A-03` | 在第一章内实现请求合并（`single-flight`） | **Rejected for Ch1** | 会混淆与第二章“路径承诺缓存”的边界与贡献归因 | 第一章仅写 `REQ_FINISH` 因果写回；请求合并留第二章 |
-| `A-04` | 将 RTX 3090 异构改写结果混入 C3 主实验表 | **Rejected** | 引入第二张显卡导致硬件算力不对等；目前仅作独立 Stage B 机制消融，且因远程镜像阻塞已暂停 | 仅当 `gpu3090` 镜像恢复且单独补跑 `measure_repair_v2_hetero_3090.py` 后，放入独立扩展小节 |
-| `A-05` | 在第三版原文上小修小补替换字句 | **Rejected** | 保留 `thesis/ch1/第一章_改后初稿_第三版.md` 作历史快照更安全，新写第四版可从根上清除全部旧双价格/李雅普诺夫口径 | 无 |
+| `A-01` | 在线周期 LP 对偶乘子准入 + 跨轮李雅普诺夫虚拟队列维护 | Superseded | 公平基准对比未带来稳定增量且增重超参数耦合，已于 2026-12-09 全面归档摘除。 | 若拓展至多租户异步柔性 SLA 场景可重启评估（仅第二章后）。 |
+| `A-02` | 将 DARP 场景限定为单一“长周期月度环比简报” | Rejected | 用户明确驳回（易被审稿质疑场景过于狭隘、不代表真实 Data Agent 多样任务）。 | 不重访。 |
+| `A-03` | 在正式学位论文中设置单独的“消融实验章” | Rejected | 用户明确要求消融试验不独立成章，仅作为对应方法章内的核心机制验证。 | 不重访。 |
+| `A-04` | 宣称“全部未见流严格小于 3% 约束”或“Qwen 跨流全流显著改善 (`p_holm=0.0`)” | Rejected | 违背实证数据口径与重采样样本量限制（仅 3 条流），已于 Codex 审稿中彻底清除。 | 仅当增加测试流数量或调整在线风险预算重新仿真后按新数据判断。 |
+| `A-05` | 在《第一章第四版》现行“单章 30–35 页、14 密表、含代码审计细节与未闭环 DARP”体例上直接定稿交卷 | Proposed for refactoring | 《改后初版_第四版_gemini_审阅意见_20261211.md》指出该形态对抗盲审存在结构超载与预期违背风险，提出方向一与方向二重构。 | **若用户明确要求保留当前第四版全文结构仅微调文字**，则不执行大规模拆章或删节。 |
+| `A-06` | `gemma-4-E2B-it + 程序化 SQL 门控` 直接进正式主表结论 | Deferred | 尚缺 claim 级漏检率独立评估与写入正式 `measure_repair_v2_hetero_3090.py` 的消融闭环。 | 完成 claim 级盲态验收并与同源全文改写同台对照后可纳入论文（情景 A）。 |
 
 ---
 
@@ -168,19 +152,24 @@
 
 | ID | Artifact or source | Role | Location | Authority | Last verified |
 |---|---|---|---|---|---|
-| `S-01` | 本会话交接文件 | Authoritative handoff | `SESSION_HANDOFF.md` | Current session + filesystem | 2026-12-09 |
-| `S-02` | 第一章最新非李雅普诺夫设计定稿 | Authoritative design spec | `design/current/第一章_最新方案设计定稿_2026-12-09.md` | Current code + `v1_long_v12_clean` | 2026-12-09 |
-| `S-03` | 现行设计索引 & 项目总索引 | Index | `design/current/README.md`, `README.md` | Current | 2026-12-09 |
-| `S-04` | RTX 3090 异构扩展设计与本地实测脚本 | Supporting / Paused extension | `design/current/第一章_异构专用改写模型_3090解耦修复扩展方案_2026-12-08.md`, `dataset/costs/measure_repair_v2_hetero_3090.py`, `dataset/costs/tests/test_measure_repair_v2_hetero_3090.py` | Verified locally (18 tests pass); remote blocked | 2026-12-09 |
-| `S-05` | 纯净盲测结果（当前唯一主结果） | Authoritative experiment results | `sim/results/v1_long_v12_clean/summary_report.json`, `preregistered_lock.json`, `summary_tables.csv`, `all_metrics_raw.jsonl` | Measured `213` clean runs | 2026-12-09 |
-| `S-06` | 早期含 `lyapunov_v2` 公平对决归档结果 | Historical comparison evidence | `sim/results/v1_long_v12/summary_report.json` | Measured `232` runs (read-only evidence) | 2026-12-09 |
-| `S-07` | 活跃仿真引擎与全部单测（`22` tests） | Authoritative codebase | `sim/contracts.py`, `sim/online_cluster.py`, `sim/set_scheduler.py`, `sim/maintenance.py`, `sim/c4_queue_and_runner.py`, `sim/run_v1_long_benchmarks.py`, `sim/tests/test_sim_core.py` | Current code; 22/22 PASS | 2026-12-09 |
-| `S-08` | `v1.2`（`1×` 真实时间轴）与 `v1.1` 数据集 | Datasets | `dataset/v1_long_v12/`, `dataset/v1_long_v11/` | Both 5/5 invariants PASS | 2026-12-09 |
-| `S-09` | 李雅普诺夫完整归档（文档 + 代码） | Historical archive | `design/archive/lyapunov_2026-12-09/`, `sim/archive/lyapunov_controllers.py` | Preserved intact; never imported | 2026-12-09 |
-| `S-10` | 历史第三版论文与旧交接文档 | Historical snapshots | `thesis/ch1/第一章_改后初稿_第三版.md`, `docs/毕设交接_2026-12-08.md` | Superseded by `S-02` / `S-01` | 2026-12-09 |
-| `S-11` | 第二章系统实现规格 | Authoritative for Ch2 | `design/ch2/第一章_路径承诺缓存设计规格_2026-12-04.md` | Reference for Ch2 | Unknown in this session (untouched) |
-| `S-12` | 待用户人工复核清单 | User-owned pending input | `dataset/labels/to_review.csv` | Unfilled; strictly user-owned | 2026-12-09 |
-| `S-13` | 远程 3090 推理脚本与镜像 | External remote dependency | SSH host `gpu3090`: `/data1/jgd/workplace/infer/start-qwen38.sh`, `qwen3-8-27b` (`docker.io/vllm/vllm-openai:qwen38`) | External blocked (`ImagePullBackOff`) | 2026-12-09 |
+| `S-01` | 第一章第四版正文（本次主交付） | Authoritative draft | `thesis/ch1/第一章_改后初稿_第四版.md` | Codex 5 轮审定 + 脚本校验通过 | 2026-12-11 |
+| `S-02` | Gemini 结构审阅与双轨迭代设想（最新待决蓝本） | Guiding proposal | `design/research/改后初版_第四版_gemini_审阅意见_20261211.md` | 待用户选定方向一或方向二 | 2026-12-11 |
+| `S-03` | Codex Cowork 决策记录 | Supporting trace | `docs/cowork/2026-12-10_ch1-v4-drafting_codex-cowork.md` | 本次协同真实过程归档 | 2026-12-11 |
+| `S-04` | DARP 融入与实验设计终稿 | Authoritative design | `design/research/DARP融入第一章与实验设计方案_2026-12-10.md` | 用户+两轮打磨确认 | 2026-12-10 |
+| `S-05` | 非李雅普诺夫第一章设计定稿 | Authoritative design | `design/current/第一章_最新方案设计定稿_2026-12-09.md` | 对齐现行 `sim/` 代码与 `v12_clean` | 2026-12-09 |
+| `S-06` | `k8s-15` Stage B 与推理服务并行交接 | Supporting handoff | `SESSION_HANDOFF_2026-12-10_DSH_k8s15-stageB.md` | DSH 会话遗留 | 2026-12-10 |
+| `S-07` | 第一章第三版（历史冻结对照） | Historical snapshot | `thesis/ch1/第一章_改后初稿_第三版.md` | 仅留存，严禁覆写 | 2026-12-10 |
+| `S-08` | 全量盲测锁定汇总与逐流明细 | Measured sim evidence | `sim/results/v1_long_v12_clean/summary_report.json`、`summary_tables.csv`、`preregistered_lock.json` | 权威实证数据源 | 2026-12-10 |
+| `S-09` | Stage 1B 修复标定与 3090 E2B 内部测试 | Measured hardware evidence | `dataset/costs/repair_v2/repair_v2_summary.json`、`dataset/costs/repair_v2_hetero_3090/hetero_summary_e2b.json` | 权威标定数据源 | 2026-12-10 |
+| `S-10` | 计划槽位绑定微基准与 SQLite 执行记录 | Measured hardware evidence | `dataset/costs/plan_slot_binding_summary.json`、`dataset/costs/plan_e2e_quality_30.jsonl` | 权威实证数据源 | 2026-12-10 |
+| `S-11` | 原生冻结 200 题、人工复核列表与 DARP 先导 JSON | Measured / audit baseline | `dataset/tasks/tasks.jsonl`、`dataset/labels/to_review.csv`、`exp_motivation/darp_pilot/source_02.json`、`source_03.json` | 只读核查基准 | 2026-12-10 |
+| `S-12` | 核心仿真器实现（C1/C2/C3/C4/契约） | Code authority | `sim/online_cluster.py`、`sim/set_scheduler.py`、`sim/maintenance.py`、`sim/contracts.py`、`sim/c4_queue_and_runner.py`、`sim/run_v1_long_benchmarks.py` | 仿真逻辑最高权威 | 2026-12-10 |
+| `S-13` | 动机图脚本与现有插图（图 1-1 / 1-2 源） | Visualization / frozen | `exp_motivation/scripts/plot_fig1_1.py`、`exp_motivation/figures/` | 动机图源码与 PNG | 2026-12-10 |
+| `S-14` | 本地 Codex 封装脚本（跨上级仓库） | Tooling helper | `../.agents/skills/local-codex/scripts/invoke-codex.ps1` | 只读协同调用脚本 | 2026-12-10 |
+| `S-15` | 项目写作与科研诚信规范 | Hard rule | `AGENTS.md`（及上级目录 `../AGENTS.md`） | 最高优先规范 | 2026-12-10 |
+| `S-16` | 远程数据集目录（机器绑定路径） | External data root | `k8s-15:/data1/jgd/workplace/agent_trace_dataset/{INDEX.md,AGENTS.md,AUDIT_LOG.md,UPLOAD_SHA256_20261210_v1_long_v12.txt}` | 远程节点操作规范 | 2026-12-10（本会话未二次校验） |
+
+> **本机临时/草稿工作目录说明：** 上一会话多轮 Codex prompt/output 与自动化核查脚本 `audit_ch1_v4.py` 位于本机 Antigravity 产物目录（`C:\Users\48520\.gemini\antigravity\brain\352f0621-5747-4259-8a47-0a6af881cbf5\scratch\ch1_v4_cowork\`），属于单机临时路径，迁移设备不依赖该目录。
 
 ---
 
@@ -188,14 +177,13 @@
 
 | Item | Value |
 |---|---|
-| Operating system | Windows（10/11），Windows PowerShell 5.1（命令用 `;` 串联，禁用 `&&` / `||`） |
-| Runtime / CLI versions | `Python 3.14.10` |
-| Package or dependency state | 已就绪：`numpy`、`scipy`、`jsonschema`、`matplotlib`、`onnxruntime` |
-| Required services / credentials | 主实验与全部单测**完全离线**，无需任何 GPU 或外部凭据。仅若恢复 Stage B `gpu3090` 实测时使用环境变量名 `REPAIR_API_KEY`、`VLLM_API_KEY`、`QWEN3_API_KEY`、`GPU02_API_KEY` 或未入库本地文件 `dataset/.env.3090` / 远程密钥文件读取（**严禁在代码或文档打印/记录明文密钥**） |
-| Setup commands | 无需额外安装；工作目录固定为项目根 `MasterGraduationProject/` |
-| Health / verification commands | `rg -n -i "lyapunov|李雅普诺夫" sim/ design/current/ README.md SESSION_HANDOFF.md --glob "!sim/archive/**" --glob "!sim/results/**"`; `python dataset/verify/verify.py --all`; `python dataset/v1_long_v11/verify_v1_long_v11.py`; `python dataset/v1_long_v12/verify_v1_long_v12.py`; `python -m unittest discover -s dataset/costs/tests -v`; `python -m unittest discover -s sim/tests -v`; `python -m sim.c4_queue_and_runner --validate-queue` |
-| Benchmark reproduction command | 锁参：`python -m sim.run_v1_long_benchmarks --protocol v12 --dataset-dir dataset/v1_long_v12 --out-dir sim/results/v1_long_v12_clean --lock-val --force`；盲测：`python -m sim.run_v1_long_benchmarks --protocol v12 --dataset-dir dataset/v1_long_v12 --out-dir sim/results/v1_long_v12_clean --run-test` |
-| Machine-specific caveats | ① 上一级 Git 仓库位于 `q:\workspace\2026Spring2Winter`，禁止执行 `git add -A`；② 远程 `gpu3090` 容器服务目前因 `docker.io/vllm/vllm-openai:qwen38` 拉取失败而暂停（Deployment 缩容至 `0`） |
+| Operating system | Windows（当前工作区运行于 Windows PowerShell 5.1） |
+| Runtime / compiler / application versions | Python `3.14.10`（注：系统默认 `python` 缺少 `numpy`，纯标准库脚本可正常运行；若重跑完整 `sim/` 须使用含 `numpy/scipy` 的项目环境或远程 Linux 环境） |
+| Package or dependency state | `c4_queue_and_runner.py` 及 `run_v1_long_benchmarks.py` 需要 `numpy`、`scipy.optimize.milp` |
+| Required services | 本地 OpenAI Codex CLI（`gpt-6.2-astra`、`high`）；若需补跑 DARP 或 E2B 答案层实验，依赖 `k8s-15` 节点 vLLM 服务（具体运维与环境变量见 `SESSION_HANDOFF_2026-12-10_DSH_k8s15-stageB.md`，本文不记录任何凭据） |
+| Setup commands | 无需额外初始化；查看仓库状态：`git status --short` |
+| Run / build / test commands | **Codex 只读审稿调用模板：** `powershell -ExecutionPolicy Bypass -File "..\.agents\skills\local-codex\scripts\invoke-codex.ps1" -Mode exec -Sandbox read-only -Ephemeral -Model "gpt-6.2-astra" -ReasoningEffort high -WorkDir "c:\workspace\2026Spring2Winter\MasterGraduationProject" -PromptFile "<prompt.txt>" -OutputFile "<out.md>"` |
+| Machine-specific caveats | Shell 严禁使用 `&&` 或 `||`；Git 仓库在上级目录 `2026Spring2Winter/`，操作 `git add` 时务必显式指定文件；`k8s-15` 数据目录操作须先读取其 `AGENTS.md` 并追加 `AUDIT_LOG.md` |
 
 ---
 
@@ -203,10 +191,13 @@
 
 | ID | Type | Issue | Evidence | Blocking? | Resolution needed |
 |---|---|---|---|---|---|
-| `O-01` | **Conflict (Doc vs Spec)** | [thesis/ch1/第一章_改后初稿_第三版.md](thesis/ch1/第一章_改后初稿_第三版.md) 仍含 12-04 撰写的双价格 `λ_resp·c_new`、在线 LP 与旧李雅普诺夫口径 | 按用户指令原样冻结作历史快照，与 `design/current/第一章_最新方案设计定稿_2026-12-09.md` 不一致 | No（用于写第四版前对齐） | 撰写 `thesis/ch1/第一章_改后初稿_第四版.md` 时全面采用新定稿与 `v1_long_v12_clean` |
-| `O-02` | **User action** | `dataset/labels/to_review.csv` 60 条安全标签人工复核尚未填写 | 文件尚未人工标注，缺双人一致率 / $\kappa$ 统计 | No（不阻塞制图，但完稿需补齐） | 作者本人完成标注并计算一致率 |
-| `O-03` | **External blocker** | Stage B RTX 3090 异构改写实测受阻于 `gpu3090` `ImagePullBackOff` | 拉取 `docker.io/vllm/vllm-openai:qwen38` 失败（鉴权/CloudFront EOF）；本机 `agent_trace` `import vllm` `std::bad_alloc` | No（独立可选扩展，不阻塞第一章主线） | 用户决策是否解决 `gpu3090` 镜像后补测，还是直接结题第一章 |
-| `O-04` | **Repository hygiene** | 当前存在较多已验证但未 Git 提交的新增/修改/移动文件 | `git status` 显示 `README.md`、`sim/*`、`design/archive/lyapunov_2026-12-09/`、`dataset/v1_long_v12/`、`sim/results/v1_long_v12_clean/` 等未提交 | No | 请用户确认清理/提交边界并按指定路径提交（注意 `.gitignore` 与大文件体积） |
+| `O-01` | User decision | 第四版下一步演化路线未定：**方向一（单章深度瘦身，~20 页，移出未跑 DARP）** vs. **方向二情景 A（双章拆分 + 补跑 DARP 答案层）** vs. **方向二情景 B（双章拆分 + 立足现有闭环）**，以及目标章节编号（第三章，或第三、四章）。 | `design/research/改后初版_第四版_gemini_审阅意见_20261211.md` 第 6.1 节已列为第 0 步强制确认项。 | Yes（阻塞任何大规模文本重构或拆章） | 新会话第 1 步向作者发起明确选择题确认。 |
+| `O-02` | Evidence gap | DARP 阶段 0 八板块简报、`M1/M2/M3` 同模型机制拆解与 14 类边界验收实验尚未执行 LLM 端到端实测。 | 第四版 `§1.4.4(3)` 与 `§1.4.6` 如实标注待执行。 | Conditional（若选方向二情景 A 则阻塞；选方向一或情景 B 则不阻塞） | 仅在用户批准情景 A 后开发运行并写入对应章节。 |
+| `O-03` | Evidence gap | 实验四（C4）缺乏 `c1_lru_lazy`（开启 `C1` + `LRU` + 按需重算）逐层消融，难直接量化 `0.0497 → 0.0605 req/s` 中 `C1` 与 `C2/C3` 的逐层独立净贡献；同时实验三（C3）缺高负载下 `burst_only` 突发窗口相对 `lazy_ondemand` 的 P95 尾延迟对比。 | 审阅意见 `§1.1` 与 `§2.2(2)` 明确指出该抗辩短板。 | No（可在重构阶段视算力环境决定是否低成本补跑或从现有日志提取） | 与用户确认是否执行低成本 `c1_lru_lazy` 补测。 |
+| `O-04` | Verification gap | 60 条分层人工安全标签复核（`dataset/labels/to_review.csv`）尚未执行，`κ` 一致率统计缺失。 | 第四版 `§1.4.2` 与 `§1.4.6` 已标注；作者须亲自标注以防泄露。 | No（已用规则谓词交代边界；建议作者完成以补强答辩锚点） | 提醒作者安排时间填写 `to_review.csv` 后脚本汇总。 |
+| `O-05` | Visualization / quality | 第四版目前含 14 张高密度数据表、0 段标准算法伪代码，且正文残留“代码审计体”（内部文件名、SHA-256、函数名与置零死分支）；`fig1_1_hard_measured.png` 内模型横轴标签仍为 `Qwen3-27B`。 | 审阅意见模块一、二与 `exp_motivation/scripts/plot_fig1_1.py`。 | Yes（直接影响重构定稿验收 Checklist） | 在确定方向后执行表转图、补 1 张符号表 + 2 段伪代码并去审计化清洗，视权限决定是否重绘 `fig1_1`。 |
+| `O-06` | Evidence boundary | `Stage 1B` 唯一开启局部修复的配置（`Gemma-4 + cpu_100k + c8`）净省时依赖“目标 SQL 结果已可用、局部不付 `ACT` 成本”假设；外加一次 `ACT` 成本后 CI 即跨零。 | Codex Round 3 P1 敏感性复算与第四版第 466 行。 | No（已在第 4 版透明陈述，重构时须作为重要边界保留） | 重构中不得删去该边界与表格。 |
+| `O-07` | Workspace state | 5 个新定稿/审阅/交接文件尚处于 Git 未跟踪（`??`）或未提交（`M`）状态。 | `git status --short`。 | No | 询问用户本阶段结束后按哪些文件分组提交至 Git。 |
 
 ---
 
@@ -214,33 +205,37 @@
 
 | Order | Action | Expected output | Acceptance test | Dependencies | Suggested owner | Status |
 |---:|---|---|---|---|---|---|
-| 1 | 确认 Section 11 优先决策（Git 提交策略、Stage B 3090 去留、`to_review.csv` 进度） | 明确用户指令 | 用户拍板后续路线 | 无 | User | **Ready** |
-| 2 | 完成 60 条人工安全标签复核并补充一致率统计 | 填妥 `dataset/labels/to_review.csv` + 一致率数值 | 作者本人完成并产出非空标注结果 | 无 | **User** | **Ready (User)** |
-| 3 | 基于 `sim/results/v1_long_v12_clean/summary_report.json` 绘制第一章 C1–C4 正式实验图表 | 出版级 C1–C4 矢量/高清插图与绘图脚本 | 数值与 `summary_report.json`、`preregistered_lock.json` 严格一致 | Action 1 确认 | Agent | **Ready** |
-| 4 | 对齐 `design/current/第一章_最新方案设计定稿_2026-12-09.md` 撰写 `thesis/ch1/第一章_改后初稿_第四版.md` | 第一章完整第四版定稿 | 零旧李雅普诺夫/在线 LP/双价格残余，符合 `AGENTS.md` 规范，全部引用数值有磁盘证据 | Action 2, Action 3 | Agent | Blocked on 2 & 3 |
-| 5 | （可选）待 `gpu3090` 镜像恢复后运行 Stage B `measure_repair_v2_hetero_3090.py` | `dataset/costs/repair_v2_hetero_3090/hetero_summary.json` | `repair_v2/` 与 `path_costs.csv` 零改动；输出净省时 CI 与假阳性放行率 | Action 1 决定实施且 `gpu3090` 服务可用 | User + Agent | **Optional** |
-| 6 | 启动硕士毕设第二章（Flink Agents + 路径承诺缓存 / `single-flight`） | 第二章方案细化与工程实现 | 依据 `design/ch2/第一章_路径承诺缓存设计规格_2026-12-04.md` 启动开发 | Action 4 定稿 | User + Agent | **Ready after Ch1** |
+| 1 | **执行第 0 步强制确认**：向用户确认（a）选定**方向一（单章瘦身）**还是**方向二（情景 A 补 DARP / 情景 B 立足闭环）**；（b）目标章节编号；（c）本次是否同步产出正式实验绘图脚本及补跑 `c1_lru_lazy` / DARP 实验；（d）如何提交当前未跟踪文件。 | 用户明确决策答复 | 四个问题均有明确裁决，无歧义 | `S-01`、`S-02` | Agent + User | **Ready**（首项动作） |
+| 2 | **输出重构大纲与图表映射**：在动笔重构正文前，按《改后初版_第四版_gemini_审阅意见_20261211.md》第 1 步要求，先提交精简逐节大纲、每节保留/删减要点、《主要符号说明表》草稿与“原表 → 新图/精简表/伪代码”映射清单。 | 经确认的重构规划与映射表 | 覆盖 4 项核心护城河、3 处断层修复、4 项归因补强，无一遗漏 | Action 1 完成 | Agent + User | Blocked on Action 1 |
+| 3 | **（可选，依 Action 1 授权）补跑轻量消融/提示人工标注**：若用户批准，从 `k8s-15` 或本地含 `numpy` 环境补充 `c1_lru_lazy` 消融与 `burst_only` 尾延迟统计；如选情景 A，推进阶段 0 八板块简报与 `M1/M2/M3` 答案层实验；提醒作者填完 `dataset/labels/to_review.csv`。 | 真实新增实测 JSON/CSV 与一致性 `κ` | 数据落盘且可复现，严禁杜撰 | Action 1 授权、含 `numpy` 环境 / `k8s-15` | Agent / User | Conditional |
+| 4 | **生成正式论文可视化图表（并更新图 1-1 标签）**：依据 `sim/results/v1_long_v12_clean/` 与 `repair_v2_summary.json` 绘制 C1 帕累托/未见风格图、C2 完整包与 MILP 收敛图、C3 预算倍率红线图与 C4 高负载吞吐/P95 压降图；视权限统一 `fig1_1` 标签。 | 高分辨率中文字体无乱码 PDF/PNG 图件 | 图表数值与第四版/JSON 逐位一致 | Action 1–2（及 Action 3 如有） | Agent | Blocked on Action 1 |
+| 5 | **亲自执笔重构正文并开展 Codex 多轮核验**：由 Antigravity 主笔完成“去代码审计化”、补 1 张符号表 + 每章 2 段伪代码 + 表转图并完成全部 3 断层与 4 归因改造；调用本地 Codex（`gpt-6.2-astra`、`high`、只读）开展红队复核直到 `ZERO_P0_P1: YES`，同时满足审阅意见 6.3 Checklist。 | 重构后第 X 章（或第 X、Y 章）定稿 | 通过 Codex 终审且满足 6.3 全部 6 项验收清单与 `AGENTS.md` | Action 2、4 | Agent + Codex | Blocked on Action 2 |
+| 6 | **收尾与选择性 Git 提交**：按用户授权的目录与提交信息提交定稿成果，更新交接记录。 | 干净的工作区与明确提交记录 | `git status` 无意外残留，冻结目录零变更 | Action 1(d)、5 | Agent | Blocked on Action 5 |
 
 ---
 
 ## 10. Continuation prompt
 
 ```text
-接续前请先完整阅读根目录下的 SESSION_HANDOFF.md。
+请先完整阅读 MasterGraduationProject/SESSION_HANDOFF.md，并同时检视以下权威文档后再向用户提问或开展工作：
+1. MasterGraduationProject/AGENTS.md（及上级目录 AGENTS.md）
+2. MasterGraduationProject/design/research/改后初版_第四版_gemini_审阅意见_20261211.md
+3. MasterGraduationProject/thesis/ch1/第一章_改后初稿_第四版.md
+4. MasterGraduationProject/docs/cowork/2026-12-10_ch1-v4-drafting_codex-cowork.md
 
-请严守以下已确立的设计边界与红线（除非出现直接反驳的实测新证据，否则不得推翻）：
-1. 第一章现行方案已彻底摘除李雅普诺夫动态定价，唯一主干为 C1（零泄漏在线分簇 + 风险门控）+ C2（AND-OR 路径集合边际调度 + REQ_FINISH 因果写回 + 离线 MILP-OPT 参照）+ C3（Stage 1B 成本门控 + 快照感知精确 MCKP + single_round_fair + preemptible_idle）+ C4（校准排队闭环），唯一权威定稿规格位于 design/current/第一章_最新方案设计定稿_2026-12-09.md。
-2. 唯一主实验结果源为 sim/results/v1_long_v12_clean/summary_report.json（请勿再将设计稿改回李雅普诺夫或在线 LP/双价格）。
-3. 严禁修改 6 个 v0.3.0 冻结核心文件、dataset/costs/repair_v2/、dataset/costs/path_costs.csv、dataset/v1_long*/、sim/results/v1_long_v11/、sim/results/v1_long_v12/ 与 thesis/ch1/第一章_改后初稿_第三版.md；严禁代填 dataset/labels/to_review.csv；严禁在上级 Git 根执行 git add -A。
-4. 保持 AGENTS.md 纯 Markdown（不自动创建 HTML 页面）与诚实边界汇报规范。
+注意以下已核实的事实与硬性约束（除非出现直接一手相反证据，否则不得推翻）：
+- 第一章第四版已通过 Codex（gpt-6.2-astra, high）五轮终审（ZERO_P0_P1: YES），全部数字已与 summary_report.json、summary_tables.csv、repair_v2_summary.json、plan_e2e_quality_30.jsonl 等核实对齐。
+- 必须严格守住 6.2 节五条红线：不编造数字、不混淆仿真/真机/画像合成（含 Stage 1B 目标 SQL 已可用假设）、不把未跑的 DARP 答案层实验写成已发生结果、不删掉四项学术护城河、正文彻底去代码审计化。
+- 正文均须由你亲自执笔撰写润色，如需 Codex 辅助审稿须使用 `../.agents/skills/local-codex/scripts/invoke-codex.ps1 -Model "gpt-6.2-astra" -ReasoningEffort high -Sandbox read-only -Ephemeral`。
+- 冻结资产（第三版.md、dataset/、sim/、exp_motivation/ 等）严禁擅自修改；严禁使用 `git add -A`。
 
-请先核查以下权威入口：
-- SESSION_HANDOFF.md
-- design/current/第一章_最新方案设计定稿_2026-12-09.md
-- sim/results/v1_long_v12_clean/summary_report.json
-- design/current/第一章_异构专用改写模型_3090解耦修复扩展方案_2026-12-08.md
+请从“下一步行动 1（第 0 步强制确认）”开始：先简洁、清晰地向用户确认：
+1. 采用方向一（单章瘦身至 ~20 页）还是方向二（连续双章拆分：情景 A 补 DARP 答案层 vs. 情景 B 不补 DARP）？
+2. 目标章节编号（如第三章，或第三、四章）？
+3. 本轮范围（纯文本+伪代码+表转图规格，还是同步编写绘图脚本与补跑 `c1_lru_lazy` / DARP 实验）？
+4. 当前工作区几个未跟踪/已修改文件何时、如何分批 Git 提交？
 
-启动第一项动作（Section 9 Order 1）：直接向我确认 Section 11 中的优先事项（当前未提交改动如何做 Git 提交、Stage B 3090 镜像是否暂缓跳过、以及是否立即开始基于 v1_long_v12_clean 绘制第一章正式图表并筹备第四版正文）。
+获得用户明确确认后，先输出重构大纲、符号表草稿与图表映射表待确认，再动手改写正文。
 ```
 
 ---
@@ -249,9 +244,10 @@
 
 | Priority | Question or missing fact | Why it blocks or changes work | Safe default until confirmed |
 |---:|---|---|---|
-| 1 | **Git 提交策略与大文件处理**：当前新增的 `dataset/v1_long_v12/`、`sim/results/v1_long_v12/` 与 `sim/results/v1_long_v12_clean/` 是否随代码/定稿一并纳入 Git 提交（或参考 `.gitignore` 只提交脚本、源码、锁定文件与汇总 JSON）？ | 决定工作区如何干净收口且避免超大生成流误入仓库 | 暂不执行任何 `git add` / `git commit`，维持当前已验证工作区 |
-| 2 | **Stage B（3090 异构改写实测）是否跳过或另行修镜像**：在 `gpu3090` 遭遇 `ImagePullBackOff` 的前提下，是先用现有章节结果直接完成第一章制图与第四版定稿，还是待解决容器镜像后补跑 40 条 3090 扩展消融？ | 决定第一章第四版是否包含 Stage B 实测数据小节 | 先按主线推进第一章制图与定稿，Stage B 保持可选扩展暂停状态 |
-| 3 | **60 条人工安全标签复核进展**：`dataset/labels/to_review.csv` 何时由您完成填写以便将真实一致率写入第四版正文？ | 影响第四版实验方法完整性与统计可信度 | Agent 绝不代填，正文保留占位说明直到作者提供结果 |
+| 1 | 在《改后初版_第四版_gemini_审阅意见_20261211.md》中，选定**方向一（单章深度瘦身，~20 页）**、**方向二情景 A（双章拆分 + 补 DARP 答案层）** 还是 **方向二情景 B（双章拆分 + 立足现有闭环）**？ | 决定整篇论文的章节架构、开篇案例钩子以及是否开发与运行新的 LLM 答案层实验。 | 无安全默认，必须由用户直接指定（`No decision / wait for user`）。 |
+| 2 | 重构后的目标章节编号是什么（如全论文“第三章”，或“第三、四章”）？ | 影响全章标题、所有“图 X-Y / 表 X-Y / 算法 X-Y”、章节互引以及 1.0 预留绪论的剥离去向。 | 暂沿用第三/四章占位命名（`X`），待确认后全章统一替换。 |
+| 3 | 是否批准低成本补跑 C4 消融基线 `c1_lru_lazy`、提取 C3 突发窗对按需重算的 P95，以及推进 60 条人工复核 `to_review.csv`？ | 决定实验四逐层归因与人为锚点的抗辩强度。 | 在未实跑与未人工填写前，继续保持现有透明边界声明，不增删实验结论。 |
+| 4 | 当前 5 个未跟踪文件与更新后的 `SESSION_HANDOFF.md` 何时以何粒度 `git commit`？ | 防止工作区长久滞留未跟踪核心定稿与交接文档。 | 保持工作区只读保留现状，不自动执行 Git 提交。 |
 
 ---
 
@@ -259,10 +255,9 @@
 
 | Topic discussed | Outcome | Handoff location |
 |---|---|---|
-| 同步项目交接上下文、明确路线 A（D2/D3 参数选择）与 RTX 3090 `/data1/jgd/workplace/infer` 配置对齐 | Confirmed（选定 `v1_long_v12` + 3090 既有服务配置） | Sections 1, 2 (`U-01`), 3 (`K-03..K-05`) |
-| 审视优化复杂度与完备性，反对“为复杂而复杂”及“无根据凑简单”，要求通俗语言消除术语黑话 | Confirmed（形成结构清晰、可解释的通俗沟通口径） | Section 2 (`U-02`, `U-03`) |
-| 阶段 A：`v1_long_v12` 构建、D1/D2/D3/D5 仿真纠偏、Codex 审计及 232 组公平对决 | Done（证实 `lyapunov_mckp_v2` 公平条件下无显著胜出） | Sections 3 (`K-03..K-06`), 4 (`W-01, W-02, E-04`) |
-| 阶段 B：RTX 3090 `measure_repair_v2_hetero_3090.py` 与单测实现、`gpu3090` `ImagePullBackOff` 诊断与安全止损 | Verified locally / Remote paused（18 tests PASS；Deployment 缩容 `0`） | Sections 3 (`K-09`), 4 (`W-03`), 8 (`O-03`) |
-| 探讨为何李雅普诺夫降级以及去除后方案深度来源（C1 风险门控 + C2 依赖图/MILP + C3 Stage 1B CI 门控 & MCKP + C4 校准排队） | Confirmed（决定彻底归档并摘除李雅普诺夫） | Sections 2 (`U-05`), 3 (`K-01, K-02, K-06, K-07`), 5 (`A-01`) |
-| 全量归档与清理李雅普诺夫、重跑 `v1_long_v12_clean`（213 组）、更新最新定稿与 7 项全绿核验 | Done & Verified（全部 7 项检查 PASS） | Sections 1, 3 (`K-07, K-08`), 4 (`W-04..W-06, E-01..E-06`), 6, 7 |
-| 生成自包含完整 `/session-handoff` 交接文档 | Done | 本文件全文 |
+| 当前毕设进度加载与非李雅普诺夫基线梳理 | 已加载对齐，`C1–C4` 非李雅普诺夫权威口径确立 | §3 (`K-01`)、§6 (`S-05`) |
+| DARP 算法科研价值分析与融入第一章 + 联合实验设计 | 完成两轮打磨并定稿，覆盖 4 类依赖拓扑与两阶段预算合同 | §2 (`D-02`, `U-01`, `U-02`)、§3 (`K-08`, `K-09`)、§5 (`A-02`, `A-03`) |
+| 远程 `k8s-15` 数据集验证、目录整理与强制操作审计 | 建立 `INDEX.md`、`AGENTS.md`、`AUDIT_LOG.md` 与 SHA-256 记录 | §2 (`D-01`, `U-04`)、§3 (`K-11`)、§6 (`S-16`) |
+| 《第一章_改后初稿_第四版》撰写与五轮 `gpt-6.2-astra` 协同红队审稿 | 收敛通过（`ZERO_P0_P1: YES`），全部 P0/P1 修复并自动化全绿 | §2 (`D-03`, `D-04`, `U-03`)、§3 (`K-02`–`K-10`, `K-13`)、§4 (`W-03`, `W-04`, `E-01`–`E-08`) |
+| 最新引入的 Gemini 对第四版深度审阅意见与双轨重构规划 | 完整纳入接续流程、红线约束与优先级确认问题 | §1、§3 (`K-12`)、§5 (`A-05`)、§8 (`O-01`–`O-05`)、§9、§11 |
+| 并行 `k8s-15` 3090 服务与 Stage B E2B 进展关联 | 通过交接索引关联至 `SESSION_HANDOFF_2026-12-10_DSH_k8s15-stageB.md` | §3 (`K-14`)、§5 (`A-06`)、§6 (`S-06`) |
