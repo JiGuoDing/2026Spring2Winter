@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="408pt" height="306pt" viewBox="0 0 408 306">
+  <title>外部更新下异质缓存的留存与按需复用</title>
+  <desc>在有限容量下保留的两个查询结果，遇到退款统计窗口变化后，一个需要重算，另一个可以在核验后复用。</desc>
+  <g id="background">
+    <rect x="0" y="0" width="408" height="306" fill="#ffffff" stroke="#ffffff" stroke-width="0" />
+  </g>
+  <g id="retention">
+    <rect x="10" y="8" width="388" height="56" fill="#ffffff" stroke="#222222" stroke-width="1.25" />
+    <text x="101" y="29" fill="#a34333" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="bold" font-size="12">①</text>
+    <text x="219" y="29" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="bold" font-size="12">首次请求完成：按路径收益留存</text>
+    <text x="204" y="50" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="normal" font-size="10.5">本例保留退款查询结果和仓配查询结果</text>
+  </g>
+  <g id="flow">
+    <polyline points="204,64 204,82" fill="none" stroke="#222222" stroke-width="1.1" />
+    <polygon points="204,82 201.6,77.0 206.4,77.0" fill="#222222" />
+    <polyline points="204,113 204,126" fill="none" stroke="#222222" stroke-width="1.1" />
+    <polyline points="105,126 303,126" fill="none" stroke="#222222" stroke-width="1.1" />
+    <polyline points="105,126 105,141" fill="none" stroke="#222222" stroke-width="1.1" />
+    <polygon points="105,141 102.6,136.0 107.4,136.0" fill="#222222" />
+    <polyline points="303,126 303,141" fill="none" stroke="#222222" stroke-width="1.1" />
+    <polygon points="303,141 300.6,136.0 305.4,136.0" fill="#222222" />
+    <polyline points="105,185 105,219" fill="none" stroke="#222222" stroke-width="1.1" />
+    <polygon points="105,219 102.6,214.0 107.4,214.0" fill="#222222" />
+    <polyline points="303,185 303,219" fill="none" stroke="#222222" stroke-width="1.1" />
+    <polygon points="303,219 300.6,214.0 305.4,214.0" fill="#222222" />
+    <polyline points="105,253 105,264 204,264" fill="none" stroke="#222222" stroke-width="1.1" />
+    <polyline points="303,253 303,264 204,264" fill="none" stroke="#222222" stroke-width="1.1" />
+    <polyline points="204,264 204,277" fill="none" stroke="#222222" stroke-width="1.1" />
+    <polygon points="204,277 201.6,272.0 206.4,272.0" fill="#222222" />
+  </g>
+  <g id="policy-update">
+    <rect x="36" y="83" width="336" height="30" fill="#ffffff" stroke="#222222" stroke-width="1.25" />
+    <text x="60" y="102.5" fill="#a34333" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="bold" font-size="12">②</text>
+    <text x="122" y="102.5" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="bold" font-size="11.5">退款政策更新</text>
+    <text x="266" y="102.5" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="normal" font-size="10.5">统计窗口由 7 天改为 30 天</text>
+  </g>
+  <g id="refund-state">
+    <rect x="10" y="142" width="190" height="43" fill="#ffffff" stroke="#222222" stroke-width="1.25" />
+    <rect x="55" y="151" width="7" height="7" fill="#d49632" stroke="#d49632" stroke-width="0" />
+    <text x="119" y="159" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="bold" font-size="11.5">退款查询结果</text>
+    <text x="105" y="176" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="normal" font-size="10.5">旧结果仅覆盖 7 天</text>
+  </g>
+  <g id="warehouse-state">
+    <rect x="208" y="142" width="190" height="43" fill="#ffffff" stroke="#222222" stroke-width="1.25" />
+    <circle cx="258" cy="154.5" r="3.6" fill="#5087b6" />
+    <text x="318" y="159" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="bold" font-size="11.5">仓配查询结果</text>
+    <text x="303" y="176" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="normal" font-size="10.5">查询范围和数据快照未变</text>
+  </g>
+  <g id="next-request">
+    <text x="152" y="206" fill="#a34333" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="bold" font-size="12">③</text>
+    <text x="213" y="206" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="bold" font-size="11.5">后续请求到达</text>
+  </g>
+  <g id="refund-execute">
+    <rect x="10" y="220" width="190" height="33" fill="#ffffff" stroke="#222222" stroke-width="1.25" />
+    <text x="105" y="240.5" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="normal" font-size="11">按 30 天窗口重新查询</text>
+  </g>
+  <g id="warehouse-reuse">
+    <rect x="208" y="220" width="190" height="33" fill="#ffffff" stroke="#222222" stroke-width="1.25" />
+    <text x="303" y="240.5" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="normal" font-size="11">核验通过，复用原结果</text>
+  </g>
+  <g id="report">
+    <rect x="123" y="278" width="162" height="23" fill="#ffffff" stroke="#222222" stroke-width="1.25" />
+    <text x="204" y="294" fill="#222222" text-anchor="middle" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="bold" font-size="11">生成新的经营简报</text>
+  </g>
+</svg>

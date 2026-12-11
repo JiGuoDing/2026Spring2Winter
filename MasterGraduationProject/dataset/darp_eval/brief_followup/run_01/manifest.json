@@ -1,0 +1,177 @@
+{
+  "model": "gemma-4-e2b",
+  "prompt": "Write an operations brief in clear English for an analyst. The evidence is synthetic February vs January aggregates, rounded to whole thousands of CNY for amounts and whole units for inventory and shipments. Each series is [January, February]. It is observational: do not assert causes, business outcomes, or aligned cohorts; do not invent measurements. Prefer qualitative directions, not duplicate numeric values in prose. Write independently reusable paragraphs, no references to paragraph order. For any requested section other than summary, describe how its two indicators move and give one concrete check. For summary, write two or three sentences: explicitly compare at least two indicators across different sections using correct directions, then propose one concrete prioritized investigation naming what to inspect or join. If evidence reports incomplete coverage, state that it is a limitation and prioritize checking it. Choose from the evidence and source notes; do not infer causation. Return exactly a JSON object with requested keys and string values. No other keys. Do not write the fixed metric table; it is inserted separately.",
+  "cold": {
+    "ms": 1124.6815000195056,
+    "input": 389,
+    "output": 139,
+    "raw": "```json\n{\n  \"sales\": \"Sales figures show a decrease from January to February. Orders also decreased during this period.\",\n  \"customer\": \"Refunds and returns data represent distinct processes and should not be directly compared as interchangeable metrics.\",\n  \"operations\": \"Inventory levels remained relatively stable between the two months, while shipment quantities decreased. A concrete check is to examine the relationship between inventory changes and shipment volumes.\",\n  \"summary\": \"Sales and orders both declined from January to February. Inventory levels remained nearly constant while shipments decreased. A prioritized investigation should focus on joining sales and orders data to understand the relationship between sales volume and order placement.\"\n}\n```",
+    "valid": true,
+    "prose_bytes": 748
+  },
+  "warmup": [
+    "```json\n{\n  \"summary\": \"Sales show a decrease from January to February, while orders also decreased during the same period. Inventory levels remained relatively stable, and shipments decreased in February compared to January. A prioritized investigation should examine the relationship between the decrease in sales and the decrease in shipments to understand potential fulfillment or demand issues.\"\n}\n```",
+    380,
+    73
+  ],
+  "refs": {
+    "old": {
+      "tables": {
+        "sales": [
+          1944,
+          1911
+        ],
+        "orders": [
+          2288,
+          1833
+        ],
+        "refunds": [
+          492,
+          475
+        ],
+        "returns": [
+          647,
+          618
+        ],
+        "inventory": [
+          39864,
+          39893
+        ],
+        "shipments": [
+          1684,
+          1525
+        ]
+      },
+      "note": "Inventory is the sum of recorded quantities, not a month-end stock level; shipments are recorded quantities."
+    },
+    "sales_row": {
+      "tables": {
+        "sales": [
+          1944,
+          2811
+        ],
+        "orders": [
+          2288,
+          1833
+        ],
+        "refunds": [
+          492,
+          475
+        ],
+        "returns": [
+          647,
+          618
+        ],
+        "inventory": [
+          39864,
+          39893
+        ],
+        "shipments": [
+          1684,
+          1525
+        ]
+      },
+      "note": "Inventory is the sum of recorded quantities, not a month-end stock level; shipments are recorded quantities."
+    },
+    "refund_row": {
+      "tables": {
+        "sales": [
+          1944,
+          1911
+        ],
+        "orders": [
+          2288,
+          1833
+        ],
+        "refunds": [
+          492,
+          775
+        ],
+        "returns": [
+          647,
+          618
+        ],
+        "inventory": [
+          39864,
+          39893
+        ],
+        "shipments": [
+          1684,
+          1525
+        ]
+      },
+      "note": "Inventory is the sum of recorded quantities, not a month-end stock level; shipments are recorded quantities."
+    },
+    "inventory_note": {
+      "tables": {
+        "sales": [
+          1944,
+          1911
+        ],
+        "orders": [
+          2288,
+          1833
+        ],
+        "refunds": [
+          492,
+          475
+        ],
+        "returns": [
+          647,
+          618
+        ],
+        "inventory": [
+          39864,
+          39893
+        ],
+        "shipments": [
+          1684,
+          1525
+        ]
+      },
+      "note": "Inventory is the sum of recorded quantities, not a month-end stock level; shipments are recorded quantities. The warehouse audit note flags incomplete East warehouse ingestion; do not use these aggregate records to infer stockouts, and check East warehouse coverage before interpreting inventory."
+    },
+    "no_effect": {
+      "tables": {
+        "sales": [
+          1944,
+          1911
+        ],
+        "orders": [
+          2288,
+          1833
+        ],
+        "refunds": [
+          492,
+          475
+        ],
+        "returns": [
+          647,
+          618
+        ],
+        "inventory": [
+          39864,
+          39893
+        ],
+        "shipments": [
+          1684,
+          1525
+        ]
+      },
+      "note": "Inventory is the sum of recorded quantities, not a month-end stock level; shipments are recorded quantities."
+    }
+  },
+  "generation": {
+    "temperature": 0,
+    "seed": 1211,
+    "max_tokens": 550,
+    "enable_thinking": false
+  },
+  "source_sha256": "6e58407456246c6304c7798b972325afb287c036c49db470caf161a635b0108c",
+  "snapshots": {
+    "sales_row": "f9995c41d34660d49f36bc2fb334123c4d99abd7b0049fbdf27c6ca51c5b0b44",
+    "refund_row": "c5ccb116ca39249ded39bb8e4ffe2c49a9e7e6b0a46eede7317f0beab39285f9",
+    "inventory_note": "6e58407456246c6304c7798b972325afb287c036c49db470caf161a635b0108c",
+    "no_effect": "cc91b6b91d464ac35ceccafeae267cfdadd210b91418b7daf696933a3159b3e9"
+  }
+}

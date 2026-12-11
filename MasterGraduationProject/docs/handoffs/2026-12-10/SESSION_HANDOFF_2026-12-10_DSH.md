@@ -12,7 +12,7 @@
 | Project root | `C:\workspace\2026Spring2Winter\MasterGraduationProject` |
 | Git repository root | `C:\workspace\2026Spring2Winter` |
 | Repository state | Branch `main` at `0bb6f68`（2026-12-09 17:13:31 +0800，`更新 v1_long_v12 实验、3090 扩展与方案定稿`）；工作区除若干未跟踪文件外干净；**本会话未产生 commit**。另：并行 Codex 会话于 2026-12-10 08:44 新建 `docs/Codex会话交接_2026-12-10_DARP设计与审阅.md`（33,005 bytes），非本会话产物 |
-| Main new artifact | [design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md](design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md)（67,771 bytes / 783 行 / 2026-12-09 23:19） |
+| Main new artifact | [design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md](../../../design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md)（67,771 bytes / 783 行 / 2026-12-09 23:19） |
 | Secondary new artifact | 本文件 `SESSION_HANDOFF_2026-12-10_DSH.md` |
 | Target environment | Windows / PowerShell 5.1（`;` 分隔命令）、Python 3.14.10；本机是 2026-12-09 20:16 从 GitHub 克隆的仓库副本 |
 | Document completeness | Complete for this session；未完成/缺失项在 §8、§9 明列 |
@@ -43,7 +43,7 @@
 | 2 | “深度思考一下，删除李雅普诺夫算法是否是一个明智之举？” | 给出“是明智的，但需收窄表述”的判断：公平比较、预算不饱和、单向价格、v1.1 计算量优势、归档证据缺口 |
 | 3 | “为什么这里李雅普诺夫的效果不好呢？帮我仔细分析一下吧” | 从预算维度、机制维度（λ≥λ0、零负债同序）、效用维度（快照/生存/backlog 已由 U(a) 处理）、边际价值（token_bucket 多修无增益）、v1.1 历史混淆五层解释 |
 | 4 | 指向 `design/research/20261209_第一章_C3_DARP依赖感知修复组合模型设计.md`：深度分析 Codex 新算法模型是否合理、逻辑自洽；明确要求“不能只看表面”，可多开子智能体同步推进 | 启动 4 个只读子审计（`code-audit`、`math-audit`、`data-diagnostic`、`exp-audit`）+ 主审复算；输出五大致命问题、事实纠错、H1 证据评估与修正建议 |
-| 5 | “把你的分析验证结论形成一个完整而详细的文档，我会交给 codex 据此进行优化迭代” | 新建 [DARP 审阅报告](design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md)（783 行），含 P0→P2 改写清单与 Codex 提示词 |
+| 5 | “把你的分析验证结论形成一个完整而详细的文档，我会交给 codex 据此进行优化迭代” | 新建 [DARP 审阅报告](../../../design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md)（783 行），含 P0→P2 改写清单与 Codex 提示词 |
 | 6 | `/session-resume`：完整而详细地记录当前会话内容，并注明会话来自 DSH | 新建本文件 |
 
 ### 2.2 本会话边界（继续有效）
@@ -78,7 +78,7 @@
 | `SW-01` | 只读接管核验 | 接管摘要（聊天记录） | `git rev-parse/status/log`、文件存在性、JSON 字段抽检、静态哈希复算 |
 | `SW-02` | Lyapunov 复盘 | 分析结论（聊天记录） | 用 v12_clean C3 结果、v11 结果、归档控制器/备忘、`repair_v2_summary.json` 复算 |
 | `SW-03` | DARP 设计审计 | 4 个子审计结论 + 主审结论 | `code-audit`、`math-audit`、`data-diagnostic`、`exp-audit` 并行只读审计；主审复算预算/成本/静态统计 |
-| `SW-04` | 撰写 DARP 审阅报告 | [design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md](design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md)（783 行） | 文件已落盘；包含 F/I/D 编号、复算表、P0→P2 清单、Codex 提示词 |
+| `SW-04` | 撰写 DARP 审阅报告 | [design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md](../../../design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md)（783 行） | 文件已落盘；包含 F/I/D 编号、复算表、P0→P2 清单、Codex 提示词 |
 | `SW-05` | 记录本会话 | 本文件 | 2026-12-10 08:42 落盘 |
 
 ### 4.1 本会话未验证/未执行的项（必须明示）
@@ -272,7 +272,7 @@
 
 | 顺序 | 动作 | 预期产出 | 验收标准 | 依赖/负责人 |
 |---:|---|---|---|---|
-| 1 | 把 [DARP 审阅报告](design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md) 交给 Codex，按 §11 P0 清单修订 DARP 设计稿 | 修订版 `design/research/...DARP...md`（或明确的修订副本） | P0 验收清单全部勾选；不得再出现“refresh 单独恢复多条响应”“50% 节省”“退化为 MCKP”等错误主张；所有数字标来源；未解决项单列 | 用户 + Codex |
+| 1 | 把 [DARP 审阅报告](../../../design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md) 交给 Codex，按 §11 P0 清单修订 DARP 设计稿 | 修订版 `design/research/...DARP...md`（或明确的修订副本） | P0 验收清单全部勾选；不得再出现“refresh 单独恢复多条响应”“50% 节省”“退化为 MCKP”等错误主张；所有数字标来源；未解决项单列 | 用户 + Codex |
 | 2 | DSH/作者复核 Codex 修订稿 | 复核意见/是否通过 | 报告 F-01–F-05 全部有正面回应；事实错误 D-01–D-10 全部修正；实验设计满足 §9 | DSH + 用户 |
 | 3 | 若仍要推进 DARP：先做只读运行期诊断（§9.5） | 每轮 `stale_entries` 导出与共享可行性统计 | 能回答：`k≥2` 完整计划在 B̄ 下可行的更新比例；可执行共享率；共享前缀节省分布 | 需新增只读导出代码，须用户授权 |
 | 4 | 根据诊断决定：DARP 作为主方法候选 / 结构性负结果 / 暂停 | 决策记录 + 更新设计稿/归档 | 决策有数据依据；不覆盖 `single_round_fair` 主结果 | 用户 + DSH |
@@ -294,7 +294,7 @@
 | DARP 深度审阅 | 5 致命、14 重要、10 事实错误；H1 偏弱；不可实施/不可替换主线 | §6.2；审阅报告 |
 | DARP 事实纠错 | 301→18；40 eval-only；v0.9.0 vs v1.2；0.2589 语义；plan_id 命名空间 | §6.2；审阅报告 §6 |
 | 统计口径修正 | `n_test_seeds` 实为流数；`all_non_placebo` vs `burst_only`；v11 232 vs v12 232/213 | §6.3；§8 |
-| 审阅报告交付 | 783 行，含 P0→P2 清单与 Codex 提示词 | [报告](design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md) |
+| 审阅报告交付 | 783 行，含 P0→P2 清单与 Codex 提示词 | [报告](../../../design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md) |
 | 本会话记录 | 本文件（注明会话来自 DSH） | 本文件 |
 
 ---
@@ -304,18 +304,18 @@
 | ID | 来源 | 角色 | 位置 |
 |---|---|---|---|
 | `SH-01` | 本会话记录 | 当前 DSH 会话交接 | `SESSION_HANDOFF_2026-12-10_DSH.md`（本文件） |
-| `SH-02` | 上一会话/项目交接 | 历史权威快照（2026-12-09） | [SESSION_HANDOFF.md](SESSION_HANDOFF.md)（未修改） |
-| `SH-03` | DARP 审阅报告 | 本会话核心交付物 | [design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md](design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md) |
-| `SH-04` | DARP 原设计稿（Codex） | 待 Codex 修订对象 | [design/research/20261209_第一章_C3_DARP依赖感知修复组合模型设计.md](design/research/20261209_第一章_C3_DARP依赖感知修复组合模型设计.md)（未修改） |
-| `SH-05` | 第一章现行权威设计 | C1–C4 定稿 | [design/current/第一章_最新方案设计定稿_2026-12-09.md](design/current/第一章_最新方案设计定稿_2026-12-09.md) |
-| `SH-06` | 主结果 | C3 唯一权威结果 | [sim/results/v1_long_v12_clean/summary_report.json](sim/results/v1_long_v12_clean/summary_report.json)、[summary_tables.csv](sim/results/v1_long_v12_clean/summary_tables.csv)、[preregistered_lock.json](sim/results/v1_long_v12_clean/preregistered_lock.json) |
-| `SH-07` | v1.1 结果（本机可查） | 历史对照/232 runs | [sim/results/v1_long_v11/summary_report.json](sim/results/v1_long_v11/summary_report.json) |
-| `SH-08` | v12 元数据 | 数据集规模/扇出（无流文件） | [dataset/v1_long_v12/MANIFEST.json](dataset/v1_long_v12/MANIFEST.json)、[REGIME_SPEC.json](dataset/v1_long_v12/REGIME_SPEC.json)、[update_fanout_audit.json](dataset/v1_long_v12/update_fanout_audit.json) |
+| `SH-02` | 上一会话/项目交接 | 历史权威快照（2026-12-09） | [SESSION_HANDOFF.md](../../../SESSION_HANDOFF.md)（未修改） |
+| `SH-03` | DARP 审阅报告 | 本会话核心交付物 | [design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md](../../../design/research/20261209_第一章_C3_DARP设计深度审阅与验证报告.md) |
+| `SH-04` | DARP 原设计稿（Codex） | 待 Codex 修订对象 | [design/research/20261209_第一章_C3_DARP依赖感知修复组合模型设计.md](../../../design/research/20261209_第一章_C3_DARP依赖感知修复组合模型设计.md)（未修改） |
+| `SH-05` | 第一章现行权威设计 | C1–C4 定稿 | [design/current/第一章_最新方案设计定稿_2026-12-09.md](../../../design/current/第一章_最新方案设计定稿_2026-12-09.md) |
+| `SH-06` | 主结果 | C3 唯一权威结果 | [sim/results/v1_long_v12_clean/summary_report.json](../../../sim/results/v1_long_v12_clean/summary_report.json)、[summary_tables.csv](../../../sim/results/v1_long_v12_clean/summary_tables.csv)、[preregistered_lock.json](../../../sim/results/v1_long_v12_clean/preregistered_lock.json) |
+| `SH-07` | v1.1 结果（本机可查） | 历史对照/232 runs | [sim/results/v1_long_v11/summary_report.json](../../../sim/results/v1_long_v11/summary_report.json) |
+| `SH-08` | v12 元数据 | 数据集规模/扇出（无流文件） | [dataset/v1_long_v12/MANIFEST.json](../../../dataset/v1_long_v12/MANIFEST.json)、[REGIME_SPEC.json](../../../dataset/v1_long_v12/REGIME_SPEC.json)、[update_fanout_audit.json](../../../dataset/v1_long_v12/update_fanout_audit.json) |
 | `SH-09` | 冻结/成本数据 | 静态统计与成本剖面 | `dataset/events/*`、`dataset/v1_long/*`、`dataset/costs/repair_v2/repair_v2_summary.json` |
-| `SH-10` | 论文第三版 | 历史快照（未修改） | [thesis/ch1/第一章_改后初稿_第三版.md](thesis/ch1/第一章_改后初稿_第三版.md) |
+| `SH-10` | 论文第三版 | 历史快照（未修改） | [thesis/ch1/第一章_改后初稿_第三版.md](../../../thesis/archive/第一章_改后初稿_第三版.md) |
 | `SH-11` | Lyapunov 归档 | 历史代码/文档 | `design/archive/lyapunov_2026-12-09/`、`sim/archive/lyapunov_controllers.py` |
-| `SH-12` | 旧交接警示 | 2026-12-08 交接（已被 12-09 替代） | [docs/毕设交接_2026-12-08.md](docs/毕设交接_2026-12-08.md) |
-| `SH-13` | 并行 Codex 会话交接 | 另一 Agent（Codex）的会话记录，不是 DSH 产物；与 `SH-01` 并存 | [docs/Codex会话交接_2026-12-10_DARP设计与审阅.md](docs/Codex会话交接_2026-12-10_DARP设计与审阅.md) |
+| `SH-12` | 旧交接警示 | 2026-12-08 交接（已被 12-09 替代） | [docs/毕设交接_2026-12-08.md](../../archive/handoffs/毕设交接_2026-12-08.md) |
+| `SH-13` | 并行 Codex 会话交接 | 另一 Agent（Codex）的会话记录，不是 DSH 产物；与 `SH-01` 并存 | [docs/Codex会话交接_2026-12-10_DARP设计与审阅.md](Codex会话交接_2026-12-10_DARP设计与审阅.md) |
 
 ---
 
