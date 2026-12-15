@@ -1,0 +1,49 @@
+{
+  "validation_stream": "v1_val_2",
+  "budget_fraction": 0.25,
+  "calibration_basis": "peak_live_resident_bytes",
+  "peak_live_total_bytes": 4258780,
+  "peak_live_pool_bytes": {
+    "resp": 3551979,
+    "plan": 22448,
+    "act": 112089,
+    "rag": 893888
+  },
+  "dedup_counts": {
+    "resp": 6782,
+    "plan": 32,
+    "act": 238,
+    "rag_bundles": 1488,
+    "rag_unique_chunks": 1019
+  },
+  "dedup_bytes_by_pool": {
+    "resp": 25321893,
+    "plan": 22808,
+    "act": 306653,
+    "rag": 1601148
+  },
+  "total_dedup_bytes": 27252502,
+  "budget_bytes": 1064695,
+  "fixed_pool_quotas_bytes": {
+    "resp": 825642,
+    "plan": 5218,
+    "act": 26055,
+    "rag": 207780
+  },
+  "val_eviction_steps": 11000,
+  "val_committed_eviction_steps": 4256,
+  "val_pclean_observed_coverage_pct": 68.068,
+  "val_shadow_audit": {
+    "resp_vs_intermediate_opportunities": 11000,
+    "resp_vs_intermediate_diff": 8176,
+    "shared_chunk_opportunities": 1607,
+    "shared_chunk_diff": 1607,
+    "high_mu_opportunities": 11000,
+    "high_mu_reordered": 5585,
+    "committed_eviction_steps": 4256,
+    "committed_resp_vs_intermediate_opportunities": 4256,
+    "committed_resp_vs_intermediate_diff": 2218,
+    "committed_high_mu_opportunities": 4256,
+    "committed_high_mu_reordered": 1242
+  }
+}

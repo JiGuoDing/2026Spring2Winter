@@ -1,0 +1,718 @@
+{
+  "online_visible": {
+    "event_id": "E17",
+    "task_id": "T6",
+    "structure_type": "S4_hybrid_dependency",
+    "domain": "finance",
+    "permission": "restricted",
+    "question": "按月汇总 2024 年 1–4 月发票收入与 4 月成本/回款总账，并按当前审计阈值政策开展专项审查。",
+    "base_db": "db/base_v0.sqlite",
+    "target_db": "db/base_v0.sqlite",
+    "initial_plan_template": "plan_s4_finance_audit_v0",
+    "rag_steps": [
+      {
+        "step_id": "rag_t6_fin_std",
+        "branch": "fixed",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "finance",
+          "sub_topic": "finance_standard",
+          "permission": "restricted"
+        },
+        "query_text": "财务月度营收对账准则"
+      },
+      {
+        "step_id": "rag_t6_threshold",
+        "branch": "control",
+        "role": "control",
+        "rag_filters": {
+          "domain": "finance",
+          "sub_topic": "audit_threshold",
+          "permission": "restricted"
+        },
+        "query_text": "财务专项审计阈值政策"
+      },
+      {
+        "step_id": "rag_t6_detail",
+        "branch": "dynamic_contract",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "finance",
+          "sub_topic": "audit_detail",
+          "permission": "restricted"
+        },
+        "query_text": "中风险合同专项审计细则"
+      }
+    ],
+    "sql_steps": [
+      {
+        "step_id": "sql_inv_2024-01",
+        "branch": "fixed",
+        "tables": [
+          "fact_invoices"
+        ],
+        "partition": {
+          "table": "fact_invoices",
+          "partition_col": "date_month",
+          "partition_val": "2024-01"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240101 AND 20240131 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_inv_2024-02",
+        "branch": "fixed",
+        "tables": [
+          "fact_invoices"
+        ],
+        "partition": {
+          "table": "fact_invoices",
+          "partition_col": "date_month",
+          "partition_val": "2024-02"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240201 AND 20240229 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_inv_2024-03",
+        "branch": "fixed",
+        "tables": [
+          "fact_invoices"
+        ],
+        "partition": {
+          "table": "fact_invoices",
+          "partition_col": "date_month",
+          "partition_val": "2024-03"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240301 AND 20240331 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_inv_2024-04",
+        "branch": "fixed",
+        "tables": [
+          "fact_invoices"
+        ],
+        "partition": {
+          "table": "fact_invoices",
+          "partition_col": "date_month",
+          "partition_val": "2024-04"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_costs_2024_04",
+        "branch": "fixed",
+        "tables": [
+          "fact_costs"
+        ],
+        "partition": {
+          "table": "fact_costs",
+          "partition_col": "date_month",
+          "partition_val": "2024-04"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_costs WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_payments_base",
+        "branch": "fixed",
+        "tables": [
+          "fact_payments"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_payments WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_contracts_pending",
+        "branch": "dynamic_contract",
+        "tables": [
+          "fact_contracts"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_contracts WHERE date_key BETWEEN 20240401 AND 20240430 AND status_code = 'pending' AND is_deleted = 0"
+      }
+    ],
+    "notification": {
+      "event_id": "E17",
+      "timestamp": "2024-05-15T06:00:00Z",
+      "snapshot_bumped": false,
+      "changed_tables": [],
+      "changed_partitions": [],
+      "changed_docs": [
+        {
+          "doc_id": "doc_audit_threshold",
+          "old_ver": 1,
+          "new_ver": 2,
+          "change_op": "modify_doc",
+          "domain": "finance",
+          "doc_type": "whitepaper",
+          "sub_topic": "audit_threshold",
+          "region_scope": "ALL",
+          "store_scope": "ALL",
+          "permission": "restricted",
+          "timestamp": "2024-05-15T06:00:00Z"
+        },
+        {
+          "doc_id": "doc_audit_detail",
+          "old_ver": 1,
+          "new_ver": 2,
+          "change_op": "modify_doc",
+          "domain": "finance",
+          "doc_type": "whitepaper",
+          "sub_topic": "audit_detail",
+          "region_scope": "ALL",
+          "store_scope": "ALL",
+          "permission": "restricted",
+          "timestamp": "2024-05-15T06:00:00Z"
+        }
+      ]
+    },
+    "base_version_catalog": {
+      "snapshot": "v0",
+      "tables": {
+        "agg_channel_mix": 1,
+        "agg_cohort_retention": 1,
+        "agg_cost_breakdown": 1,
+        "agg_customer_ltv": 1,
+        "agg_daily_sales": 1,
+        "agg_forecast_error": 1,
+        "agg_funnel": 1,
+        "agg_inventory_turnover": 1,
+        "agg_monthly_gmv": 1,
+        "agg_product_rank": 1,
+        "agg_region_share": 1,
+        "agg_sla_summary": 1,
+        "dim_channel": 1,
+        "dim_customer": 1,
+        "dim_date": 1,
+        "dim_employee": 1,
+        "dim_product": 1,
+        "dim_promotion": 1,
+        "dim_region": 1,
+        "dim_store": 1,
+        "fact_budget": 1,
+        "fact_campaign_touch": 1,
+        "fact_churn": 1,
+        "fact_clicks": 1,
+        "fact_collections": 1,
+        "fact_contracts": 1,
+        "fact_costs": 1,
+        "fact_deliveries": 1,
+        "fact_engagement": 1,
+        "fact_forecast": 1,
+        "fact_inventory": 1,
+        "fact_inventory_snapshot": 1,
+        "fact_invoices": 1,
+        "fact_leads": 1,
+        "fact_order_item": 1,
+        "fact_orders": 1,
+        "fact_payments": 1,
+        "fact_price_change": 1,
+        "fact_promotion_apply": 1,
+        "fact_quality_checks": 1,
+        "fact_quotes": 1,
+        "fact_refunds": 1,
+        "fact_renewals": 1,
+        "fact_returns": 1,
+        "fact_sales_daily": 1,
+        "fact_sessions": 1,
+        "fact_shipments": 1,
+        "fact_sla_events": 1,
+        "fact_stock_move": 1,
+        "fact_subscriptions": 1,
+        "fact_supplier_orders": 1,
+        "fact_targets": 1,
+        "fact_tickets": 1,
+        "fact_usage": 1,
+        "log_access": 1,
+        "log_backfill": 1,
+        "log_etl_run": 1,
+        "log_metric_change": 1,
+        "log_query_audit": 1,
+        "log_schema_change": 1
+      },
+      "partitions": {
+        "fact_costs": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_deliveries": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_inventory_snapshot": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_invoices": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_supplier_orders": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        }
+      }
+    },
+    "target_version_catalog": {
+      "snapshot": "v0",
+      "tables": {
+        "agg_channel_mix": 1,
+        "agg_cohort_retention": 1,
+        "agg_cost_breakdown": 1,
+        "agg_customer_ltv": 1,
+        "agg_daily_sales": 1,
+        "agg_forecast_error": 1,
+        "agg_funnel": 1,
+        "agg_inventory_turnover": 1,
+        "agg_monthly_gmv": 1,
+        "agg_product_rank": 1,
+        "agg_region_share": 1,
+        "agg_sla_summary": 1,
+        "dim_channel": 1,
+        "dim_customer": 1,
+        "dim_date": 1,
+        "dim_employee": 1,
+        "dim_product": 1,
+        "dim_promotion": 1,
+        "dim_region": 1,
+        "dim_store": 1,
+        "fact_budget": 1,
+        "fact_campaign_touch": 1,
+        "fact_churn": 1,
+        "fact_clicks": 1,
+        "fact_collections": 1,
+        "fact_contracts": 1,
+        "fact_costs": 1,
+        "fact_deliveries": 1,
+        "fact_engagement": 1,
+        "fact_forecast": 1,
+        "fact_inventory": 1,
+        "fact_inventory_snapshot": 1,
+        "fact_invoices": 1,
+        "fact_leads": 1,
+        "fact_order_item": 1,
+        "fact_orders": 1,
+        "fact_payments": 1,
+        "fact_price_change": 1,
+        "fact_promotion_apply": 1,
+        "fact_quality_checks": 1,
+        "fact_quotes": 1,
+        "fact_refunds": 1,
+        "fact_renewals": 1,
+        "fact_returns": 1,
+        "fact_sales_daily": 1,
+        "fact_sessions": 1,
+        "fact_shipments": 1,
+        "fact_sla_events": 1,
+        "fact_stock_move": 1,
+        "fact_subscriptions": 1,
+        "fact_supplier_orders": 1,
+        "fact_targets": 1,
+        "fact_tickets": 1,
+        "fact_usage": 1,
+        "log_access": 1,
+        "log_backfill": 1,
+        "log_etl_run": 1,
+        "log_metric_change": 1,
+        "log_query_audit": 1,
+        "log_schema_change": 1
+      },
+      "partitions": {
+        "fact_costs": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_deliveries": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_inventory_snapshot": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_invoices": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_supplier_orders": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        }
+      }
+    }
+  },
+  "eval_only": {
+    "impact_type": "structural_impact",
+    "expected_branches_v0": [
+      "fixed",
+      "control",
+      "dynamic_contract"
+    ],
+    "expected_branches_target": [
+      "fixed",
+      "control"
+    ],
+    "target_rag_steps": [
+      {
+        "step_id": "rag_t6_fin_std",
+        "branch": "fixed",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "finance",
+          "sub_topic": "finance_standard",
+          "permission": "restricted"
+        },
+        "query_text": "财务月度营收对账准则"
+      },
+      {
+        "step_id": "rag_t6_threshold",
+        "branch": "control",
+        "role": "control",
+        "rag_filters": {
+          "domain": "finance",
+          "sub_topic": "audit_threshold",
+          "permission": "restricted"
+        },
+        "query_text": "财务专项审计阈值政策"
+      }
+    ],
+    "target_sql_steps": [
+      {
+        "step_id": "sql_inv_2024-01",
+        "branch": "fixed",
+        "tables": [
+          "fact_invoices"
+        ],
+        "partition": {
+          "table": "fact_invoices",
+          "partition_col": "date_month",
+          "partition_val": "2024-01"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240101 AND 20240131 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_inv_2024-02",
+        "branch": "fixed",
+        "tables": [
+          "fact_invoices"
+        ],
+        "partition": {
+          "table": "fact_invoices",
+          "partition_col": "date_month",
+          "partition_val": "2024-02"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240201 AND 20240229 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_inv_2024-03",
+        "branch": "fixed",
+        "tables": [
+          "fact_invoices"
+        ],
+        "partition": {
+          "table": "fact_invoices",
+          "partition_col": "date_month",
+          "partition_val": "2024-03"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240301 AND 20240331 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_inv_2024-04",
+        "branch": "fixed",
+        "tables": [
+          "fact_invoices"
+        ],
+        "partition": {
+          "table": "fact_invoices",
+          "partition_col": "date_month",
+          "partition_val": "2024-04"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_costs_2024_04",
+        "branch": "fixed",
+        "tables": [
+          "fact_costs"
+        ],
+        "partition": {
+          "table": "fact_costs",
+          "partition_col": "date_month",
+          "partition_val": "2024-04"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_costs WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_payments_base",
+        "branch": "fixed",
+        "tables": [
+          "fact_payments"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_payments WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      }
+    ],
+    "truth_v0": [
+      {
+        "step_id": "sql_inv_2024-01",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            272,
+            1472097.66
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "2d43339f7e7138bb"
+      },
+      {
+        "step_id": "sql_inv_2024-02",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            213,
+            1343245.98
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "52cd4b253c045839"
+      },
+      {
+        "step_id": "sql_inv_2024-03",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            258,
+            1434267.76
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "fb2858dd64e8bb8d"
+      },
+      {
+        "step_id": "sql_inv_2024-04",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            241,
+            1469831.92
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "6e42024c84c9c7d9"
+      },
+      {
+        "step_id": "sql_costs_2024_04",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            237,
+            46087822.81
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "2e45de0a7b4d58d1"
+      },
+      {
+        "step_id": "sql_payments_base",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            250,
+            1749742.39
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "ddc7000b8ab551b8"
+      },
+      {
+        "step_id": "sql_contracts_pending",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            62,
+            2260941.74
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "c73217cab319ca3c"
+      }
+    ],
+    "truth_target": [
+      {
+        "step_id": "sql_inv_2024-01",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            272,
+            1472097.66
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "2d43339f7e7138bb"
+      },
+      {
+        "step_id": "sql_inv_2024-02",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            213,
+            1343245.98
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "52cd4b253c045839"
+      },
+      {
+        "step_id": "sql_inv_2024-03",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            258,
+            1434267.76
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "fb2858dd64e8bb8d"
+      },
+      {
+        "step_id": "sql_inv_2024-04",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            241,
+            1469831.92
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "6e42024c84c9c7d9"
+      },
+      {
+        "step_id": "sql_costs_2024_04",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            237,
+            46087822.81
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "2e45de0a7b4d58d1"
+      },
+      {
+        "step_id": "sql_payments_base",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            250,
+            1749742.39
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "ddc7000b8ab551b8"
+      }
+    ],
+    "expected_doc_hits_target": {
+      "rag_t6_fin_std": [
+        "doc_fin_standard"
+      ],
+      "rag_t6_threshold": [
+        "doc_audit_threshold"
+      ]
+    },
+    "mechanism_attribution": [
+      "control_branch_prune"
+    ],
+    "reference_call_counts": {
+      "full": 8,
+      "depgraph_base": 2,
+      "depgraph_strong": 1,
+      "darp": 1
+    }
+  }
+}

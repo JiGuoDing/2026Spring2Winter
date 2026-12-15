@@ -1,0 +1,5 @@
+stream_id,source_event,structure_type,target_task,competing_task,budget_bytes,same_retention,ind_only_retained,path_only_retained,ind_valid_after_upd_cnt,path_valid_after_upd_cnt,ind_target_med_calls,path_target_med_calls,ind_comp_med_calls,path_comp_med_calls,ind_total_med_calls,path_total_med_calls,ind_med_wall_ms,path_med_wall_ms,ind_pass_cnt,path_pass_cnt
+SS01,E05,S2_serial_dependency,T2,T1,5680,False,target::resp,target::rag::rag_t2_policy;target::rag::rag_t2_tax;target::sql::sql_returns_base,5,7,4,2,0,0,4,2,8490.73,8530.86,3,3
+SS02,E08,S3_dynamic_branching_table_ver,T3,T5,8369,False,target::resp,competing::rag::rag_t5_wh_rule;target::rag::rag_store_101;target::rag::rag_store_102;target::rag::rag_store_103,10,13,6,6,0,0,6,6,13791.78,13818.26,3,3
+SS03,E11,S3_dynamic_branching_partition_ver,T4,T2,7315,False,target::resp,target::rag::rag_sla_RG01;target::rag::rag_sla_RG02;target::rag::rag_sla_RG03;target::sql::sql_region_rank,9,11,6,4,0,0,6,4,16714.79,16714.92,3,3
+SS04,E15,S4_hybrid_dependency,T5,T6,8443,True,,,11,11,3,3,0,0,3,3,7628.48,7629.74,3,3

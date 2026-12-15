@@ -1,0 +1,516 @@
+{
+  "online_visible": {
+    "event_id": "E14",
+    "task_id": "T5",
+    "structure_type": "S4_hybrid_dependency",
+    "domain": "ops",
+    "permission": "staff",
+    "question": "输出 4 月固定销售库存总览，并按当前政策执行专项分析与退款明细核查。",
+    "base_db": "db/base_v0.sqlite",
+    "target_db": "db/base_v0.sqlite",
+    "initial_plan_template": "plan_s4_hybrid_ops_v0",
+    "rag_steps": [
+      {
+        "step_id": "rag_t5_ops_overview",
+        "branch": "fixed",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "ops",
+          "sub_topic": "ops_overview",
+          "permission": "staff"
+        },
+        "query_text": "运营固定总览基础口径"
+      },
+      {
+        "step_id": "rag_t5_policy",
+        "branch": "control",
+        "role": "control",
+        "rag_filters": {
+          "domain": "sales",
+          "sub_topic": "refund_policy",
+          "permission": "staff"
+        },
+        "query_text": "专项分析政策依据"
+      },
+      {
+        "step_id": "rag_t5_wh_rule",
+        "branch": "dynamic_warehouse",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "ops",
+          "sub_topic": "warehouse_rule",
+          "permission": "staff"
+        },
+        "query_text": "仓配规则核查标准"
+      }
+    ],
+    "sql_steps": [
+      {
+        "step_id": "sql_t5_sales",
+        "branch": "fixed",
+        "tables": [
+          "fact_sales_daily"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_sales_daily WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_t5_inv",
+        "branch": "fixed",
+        "tables": [
+          "fact_inventory_snapshot"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty_total FROM fact_inventory_snapshot WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_t5_refund",
+        "branch": "dynamic",
+        "tables": [
+          "fact_refunds"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      }
+    ],
+    "notification": {
+      "event_id": "E14",
+      "timestamp": "2024-05-15T06:00:00Z",
+      "snapshot_bumped": false,
+      "changed_tables": [],
+      "changed_partitions": [],
+      "changed_docs": [
+        {
+          "doc_id": "doc_refund_policy",
+          "old_ver": 1,
+          "new_ver": 2,
+          "change_op": "modify_doc",
+          "domain": "sales",
+          "doc_type": "metric",
+          "sub_topic": "refund_policy",
+          "region_scope": "ALL",
+          "store_scope": "ALL",
+          "permission": "staff",
+          "timestamp": "2024-05-15T06:00:00Z"
+        }
+      ]
+    },
+    "base_version_catalog": {
+      "snapshot": "v0",
+      "tables": {
+        "agg_channel_mix": 1,
+        "agg_cohort_retention": 1,
+        "agg_cost_breakdown": 1,
+        "agg_customer_ltv": 1,
+        "agg_daily_sales": 1,
+        "agg_forecast_error": 1,
+        "agg_funnel": 1,
+        "agg_inventory_turnover": 1,
+        "agg_monthly_gmv": 1,
+        "agg_product_rank": 1,
+        "agg_region_share": 1,
+        "agg_sla_summary": 1,
+        "dim_channel": 1,
+        "dim_customer": 1,
+        "dim_date": 1,
+        "dim_employee": 1,
+        "dim_product": 1,
+        "dim_promotion": 1,
+        "dim_region": 1,
+        "dim_store": 1,
+        "fact_budget": 1,
+        "fact_campaign_touch": 1,
+        "fact_churn": 1,
+        "fact_clicks": 1,
+        "fact_collections": 1,
+        "fact_contracts": 1,
+        "fact_costs": 1,
+        "fact_deliveries": 1,
+        "fact_engagement": 1,
+        "fact_forecast": 1,
+        "fact_inventory": 1,
+        "fact_inventory_snapshot": 1,
+        "fact_invoices": 1,
+        "fact_leads": 1,
+        "fact_order_item": 1,
+        "fact_orders": 1,
+        "fact_payments": 1,
+        "fact_price_change": 1,
+        "fact_promotion_apply": 1,
+        "fact_quality_checks": 1,
+        "fact_quotes": 1,
+        "fact_refunds": 1,
+        "fact_renewals": 1,
+        "fact_returns": 1,
+        "fact_sales_daily": 1,
+        "fact_sessions": 1,
+        "fact_shipments": 1,
+        "fact_sla_events": 1,
+        "fact_stock_move": 1,
+        "fact_subscriptions": 1,
+        "fact_supplier_orders": 1,
+        "fact_targets": 1,
+        "fact_tickets": 1,
+        "fact_usage": 1,
+        "log_access": 1,
+        "log_backfill": 1,
+        "log_etl_run": 1,
+        "log_metric_change": 1,
+        "log_query_audit": 1,
+        "log_schema_change": 1
+      },
+      "partitions": {
+        "fact_costs": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_deliveries": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_inventory_snapshot": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_invoices": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_supplier_orders": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        }
+      }
+    },
+    "target_version_catalog": {
+      "snapshot": "v0",
+      "tables": {
+        "agg_channel_mix": 1,
+        "agg_cohort_retention": 1,
+        "agg_cost_breakdown": 1,
+        "agg_customer_ltv": 1,
+        "agg_daily_sales": 1,
+        "agg_forecast_error": 1,
+        "agg_funnel": 1,
+        "agg_inventory_turnover": 1,
+        "agg_monthly_gmv": 1,
+        "agg_product_rank": 1,
+        "agg_region_share": 1,
+        "agg_sla_summary": 1,
+        "dim_channel": 1,
+        "dim_customer": 1,
+        "dim_date": 1,
+        "dim_employee": 1,
+        "dim_product": 1,
+        "dim_promotion": 1,
+        "dim_region": 1,
+        "dim_store": 1,
+        "fact_budget": 1,
+        "fact_campaign_touch": 1,
+        "fact_churn": 1,
+        "fact_clicks": 1,
+        "fact_collections": 1,
+        "fact_contracts": 1,
+        "fact_costs": 1,
+        "fact_deliveries": 1,
+        "fact_engagement": 1,
+        "fact_forecast": 1,
+        "fact_inventory": 1,
+        "fact_inventory_snapshot": 1,
+        "fact_invoices": 1,
+        "fact_leads": 1,
+        "fact_order_item": 1,
+        "fact_orders": 1,
+        "fact_payments": 1,
+        "fact_price_change": 1,
+        "fact_promotion_apply": 1,
+        "fact_quality_checks": 1,
+        "fact_quotes": 1,
+        "fact_refunds": 1,
+        "fact_renewals": 1,
+        "fact_returns": 1,
+        "fact_sales_daily": 1,
+        "fact_sessions": 1,
+        "fact_shipments": 1,
+        "fact_sla_events": 1,
+        "fact_stock_move": 1,
+        "fact_subscriptions": 1,
+        "fact_supplier_orders": 1,
+        "fact_targets": 1,
+        "fact_tickets": 1,
+        "fact_usage": 1,
+        "log_access": 1,
+        "log_backfill": 1,
+        "log_etl_run": 1,
+        "log_metric_change": 1,
+        "log_query_audit": 1,
+        "log_schema_change": 1
+      },
+      "partitions": {
+        "fact_costs": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_deliveries": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_inventory_snapshot": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_invoices": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_supplier_orders": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        }
+      }
+    }
+  },
+  "eval_only": {
+    "impact_type": "structural_impact",
+    "expected_branches_v0": [
+      "fixed",
+      "control",
+      "dynamic_warehouse",
+      "dynamic"
+    ],
+    "expected_branches_target": [
+      "fixed",
+      "control",
+      "dynamic_warehouse",
+      "dynamic",
+      "dynamic_risk_review"
+    ],
+    "target_rag_steps": [
+      {
+        "step_id": "rag_t5_ops_overview",
+        "branch": "dynamic_risk_review",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "ops",
+          "sub_topic": "ops_overview",
+          "permission": "staff"
+        },
+        "query_text": "运营固定总览基础口径"
+      },
+      {
+        "step_id": "rag_t5_policy",
+        "branch": "control",
+        "role": "control",
+        "rag_filters": {
+          "domain": "sales",
+          "sub_topic": "refund_policy",
+          "permission": "staff"
+        },
+        "query_text": "专项分析政策依据"
+      },
+      {
+        "step_id": "rag_t5_wh_rule",
+        "branch": "dynamic_warehouse",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "ops",
+          "sub_topic": "warehouse_rule",
+          "permission": "staff"
+        },
+        "query_text": "仓配规则核查标准"
+      }
+    ],
+    "target_sql_steps": [
+      {
+        "step_id": "sql_t5_sales",
+        "branch": "fixed",
+        "tables": [
+          "fact_sales_daily"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_sales_daily WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_t5_inv",
+        "branch": "dynamic_risk_review",
+        "tables": [
+          "fact_inventory_snapshot"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty_total FROM fact_inventory_snapshot WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_t5_refund",
+        "branch": "dynamic",
+        "tables": [
+          "fact_refunds"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+      }
+    ],
+    "truth_v0": [
+      {
+        "step_id": "sql_t5_sales",
+        "columns": [
+          "cnt",
+          "net_total"
+        ],
+        "rows": [
+          [
+            254,
+            2291523.48
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "d6ba997f525979cb"
+      },
+      {
+        "step_id": "sql_t5_inv",
+        "columns": [
+          "cnt",
+          "qty_total"
+        ],
+        "rows": [
+          [
+            296,
+            43586.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "b118c9c50b6809f6"
+      },
+      {
+        "step_id": "sql_t5_refund",
+        "columns": [
+          "cnt",
+          "net_total"
+        ],
+        "rows": [
+          [
+            322,
+            713225.97
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "f7c97f2a45f1b8db"
+      }
+    ],
+    "truth_target": [
+      {
+        "step_id": "sql_t5_sales",
+        "columns": [
+          "cnt",
+          "net_total"
+        ],
+        "rows": [
+          [
+            254,
+            2291523.48
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "d6ba997f525979cb"
+      },
+      {
+        "step_id": "sql_t5_inv",
+        "columns": [
+          "cnt",
+          "qty_total"
+        ],
+        "rows": [
+          [
+            296,
+            43586.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "b118c9c50b6809f6"
+      },
+      {
+        "step_id": "sql_t5_refund",
+        "columns": [
+          "cnt",
+          "net_total"
+        ],
+        "rows": [
+          [
+            322,
+            713225.97
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "f7c97f2a45f1b8db"
+      }
+    ],
+    "expected_doc_hits_target": {
+      "rag_t5_ops_overview": [
+        "doc_inv_topic",
+        "doc_ops_shared_basis"
+      ],
+      "rag_t5_policy": [
+        "doc_refund_policy"
+      ],
+      "rag_t5_wh_rule": [
+        "doc_warehouse_rule"
+      ]
+    },
+    "mechanism_attribution": [
+      "cross_branch_key"
+    ],
+    "reference_call_counts": {
+      "full": 6,
+      "depgraph_base": 3,
+      "depgraph_strong": 1,
+      "darp": 1
+    }
+  }
+}

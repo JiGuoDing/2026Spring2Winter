@@ -1,0 +1,732 @@
+{
+  "online_visible": {
+    "event_id": "E08",
+    "task_id": "T3",
+    "structure_type": "S3_dynamic_branching",
+    "domain": "sales",
+    "permission": "staff",
+    "question": "找出 2024 年 4 月退款率最高的前 3 家有效门店（订单数≥30），分别核查其客诉工单、发货单与门店售后规则。",
+    "base_db": "db/base_v0.sqlite",
+    "target_db": "db/events/E08.sqlite",
+    "initial_plan_template": "plan_s3_store_top3_v0",
+    "rag_steps": [
+      {
+        "step_id": "rag_store_101",
+        "branch": "store_101_monitor",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "sales",
+          "sub_topic": "store_policy",
+          "store_scope": "101",
+          "permission": "staff"
+        },
+        "query_text": "101 号门店售后处置规则"
+      },
+      {
+        "step_id": "rag_store_102",
+        "branch": "store_102_monitor",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "sales",
+          "sub_topic": "store_policy",
+          "store_scope": "102",
+          "permission": "staff"
+        },
+        "query_text": "102 号门店售后处置规则"
+      },
+      {
+        "step_id": "rag_store_103",
+        "branch": "store_103_monitor",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "sales",
+          "sub_topic": "store_policy",
+          "store_scope": "103",
+          "permission": "staff"
+        },
+        "query_text": "103 号门店售后处置规则"
+      }
+    ],
+    "sql_steps": [
+      {
+        "step_id": "sql_store_rank",
+        "branch": "control",
+        "tables": [
+          "fact_orders",
+          "fact_refunds"
+        ],
+        "partition": null,
+        "sql": "WITH ord AS (\n  SELECT store_key, COUNT(*) AS ord_cnt, SUM(net_amount) AS ord_amt\n  FROM fact_orders WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key HAVING COUNT(*) >= 30\n),\nref AS (\n  SELECT store_key, SUM(net_amount) AS ref_amt\n  FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key\n)\nSELECT o.store_key, ROUND(COALESCE(r.ref_amt, 0.0) / o.ord_amt, 6) AS refund_rate\nFROM ord o LEFT JOIN ref r ON o.store_key = r.store_key\nORDER BY refund_rate DESC, o.store_key ASC LIMIT 3"
+      },
+      {
+        "step_id": "sql_tickets_101",
+        "branch": "store_101_monitor",
+        "tables": [
+          "fact_tickets"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 101 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_shipments_101",
+        "branch": "store_101_monitor",
+        "tables": [
+          "fact_shipments"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 101 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_tickets_102",
+        "branch": "store_102_monitor",
+        "tables": [
+          "fact_tickets"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_shipments_102",
+        "branch": "store_102_monitor",
+        "tables": [
+          "fact_shipments"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_tickets_103",
+        "branch": "store_103_monitor",
+        "tables": [
+          "fact_tickets"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_shipments_103",
+        "branch": "store_103_monitor",
+        "tables": [
+          "fact_shipments"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      }
+    ],
+    "notification": {
+      "event_id": "E08",
+      "timestamp": "2024-05-15T06:00:00Z",
+      "snapshot_bumped": false,
+      "changed_tables": [
+        "fact_refunds"
+      ],
+      "changed_partitions": [],
+      "changed_docs": [
+        {
+          "doc_id": "doc_store_101",
+          "old_ver": 1,
+          "new_ver": 2,
+          "change_op": "modify_doc",
+          "domain": "sales",
+          "doc_type": "whitepaper",
+          "sub_topic": "store_policy",
+          "region_scope": "ALL",
+          "store_scope": "101",
+          "permission": "staff",
+          "timestamp": "2024-05-15T06:00:00Z"
+        }
+      ]
+    },
+    "base_version_catalog": {
+      "snapshot": "v0",
+      "tables": {
+        "agg_channel_mix": 1,
+        "agg_cohort_retention": 1,
+        "agg_cost_breakdown": 1,
+        "agg_customer_ltv": 1,
+        "agg_daily_sales": 1,
+        "agg_forecast_error": 1,
+        "agg_funnel": 1,
+        "agg_inventory_turnover": 1,
+        "agg_monthly_gmv": 1,
+        "agg_product_rank": 1,
+        "agg_region_share": 1,
+        "agg_sla_summary": 1,
+        "dim_channel": 1,
+        "dim_customer": 1,
+        "dim_date": 1,
+        "dim_employee": 1,
+        "dim_product": 1,
+        "dim_promotion": 1,
+        "dim_region": 1,
+        "dim_store": 1,
+        "fact_budget": 1,
+        "fact_campaign_touch": 1,
+        "fact_churn": 1,
+        "fact_clicks": 1,
+        "fact_collections": 1,
+        "fact_contracts": 1,
+        "fact_costs": 1,
+        "fact_deliveries": 1,
+        "fact_engagement": 1,
+        "fact_forecast": 1,
+        "fact_inventory": 1,
+        "fact_inventory_snapshot": 1,
+        "fact_invoices": 1,
+        "fact_leads": 1,
+        "fact_order_item": 1,
+        "fact_orders": 1,
+        "fact_payments": 1,
+        "fact_price_change": 1,
+        "fact_promotion_apply": 1,
+        "fact_quality_checks": 1,
+        "fact_quotes": 1,
+        "fact_refunds": 1,
+        "fact_renewals": 1,
+        "fact_returns": 1,
+        "fact_sales_daily": 1,
+        "fact_sessions": 1,
+        "fact_shipments": 1,
+        "fact_sla_events": 1,
+        "fact_stock_move": 1,
+        "fact_subscriptions": 1,
+        "fact_supplier_orders": 1,
+        "fact_targets": 1,
+        "fact_tickets": 1,
+        "fact_usage": 1,
+        "log_access": 1,
+        "log_backfill": 1,
+        "log_etl_run": 1,
+        "log_metric_change": 1,
+        "log_query_audit": 1,
+        "log_schema_change": 1
+      },
+      "partitions": {
+        "fact_costs": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_deliveries": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_inventory_snapshot": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_invoices": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_supplier_orders": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        }
+      }
+    },
+    "target_version_catalog": {
+      "snapshot": "v0",
+      "tables": {
+        "agg_channel_mix": 1,
+        "agg_cohort_retention": 1,
+        "agg_cost_breakdown": 1,
+        "agg_customer_ltv": 1,
+        "agg_daily_sales": 1,
+        "agg_forecast_error": 1,
+        "agg_funnel": 1,
+        "agg_inventory_turnover": 1,
+        "agg_monthly_gmv": 1,
+        "agg_product_rank": 1,
+        "agg_region_share": 1,
+        "agg_sla_summary": 1,
+        "dim_channel": 1,
+        "dim_customer": 1,
+        "dim_date": 1,
+        "dim_employee": 1,
+        "dim_product": 1,
+        "dim_promotion": 1,
+        "dim_region": 1,
+        "dim_store": 1,
+        "fact_budget": 1,
+        "fact_campaign_touch": 1,
+        "fact_churn": 1,
+        "fact_clicks": 1,
+        "fact_collections": 1,
+        "fact_contracts": 1,
+        "fact_costs": 1,
+        "fact_deliveries": 1,
+        "fact_engagement": 1,
+        "fact_forecast": 1,
+        "fact_inventory": 1,
+        "fact_inventory_snapshot": 1,
+        "fact_invoices": 1,
+        "fact_leads": 1,
+        "fact_order_item": 1,
+        "fact_orders": 1,
+        "fact_payments": 1,
+        "fact_price_change": 1,
+        "fact_promotion_apply": 1,
+        "fact_quality_checks": 1,
+        "fact_quotes": 1,
+        "fact_refunds": 2,
+        "fact_renewals": 1,
+        "fact_returns": 1,
+        "fact_sales_daily": 1,
+        "fact_sessions": 1,
+        "fact_shipments": 1,
+        "fact_sla_events": 1,
+        "fact_stock_move": 1,
+        "fact_subscriptions": 1,
+        "fact_supplier_orders": 1,
+        "fact_targets": 1,
+        "fact_tickets": 1,
+        "fact_usage": 1,
+        "log_access": 1,
+        "log_backfill": 1,
+        "log_etl_run": 1,
+        "log_metric_change": 1,
+        "log_query_audit": 1,
+        "log_schema_change": 1
+      },
+      "partitions": {
+        "fact_costs": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_deliveries": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_inventory_snapshot": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_invoices": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_supplier_orders": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        }
+      }
+    }
+  },
+  "eval_only": {
+    "impact_type": "structural_impact",
+    "expected_branches_v0": [
+      "control",
+      "store_101_monitor",
+      "store_102_monitor",
+      "store_103_monitor"
+    ],
+    "expected_branches_target": [
+      "control",
+      "store_102_monitor",
+      "store_103_monitor",
+      "store_104_monitor"
+    ],
+    "target_rag_steps": [
+      {
+        "step_id": "rag_store_102",
+        "branch": "store_102_monitor",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "sales",
+          "sub_topic": "store_policy",
+          "store_scope": "102",
+          "permission": "staff"
+        },
+        "query_text": "102 号门店售后处置规则"
+      },
+      {
+        "step_id": "rag_store_103",
+        "branch": "store_103_monitor",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "sales",
+          "sub_topic": "store_policy",
+          "store_scope": "103",
+          "permission": "staff"
+        },
+        "query_text": "103 号门店售后处置规则"
+      },
+      {
+        "step_id": "rag_store_104",
+        "branch": "store_104_monitor",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "sales",
+          "sub_topic": "store_policy",
+          "store_scope": "104",
+          "permission": "staff"
+        },
+        "query_text": "104 号门店售后处置规则"
+      }
+    ],
+    "target_sql_steps": [
+      {
+        "step_id": "sql_store_rank",
+        "branch": "control",
+        "tables": [
+          "fact_orders",
+          "fact_refunds"
+        ],
+        "partition": null,
+        "sql": "WITH ord AS (\n  SELECT store_key, COUNT(*) AS ord_cnt, SUM(net_amount) AS ord_amt\n  FROM fact_orders WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key HAVING COUNT(*) >= 30\n),\nref AS (\n  SELECT store_key, SUM(net_amount) AS ref_amt\n  FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key\n)\nSELECT o.store_key, ROUND(COALESCE(r.ref_amt, 0.0) / o.ord_amt, 6) AS refund_rate\nFROM ord o LEFT JOIN ref r ON o.store_key = r.store_key\nORDER BY refund_rate DESC, o.store_key ASC LIMIT 3"
+      },
+      {
+        "step_id": "sql_tickets_102",
+        "branch": "store_102_monitor",
+        "tables": [
+          "fact_tickets"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_shipments_102",
+        "branch": "store_102_monitor",
+        "tables": [
+          "fact_shipments"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_tickets_103",
+        "branch": "store_103_monitor",
+        "tables": [
+          "fact_tickets"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_shipments_103",
+        "branch": "store_103_monitor",
+        "tables": [
+          "fact_shipments"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_tickets_104",
+        "branch": "store_104_monitor",
+        "tables": [
+          "fact_tickets"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 104 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      },
+      {
+        "step_id": "sql_shipments_104",
+        "branch": "store_104_monitor",
+        "tables": [
+          "fact_shipments"
+        ],
+        "partition": null,
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 104 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+      }
+    ],
+    "truth_v0": [
+      {
+        "step_id": "sql_store_rank",
+        "columns": [
+          "store_key",
+          "refund_rate"
+        ],
+        "rows": [
+          [
+            101,
+            0.25
+          ],
+          [
+            102,
+            0.2
+          ],
+          [
+            103,
+            0.15
+          ]
+        ],
+        "row_count": 3,
+        "result_hash": "6617a3e4431ee905"
+      },
+      {
+        "step_id": "sql_tickets_101",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            7,
+            14298.93
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "31d0fe3b45b374cc"
+      },
+      {
+        "step_id": "sql_shipments_101",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            6,
+            12.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "ee2a922cadc90dc6"
+      },
+      {
+        "step_id": "sql_tickets_102",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            6,
+            312.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "2547336596086b04"
+      },
+      {
+        "step_id": "sql_shipments_102",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            7,
+            19.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "312085b980b9fc81"
+      },
+      {
+        "step_id": "sql_tickets_103",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            6,
+            318.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "2d8bee8c96533ad0"
+      },
+      {
+        "step_id": "sql_shipments_103",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            6,
+            12.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "ee2a922cadc90dc6"
+      }
+    ],
+    "truth_target": [
+      {
+        "step_id": "sql_store_rank",
+        "columns": [
+          "store_key",
+          "refund_rate"
+        ],
+        "rows": [
+          [
+            102,
+            0.2
+          ],
+          [
+            103,
+            0.15
+          ],
+          [
+            104,
+            0.1
+          ]
+        ],
+        "row_count": 3,
+        "result_hash": "6875e4c65044da0e"
+      },
+      {
+        "step_id": "sql_tickets_102",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            6,
+            312.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "2547336596086b04"
+      },
+      {
+        "step_id": "sql_shipments_102",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            7,
+            19.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "312085b980b9fc81"
+      },
+      {
+        "step_id": "sql_tickets_103",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            6,
+            318.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "2d8bee8c96533ad0"
+      },
+      {
+        "step_id": "sql_shipments_103",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            6,
+            12.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "ee2a922cadc90dc6"
+      },
+      {
+        "step_id": "sql_tickets_104",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            6,
+            324.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "71c13142cc4a7162"
+      },
+      {
+        "step_id": "sql_shipments_104",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            6,
+            12.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "ee2a922cadc90dc6"
+      }
+    ],
+    "expected_doc_hits_target": {
+      "rag_store_102": [
+        "doc_store_102"
+      ],
+      "rag_store_103": [
+        "doc_store_103"
+      ],
+      "rag_store_104": [
+        "doc_store_104"
+      ]
+    },
+    "mechanism_attribution": [
+      "control_branch_prune"
+    ],
+    "reference_call_counts": {
+      "full": 10,
+      "depgraph_base": 5,
+      "depgraph_strong": 4,
+      "darp": 4
+    }
+  }
+}

@@ -178,6 +178,23 @@ def extract_online_query_slots(query_text: str, domain: str) -> OnlineQuerySlots
     )
 
 
+def verify_lightweight_subject_consistency(
+    req_onl: OnlineViewGuard,
+    cand_query_text: str,
+    cand_domain: str,
+) -> bool | None:
+    """Fifth-draft lightweight feedback check: compares ONLY deduplicated `subject_terms`.
+
+    NEVER reads `plan_id` or `act_key`. Returns `None` if either side has empty
+    subject terms (undecidable; caller skips updating cluster/domain counts).
+    """
+    req_slots = extract_online_query_slots(req_onl["query_text"], req_onl["domain"])
+    cand_slots = extract_online_query_slots(cand_query_text, cand_domain)
+    if not req_slots.subject_terms or not cand_slots.subject_terms:
+        return None
+    return req_slots.subject_terms == cand_slots.subject_terms
+
+
 def verify_online_consistency(
     req_onl: OnlineViewGuard,
     cand_query_text: str,
@@ -321,7 +338,7 @@ class RiskGateC1:
             # Static cosine threshold baseline (0.95) without structured slot check or risk feedback
             return (sim >= max(self.sim_threshold, 0.95)), 0.0
 
-        # route_y_c1 & oracle_cluster_c1:
+        # route_y_c1, oracle_cluster_c1, structure_only_v5, lightweight_feedback_v5:
         # Step A: Online structured parameter guard (dates, status, entities, metrics, dims, pattern)
         if candidate_query_text is not None:
             req_slots = extract_online_query_slots(req["query_text"], req["domain"])
@@ -333,6 +350,9 @@ class RiskGateC1:
         eff_min_sim = max(self.sim_threshold, self.route_y_min_sim)
         if sim < eff_min_sim:
             return False, 1.0
+
+        if self.mode == "structure_only_v5":
+            return True, 0.0
 
         # Step C: Version-aware same-cluster Empirical Bayes Beta-Bernoulli UCB gate
         st = self._stats[(online_cid, sys_epoch)]
@@ -352,6 +372,28 @@ class RiskGateC1:
         if penalty_ms > 0.0 and (1.0 - risk_ucb) * delta_t_gain_ms - risk_ucb * penalty_ms <= 0.0:
             return False, risk_ucb
         return True, risk_ucb
+
+    def eval_prior_only_allowed(
+        self,
+        sim: float,
+        delta_t_gain_ms: float,
+        penalty_ms: float = 0.0,
+    ) -> bool:
+        """Read-only shadow check using ONLY similarity Beta prior (zero feedback stats)."""
+        eff_min_sim = max(self.sim_threshold, self.route_y_min_sim)
+        if sim < eff_min_sim:
+            return False
+        sim_margin = max(0.0, min(1.0, (sim - eff_min_sim) / max(1e-6, 1.0 - eff_min_sim)))
+        alpha_p = max(0.02, 0.95 * ((1.0 - sim_margin) ** 1.5))
+        beta_p = 8.0 + 32.0 * sim_margin
+        risk_ucb = ClusterRiskStats(unsafe_count=0.0, total_count=0.0).risk_ucb(
+            alpha_prior=alpha_p, beta_prior=beta_p, z_conf=self.z_conf
+        )
+        if risk_ucb > self.risk_budget:
+            return False
+        if penalty_ms > 0.0 and (1.0 - risk_ucb) * delta_t_gain_ms - risk_ucb * penalty_ms <= 0.0:
+            return False
+        return True
 
     def record_feedback(self, domain: str, online_cid: str, sys_epoch: int, is_safe: bool) -> None:
         st = self._stats[(online_cid, sys_epoch)]

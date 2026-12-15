@@ -43,12 +43,13 @@ def main() -> int:
     ap.add_argument("--env-file", default=str(ROOT / ".env"))
     ap.add_argument("--timeout", type=float, default=90.0)
     ap.add_argument("--model-profile", choices=["small", "large"], default="small")
+    ap.add_argument("--model", default=None, help="覆盖 .env 中的模型名称")
     args = ap.parse_args()
 
     env = parse_env(Path(args.env_file))
     base = env.get("LLM_BASE_URL", "").rstrip("/")
     key = env.get("LLM_API_KEY", "")
-    model = env.get("LLM_MODEL_SMALL" if args.model_profile == "small" else "LLM_MODEL_LARGE", "")
+    model = args.model or env.get("LLM_MODEL_SMALL" if args.model_profile == "small" else "LLM_MODEL_LARGE", "")
     if not base or not model:
         print("[ERROR] .env 缺 LLM_BASE_URL 或对应模型名")
         return 2

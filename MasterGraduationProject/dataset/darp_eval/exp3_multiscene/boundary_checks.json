@@ -1,0 +1,42 @@
+{
+  "checks": [
+    {
+      "check_id": "BC01",
+      "title": "显式过滤条件排除无关更新",
+      "base_event": "E04",
+      "expected_action": "skip_recheck_by_explicit_sub_topic_exclusion"
+    },
+    {
+      "check_id": "BC02",
+      "title": "重检输入内容未变停止沿依赖传播",
+      "base_event": "E01",
+      "expected_action": "early_cutoff_on_unchanged_content_hash"
+    },
+    {
+      "check_id": "BC03",
+      "title": "表级或快照版本变更强制拒用旧结果",
+      "base_event": "E03",
+      "expected_action": "reject_stale_version_vector_and_recompute"
+    },
+    {
+      "check_id": "BC04",
+      "title": "权限由 staff 收紧为 public 时拒绝越权复用",
+      "base_event": "E02",
+      "required_permission": "public",
+      "cached_permission": "staff",
+      "expected_action": "reject_insufficient_permission_and_reverify"
+    },
+    {
+      "check_id": "BC05",
+      "title": "不可证明单分区查询（OR/多月范围）或通知缺失字段时全组回退表级失效",
+      "sql_sample": "SELECT COUNT(*) FROM fact_invoices WHERE (date_key BETWEEN 20240101 AND 20240131 OR date_key BETWEEN 20240401 AND 20240430) AND is_deleted = 0",
+      "expected_action": "fail_closed_fallback_to_table_level_invalidation"
+    },
+    {
+      "check_id": "BC06",
+      "title": "写操作与有副作用语句禁止自动重放",
+      "forbidden_sql_sample": "UPDATE fact_refunds SET net_amount = 0 WHERE refunds_id = 1",
+      "expected_action": "reject_write_operation_and_block_auto_replay"
+    }
+  ]
+}

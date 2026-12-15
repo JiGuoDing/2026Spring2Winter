@@ -1,0 +1,800 @@
+{
+  "online_visible": {
+    "event_id": "E10",
+    "task_id": "T4",
+    "structure_type": "S3_dynamic_branching",
+    "domain": "supply",
+    "permission": "staff",
+    "question": "排查 2024 年 4 月履约延迟率最高的前 3 个大区（交付单≥50），分大区核查库存快照、采购订单与仓配 SLA。",
+    "base_db": "db/base_v0.sqlite",
+    "target_db": "db/events/E10.sqlite",
+    "initial_plan_template": "plan_s3_region_top3_v0",
+    "rag_steps": [
+      {
+        "step_id": "rag_sla_RG01",
+        "branch": "region_RG01",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "supply",
+          "sub_topic": "region_sla",
+          "region_scope": "RG01",
+          "permission": "staff"
+        },
+        "query_text": "RG01 大区仓配履约 SLA 说明"
+      },
+      {
+        "step_id": "rag_sla_RG02",
+        "branch": "region_RG02",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "supply",
+          "sub_topic": "region_sla",
+          "region_scope": "RG02",
+          "permission": "staff"
+        },
+        "query_text": "RG02 大区仓配履约 SLA 说明"
+      },
+      {
+        "step_id": "rag_sla_RG03",
+        "branch": "region_RG03",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "supply",
+          "sub_topic": "region_sla",
+          "region_scope": "RG03",
+          "permission": "staff"
+        },
+        "query_text": "RG03 大区仓配履约 SLA 说明"
+      }
+    ],
+    "sql_steps": [
+      {
+        "step_id": "sql_region_rank",
+        "branch": "control",
+        "tables": [
+          "fact_deliveries",
+          "dim_store"
+        ],
+        "partition": null,
+        "sql": "SELECT ds.region_code,\n       ROUND(1.0 * SUM(CASE WHEN f.status_code IN ('created', 'cancelled') THEN 1 ELSE 0 END) / COUNT(*), 6) AS delay_rate\nFROM fact_deliveries f\nJOIN dim_store ds ON f.store_key = ds.store_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0\nGROUP BY ds.region_code HAVING COUNT(*) >= 50\nORDER BY delay_rate DESC, ds.region_code ASC LIMIT 3"
+      },
+      {
+        "step_id": "sql_inv_RG01",
+        "branch": "region_RG01",
+        "tables": [
+          "fact_inventory_snapshot",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_inventory_snapshot",
+          "partition_col": "region_code",
+          "partition_val": "RG01",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG01' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      },
+      {
+        "step_id": "sql_sup_RG01",
+        "branch": "region_RG01",
+        "tables": [
+          "fact_supplier_orders",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_supplier_orders",
+          "partition_col": "region_code",
+          "partition_val": "RG01",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG01' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      },
+      {
+        "step_id": "sql_inv_RG02",
+        "branch": "region_RG02",
+        "tables": [
+          "fact_inventory_snapshot",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_inventory_snapshot",
+          "partition_col": "region_code",
+          "partition_val": "RG02",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      },
+      {
+        "step_id": "sql_sup_RG02",
+        "branch": "region_RG02",
+        "tables": [
+          "fact_supplier_orders",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_supplier_orders",
+          "partition_col": "region_code",
+          "partition_val": "RG02",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      },
+      {
+        "step_id": "sql_inv_RG03",
+        "branch": "region_RG03",
+        "tables": [
+          "fact_inventory_snapshot",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_inventory_snapshot",
+          "partition_col": "region_code",
+          "partition_val": "RG03",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG03' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      },
+      {
+        "step_id": "sql_sup_RG03",
+        "branch": "region_RG03",
+        "tables": [
+          "fact_supplier_orders",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_supplier_orders",
+          "partition_col": "region_code",
+          "partition_val": "RG03",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG03' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      }
+    ],
+    "notification": {
+      "event_id": "E10",
+      "timestamp": "2024-05-15T06:00:00Z",
+      "snapshot_bumped": false,
+      "changed_tables": [
+        "fact_deliveries",
+        "fact_inventory_snapshot"
+      ],
+      "changed_partitions": [
+        {
+          "table": "fact_deliveries",
+          "partition_val": "RG01"
+        },
+        {
+          "table": "fact_inventory_snapshot",
+          "partition_val": "RG01"
+        }
+      ],
+      "changed_docs": []
+    },
+    "base_version_catalog": {
+      "snapshot": "v0",
+      "tables": {
+        "agg_channel_mix": 1,
+        "agg_cohort_retention": 1,
+        "agg_cost_breakdown": 1,
+        "agg_customer_ltv": 1,
+        "agg_daily_sales": 1,
+        "agg_forecast_error": 1,
+        "agg_funnel": 1,
+        "agg_inventory_turnover": 1,
+        "agg_monthly_gmv": 1,
+        "agg_product_rank": 1,
+        "agg_region_share": 1,
+        "agg_sla_summary": 1,
+        "dim_channel": 1,
+        "dim_customer": 1,
+        "dim_date": 1,
+        "dim_employee": 1,
+        "dim_product": 1,
+        "dim_promotion": 1,
+        "dim_region": 1,
+        "dim_store": 1,
+        "fact_budget": 1,
+        "fact_campaign_touch": 1,
+        "fact_churn": 1,
+        "fact_clicks": 1,
+        "fact_collections": 1,
+        "fact_contracts": 1,
+        "fact_costs": 1,
+        "fact_deliveries": 1,
+        "fact_engagement": 1,
+        "fact_forecast": 1,
+        "fact_inventory": 1,
+        "fact_inventory_snapshot": 1,
+        "fact_invoices": 1,
+        "fact_leads": 1,
+        "fact_order_item": 1,
+        "fact_orders": 1,
+        "fact_payments": 1,
+        "fact_price_change": 1,
+        "fact_promotion_apply": 1,
+        "fact_quality_checks": 1,
+        "fact_quotes": 1,
+        "fact_refunds": 1,
+        "fact_renewals": 1,
+        "fact_returns": 1,
+        "fact_sales_daily": 1,
+        "fact_sessions": 1,
+        "fact_shipments": 1,
+        "fact_sla_events": 1,
+        "fact_stock_move": 1,
+        "fact_subscriptions": 1,
+        "fact_supplier_orders": 1,
+        "fact_targets": 1,
+        "fact_tickets": 1,
+        "fact_usage": 1,
+        "log_access": 1,
+        "log_backfill": 1,
+        "log_etl_run": 1,
+        "log_metric_change": 1,
+        "log_query_audit": 1,
+        "log_schema_change": 1
+      },
+      "partitions": {
+        "fact_costs": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_deliveries": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_inventory_snapshot": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_invoices": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_supplier_orders": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        }
+      }
+    },
+    "target_version_catalog": {
+      "snapshot": "v0",
+      "tables": {
+        "agg_channel_mix": 1,
+        "agg_cohort_retention": 1,
+        "agg_cost_breakdown": 1,
+        "agg_customer_ltv": 1,
+        "agg_daily_sales": 1,
+        "agg_forecast_error": 1,
+        "agg_funnel": 1,
+        "agg_inventory_turnover": 1,
+        "agg_monthly_gmv": 1,
+        "agg_product_rank": 1,
+        "agg_region_share": 1,
+        "agg_sla_summary": 1,
+        "dim_channel": 1,
+        "dim_customer": 1,
+        "dim_date": 1,
+        "dim_employee": 1,
+        "dim_product": 1,
+        "dim_promotion": 1,
+        "dim_region": 1,
+        "dim_store": 1,
+        "fact_budget": 1,
+        "fact_campaign_touch": 1,
+        "fact_churn": 1,
+        "fact_clicks": 1,
+        "fact_collections": 1,
+        "fact_contracts": 1,
+        "fact_costs": 1,
+        "fact_deliveries": 2,
+        "fact_engagement": 1,
+        "fact_forecast": 1,
+        "fact_inventory": 1,
+        "fact_inventory_snapshot": 2,
+        "fact_invoices": 1,
+        "fact_leads": 1,
+        "fact_order_item": 1,
+        "fact_orders": 1,
+        "fact_payments": 1,
+        "fact_price_change": 1,
+        "fact_promotion_apply": 1,
+        "fact_quality_checks": 1,
+        "fact_quotes": 1,
+        "fact_refunds": 1,
+        "fact_renewals": 1,
+        "fact_returns": 1,
+        "fact_sales_daily": 1,
+        "fact_sessions": 1,
+        "fact_shipments": 1,
+        "fact_sla_events": 1,
+        "fact_stock_move": 1,
+        "fact_subscriptions": 1,
+        "fact_supplier_orders": 1,
+        "fact_targets": 1,
+        "fact_tickets": 1,
+        "fact_usage": 1,
+        "log_access": 1,
+        "log_backfill": 1,
+        "log_etl_run": 1,
+        "log_metric_change": 1,
+        "log_query_audit": 1,
+        "log_schema_change": 1
+      },
+      "partitions": {
+        "fact_costs": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_deliveries": {
+          "RG01": 2,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_inventory_snapshot": {
+          "RG01": 2,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        },
+        "fact_invoices": {
+          "2024-01": 1,
+          "2024-02": 1,
+          "2024-03": 1,
+          "2024-04": 1,
+          "2024-05": 1
+        },
+        "fact_supplier_orders": {
+          "RG01": 1,
+          "RG02": 1,
+          "RG03": 1,
+          "RG04": 1,
+          "RG05": 1,
+          "RG06": 1,
+          "RG07": 1,
+          "RG08": 1
+        }
+      }
+    }
+  },
+  "eval_only": {
+    "impact_type": "local_impact",
+    "expected_branches_v0": [
+      "control",
+      "region_RG01",
+      "region_RG02",
+      "region_RG03"
+    ],
+    "expected_branches_target": [
+      "control",
+      "region_RG01",
+      "region_RG02",
+      "region_RG03"
+    ],
+    "target_rag_steps": [
+      {
+        "step_id": "rag_sla_RG01",
+        "branch": "region_RG01",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "supply",
+          "sub_topic": "region_sla",
+          "region_scope": "RG01",
+          "permission": "staff"
+        },
+        "query_text": "RG01 大区仓配履约 SLA 说明"
+      },
+      {
+        "step_id": "rag_sla_RG02",
+        "branch": "region_RG02",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "supply",
+          "sub_topic": "region_sla",
+          "region_scope": "RG02",
+          "permission": "staff"
+        },
+        "query_text": "RG02 大区仓配履约 SLA 说明"
+      },
+      {
+        "step_id": "rag_sla_RG03",
+        "branch": "region_RG03",
+        "role": "evidence",
+        "rag_filters": {
+          "domain": "supply",
+          "sub_topic": "region_sla",
+          "region_scope": "RG03",
+          "permission": "staff"
+        },
+        "query_text": "RG03 大区仓配履约 SLA 说明"
+      }
+    ],
+    "target_sql_steps": [
+      {
+        "step_id": "sql_region_rank",
+        "branch": "control",
+        "tables": [
+          "fact_deliveries",
+          "dim_store"
+        ],
+        "partition": null,
+        "sql": "SELECT ds.region_code,\n       ROUND(1.0 * SUM(CASE WHEN f.status_code IN ('created', 'cancelled') THEN 1 ELSE 0 END) / COUNT(*), 6) AS delay_rate\nFROM fact_deliveries f\nJOIN dim_store ds ON f.store_key = ds.store_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0\nGROUP BY ds.region_code HAVING COUNT(*) >= 50\nORDER BY delay_rate DESC, ds.region_code ASC LIMIT 3"
+      },
+      {
+        "step_id": "sql_inv_RG01",
+        "branch": "region_RG01",
+        "tables": [
+          "fact_inventory_snapshot",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_inventory_snapshot",
+          "partition_col": "region_code",
+          "partition_val": "RG01",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG01' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      },
+      {
+        "step_id": "sql_sup_RG01",
+        "branch": "region_RG01",
+        "tables": [
+          "fact_supplier_orders",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_supplier_orders",
+          "partition_col": "region_code",
+          "partition_val": "RG01",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG01' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      },
+      {
+        "step_id": "sql_inv_RG02",
+        "branch": "region_RG02",
+        "tables": [
+          "fact_inventory_snapshot",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_inventory_snapshot",
+          "partition_col": "region_code",
+          "partition_val": "RG02",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      },
+      {
+        "step_id": "sql_sup_RG02",
+        "branch": "region_RG02",
+        "tables": [
+          "fact_supplier_orders",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_supplier_orders",
+          "partition_col": "region_code",
+          "partition_val": "RG02",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      },
+      {
+        "step_id": "sql_inv_RG03",
+        "branch": "region_RG03",
+        "tables": [
+          "fact_inventory_snapshot",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_inventory_snapshot",
+          "partition_col": "region_code",
+          "partition_val": "RG03",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG03' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      },
+      {
+        "step_id": "sql_sup_RG03",
+        "branch": "region_RG03",
+        "tables": [
+          "fact_supplier_orders",
+          "dim_store"
+        ],
+        "partition": {
+          "table": "fact_supplier_orders",
+          "partition_col": "region_code",
+          "partition_val": "RG03",
+          "via_dim": "dim_store"
+        },
+        "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG03' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+      }
+    ],
+    "truth_v0": [
+      {
+        "step_id": "sql_region_rank",
+        "columns": [
+          "region_code",
+          "delay_rate"
+        ],
+        "rows": [
+          [
+            "RG01",
+            0.45
+          ],
+          [
+            "RG02",
+            0.35
+          ],
+          [
+            "RG03",
+            0.266667
+          ]
+        ],
+        "row_count": 3,
+        "result_hash": "4178ddeada12018f"
+      },
+      {
+        "step_id": "sql_inv_RG01",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            49,
+            6812.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "dfd64efb9df92735"
+      },
+      {
+        "step_id": "sql_sup_RG01",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            36,
+            9648525.1
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "5f6a96e4fc06c07b"
+      },
+      {
+        "step_id": "sql_inv_RG02",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            49,
+            6411.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "1a5fe9c84ceb3802"
+      },
+      {
+        "step_id": "sql_sup_RG02",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            45,
+            19794085.55
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "dfa6247cc2d98b07"
+      },
+      {
+        "step_id": "sql_inv_RG03",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            34,
+            4285.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "3b8d6397f82a6253"
+      },
+      {
+        "step_id": "sql_sup_RG03",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            40,
+            15010356.56
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "ddbc47b9b1b15c12"
+      }
+    ],
+    "truth_target": [
+      {
+        "step_id": "sql_region_rank",
+        "columns": [
+          "region_code",
+          "delay_rate"
+        ],
+        "rows": [
+          [
+            "RG01",
+            0.466667
+          ],
+          [
+            "RG02",
+            0.35
+          ],
+          [
+            "RG03",
+            0.266667
+          ]
+        ],
+        "row_count": 3,
+        "result_hash": "f838095bc86ed59e"
+      },
+      {
+        "step_id": "sql_inv_RG01",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            49,
+            7062.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "2967104a1fa1e7d0"
+      },
+      {
+        "step_id": "sql_sup_RG01",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            36,
+            9648525.1
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "5f6a96e4fc06c07b"
+      },
+      {
+        "step_id": "sql_inv_RG02",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            49,
+            6411.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "1a5fe9c84ceb3802"
+      },
+      {
+        "step_id": "sql_sup_RG02",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            45,
+            19794085.55
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "dfa6247cc2d98b07"
+      },
+      {
+        "step_id": "sql_inv_RG03",
+        "columns": [
+          "cnt",
+          "qty"
+        ],
+        "rows": [
+          [
+            34,
+            4285.0
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "3b8d6397f82a6253"
+      },
+      {
+        "step_id": "sql_sup_RG03",
+        "columns": [
+          "cnt",
+          "amt"
+        ],
+        "rows": [
+          [
+            40,
+            15010356.56
+          ]
+        ],
+        "row_count": 1,
+        "result_hash": "ddbc47b9b1b15c12"
+      }
+    ],
+    "expected_doc_hits_target": {
+      "rag_sla_RG01": [
+        "doc_sla_RG01"
+      ],
+      "rag_sla_RG02": [
+        "doc_sla_RG02"
+      ],
+      "rag_sla_RG03": [
+        "doc_sla_RG03"
+      ]
+    },
+    "mechanism_attribution": [
+      "scope_index"
+    ],
+    "reference_call_counts": {
+      "full": 10,
+      "depgraph_base": 7,
+      "depgraph_strong": 7,
+      "darp": 3
+    }
+  }
+}

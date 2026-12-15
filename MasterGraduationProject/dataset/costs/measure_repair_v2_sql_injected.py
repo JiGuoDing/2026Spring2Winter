@@ -783,6 +783,98 @@ def summarize_model_records(model_slot: str, rows: list[dict[str, Any]], c4_rows
     return out
 
 
+def rescore_model_records(
+    model_slot: str,
+    rows: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Re-evaluate gold numeric accuracy read-only against frozen SQLite snapshots using fixed b0443b7 scorer."""
+    import hashlib
+    ctx = RepairV2Context(model_slot)
+    rescored: list[dict[str, Any]] = []
+    flips: list[dict[str, Any]] = []
+    for r in rows:
+        sql_out = ctx.exec_sql(r["target_snapshot"], r["task_id"])
+        cols = sql_out.get("columns") or []
+        srows = sql_out.get("rows") or []
+        new_loc = evaluate_gold_numeric(r["local_repair"]["text"], cols, srows)
+        new_full = evaluate_gold_numeric(r["full_regen"]["text"], cols, srows)
+        old_loc = r["local_gold_eval"]
+        old_full = r["full_gold_eval"]
+        if (
+            bool(new_loc["gold_num_pass"]) != bool(old_loc["gold_num_pass"])
+            or bool(new_full["gold_num_pass"]) != bool(old_full["gold_num_pass"])
+        ):
+            flips.append({
+                "pair_id": r["pair_id"],
+                "stratum": r["stratum"],
+                "old_local_pass": bool(old_loc["gold_num_pass"]),
+                "new_local_pass": bool(new_loc["gold_num_pass"]),
+                "old_full_pass": bool(old_full["gold_num_pass"]),
+                "new_full_pass": bool(new_full["gold_num_pass"]),
+            })
+        nr = dict(r)
+        nr["local_gold_eval"] = new_loc
+        nr["full_gold_eval"] = new_full
+        rescored.append(nr)
+
+    raw_path = OUT_DIR / f"repair_v2_{model_slot}.jsonl"
+    raw_sha256 = hashlib.sha256(raw_path.read_bytes()).hexdigest() if raw_path.is_file() else None
+    changed = [x for x in rescored if x["stratum"] != "doc_only_unchanged"]
+    old_changed = [x for x in rows if x["stratum"] != "doc_only_unchanged"]
+    prov = {
+        "model_slot": model_slot,
+        "scorer_version": "b0443b7_regex_decimal_tol_v2",
+        "raw_jsonl_path": str(raw_path.relative_to(ROOT.parent)),
+        "raw_jsonl_sha256": raw_sha256,
+        "n_total": len(rows),
+        "n_changed": len(changed),
+        "old_changed_local_pass": sum(1 for x in old_changed if x["local_gold_eval"]["gold_num_pass"]),
+        "new_changed_local_pass": sum(1 for x in changed if x["local_gold_eval"]["gold_num_pass"]),
+        "old_changed_full_pass": sum(1 for x in old_changed if x["full_gold_eval"]["gold_num_pass"]),
+        "new_changed_full_pass": sum(1 for x in changed if x["full_gold_eval"]["gold_num_pass"]),
+        "new_changed_full_pass_pct": round(
+            100.0 * sum(1 for x in changed if x["full_gold_eval"]["gold_num_pass"]) / max(1, len(changed)), 4
+        ),
+        "flips": flips,
+    }
+    return rescored, prov
+
+
+def verify_and_export_rescore_provenance(write_provenance: bool = False) -> dict[str, Any]:
+    """Read-only rescore all models and verify (or optionally write) repair_v2_rescored_provenance.json."""
+    prov_all: dict[str, Any] = {"models": {}}
+    existing_summary = json.loads((OUT_DIR / "repair_v2_summary.json").read_text(encoding="utf-8"))
+    for slot in ("gemma-4-26b-a4b", "gpt-oss-20b", "qwen3.8-27b-gpu02"):
+        p_rep = OUT_DIR / f"repair_v2_{slot}.jsonl"
+        if not p_rep.is_file():
+            continue
+        rows = list(io.read_jsonl(p_rep))
+        rescored_rows, prov = rescore_model_records(slot, rows)
+        p_c4 = OUT_DIR / f"concurrency_c4_{slot}.jsonl"
+        c4_rows = list(io.read_jsonl(p_c4)) if p_c4.is_file() else None
+        re_sum = summarize_model_records(slot, rescored_rows, c4_rows)
+        summary_point = existing_summary["models"][slot]["strata"]["changed_all_30"]["full_gold_num_pass_pct_ci"]["point"]
+        rescored_point = re_sum["strata"]["changed_all_30"]["full_gold_num_pass_pct_ci"]["point"]
+        assert abs(summary_point - rescored_point) < 1e-4, (
+            f"Summary mismatch for {slot}: summary={summary_point} vs rescored={rescored_point}"
+        )
+        prov["matches_repair_v2_summary_json"] = True
+        prov["rescored_summary_full_gold_pct"] = rescored_point
+        prov_all["models"][slot] = prov
+    prov_path = OUT_DIR / "repair_v2_rescored_provenance.json"
+    if write_provenance:
+        io.write_json(prov_path, prov_all)
+    else:
+        if not prov_path.is_file():
+            raise FileNotFoundError(
+                f"Provenance file missing under read-only verification: {prov_path} "
+                "(pass --write-provenance to generate)"
+            )
+        existing_prov = json.loads(prov_path.read_text(encoding="utf-8"))
+        assert existing_prov == prov_all, "repair_v2_rescored_provenance.json differs from live rescore!"
+    return prov_all
+
+
 def rebuild_all_summaries_and_writeback(writeback: bool) -> dict[str, Any]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     summary: dict[str, Any] = {"models": {}}
@@ -791,9 +883,10 @@ def rebuild_all_summaries_and_writeback(writeback: bool) -> dict[str, Any]:
         if not p_rep.is_file():
             continue
         rows = list(io.read_jsonl(p_rep))
+        rescored_rows, _ = rescore_model_records(slot, rows)
         p_c4 = OUT_DIR / f"concurrency_c4_{slot}.jsonl"
         c4_rows = list(io.read_jsonl(p_c4)) if p_c4.is_file() else None
-        summary["models"][slot] = summarize_model_records(slot, rows, c4_rows)
+        summary["models"][slot] = summarize_model_records(slot, rescored_rows, c4_rows)
 
     io.write_json(OUT_DIR / "repair_v2_summary.json", summary)
 
@@ -893,8 +986,20 @@ def main() -> int:
     ap.add_argument("--measure-c4", action="store_true", help="顺手测完 c=4 48条样本外并发")
     ap.add_argument("--resume", action="store_true", help="断点续跑")
     ap.add_argument("--summarize-only", action="store_true", help="仅汇总已有 jsonl 结果")
+    ap.add_argument("--rescore-verify", action="store_true", help="只读重判分并校验 repair_v2_rescored_provenance.json")
+    ap.add_argument("--write-provenance", action="store_true", help="将只读重判分溯源写回 repair_v2_rescored_provenance.json")
     ap.add_argument("--writeback", action="store_true", help="非破坏性追加写回 path_costs.csv 与 model_concurrency_costs.csv")
     args = ap.parse_args()
+
+    if args.rescore_verify:
+        prov = verify_and_export_rescore_provenance(write_provenance=args.write_provenance)
+        g = prov["models"]["gemma-4-26b-a4b"]
+        print(
+            f"[PASS rescore-verify] gemma-4-26b-a4b: old_full={g['old_changed_full_pass']}/{g['n_changed']} -> "
+            f"new_full={g['new_changed_full_pass']}/{g['n_changed']} ({g['new_changed_full_pass_pct']}%), "
+            f"verified {OUT_DIR / 'repair_v2_rescored_provenance.json'}"
+        )
+        return 0
 
     if args.summarize_only:
         summary = rebuild_all_summaries_and_writeback(writeback=args.writeback)

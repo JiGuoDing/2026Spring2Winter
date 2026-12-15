@@ -71,6 +71,8 @@ from .maintenance import (
 from .online_cluster import (
     PlanSlotBindEnabler,
     RiskGateC1,
+    extract_online_query_slots,
+    verify_lightweight_subject_consistency,
     verify_online_consistency,
 )
 from .set_scheduler import (
@@ -1787,6 +1789,15 @@ def run_simulation(
 
     resp_exact_hits = 0
     resp_sem_hits = 0
+    feedback_judgable_count = 0
+    feedback_skipped_count = 0
+    feedback_inconsistent_count = 0
+    feedback_flips_reject_to_allow = 0
+    feedback_flips_allow_to_reject = 0
+    sem_hit_req_ids: set[str] = set()
+    feedback_seen_req_ids: set[str] = set()
+    duplicate_feedback_req_count = 0
+    non_semantic_feedback_count = 0
     plan_hits = 0
     plan_eligible = 0
     rag_hits = 0
@@ -2306,10 +2317,30 @@ def run_simulation(
             continue
 
         if kind == "REQ_FINISH":
-            _, fin_fg_ms, fin_act_w, fin_llm_w, wb_payload = payload
+            _, fin_fg_ms, fin_act_w, fin_llm_w, wb_payload = payload[:5]
+            fin_fb_payload = payload[5] if len(payload) > 5 else None
             demand_est.record_completion(fg_ms=fin_fg_ms, act_wait_ms=fin_act_w, llm_wait_ms=fin_llm_w)
             if wb_payload is not None:
                 _commit_fg_response(**wb_payload)
+            if fin_fb_payload is not None:
+                if len(fin_fb_payload) == 5:
+                    fb_dom, fb_cid, fb_epoch, fb_ok, fb_req_id = fin_fb_payload
+                else:
+                    fb_dom, fb_cid, fb_epoch, fb_ok = fin_fb_payload
+                    fb_req_id = None
+                if fb_req_id is not None:
+                    if fb_req_id not in sem_hit_req_ids:
+                        non_semantic_feedback_count += 1
+                    if fb_req_id in feedback_seen_req_ids:
+                        duplicate_feedback_req_count += 1
+                    feedback_seen_req_ids.add(fb_req_id)
+                if fb_ok is None:
+                    feedback_skipped_count += 1
+                else:
+                    feedback_judgable_count += 1
+                    if not fb_ok:
+                        feedback_inconsistent_count += 1
+                    c1.record_feedback(fb_dom, fb_cid, fb_epoch, bool(fb_ok))
             continue
 
         if kind == "COMMIT":
@@ -2422,6 +2453,7 @@ def run_simulation(
         arrival_ms = ev_t_s * 1000.0
         hit_kind = "miss"
         served_entry: RespCacheEntry | None = None
+        req_fb_payload = None
 
         # Step 1: Exact `resp` lookup (OR top-level)
         hit_resp = False
@@ -2479,6 +2511,15 @@ def run_simulation(
                     candidate_query_text=best_entry.query_text,
                     candidate_domain=best_entry.domain,
                 )
+                if cfg.c1_mode == "lightweight_feedback_v5":
+                    req_sl = extract_online_query_slots(req_onl["query_text"], req_onl["domain"])
+                    cand_sl = extract_online_query_slots(best_entry.query_text, best_entry.domain)
+                    if req_sl.hard_param_key() == cand_sl.hard_param_key() and best_sim >= max(cfg.sim_threshold, c1.route_y_min_sim):
+                        prior_allowed = c1.eval_prior_only_allowed(best_sim, gain_est)
+                        if (not prior_allowed) and allowed:
+                            feedback_flips_reject_to_allow += 1
+                        elif prior_allowed and (not allowed):
+                            feedback_flips_allow_to_reject += 1
                 if allowed:
                     inv.check_known_stale(best_entry.known_stale)
                     hit_resp = True
@@ -2488,15 +2529,22 @@ def run_simulation(
                     fg_ms += cost.resp_sem_hit_ms
                     best_entry.freq += 1
                     best_entry.last_access_ts_s = raw_ts_s
-                    # 100% online-observable consistency feedback (NEVER reads eval_only!)
-                    online_ok = verify_online_consistency(
-                        req_onl,
-                        best_entry.query_text,
-                        best_entry.domain,
-                        best_entry.plan_id,
-                        best_entry.act_key,
-                    )
-                    c1.record_feedback(req_onl["domain"], online_cid, sys_epoch, online_ok)
+                    if cfg.c1_mode == "lightweight_feedback_v5":
+                        lw_ok = verify_lightweight_subject_consistency(
+                            req_onl, best_entry.query_text, best_entry.domain
+                        )
+                        sem_hit_req_ids.add(req_onl["req_id"])
+                        req_fb_payload = (req_onl["domain"], online_cid, sys_epoch, lw_ok, req_onl["req_id"])
+                    elif cfg.c1_mode not in ("structure_only_v5", "ungated_semantic", "fixed_cosine"):
+                        # 100% online-observable consistency feedback (NEVER reads eval_only!)
+                        online_ok = verify_online_consistency(
+                            req_onl,
+                            best_entry.query_text,
+                            best_entry.domain,
+                            best_entry.plan_id,
+                            best_entry.act_key,
+                        )
+                        c1.record_feedback(req_onl["domain"], online_cid, sys_epoch, online_ok)
                 else:
                     fg_ms += cost.resp_sem_fallback_ms
 
@@ -2559,7 +2607,7 @@ def run_simulation(
             PRIO_FG_FINISH,
             rid,
             f"fin_{req_onl['req_id']}",
-            ("REQ_FINISH", fg_ms, req_act_wait_ms, req_llm_wait_ms, None),
+            ("REQ_FINISH", fg_ms, req_act_wait_ms, req_llm_wait_ms, None, req_fb_payload),
         )
 
         # Single-billing invariant check & observation window tracking
@@ -2663,6 +2711,18 @@ def run_simulation(
         else 0.0
     )
 
+    assert evaluator.sem_tp + evaluator.sem_fp == resp_sem_hits, (
+        f"Semantic count conservation violated: tp={evaluator.sem_tp} + fp={evaluator.sem_fp} != {resp_sem_hits}"
+    )
+    if cfg.c1_mode == "lightweight_feedback_v5":
+        assert (feedback_judgable_count + feedback_skipped_count) == resp_sem_hits, (
+            f"Feedback count conservation violated: {feedback_judgable_count}+{feedback_skipped_count} != {resp_sem_hits}"
+        )
+        assert feedback_inconsistent_count <= feedback_judgable_count
+        assert duplicate_feedback_req_count == 0, f"Duplicate feedback requests: {duplicate_feedback_req_count}"
+        assert non_semantic_feedback_count == 0, f"Non-semantic feedback requests: {non_semantic_feedback_count}"
+        assert len(feedback_seen_req_ids) == resp_sem_hits
+
     return {
         "config": {
             "stream": cfg.stream_name,
@@ -2712,6 +2772,37 @@ def run_simulation(
         "sem_reuse_precision_pct": round(sem_reuse_precision_pct, 3),
         "sem_reuse_recall_pct": round(sem_reuse_recall_pct, 3),
         "unsafe_reuse_rate_pct": round(unsafe_reuse_rate_pct, 4),
+        "lightweight_feedback": {
+            "resp_sem_hits": resp_sem_hits,
+            "judgable_count": feedback_judgable_count,
+            "skipped_count": feedback_skipped_count,
+            "inconsistent_count": feedback_inconsistent_count,
+            "coverage_pct": round(100.0 * feedback_judgable_count / resp_sem_hits, 3) if resp_sem_hits > 0 else None,
+            "flips_reject_to_allow": feedback_flips_reject_to_allow,
+            "flips_allow_to_reject": feedback_flips_allow_to_reject,
+            "total_flips": feedback_flips_reject_to_allow + feedback_flips_allow_to_reject,
+            "unique_feedback_req_count": len(feedback_seen_req_ids),
+            "duplicate_feedback_req_count": duplicate_feedback_req_count,
+            "non_semantic_feedback_count": non_semantic_feedback_count,
+        },
+        "raw_counts": {
+            "n_requests": n_req,
+            "good_requests": good_cnt,
+            "resp_exact_hits": resp_exact_hits,
+            "resp_sem_hits": resp_sem_hits,
+            "resp_sem_tp": evaluator.sem_tp,
+            "resp_sem_fp": evaluator.sem_fp,
+            "unsafe_reuses": evaluator.unsafe_reuses,
+            "silent_stale_hits": evaluator.silent_stale_hits,
+            "known_stale_hits": inv.known_stale_hits,
+        },
+        "raw_metrics": {
+            "good_requests": good_cnt,
+            "fg_mean_ms_exact": fg_mean,
+            "fg_p95_ms_exact": _pct(fg_lats, 95),
+            "accuracy_pct_exact": accuracy_pct,
+            "delta_acc_ucb_pct_exact": delta_acc_ucb_pct,
+        },
         # --- Four-Pool / Efficiency (4+) ---
         "resp_exact_hit_rate_pct": round(resp_exact_hit_rate_pct, 3),
         "resp_sem_hit_rate_pct": round(resp_sem_hit_rate_pct, 3),
