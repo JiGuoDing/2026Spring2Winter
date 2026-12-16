@@ -1,0 +1,89 @@
+{
+  "health": {
+    "snapshots": 9,
+    "catalogs": 15,
+    "dense": true
+  },
+  "cases": [
+    {
+      "event": "E01",
+      "local_wall_ms": 5.67,
+      "remote_wall_ms": 77.05,
+      "rag": {
+        "warmup": 2,
+        "executed": 1,
+        "hits": [
+          "rag_sales_overview"
+        ]
+      },
+      "sql": {
+        "warmup": 3,
+        "executed": 0,
+        "hits": [
+          "sql_sales",
+          "sql_refunds",
+          "sql_inv"
+        ]
+      }
+    },
+    {
+      "event": "E02",
+      "local_wall_ms": 1.08,
+      "remote_wall_ms": 47.66,
+      "rag": {
+        "warmup": 2,
+        "executed": 0,
+        "hits": [
+          "rag_sales_overview",
+          "rag_refund_policy"
+        ]
+      },
+      "sql": {
+        "warmup": 3,
+        "executed": 1,
+        "hits": [
+          "sql_sales",
+          "sql_inv"
+        ]
+      }
+    }
+  ],
+  "warm_probes": {
+    "sql": {
+      "local": {
+        "n": 12,
+        "median_ms": 1.641,
+        "p95_ms": 3.582
+      },
+      "remote": {
+        "n": 12,
+        "median_ms": 59.995,
+        "p95_ms": 61.498
+      },
+      "service": {
+        "n": 12,
+        "median_ms": 2.065,
+        "p95_ms": 3.059
+      }
+    },
+    "rag": {
+      "local": {
+        "n": 12,
+        "median_ms": 0.153,
+        "p95_ms": 0.323
+      },
+      "remote": {
+        "n": 12,
+        "median_ms": 47.972,
+        "p95_ms": 60.241
+      },
+      "service": {
+        "n": 12,
+        "median_ms": 0.466,
+        "p95_ms": 0.774
+      }
+    }
+  },
+  "forbidden_pragma_rejected": true,
+  "request_count": 39
+}

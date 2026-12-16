@@ -1,64 +1,35 @@
 ---
 name: session-handoff
-description: >-
-  Create a self-contained Markdown handoff document that lets a new agent, thread,
-  machine, or tool continue a project without access to the original conversation.
-  Use when asked to preserve session context, compact a long conversation for
-  continuation, transfer work to another agent or computer, or produce a
-  context/handoff document.
+description: 按任务和里程碑创建可接续的增量 Markdown 交接，维护项目时间线与任务索引。用于用户要求交接、沉淀推进过程、整理历史、压缩上下文以便跨会话或换机继续时。只读恢复请用 session-resume。
 ---
 
-# Session Handoff
+# 增量交接
 
-Create a portable continuation pack. A fresh agent must be able to understand the goal, reconstruct the decision chain, locate current artifacts, and execute the next task from the document alone. Optimize for decision completeness and executable continuity; include transcript detail only when it changes future decisions or actions.
+一次调用可产生多份记录。目标是让新接手者读某项任务的一份最新记录就能继续，沿前序能解释当时为什么做出选择。使用会话语言，保留原术语和决定性原话。不要自动安装钩子或监控所有工作区改动。
 
-## Output contract
+## 确认项目和任务
 
-- Default to `SESSION_HANDOFF.md` in the current working directory. Honor an explicit path or filename.
-- Treat the current conversation as the primary source. Inspect directly referenced files, artifacts, repositories, and command results when available.
-- Write in the language of the conversation unless the user requests another language. Preserve established terms and decision-critical wording.
-- Make the document portable across machines. Prefer repository-relative paths; use URLs or portable identifiers for external material. Label machine-specific paths.
-- Never write credentials, tokens, cookies, private keys, or confidential personal data. Record only environment-variable or secret-manager key names.
-- If a required fact cannot be recovered, write `TBD` and list the gap under **Priority confirmations**. Never invent a value.
+1. 用户指定的目标优先。结合工作目录、项目 README、AGENTS 和目标文件定位实际项目根。多项目仓库分别处理，不把 Git 根目录或技能所在目录直接当作交接根。默认使用项目内的 `handoffs/README.md` 和 `handoffs/records/`。遇到同名人工文档先保留并说明。明确指定单独导出文件时按要求导出，未经授权不替换旧文件。
+2. 先读索引与目标任务的最新记录。索引缺失或过期就交叉检查记录目录。没有增量记录时，以项目约定的旧交接文件（例如 `SESSION_HANDOFF.md`）为背景，不覆盖它。仅在用户要求历史整理时批量查阅归档。遵守项目要求的必读文件。
+3. 以本会话用户指令和已核实的实际工作为准。Git 状态、其他会话的文件、转发通知和自动检查可提供线索，不能单独决定归属。不要把无关任务写成已完成事项、待办或后续提示。不得写入凭据、个人隐私、内部推理或原始对话全文。
 
-## Evidence rules
+## 只记录新增的实质变化
 
-Use the latest explicit user correction for user intent. Use the current filesystem and command results for implemented state, timestamped when observed. If intent and implementation disagree, record both and mark the discrepancy open.
+- 先按独立目标划分任务，再按重要决策、可验证成果、方向转折或明确阻塞拆分阶段。一个阶段一份。一般讨论并入相关里程碑，重复调用且无变化时返回现有入口。相同事件的多个来源尽量合并。
+- 复用任务名和已有记录标识。对照上次摘要与证据，避免改写同一结论后重复登记。同一任务的后续记录指向有效前序。独立任务用来源互引。存在多个分叉时保留双方，明确选定后再继续，需要合并时列出所有相关前序与解决依据。
+- 更正或推翻结论时新增修订，写明变化、原因、影响和被修订的记录。旧记录不动。补录要区分事件时间、原始文档时间和实际整理时间。历史插入不应把已确认的新状态顶掉。无法确认时间的材料标记 unknown。
+- 每份都写清新增内容和截至该阶段的任务摘要。区分已确认、建议、假设、被替代、已否决、未知。说明原因、替代方案、失败及证据限制。关键缺口写 TBD 及核验办法。只保留有助接续的上下文，避免复制整条历史。
 
-Classify every nontrivial statement:
+## 落盘和复核
 
-- **Confirmed**: directly stated by the user or verified in an authoritative source.
-- **Proposed**: discussed but not accepted.
-- **Assumption**: used temporarily to proceed.
-- **Superseded**: replaced by a later decision.
-- **Rejected**: explicitly declined.
-- **Unknown**: no reliable evidence.
+按[记录契约和示例](references/handoff-template.md)在项目外准备 UTF-8 JSON 草稿。使用技能目录内的 [Python 脚本](scripts/handoff_index.py)（Python 3.10+，仅标准库），传入明确的项目根。下列路径以当前技能目录为起点。
 
-Record rationale and evidence. Omit hidden chain-of-thought. Keep exact user wording only when it defines intent, scope, acceptance criteria, or a correction.
+~~~text
+python -B scripts/handoff_index.py preview --root PROJECT --input DRAFT.json
+python -B scripts/handoff_index.py add --root PROJECT --input DRAFT.json
+python -B scripts/handoff_index.py check --root PROJECT
+~~~
 
-## Workflow
+先核对预览中任务与文件，再登记。失败后先查看已发布的记录，使用相同标识与内容重试，勿重复创建。脚本新增记录并派生两种导航，不手写索引。需要修复时见[记录契约](references/handoff-template.md)。没有 Python 时仍可阅读既有 Markdown，可交付待登记的增量草稿并标明未入索引。
 
-1. **Resolve the handoff scope.** Identify the project or projects, user objective, deliverable, success criteria, constraints, target environment, and whether the user wants session-only or project-wide context. If several projects are active, organize by project and record cross-project dependencies.
-
-2. **Establish the baseline.** Capture the handoff time and time zone, project root, repository branch and commit, dirty or clean status, active worktree, relevant runtimes, and current task state. Use verification commands when they are cheap and available; otherwise mark state as unverified.
-
-3. **Inventory the evidence.** Extract goals, requirements, confirmed decisions, corrections, rejected and superseded options, definitions, exact commands, results, file paths, external dependencies, and unresolved questions. Build a topic coverage list so every substantive discussion has either an outcome or an explicit `No decision`.
-   Do not preserve turn-by-turn chatter. Preserve all project-relevant knowledge.
-
-4. **Verify the current state.** Check that referenced artifacts exist. Record implementation status, tests, experiment outcomes, running services, generated outputs, and known failures. Do not infer success from prior claims when current verification is available.
-
-5. **Write the document.** Use [references/handoff-template.md](references/handoff-template.md) as the default structure. Put a 60-second continuation brief first, detailed evidence after. Expand every ambiguous reference such as "this", "above", "the plan", or "the previous version" into a complete name. Link large logs, datasets, and outputs instead of pasting them, while preserving the interpretation a new agent needs.
-
-6. **Audit completeness and continuity.** Require all of the following:
-   - A fresh agent can explain the objective, current state, and next action without asking for missing context.
-   - Each substantive topic is represented at least once.
-   - Decisions, proposals, assumptions, rejected options, and unknowns are visibly separated.
-   - Every next action has an order, expected output, acceptance test, and dependency.
-   - Every referenced path exists or is marked missing, external, or machine-specific.
-   - No sentence relies on the original conversation to identify a person, file, decision, or task.
-   - The repository state is current and uncommitted changes are not presented as committed.
-   - No secret or private credential is present.
-
-7. **Add a continuation prompt.** End with a copy-paste prompt that tells the new agent to read the handoff, inspect the named sources, preserve settled decisions, begin with the first unblocked action, and report against explicit acceptance criteria.
-
-8. **Deliver.** Return the saved file path, a compact contents map, the top priority confirmations, and any unresolved conflicts. Do not paste the full document into chat unless requested.
+核对时间线和任务线能打开同一份文件、原记录未改、每个实质主题都有去向。核实引用和工作区状态，包括未提交成果、已运行和未运行的验收。历史机器状态不代表当前事实。新任务应给出第一步、依赖和验收条件，存在权限门槛时写清。交付索引、新增或跳过数量、直接入口、主要待确认事项和冲突。提供可复制的 `$session-resume 任务名或记录路径` 提示。

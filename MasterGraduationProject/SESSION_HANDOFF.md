@@ -1,150 +1,86 @@
-# 会话交接：流式智能体异质缓存第五版第一章正式实验与交叉验收闭环
+# 第五版第一章交接 · gpu04 远程工具与重算成本感知 GDSF
 
-> 本文档完整记录本会话从接续旧交接至第五版第一章全部正式实验完成、模型升级至单卡在线 FP8 版 `Gemma-4-26B-A4B-it`、独立复查后核心机制与纯净基线短流修复重跑、六套本地强制回归与五轮独立只读 Codex `split-verify`（最终 `VERDICT: PASS`）的完整演进链；新会话可直接按本文档与 [README.md](README.md) 接手远端同步、Git 清洁提交、参考文献校对、Word 排版或第二章推进。
+## 60 秒接续摘要
 
-| 字段 | 值 |
+**已确认完成 gpu3090 数据迁移、gpu04 双环境部署、实验三业务查询接入和受控联调。正式论文证据仍沿用第五版。** 用户要求“先完成迁移、部署和联调，暂不重跑正式实验”。截至交接，规模化环境没有运行正式大模型自主或短流实验，没有待接管的批处理任务。保持两套服务运行。
+
+- **目标与验收已确认**　本机负责实验编排和缓存，经 SSH 在 gpu04 执行真实 SQL 与知识库检索。单请求为主，并发为补充。18 个受控事件、176 次 SQL 比对、46 步关键证据核对和 288 次计量请求通过。只测到了工具层收益。详见[联调报告](docs/operations/gpu04_scale_20261216/RESULTS.md)和[使用与回退](docs/operations/gpu04_scale_20261216/README.md)。
+- **接手顺序**　先读[项目入口](README.md)和[协作规则](AGENTS.md)，按第 9 节离线复核，核实部署后向用户报告。下一步是否重跑正式实验待确认。不要把其他协作者的演示稿任务或设计钩子混入本任务。
+- **已确认的审计冲突**　新旧清单各自通过。统一审计要求实验三两份现行源码与接入远程工具前完全一致，导致两个审计入口均报错。第 7 节记录了具体范围。不得按报错回退远程功能或重写历史快照。
+- **研究边界**　第 1–8 节保留第五版研究基线与审计入口。第 9–11 节记录远程后端、测量边界和接续步骤。新的远程耗时不能覆盖历史正式结果，也不能重复套用生产组件折算。
+
+| 核验项 | 已确认的交接现场 |
 |---|---|
-| 生成时间 | 2026-12-15 10:21 +08:00（Asia/Shanghai） |
-| 来源会话 | Antigravity 会话（`eae46ed8-8206-4ca9-b37c-a426542297ed`），规划与执行双阶段协作 |
-| 交接范围 | `MasterGraduationProject/` 第五版第一章主线及配套仿真、真机多场景评测集、审计器、论文插图与目录索引（不包含父仓库 `../ThatsNOTMyBusiness/` 无关改动） |
-| 项目根目录 | 相对路径入口 `MasterGraduationProject/`（本机物理路径 `Q:/workspace/2026Spring2Winter/MasterGraduationProject`） |
-| 仓库状态 | 分支 `main`，`HEAD` 提交 `05f9eae2fda0cb794754378a5198b4fc6a126713`，工作区含尚未提交的已修改文件与新增产物；另存在无关工作树 `C:/Users/48520/.grok/build-desktop/worktrees/2026Spring2Winter/59154145`（`1cae53d` `[cursor/59154145]`）未操作 |
-| 目标环境 | 本机 Windows + 远端公用推理机 `gpu02`（已停机释放） / 待同步远端机 `k8s-15`（当前跳板机 SSH 不可达） |
-| 文档完整性 | 完整（含 `k8s-15` 跳板机 SSH 阻塞项及工作区未提交提示） |
+| 时间与范围 | 2026-12-16 15:37，Asia/Shanghai（UTC+8）。Codex 会话 `01a2778b-f34d-7a23-95b1-4809162a0b84`，覆盖当前会话与第五版研究基线 |
+| 工作树 | 本机 Git 工作树 `Q:\workspace\2026Spring2Winter`，项目子目录 `MasterGraduationProject`。文内相对路径和命令均以项目目录为准。分支 main，提交 `d49c07fce289f42b5583d67eb26a6a6f244a083b` |
+| 未提交状态 | 项目内 `git status --short -- .` 为 12 条已修改、35 条未跟踪记录，目录合并计数。包括既有论文与仿真工作、交接、实验三引擎和运行器。第 9 节的 9 个远程辅助脚本及 docs/operations 仍未跟踪。仓库其他项目也有改动，不要统一暂存、清理或回滚。换机仅检出 HEAD 会缺失交付物 |
+| 目标环境 | Windows 11、PowerShell 7.6.9、Python 3.14.10，numpy 2.5.4、tokenizers 0.23.3、onnxruntime 1.32.0。gpu04 用户环境 Python 3.13.5。换机需保留未提交成果及本地实验数据，单独配置获准使用的 SSH 别名。只交接服务名，禁止传递凭据 |
 
----
+以下研究记录除明确标注的建议、假设、历史方案和未知项外，均为用户已确认的选择或有链接证据的结果。正式实验的历史记录与本次复核范围分别列明。
 
-## 1. 60 秒接手简报
+## 1. 当前正式基线
 
-- **最终目标：** 完成硕士论文第五版第一章（流式智能体异质缓存的安全复用、统一字节演化感知调度与基于执行依赖的按需局部修复）的全部方法定稿、三项对照实证、论文插图与正文回写，并在网络条件恢复后将多场景评测集同步至 `k8s-15:/data1/jgd/workplace/agent_trace_dataset`。
-- **完成标准：** 第五版正文（[第一章第五版](thesis/ch1/第一章_改后初稿_第五版.md)）与实验设计（[第五版实验设计](design/research/第五版第一章_实验设计_2026-12-11.md)）无占位符且与原始统计完全一致；六套本地核验链（标定溯源只读核验、`sim/tests`、`test_exp3_engine.py`、`verify_exp3_multiscene.py`、`dataset/verify/verify.py --all`、五层一致性审计器）全部退出码 `0` 通过；独立只读 Codex `split-verify` 返回 `VERDICT: PASS`；远端 `gpu02` 算力安全释放。
-- **当前已核验状态：** **第五版第一章全部正式实验与独立交叉验收已正式完结。** 实验一（18 行 + 12/12 历史对齐 + 12/12 标定消融）、实验二（15 次仿真 + 旁路耗时彻底剥离的决策审计 + 图 1-4/图 1-5）、实验三（18 事件受控 + `BC01`–`BC06`、`Gemma-4-26B-A4B-it` 单卡 FP8 `162` 轮自主真机 + `24` 轮纯 `docs_v0` 对称短流 + `P3` 实测生产组件折算）均已落盘并回写；本地六套校验全部通过，第五轮只读 Codex `split-verify` 给出 **`VERDICT: PASS`**（`26/26` SHA-256 校验和与工作区 `1,783` 文件零改动确认）；`gpu02` 服务与端口转发均已停止。
-- **下一步优先级最高动作：** 若当前会话环境可连通 `k8s-15` 跳板机，将 `dataset/darp_eval/exp3_multiscene/` 同步至 `/data1/jgd/workplace/agent_trace_dataset/darp_eval/exp3_multiscene/` 并远程运行 `verify_exp3_multiscene.py`；随后在 `MasterGraduationProject/` 范围内执行清洁 Git 提交（勿混入 `../ThatsNOTMyBusiness/`），再按需开展第一章参考文献核对/Word 排版或第二章工作。
-- **主要未决项：** 本机此前探测 `k8s-15` 跳板机（`114.212.131.71:22`、`114.212.135.20:22`、`114.212.135.74:22`）均返回 `Connection closed`，远端数据集目录同步尚待网络连通恢复。
-- **必须保持的约束：** 不移动、不改名 `dataset/` 与 `exp_motivation/`；严禁修改六个 `v0.3.0` 冻结核心文件或原始 `repair_v2_*.jsonl`；保留磁盘上的 `Gemma-4-12B-it` 与审计前历史归档；严格区分“本地轻量库实测壁钟”与“`P3` 实测组件端到端折算”；严格保留全部不占优或未通过对照结果（`E06`/`E12`/`E13`/`E14`、`SS03` 漏召 `rag_sla_RG04`、`SS04 +105.03%` 重生成代价与实验二管理开销）。
+**已确认采用改进 GDSF。** 第五版容量调度根据查询难度和中间结果驻留情况估计重算成本，沿用覆盖包计频。用户已确认先补齐固定分区实验，再统一改稿。原路径估值、更新折扣和独立估值属于历史对照。无需重新决定是否切换。
 
----
+[第五版第一章](thesis/ch1/第一章_改后初稿_第五版.md)的第 1.2.1、1.3.1、1.4.3 节及图 1-2 至图 1-5、讨论与小结对应现行方案。方法选择、消融、分阶段归因与局限见[里程碑](design/research/第五版第一章_重算成本感知GDSF研究基线里程碑_2026-12-15.md)。具体比较条件见[实验设计](design/research/第五版第一章_实验设计_2026-12-11.md)。
 
-## 2. 用户意图、交付清单、范围约束与关键原话偏好
+## 2. 新旧证据如何区分
 
-### 目标与授权边界
+| 证据 | 位置 | 适用范围 |
+|---|---|---|
+| 现行实验二 | [七策略逐流与汇总](sim/results/v5_gdsf/summary.csv) · [结果目录](sim/results/v5_gdsf/) | 三条流各 15,000 次请求、200 次更新。每个策略 45,000 次请求，21 组共 315,000 条记录 |
+| 切换前的第五版 | [归档说明](design/archive/第五版路径估值基线_2026-12-15/说明.md) · [原正文](design/archive/第五版路径估值基线_2026-12-15/thesis/ch1/第一章_改后初稿_第五版.md) · [原交接](design/archive/第五版路径估值基线_2026-12-15/SESSION_HANDOFF.md) | 原版路径估值与更新折扣，五策略共 15 组。原结果留在 [v5_ch1](sim/results/v5_ch1/) |
+| 机制探索 | [轻量路径](design/research/实验二_轻量路径估值验证_2026-12-15/README.md) · [独立估值和 GDSF](design/research/实验二_独立估值与GDSF补充对照_2026-12-15/README.md) · [贡献分摊](design/research/实验二_复用贡献分摊GDSF验证_2026-12-15/README.md) · [成本改造](design/research/实验二_GDSF场景改造验证_2026-12-15/README.md) | 保存候选和不占优结果。正式方案对应 avoided，未叠加按块分摊或历史频次恢复 |
 
-用户先授权扩充实验三多场景评测集（方案 B：18 事件 + 4 短流）、模型选择与执行粒度；后在 `12B` 思考模型实测基础上授权测试 `/data1/models/gemma-4-26B-A4B-it` 单卡量化加载，并拍板采用**方案 A**（以单卡在线 FP8 `Gemma-4-26B-A4B-it` 替代主表模型 + 新增基于 `P3` 实测组件的只读生产耗时折算表）。在独立复查发现早期版本的标定、舍入、旁路计时与短流公平性偏差后，用户进一步明确拍板 **`3B` / `3D` / `2W-A`** 三项改进路线，并要求借助本地 OpenAI Codex 共同验证关键处以杜绝数值或方法误差，最后再次调用 `/session-handoff` 更新交接快照。
+## 3. 实验二的两项结论
 
-### 交付清单
+[预算锁](sim/results/v5_ch1/v5_budget_lock.json)为 1,064,695 B。相同改进 GDSF 的固定分区按原配额独立维护四个老化时钟，统一池共用一个时钟。七组策略使用相同门控与实际失效处理。
 
-| 编号 | 交付物 | 形态与位置 | 验收标准 | 状态 |
-|---|---|---|---|---|
-| D-01 | 实验一与实验二仿真引擎修复与重跑 | `sim/unified_byte_scheduler.py`、`sim/run_v5_experiments.py`、`sim/c4_queue_and_runner.py`、`sim/audit_v5_ch1_consistency.py`、`sim/results/v5_ch1/*` | `v4_audit` `12/12` 精确对齐及 `12/12` 旧 `0.70` 标定消融；统一 HEAD `96.6667%` 标定（缺失溯源 fail-closed）；单次 `Decimal` 均值；实验二锁定 `1,064,695 B`、块级失效激活、已提交旁路计数全部移入 `shadow_dt_s`；`sim/tests` 30 单测与 5 层审计通过 | 已完成并核验 |
-| D-02 | Stage 3 实验二论文配图（图 1-4、图 1-5） | `sim/plot_v5_ch1_figures.py`、`thesis/ch1/figures/统一字节预算下*.*`（PDF/SVG/PNG） | 数据严格读自重跑后 `exp2_summary.csv` 与 `exp2_decision_audit.json`，试算与提交审计分柱呈现，PNG 经视觉核对无图例遮挡或截断 | 已完成并核验 |
-| D-03 | 实验三多场景评测集与双模型执行引擎 | `dataset/darp_eval/exp3_multiscene/`（`build`、`verify`、`exp3_engine.py`、`run_exp3_multiscene.py`、`test_exp3_engine.py`） | 18 事件 + 4 短流 + `BC01`–`BC06` 全通过 `7/7` 隔离/真值哈希校验；`competing` 纯 `docs_v0` 与清零通知隔离、严格一对一 RAG/SQL 判分及预热 `v0` 步骤留存；5 项引擎单测通过 | 已完成并核验 |
-| D-04 | 实验三全量实测（受控 + `26B-A4B FP8` 162 轮 + 纯净 24 轮短流） | `runs/controlled_01/`、`runs/live_162_gemma26b_fp8/`、`runs/short_24_gemma26b_fp8/` | 162 行与 24 行 JSONL（全量附步骤级 SQL/RAG 证据与 `competing_evidence_source`）完整落盘，早先 `12B` 与审计前目录保留归档 | 已完成并核验 |
-| D-05 | 只读 `P3` 生产组件折算表 | `dataset/darp_eval/exp3_multiscene/project_prod_latency.py` 及两份 `*_prod_projection.csv`、`canonical_exp3_summary.json` | 严格读取 `deployment_profiles.json` 中 `status="measured"` 的 `P3` 分量，按高精度 `Decimal` 置换折算并与本地壁钟分列 | 已完成并核验 |
-| D-06 | 正文第五版、实验设计与目录索引回写 | `thesis/ch1/第一章_改后初稿_第五版.md`、`design/research/第五版第一章_实验设计_2026-12-11.md`、`README.md`、`dataset/darp_eval/exp3_multiscene/README.md` | 消除全部过时数字与占位符，显式披露 `p_clean=1/(1+0.15·d_i)` 静态代理与预热 `v0` 实证判分机制，遵循 `AGENTS.md` 规范 | 已完成并核验 |
-| D-07 | `k8s-15` 数据集同步 | `/data1/jgd/workplace/agent_trace_dataset/darp_eval/exp3_multiscene/` | 远端 `verify_exp3_multiscene.py` 返回 `7/7 PASS` | 阻塞（跳板机 SSH 不可达） |
-| D-08 | 独立复查整改与 Codex 五轮交叉核验闭环 | [核验与修复决策记录](design/research/第五版第一章_复查修复与Codex交叉核验记录_2026-12-14.md)、[sim/audit_v5_ch1_consistency.py](sim/audit_v5_ch1_consistency.py) | 六套本地验证链退出码 `0`；五轮 Codex 只读 `split-verify` 收敛至 `VERDICT: PASS` | 已完成并核验 |
+| 比较 | 平均前台时延（ms） | 降幅 | 不安全复用次数 | 模拟正确数 |
+|---|---:|---:|---:|---:|
+| 相同算法，固定分区到统一池 | 2,185.66 → 1,735.18 | 20.61% | 2,136 → 2,244 | 40,765 → 40,661 |
+| 相同统一池，覆盖包 GDSF 到改进 GDSF | 1,784.48 → 1,735.18 | 2.76% | 2,242 → 2,244 | 40,665 → 40,661 |
 
-### 范围约束与用户关键原话
+两项降幅分母不同，不能相加。同池工具执行从 4,512 次降至 2,647 次，其中复杂聚合从 1,348 次降至 266 次。回答生成多 177 次。合并 P95 从 6,732.47 到 6,732.46 ms。仅按难度估计工具耗时已降低 2.38%，再修正回答平均少 6.82 ms，但一次标定分离检查中仅分组反而快 0.40 ms。
 
-| 编号 | 用户原话或关键约束 | 对设计与执行的影响 | 来源 |
+## 4. 复现范围与工作区
+
+- 工作区基于 main 的 d49c07fce289f42b5583d67eb26a6a6f244a083b。新脚本、图件、快照、完整回放目录和探索性对照都属于本地材料，仅检出该提交无法还原本轮结果。未提交或推送。
+- 三流此前用于选型。更换 Python 哈希种子后的复跑与原 315,000 行逐条一致，不增加独立样本。管理计时为本机调度开销，不能与仿真前台时间直接相加。没有独立新负载、质量等效或生产端到端加速的证明。
+- 旧版的路径收益与更新折扣旁路审计只对应旧版。正式实验一、实验三、原五策略结果和冻结数据保持原位。未重跑大模型正式实验。第 9 节的远程服务实测单独归档。
+
+## 5. 安全复用与按需局部修复
+
+[原实验复核报告](design/research/第五版正式实验复核_2026-12-15/README.md)中的实验一和实验三继续适用。实验三短流只比较原独立估值与路径估值，未使用改进 GDSF，不能作为两者联合效果的证据。
+
+- **安全复用**　仅结构校验到完整门控，45,000 次请求的误用从 2,207 降至 1,114。另做的关闭反馈对照未并入正式表。相对有先验但无反馈，启用反馈增加 1,399 次安全复用、平均前台时延下降 8.15%，同时多 93 次误用，静默过期也净增 93 次。不能把降错单独归因于反馈。准确率来自标定与任务哈希仿真。
+- **按需局部修复**　受控 18 事件和 6 个边界检查之外，单卡 FP8 Gemma-4-26B-A4B-it 共 162 轮自主运行。完整重执行、基本依赖图、动态重放的步骤核验分别通过 39、42、42 轮，每组 54 轮。全量后端调用为 392、258、144。两种局部方法共同通过的 14 个事件中，调用从 198 减至 117（−40.91%），三组共同通过的 13 个事件中从 180 减至 108。未见稳定本地端到端加速。生产组件折算须与本地壁钟分列。完整重执行提示与另两组通知不同，未见独立匿名回答裁决，步骤通过不能替代最终答案质量。
+- **多任务短流**　另有 4 条短流、24 轮。双方双任务全部通过的退款窗口扩展和撤销仓配分支，路径估值相对独立估值的生产组件折算分别为 −36.11% 和 +105.03%，后者需重新生成整答。门店切换两组通过率不同，大区切换双方均漏召 RG04，不能当作同质量提速。整答命中为模拟，预热核验证据。短流与长流实验设置不同，保留正反例。
+
+## 6. 正式产物与完整性核验
+
+以下保留原 26 个审计标识。现行版本与旧路径专用文件在用途列分开标注。新版补充表另列十项，两个 SHA256SUMS 的路径分别相对旧快照目录、项目根目录解析。校验使用原始文件字节，转移工作区时保留换行符。
+
+| 编号 | 产物或源码路径 | 定位与权威性 | 完整 SHA-256（2026-12-16 核验） |
 |---|---|---|---|
-| U-01 | 采取方案 B 扩充数据集，越丰富越好，兼顾有利、持平与不利情形 | 将实验三构建为 4 类执行结构、6 个业务任务、18 个事件及 4 条短流，如实保留持平与全局失效边界 | 用户第 5 轮指示 |
-| U-02 | “所有数据集都要同步到 `k8s-15` 的 `/data1/jgd/workplace/agent_trace_dataset`” | 构建自包含 `exp3_multiscene/` 与校验脚本，网络受阻时在交接文档保留同步步骤与验收口径 | 用户第 5 轮指示 |
-| U-03 | 保留 `dataset/`、`exp_motivation/` 原位与六个 `v0.3.0` 冻结核心文件不可修改 | `exp3_multiscene` 复制独立 `base_v0.sqlite` 及事件只读副本，原始 `repair_v2_*.jsonl` 与冻结资产只读消费 | [AGENTS.md](AGENTS.md) |
-| U-04 | 生产 SQL 不可能几毫秒结束；测试单卡量化加载 `Gemma-4-26B-A4B` 并替代原主表模型 | 攻克单卡在线 FP8 量化加载并采用方案 A 重跑及新增 `P3` 实测组件折算，禁插人工 `sleep` | 用户本轮中期指示 |
-| U-05 | 选 `3B` / `3D` / `2W-A`，并与 Codex 讨论对齐验证，杜绝数值计算错误 | 按 `3B`/`3D`/`2W-A` 修复判分、对称短流与正文表述，建立五层只读审计器并通过五轮 Codex 只读 `split-verify` | 用户第 23–25 轮指示 |
-| U-06 | 用完整中文术语指代研究内容，默认 Markdown 不创建 HTML，客观呈现全部实测边界 | 正文、设计文档、摘要及交接文件使用完整中文名称，如实保留未通过与高开销项 | [AGENTS.md](AGENTS.md) |
-
----
-
-## 3. 完整演进时间线与关键决策记录
-
-1. **阶段 1：上下文恢复与第 1.3.2 节机制核查（2026-12-14 上午–中午）**
-   - **已确认**：接手前版交接后梳理第 1.3.2 节动态重放逻辑与公平基线，确认基本依赖图须保留拓扑序核验、输入未变早停、模板重绑定与重规划能力，仅以读取作用域索引、控制优先分离裁剪与跨分支规范键拉开客观机制差异。
-2. **阶段 2：多场景评测集扩充定案（方案 B -> 18 事件 + 4 短流 + 6 边界检查）**
-   - **已确认**：构建自包含评测集 [exp3_multiscene](dataset/darp_eval/exp3_multiscene/README.md) 与 [评测规格](design/research/第五版实验三_多场景局部修复评测集规格_2026-12-14.md)，实现三层显式版本模型（表级独立版本向量 + 5 张显式声明分区表静态可证单分区 opt-in + 整库快照边界），通过 `7/7` 隔离与哈希一致性验证。
-3. **阶段 3：仿真引擎初版对齐与 `Gemma-4-12B-it` 首轮全量实测（已取代归档）**
-   - **已确认**：诊断出 `gpu02` 1 号 RTX A6000 硬件风扇异常（`Fan: ERR!`）与双卡 `TP=2` CUDA Graph 捕获阻塞；完善 `public_table_schema`、16 轮对话上限与固定模板保持指令；`Gemma-4-12B-it`（思考模式）实测耗时 `44–49 s` 淹没本地毫秒库收益，已完整归档于 `live_162_gemma12b` 与 `short_24_gemma12b`。
-4. **阶段 4：单卡在线 FP8 破局（方案 A）与审计前全量运行（已归档至 `_archive_pre_audit_20261214/`）**
-   - **已确认**：在 `gpu02` 空闲健康的 2 号 RTX A6000 上以 `TP=1`、`--quantization fp8`、默认 BF16 KV Cache 与非思考模式运行 `Gemma-4-26B-A4B-it`，保留本地真值不变并新增基于 `deployment_profiles.json`（`P3`）的置换式生产折算表。
-5. **阶段 5：独立复查、用户拍板 `3B` / `3D` / `2W-A` 与第一轮集中修复重跑**
-   - **已确认**：先输出完整独立复查报告与差异清单，按用户拍板落地 `3B`（严格一对一 SQL 匹配与全证据落盘 + `162` 轮重跑）、`3D`（对称 `p_clean` 折扣、去角色特权、对称 `M0` 贪心淘汰、`truth_v0` 判分与建表起计时）与 `2W-A`（保留 `mu_denom = max(rate_window_s, elapsed_obs_s)` 并同步正文表述）；建立 [audit_v5_ch1_consistency.py](sim/audit_v5_ch1_consistency.py) 五层审计器，修复实验一 `Decimal` 单次舍入、`--rescore-verify` 只读核验、实验二旁路审计 `shadow_dt_s` 完全隔离与 `unified_path_full_v5` Targeted 重跑及图 1-4/图 1-5 重绘。
-6. **阶段 6：五轮独立只读 Codex `split-verify` 对抗核验闭环（Round 1–4 FAIL -> Round 5 PASS）**
-   - **Round 1 (`FAIL`)**：定位实验一 CSV 二次舍入尾差、实验二已提交旁路计数混入管理耗时与 `55.9%`/`1,064,695 B` 同步遗漏、`SS04` `truth_v0` 误用与风险权重不对称、表 1-2 `E07`/`E08`/`E16` 舍入、`S-26` 格式异常及审计器缺口。全部关闭。
-   - **Round 2 (`FAIL`)**：独立复算通过实验一、实验二刷新重跑、实验三 `162` 轮与 `26` 项 SHA-256；进一步揪出 `--rescore-verify` 缺文件隐式写入、短流竞争任务仍读取 `docs_by_eid` 新增文档（`doc_refund_supp_e01`、`doc_wh_exc_e13`）及更新通知、`competing_resp_hit` 无步骤证据直接放行、文档 RAG 联合集合覆盖，以及审计器 11 类对抗缺口与 `exp3 README` `4/4` 未更新。
-   - **阶段 7（对应修复与纯 `docs_v0` 短流重跑）**：将 `--rescore-verify` 改为严格 fail-closed（`FileNotFoundError`）；在 `exp3_engine.py` 为竞争重放加入 `base_only=True` 与清零 `_base_v0` 通知，淘汰前保留预热 `v0` SQL/RAG 步骤证据；`run_exp3_multiscene.py` 改为严格一对一 RAG 匹配与全 24 轮 `competing` 实证判分（`scorer_version="one_to_one_v3"`）；在 `gpu02` 2 号卡（FP8，停机前确认显存释放至 `1 MiB`）重跑 24 轮短流并重算 `P3` 折算；同步升级审计器与 30 项 `sim/tests` 负例测试。
-   - **Round 3–5 (`FAIL -> FAIL -> PASS`)**：Round 3 与 Round 4 相继清理正文第 1.5 节与设计文档第 1 节概览中残留的上一版短流摘要、补齐审计器 `competing_evidence_source` / `competing_resp_hit` / `competing_llm_ms` 耦合校核以及设计文档过时百分比/矛盾 `18/24` 防退化规则与 7 项定向负例测试。**第五轮只读 Codex `split-verify` 全面通过（`36/36` 额外短流篡改拦截、`26/26` SHA-256 精确匹配、工作区 `1,783` 个文件 `17,490,391,157` 字节零修改），输出 `VERDICT: PASS`。**
-
-| 编号 | 状态 | 核心决定 | 依据与取舍 | 后果与复查条件 |
-|---|---|---|---|---|
-| K-01 | 已确认 | 实验三采用 **18 事件多场景评测集 + 4 条受控短流**（方案 B） | 覆盖 4 类依赖结构与 4 类影响程度，兼顾正收益、持平、全局失效与负例边界 | 取代原 9 事件方案；`eval_only` 与 `online_visible` 硬隔离且经 `7/7` 核验 |
-| K-02 | 已确认 | 在线模型通过 `public_table_schema` + 模板保持 + 16 轮上限运行 | 自主模式禁用 `eval_only`，需向模型提供公开表语义字典及固定模板保留指令 | `E15`/`E18` 稳定通过，且经 `test_exp3_engine.py` 无泄漏单测核验 |
-| K-03 | 已取代 | 初版真机降级使用 `Gemma-4-12B-it`（带思考链） | 当时因 GPU 1 风扇异常及 `TP=2` 卡死暂代；`12B` 思考过慢（`44–49 s`）且大区切换漏召 | 已作为历史归档保存于 `live_162_gemma12b` 与 `short_24_gemma12b`，不再作为主表 |
-| K-04 | 已确认 | 实验三主表采用 **`Gemma-4-26B-A4B-it` 单卡在线 `--quantization fp8`** + BF16 KV | 2 号卡单卡 `25.07 GiB` 可跑且免改环境、`~108 tok/s`、统一全章三实验模型系列 | 若未来双健康卡 `TP=2` BF16 恢复可用，可对比精度与量化前差异 |
-| K-05 | 已确认 | 采用**方案 A**：保持本地 SQLite 真值不变，新增只读 `P3` 生产组件折算 | 零人工 `sleep`、零真值破坏、复用已核验的 `deployment_profiles.json` | 严格分列“本地实测壁钟”与“基于 `P3` 实测组件的端到端折算” |
-| K-06 | 已确认 | 采用**方案 3B**：实验三主表判分采用步骤级严格一对一匹配与单卡 FP8 `162` 轮重跑 | 杜绝多步骤共享同一结果哈希导致虚高通过率，完整落盘每步摘要与命中文档 | 全量 `162` 轮均经过独立最大二分匹配/一对一重算校验（`39/42/42`） |
-| K-07 | 已确认 | 采用**方案 3D**：短流使用严格对称无特权估值、纯 `docs_v0` 与预热 `v0` 步骤实证判分 | 剥离角色特权、统一静态代理 $p_{\text{clean},i}=1/(1+0.15\cdot d_i)$ 与 `M0` 淘汰序、隔离 `base_db`/`docs_v0` 且取消缓存命中无证据自动放行 | 清零非 `v0` 文档泄漏（`0` 次），竞争路径组 `12/12` 全通，全 24 轮均有 `v0` 实证 |
-| K-08 | 已确认 | 采用**方案 2W-A**：实验二保留 `mu_denom = max(rate_window_s, elapsed_obs_s)` | 避免短观测窗初期虚高放大更新率，将第 1.3.1 节文字精确对齐为“近期窗口与累计可观测时长中的较大值” | 实现、正文与审计一致 |
-
----
-
-## 4. 当前已核验状态与实验一至三完整实测汇总
-
-### 工作区与远端服务实时状态
-
-- **核验时间：** 2026-12-15 10:21 +08:00
-- **运行中服务：** 无。`gpu02`（`10.0.0.13`）8000 端口已在 24 轮短流重跑完成后执行 `~/g4/stop_gemma.sh 8000` 退出，`port 8000: free`；停机后 `nvidia-smi` 实测：0 号卡 `1 MiB / 0 %`、1 号卡 `Fan: ERR!` 异常占位（严禁触碰）、2 号卡释放回 `1 MiB / 0 %`、3 号卡为同机其他用户占用 `42,760 MiB`（严禁触碰）；SSH 端口转发已取消。
-- **本地回归与交叉验收状态：** 最新全部修复写入后实跑六套本地验证链均以退出码 `0` 通过（`measure_repair_v2_sql_injected.py --rescore-verify` 输出 `29/30 = 96.6667%`；`sim/tests` `30/30 OK`；`test_exp3_engine.py` `5/5 OK`；`verify_exp3_multiscene.py` `7/7 PASS`；`dataset/verify/verify.py --all` `P0–P6` 全通过；`sim.audit_v5_ch1_consistency --check-all` Layer 1–5 全通过；`git diff --check` 通过）；第五轮独立只读 Codex `split-verify` 输出 **`VERDICT: PASS`**。六个 `v0.3.0` 核心冻结文件与原始 `repair_v2_*.jsonl`、`dataset/v1_long_v12` 均未修改。
-
-### 实验一至实验三完整实测结果表（均已落盘核对）
-
-| 实验 | 核心对象与口径 | 实测关键指标 | 结论与边界定位 | 原始出处 |
-|---|---|---|---|---|
-| **实验一（在线安全复用）** | `v1_test_4/5/6` 三流；分池 `0.25` 档；统一 HEAD `96.6667%` 标定（单次未舍入高精度） | **仅结构校验**：安全复用 `74.48`（语义 `61.07`）/百请求，全部误用 `4.9044`（静默 `4.3089`，其他 `0.5956`），前台 `1,180.81 ms`，P95 `6,484.91 ms`，准确率 `90.244%`，损失上界均值 `6.096 pp`。<br>**轻量反馈完整门控**：安全复用 `50.86`（语义 `35.98`），全部误用 `2.4756`（**-49.5%**；静默 `2.4422`，其他 **`0.0333`**），前台 `3,002.85 ms`，P95 `8,582.33 ms`，准确率 **`92.607%`**，上界 `1.829 / 3.974 / 3.614 pp`；合并覆盖率 **`79.849%`**（`13,520` 可判定 / `3,412` 跳过 / `15` 不一致，共 `16,932` 次语义放行），改判 `1,792` 次（`1,733→放`，`59→拒`）。<br>**原版完整门控**：安全复用 `46.81`，误用 `2.2600`，前台 `3,361.28 ms`，准确率 **`92.807%`**，上界 `2.855 pp`。 | **有效（控误用）**：非版本误用压至近零，覆盖与精度之间存在明确权衡，适用于命中前未知完整计划与工具键的在线场景。 | [exp1_table1_1.csv](sim/results/v5_ch1/exp1_table1_1.csv)<br>[summary_report.json](sim/results/v5_ch1/summary_report.json) |
-| **实验二（统一字节调度）** | `v1_val_2` 峰值存活 `4,258,780 B` × 25% 锁定 **`1,064,695 B`**；三流均值；`15,000` 请求 | **固定分区配额**：前台 `2,177.76 ms`（P95 `7,601.00`），准确率 `90.753%`，净管理 `196.82 s`。<br>**统一池 LRU**：`2,552.47 ms`（P95 `7,576.62`），准确率 `92.318%`，净管理 `1.93 s`。<br>**统一池独立估值**：`1,811.68 ms`（P95 `6,732.48`），准确率 `90.589%`，净管理 `34.57 s`。<br>**无更新折扣调度**：`1,811.03 ms`，净管理 `122.96 s`。<br>**完整演进感知调度**：**`1,807.32 ms`**（**-17.0%** 对固定配额、**-29.2%** 对统一 LRU，P95 `6,732.48`），准确率 `90.593%`，净管理 **`125,998.7 ms`**（`126.00 s` / `8.40 ms/请求`，已彻底剔除试算与提交旁路审计均值 `29,383.5 ms`）；15 次运行均实际触发块级检索失效移除（`139–188` 次）。<br>**决策审计**：试算路径差异 `71.5%–74.7%`（提交 **`48.8%–52.5%`**），共享块差异 **`100.0%`**，提交折扣重排 **`28.0%–29.1%`**（试算 `54.1%` / **`55.9%`** / `54.9%`）。 | **空间共享主导收益（-370.44 ms）**；块级失效与共享块增益改变底层淘汰序，低冲突长流下净提速 `4.36 ms` 且管理开销较高，如实报告适用条件。 | [exp2_summary.csv](sim/results/v5_ch1/exp2_summary.csv)<br>[exp2_decision_audit.json](sim/results/v5_ch1/exp2_decision_audit.json) |
-| **实验三（受控执行）** | 18 事件 + `BC01`–`BC06` 确定性执行（无模型推理） | 全项及边界 `18/18`、`6/6` 通过；18 事件总后端调用：**无缓存 `137` → 基本依赖图 `67` → 增强依赖图 `54` → 动态重放 `42`**（降 **`69.3% / 37.3% / 22.2%`**）；六项归因清晰分离。 | **机制纯增量完全坐实**：每条原理各自贡献可量化调用缩减。 | [table1_2_controlled.csv](dataset/darp_eval/exp3_multiscene/runs/controlled_01/table1_2_controlled.csv) |
-| **实验三（162 轮自主真机 · `26B-A4B FP8` 主结果）** | 单卡 2 号 RTX A6000；`Gemma-4-26B-A4B-it` FP8；严格一对一判分 | **通过率（54 轮/组）**：完整 `39/54`（`72.2%`），基本 `42/54`（`77.8%`），动态重放 **`42/54`（`77.8%`）**（14/18 双局部全通；13/18 三组全通）。<br>**累计调用（全量 / 14 双通 / 13 三通）**：全量 `392 → 258 → 144`（**-63.27% / -44.19%**）；14 双通 `318 → 198 → 117`（**-63.21% / -40.91%**）；13 三通 `303 → 180 → 108`（**-64.36% / -40.00%**）；零回退；标准中位数建索引 `8.190 ms`、更新标脏 `0.0055 ms`、依赖 `779 B`。<br>**本地实测壁钟**：162 轮总标准中位 `11.05 s`（比 `12B` 归档快 **`3.74×`**，各组 `3.80–3.89×`）；14 双通配对差 `-108.63 ms` 至 `+27.32 ms`（首轮预热 `-699.57 ms`，第 2/3 轮 `+2.03 / -6.07 ms`）。<br>**置换式 `P3` 折算均值**：全量中位组件 `22,496.5 → 19,493.6 → 15,678.9 ms`（**-30.31% / -19.57%**，14 双通 `-31.71% / -17.65%`，13 三通 `-32.62% / -16.85%`）；全量均值组件 `30,470.7 → 22,586.8 → 18,038.1 ms`（**-40.80% / -20.14%**）。 | **核心强结论且子集稳健**：调用与 `P3` 折算大幅改善，明确揭示端到端壁钟取决于关键路径权重。 | [table1_2_summary.csv](dataset/darp_eval/exp3_multiscene/runs/live_162_gemma26b_fp8/table1_2_summary.csv)<br>[canonical_exp3_summary.json](dataset/darp_eval/exp3_multiscene/runs/live_162_gemma26b_fp8/canonical_exp3_summary.json) |
-| **实验三（24 轮同口径对称纯净短流 · `26B-A4B FP8`）** | `SS01`–`SS04` × 2 对称策略 × 3 轮；`p_clean=1/(1+0.15·d_i)` 代理；纯 `docs_v0` 与清零通知 + 预热缓存 `v0` 步骤实证判分 | **零非 `v0` 文档泄漏，24/24 全量附步骤证据，目标任务 `18/24`，竞争任务路径 `12/12`、独立 `9/12`，双方双通 `15/24`**。`SS01`（`5,384 B`）总调用 **`5→4`**、`P3` **`-36.11%`**（双通 `3/3 vs 3/3`）；`SS02`（`7,892 B`）总调用 **`9→6`**、双通 `0/3→3/3`、`P3` **`-33.55%`**；`SS03`（`6,911 B`）总调用 **`7→3`**、双通 `0/3 vs 0/3`（双方竞争 `3/3` 且目标 `7/7` SQL，均漏 `rag_sla_RG04`）、`P3` **`-41.06%`**；`SS04`（`7,970 B`）调用同为 `3 vs 3`、双通 `3/3 vs 3/3`，路径组免去 `T6` 后端调用且对 `truth_v0` `7/7` 全通，因重生成回答致 `P3` **`+105.03%`**。 | **纯净基线揭示效益与重生成权衡**：`SS01–SS03` 带来 `33.55%–41.06%` `P3` 降幅，`SS04` 展现紧预算重生成代价。 | [table1_3_short_streams.csv](dataset/darp_eval/exp3_multiscene/runs/short_24_gemma26b_fp8/table1_3_short_streams.csv)<br>[table1_3_prod_projection.csv](dataset/darp_eval/exp3_multiscene/runs/short_24_gemma26b_fp8/table1_3_prod_projection.csv) |
-
----
-
-## 5. 备选路线、已否决项与已取代决策
-
-| 编号 | 备选方案或旧状态 | 当前状态 | 原因与证据 | 重开条件 |
-|---|---|---|---|---|
-| A-01 | 第四版正文及 `12 月 9 日设计基线`（分池容量 + 后台主动维护） | 已取代（保留历史对照） | 第五版已完成“统一字节调度 + 在线轻反馈 + 按需局部修复”重构并全部重跑实证 | 仅作历史对照引用 |
-| A-02 | `Gemma-4-12B-it`（单卡带思考链）作为实验三主模型 | 已取代（归档于 `live_162_gemma12b`） | 思考链过慢（`44–49 s`）且在 `E11/E16/SS03` 漏召明显；`26B-A4B FP8` 统一全章模型 | 不建议重用；仅可作不同体量模型行为备注 |
-| A-03 | 在本地 SQLite 工具内人为插入 `time.sleep` 模拟慢库 | 已否决 | 人工延迟无真实系统支撑，易引发审稿质疑 | 永久否决 |
-| A-04 | 将 19 个多场景 SQLite 全部 100 倍扩容（~19 GB）并用 ONNX 重排物理重跑 162 轮 | 暂缓（被方案 A 替代） | 实施改造与真值哈希重构工作量大，当前方案 A 已基于实测 `P3` 分量提供精确可核对折算 | 若外审明确要求全量真机物理连接百万行网关跑端到端壁钟时再按需实施 |
-| A-05 | 将旧失效回答保留作为局部文字改写修复材料 | 暂缓（条件性保留讨论） | `brief_followup` 先导中局部改写相对直接重生成中位多耗 `+215/+538/+530 ms`，未达负收益门槛 | 仅当长文段输出任务具备独立分段交付与实测负时延差时再纳入容量竞价 |
-| A-06 | 将检索内部混合重排优化纳入第 1.3.2 节主线 | 已否决 | 混合检索先导（446/864 省重排）保留于 `exp_motivation/hybrid_retrieval_pilot/` 作为旁支资产 | 不混入实验三主线 |
-
----
-
-## 6. 产物与来源总表（含完整 SHA-256 校验码）
-
-所有路径均以项目根目录 `MasterGraduationProject/` 为起点，均为**工作区已更新或新增文件（尚未提交到 Git）**：
-
-| 编号 | 产物或源码路径 | 定位与权威性 | 完整 SHA-256（2026-12-15 核验） |
-|---|---|---|---|
-| S-01 | [README.md](README.md) | 项目总入口与任务路由 | `9B61519D1A0A19575F397E7DB9E87239F6151BDEEF40ECEF37D2C80A08F264A7` |
+| S-01 | [README.md](README.md) | 项目总入口与任务路由 | `32178EC81CF98CAAFDB73ABB5A9B9E07B3B24410FCDD9092040AAF92FB623056` |
 | S-02 | [AGENTS.md](AGENTS.md) | 写作规范、冻结边界与协作纪律 | `23FAD1379DBF6633BD438410889D3107832AF568147B6B4744CC62461F139737` |
-| S-03 | [design/current/README.md](design/current/README.md) | 一、二章设计规格索引 | `53B142BF4C8E693E75957E816B21306B0A70C944219913046DF4A9A45D0077B9` |
-| S-04 | [thesis/ch1/第一章_改后初稿_第五版.md](thesis/ch1/第一章_改后初稿_第五版.md) | **第五版第一章权威正文** | `91AAAE3AA88537BC7D31A1312BDB53C5CF280B96E023116B123D7E0437585B23` |
-| S-05 | [design/research/第五版第一章_实验设计_2026-12-11.md](design/research/第五版第一章_实验设计_2026-12-11.md) | 第五版总实验协议与执行汇总 | `2290C8F23AE840E4565AFEF77B8E6222AAFADB553CCAECD74439F96D185EF3E1` |
+| S-03 | [design/current/README.md](design/current/README.md) | 一、二章设计规格索引 | `152C9DA693CB0622DDA6A75E9D2D065084B34ABE7640CFD2050EDAA5F7BDDB9B` |
+| S-04 | [thesis/ch1/第一章_改后初稿_第五版.md](thesis/ch1/第一章_改后初稿_第五版.md) | **第五版第一章权威正文** | `CAD15400C4EEDA68D998F52B073AFBD240DEEEF832F6B14E10FE70ECF01B0621` |
+| S-05 | [design/research/第五版第一章_实验设计_2026-12-11.md](design/research/第五版第一章_实验设计_2026-12-11.md) | 第五版总实验协议与执行汇总 | `5A314B2555E700388B9A99E8A1052278B9A7A1F11085011C979739A8CDCDAA5A` |
 | S-06 | [design/research/第五版实验三_多场景局部修复评测集规格_2026-12-14.md](design/research/第五版实验三_多场景局部修复评测集规格_2026-12-14.md) | 18 事件与 4 短流权威设计规格 | `D658564231D90DE74D83994C156EF55F1BB0C9D2EE4E04AFA740AF362B75D221` |
-| S-07 | [sim/unified_byte_scheduler.py](sim/unified_byte_scheduler.py) | 统一字节演化感知调度仿真核 | `260F53D55F46770A9C812A1239BD0ED2F64BE4683635377CACC9BFD69658D8D4` |
-| S-08 | [sim/run_v5_experiments.py](sim/run_v5_experiments.py) | 实验一、二批跑脚本 | `B8E84C44658F1FD6D3AF8788F30CECFD759CCA85CBA32C3EBEFEDC0EDB85305E` |
-| S-09 | [sim/plot_v5_ch1_figures.py](sim/plot_v5_ch1_figures.py) | 图 1-4、图 1-5 论文配图脚本 | `64B78BF35D391145AC0FE093CE7222E3427C071B9EF398C999D6F6AE76CE0690` |
-| S-10 | [sim/audit_v5_ch1_consistency.py](sim/audit_v5_ch1_consistency.py) | 五层只读一致性审计器 | `6AADC48D2F3761BFAE119C57236D71DD2504C44463815774D5294F33CB581691` |
-| S-11 | [sim/results/v5_ch1/exp1_table1_1.csv](sim/results/v5_ch1/exp1_table1_1.csv) | 实验一完整 18 行实测表 | `0CCD3795D46E8AC559EE968FED1CB5EFAEB92A372012B7479F92EFE8260CF462` |
-| S-12 | [sim/results/v5_ch1/exp2_summary.csv](sim/results/v5_ch1/exp2_summary.csv) | 实验二 15 组实测汇总表 | `C03FFB826BCAA5431990CCBA7EC1C029ABFDD0457F74B2FDF285EEF3E59B3501` |
-| S-13 | [sim/results/v5_ch1/exp2_decision_audit.json](sim/results/v5_ch1/exp2_decision_audit.json) | 实验二旁路淘汰审计日志 | `07A0EF8A67DE7894337ABDB5E58FFFFFC8B22507FD30F7770938F9B342FBD639` |
+| S-07 | [sim/unified_byte_scheduler.py](sim/unified_byte_scheduler.py) | 统一字节回放引擎与历史路径调度 | `2C80AA2564D865F608F53847FB3697C2048176E074629083111C94E3CA68664E` |
+| S-08 | [sim/run_v5_experiments.py](sim/run_v5_experiments.py) | 实验一和旧五策略复现脚本 | `B8E84C44658F1FD6D3AF8788F30CECFD759CCA85CBA32C3EBEFEDC0EDB85305E` |
+| S-09 | [sim/plot_v5_ch1_figures.py](sim/plot_v5_ch1_figures.py) | 旧版图 1-4 与图 1-5 的脚本 | `64B78BF35D391145AC0FE093CE7222E3427C071B9EF398C999D6F6AE76CE0690` |
+| S-10 | [sim/audit_v5_ch1_consistency.py](sim/audit_v5_ch1_consistency.py) | 新旧基线五层审计入口 | `F70F4E6B253BAC2B527501695C85E5D8862B2170C80153E3760900E27A707703` |
+| S-11 | [sim/results/v5_ch1/exp1_table1_1.csv](sim/results/v5_ch1/exp1_table1_1.csv) | 实验一完整 18 行仿真表 | `0CCD3795D46E8AC559EE968FED1CB5EFAEB92A372012B7479F92EFE8260CF462` |
+| S-12 | [sim/results/v5_ch1/exp2_summary.csv](sim/results/v5_ch1/exp2_summary.csv) | 旧版路径估值等 15 组汇总 | `C03FFB826BCAA5431990CCBA7EC1C029ABFDD0457F74B2FDF285EEF3E59B3501` |
+| S-13 | [sim/results/v5_ch1/exp2_decision_audit.json](sim/results/v5_ch1/exp2_decision_audit.json) | 旧路径估值的旁路淘汰审计 | `07A0EF8A67DE7894337ABDB5E58FFFFFC8B22507FD30F7770938F9B342FBD639` |
 | S-14 | [sim/results/v5_ch1/v5_budget_lock.json](sim/results/v5_ch1/v5_budget_lock.json) | `v1_val_2` 25% 预算锁定契约 | `0BD0580B352B834D174245ABBCBED6DBB672A5404F9A511949E6242D51DFA43E` |
 | S-15 | [dataset/costs/repair_v2/repair_v2_rescored_provenance.json](dataset/costs/repair_v2/repair_v2_rescored_provenance.json) | `29/30` 标定重评只读溯源记录 | `9D930F1889F1384D0F1D0A4DF923FCD801C18314284CCE14E2EEEC3E3A47459D` |
 | S-16 | [dataset/darp_eval/exp3_multiscene/README.md](dataset/darp_eval/exp3_multiscene/README.md) | 实验三目录索引与运行指南 | `150FD5A5654E712791D590CFA08785C4E0125A46FFEFE46CF0756C3402FEBE43` |
-| S-17 | [dataset/darp_eval/exp3_multiscene/exp3_engine.py](dataset/darp_eval/exp3_multiscene/exp3_engine.py) | 实验三双源缓存、依赖图与对称短流引擎 | `5537FA216FA77407243D36A295491C17FADEC828917CD32DB1693DBCA1CE4A0F` |
-| S-18 | [dataset/darp_eval/exp3_multiscene/run_exp3_multiscene.py](dataset/darp_eval/exp3_multiscene/run_exp3_multiscene.py) | 实验三受控/自主/短流运行器 | `8E468673AD8977E8ECB52063977AFD57CC56908DAFB6612E34A32E2B4009CD0B` |
+| S-17 | [dataset/darp_eval/exp3_multiscene/exp3_engine.py](dataset/darp_eval/exp3_multiscene/exp3_engine.py) | 现行实验三双源缓存与依赖图引擎，含远程预热支持 | `61FBF3586889CB312AFE855BB729AA13431D9EFD31309DF7B0D0C03DE1C21767` |
+| S-18 | [dataset/darp_eval/exp3_multiscene/run_exp3_multiscene.py](dataset/darp_eval/exp3_multiscene/run_exp3_multiscene.py) | 现行受控、自主与短流运行器，含两种 gpu04 后端 | `A03408C10AD3A3C477EEBC3BCB43C08B3B4AD66A878D5FD8A1D33853619C6E7C` |
 | S-19 | [dataset/darp_eval/exp3_multiscene/project_prod_latency.py](dataset/darp_eval/exp3_multiscene/project_prod_latency.py) | 置换式 `P3` 实测生产组件折算器 | `DA210CE8180FEDF31F49F7ED86505B666193BA35A6C9AE1AE1E74D84A7F76DA4` |
 | S-20 | [dataset/darp_eval/exp3_multiscene/verify_exp3_multiscene.py](dataset/darp_eval/exp3_multiscene/verify_exp3_multiscene.py) | 实验三 `7/7` 隔离与真值校验器 | `2EC483F988A973693E7CB8DBC2CE583CD4145642ED651EA8FA45F47983627459` |
 | S-21 | [runs/controlled_01/table1_2_controlled.csv](dataset/darp_eval/exp3_multiscene/runs/controlled_01/table1_2_controlled.csv) | 实验三受控执行 18 事件总表 | `8D6FBF39248D2165CFC7B3D8E3174FA3786034F877C554DADE463C4DC498C43D` |
@@ -154,101 +90,120 @@
 | S-25 | [runs/short_24_gemma26b_fp8/table1_3_short_streams.csv](dataset/darp_eval/exp3_multiscene/runs/short_24_gemma26b_fp8/table1_3_short_streams.csv) | 24 轮对称短流验证主表（`26B FP8`） | `431DFBCBB9E04CB1D739131F1FE4F6538A3077C792138CA1B8D31E39F9ED02E1` |
 | S-26 | [runs/short_24_gemma26b_fp8/table1_3_prod_projection.csv](dataset/darp_eval/exp3_multiscene/runs/short_24_gemma26b_fp8/table1_3_prod_projection.csv) | 4 条短流 `P3` 生产耗时折算表 | `42C4F4AA5FEBBEC122A26E0CDACCE878846387BBF1482428A7DE5239A15B5502` |
 
-### 补充复查与核验档案（`S-01`–`S-26` 审计表外）
+### 新版补充审计表
 
-| 档案路径 | 角色 | SHA-256 / 说明 |
+| 文件 | 用途 | 完整 SHA-256 |
 |---|---|---|
-| [第五版第一章_复查修复与Codex交叉核验记录_2026-12-14.md](design/research/第五版第一章_复查修复与Codex交叉核验记录_2026-12-14.md) | 复查根因、`3B`/`3D`/`2W-A` 决策、五轮 Codex `split-verify` 闭环记录 | `48793ED61B74F5CA2767E572D7B8F09B7882D119234D9658E9E5ABA5A8E40320` |
-| [第五版第一章_Gemini独立复查提示词_2026-12-14.md](design/research/第五版第一章_Gemini独立复查提示词_2026-12-14.md) | 本轮独立复查任务书 | 已随复查完整执行 |
-| [第五版第一章_实验一与实验三独立复查清单_2026-12-14.md](design/research/第五版第一章_实验一与实验三独立复查清单_2026-12-14.md) | Codex 独立复查清单参照 | 与任务书互参对照 |
-
----
+| [gdsf.py](sim/gdsf.py) | 重算成本感知 GDSF 与固定配额实现 | `8905A5477913536C7804E087DE082CECB7E886A7FAF7C59CDF560AC20EA87348` |
+| [run_v5_gdsf.py](sim/run_v5_gdsf.py) | 七种策略正式回放入口 | `21A7ABEE8CEC675AE8260FC2D47EBEEA477EE4F59770803052AA368B0D6AC774` |
+| [audit_v5_gdsf.py](sim/audit_v5_gdsf.py) | 新实验二逐请求、表格与引用核验 | `66D4A95176BD18935766C0A644312CBE71037A19CFD112126DED3E6F7B9772F8` |
+| [plot_v5_gdsf.py](sim/plot_v5_gdsf.py) | 现行图 1-4、图 1-5 生成脚本 | `5380DA0C8EB398D367F8A5BCC42DA66827940407FA47197B753CF34838A5CDEE` |
+| [plot_v5_retention.py](sim/plot_v5_retention.py) | 现行图 1-2 示意图生成脚本 | `4827B9B50ABBD4E0D6528BB99BD68D1A7E3D033004DAB73A7708E240CB7E0DD1` |
+| [test_v5_gdsf.py](sim/tests/test_v5_gdsf.py) | 调度边界和证据校验单测 | `2285F2E728667FDE15C84AAA37E8329E4DE06A9E7754CACD9294F7F171F6B9E6` |
+| [summary.csv](sim/results/v5_gdsf/summary.csv) | 21 条逐流记录与 7 条合并记录 | `4918B51077BC04029941B5734733C97437CBDD5861C00928C0C975C3F317259D` |
+| [第五版第一章_重算成本感知GDSF研究基线里程碑_2026-12-15.md](design/research/第五版第一章_重算成本感知GDSF研究基线里程碑_2026-12-15.md) | 成本改造的研究基线里程碑 | `0C64C32A2958F44A877891914542839673F645F23061CA8EB391388B66FC2D13` |
+| [SHA256SUMS](design/archive/第五版路径估值基线_2026-12-15/SHA256SUMS) | 旧版 43 项快照校验单 | `EC64E1BE5BAB29751AB6FEF70E0A6832B3C1BB09EBD5B26C949440A6A1882C8B` |
+| [SHA256SUMS](sim/results/v5_gdsf/SHA256SUMS) | 现行正式结果、源码、图件与证据校验单 | `A22A75DEF74E59D22F3629973DABFD9B0731D95CE1B1E78D9FAEA3CD86858C61` |
 
 ## 7. 运行环境、硬件红线与只读核验 / 复现命令
 
-### 运行环境与硬件红线
+本机使用 Windows、PowerShell 和 Python 3.14。下列命令在项目目录只读核对，不需启动 GPU 服务。实验三 5 项引擎单测通过。远端机器的硬件状态以现场检查为准。保护六个 v0.3.0 冻结核心文件，保留 dataset 与 exp_motivation 原位。
 
-| 项目 | 详情 |
-|---|---|
-| 操作系统与 Shell | Windows NT 10.0（build 26100），Windows PowerShell `5.1.26100.10248` |
-| Python 与工具链 | `Python 3.14.10`（AMD64）；已安装 `numpy`、`scipy`、`jsonschema`、`onnxruntime`、`tokenizers`、`matplotlib` 等 |
-| 凭据变量名（严禁记录密钥值） | `dataset/.env.gpu02` 仅使用环境变量名 `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL_SMALL`、`LLM_MODEL_LARGE`；`gpu02` 远端使用 `$HOME/g4/api.env` 中的 `VLLM_API_KEY` |
-| `gpu02` 节点硬件提示 | 1 号 RTX A6000 存在风扇硬件故障（`Fan: ERR!`, `100%` 空转），**严禁使用 1 号卡或未经 `nvidia-smi` 检查直接抢卡**；3 号卡在最近一次观测中有其他用户任务占用（`42,760 MiB`）；如需再跑 `gemma-4-26B-A4B-it`，在空闲健康卡上用 `TP=1 --quantization fp8` 与默认 BF16 KV 即可，经本机 SSH `-L 127.0.0.1:8000:127.0.0.1:8000` 转发时注意设置 `NO_PROXY=127.0.0.1,localhost` |
-| PowerShell 跨 SSH 注意事项 | 本机向 `gpu02` 传 bash 脚本时，须消除 `\r` 并做 UTF-8 Base64 编码转发，避免 BOM 或 CRLF 报错 |
-| 外部主机网络阻塞 | 本机当前无法连通 `k8s-15`（别名 `gpu3090`, `10.0.0.9`）跳板机（`114.212.131.71:22`、`114.212.135.20:22`、`114.212.135.74:22` 均 `Connection closed`） |
+~~~powershell
+python -B -m sim.audit_v5_ch1_consistency --legacy-only
+python -B -m sim.audit_v5_gdsf
+python -B -m sim.audit_v5_ch1_consistency --check-all
+python -B -m unittest discover -s sim/tests
+python -B -m unittest dataset/darp_eval/exp3_multiscene/test_exp3_engine.py
+python -B dataset/verify/verify.py --all
+python -B dataset/darp_eval/exp3_multiscene/verify_exp3_multiscene.py
+~~~
 
-### 只读核验与全量复现命令
+第一条只查旧版五层证据。第二条从正式明细重建实验二统计，逐条核对 225,000 条探索版记录，并核对三条 LRU 对照。第三条另查两版正文、图件、文档引用与审计表。需要复现时使用[新输出目录命令](README.md#复现核验)，不向已留存的结果目录写入。
 
-```powershell
-# 在 MasterGraduationProject 根目录运行：
+**交接复查已确认，2026-12-16 15:39。** 第一条和第三条均在前四层通过后停在 [verify_archive](sim/audit_v5_ch1_consistency.py) 的跨版本字节比对。该函数要求旧快照中 dataset 下的全部文件与工作区同名文件一致。逐项比对该函数覆盖的文件，仅第 6 节的实验三引擎和运行器不同，均已加入远程支持。单独调用 verify_manifest、audit_layer5_docs、verify_documents 复核，旧 43 项、现行 135 项、两版文档及交接表和链接分别通过。分项通过不能替代总审计通过。本次只更新交接，未修改审计器、清单或历史材料。
 
-# 1. 六套核心回归（代码、标定只读、隔离与冻结数据零失败标准）
-python dataset/costs/measure_repair_v2_sql_injected.py --rescore-verify
-python -m unittest discover -s sim/tests -p "test_*.py"
-python -m unittest dataset/darp_eval/exp3_multiscene/test_exp3_engine.py
-python dataset/darp_eval/exp3_multiscene/verify_exp3_multiscene.py
-python dataset/verify/verify.py --all
-python -m sim.audit_v5_ch1_consistency --check-all
+## 8. 接入 gpu04 之前的研究基线核验记录
 
-# 2. 格式空白核验
-git diff --check -- SESSION_HANDOFF.md README.md design/current/README.md thesis/ch1/第一章_改后初稿_第五版.md design/research/第五版第一章_实验设计_2026-12-11.md dataset/darp_eval/exp3_multiscene/README.md
+2026 年 12 月 16 日，快照中的原审计器与现行五层审计均通过。旧版清单 43 项、新版清单 135 项，交接表原 26 项和补充 10 项均按文件核对。核验覆盖 15 份现行及相关文档的 305 处本地引用。旧稿链接按快照优先、原项目相对路径补齐的方式核对。错置策略名、篡改逐流均值或正确数的临时样例均被拒绝。
 
-# 3. 无 GPU 重跑 P3 折算与 Stage 3 画图
-python dataset/darp_eval/exp3_multiscene/project_prod_latency.py --live-dir dataset/darp_eval/exp3_multiscene/runs/live_162_gemma26b_fp8 --short-dir dataset/darp_eval/exp3_multiscene/runs/short_24_gemma26b_fp8
-python sim/plot_v5_ch1_figures.py
-```
+仿真单测 37 项、实验三引擎单测 5 项、数据集全量校验和多场景校验 7 项通过。仿真单测调用原实验三折算脚本时，project_prod_latency.py 第 334 行出现一次读取临时 CSV 后文件未显式关闭的 ResourceWarning。保留原脚本与结果字节，未修改该历史文件。
 
----
+第 6 节的实验三引擎和运行器两项现已按接入远程工具后的工作区字节更新。原两项哈希与本交接开头所列 Git 提交中同名文件的原始字节相符。需要追溯历史代码时从仓库根目录只读查看 `git show d49c07f:MasterGraduationProject/dataset/darp_eval/exp3_multiscene/exp3_engine.py` 和同目录的 `run_exp3_multiscene.py`。历史正式表未随代码更新。
 
-## 8. 未决问题、风险与证据边界
+## 9. gpu04 迁移、部署与核验
 
-| 编号 | 类别 | 问题描述 | 已知现状与冲突边界 | 是否阻塞 | 所需处理 |
-|---|---|---|---|---|---|
-| O-01 | 外部依赖 | `k8s-15` 远端数据集目录同步未执行 | 实测已知跳板机 IP（`114.212.131.71`、`114.212.135.20`、`114.212.135.74`）22 端口关闭 | 阻塞同步，不阻塞论文完成 | 恢复校园网或确认新跳板机端口后，使用 `rsync`/`scp` 同步并跑通远程 `verify_exp3_multiscene.py` |
-| O-02 | 版本状态 | 当前多份改动与新增产物尚未提交到 Git；父仓库 `../ThatsNOTMyBusiness/` 有无关修改 | 若误用 `git add -A` 会混入其他项目文件 | 否 | 后续提交时显式限定路径至 `MasterGraduationProject/` |
-| O-03 | 口径边界 | 本地实测壁钟与 `P3` 实测组件折算并存；`Gemma-4-26B-A4B-it` 单卡 FP8 量化；短流采用静态风控代理 $1/(1+0.15\cdot d_i)$ 及预热 `v0` 实证判分 | 全章已采用统一严格标记与坦诚披露，严禁后续文字删去“折算口径”、“FP8 单卡”、“4 个全组未通事件”、“`SS03` 漏 `rag_sla_RG04`”或“`SS04 +105.03%`” | 否 | 后续润色或翻译英文摘要时同步保持口径一致 |
-| O-04 | 后续写作 | 论文进入参考文献统一编排、格式排版（Word/LaTeX 导出）与第二章衔接 | 第一章定稿与实验数据条件齐备，[参考文献汇总](thesis/ch1/第一章_参考文献汇总.xlsx) 与第五版末尾引用待最终合并校对 | 否 | 按学校模板开展统稿与文献交叉核验 |
+### 已确认的决策和交付
 
----
-
-## 9. 按序可执行下一步行动清单
-
-| 顺序 | 行动描述 | 预期输出 | 验收标准 | 依赖前提 | 建议负责 | 状态 |
-|---:|---|---|---|---|---|---|
-| 1 | 连通性探测 `k8s-15` 跳板机并同步 `dataset/darp_eval/exp3_multiscene/` | 远端 `/data1/jgd/workplace/agent_trace_dataset/darp_eval/exp3_multiscene/` 与本地一致 | 远程运行 `python verify_exp3_multiscene.py` 返回 `7/7 PASS`，且六个 `v0.3.0` 冻结核心文件未变 | 校园网或跳板机 SSH 恢复 | Agent / 用户 | Blocked（网络） |
-| 2 | 在 `MasterGraduationProject/` 范围做清洁 Git 提交（或归档打标签） | 本章工作树全部改动独立入库 | `git status` 在 `MasterGraduationProject/` 内无意外遗漏，未混入 `../ThatsNOTMyBusiness/` | 用户确认提交时机 | 用户 / Agent | Ready |
-| 3 | 第一章全文参考文献校对、Word/排版导出及第二章推进 | 符合学位论文规范的排版章节稿与参考文献表 | 图表编号（表 1-1 至 1-3、图 1-1 至 1-5）、文献脚注与论文正文完全闭合 | 本章第五版已定稿并通关 | Agent / 用户 | Optional |
-
----
-
-## 10. 可复制的续作提示词
-
-```text
-请先按顺序只读 MasterGraduationProject/AGENTS.md、MasterGraduationProject/README.md 与 MasterGraduationProject/SESSION_HANDOFF.md，执行第 7 节的六套本地核验链（含 python -m sim.audit_v5_ch1_consistency --check-all）与 git diff --check，确认工作区第五版正文（thesis/ch1/第一章_改后初稿_第五版.md）、实验一至三数据及六个 v0.3.0 冻结核心文件完整无误。
-
-当前第五版第一章的全部正式实验、独立复查后的 3B/3D/2W-A 修复（含 24 轮纯 docs_v0 对称短流重跑）、六套本地回归以及第五轮独立只读 Codex split-verify（VERDICT: PASS）已全部完成并闭环。请勿重开已定案的 3B/3D/2W-A 或方案 A/B 决策，直接按第 9 节顺序接续处理：
-1. 如当前网络已可连接 k8s-15（gpu3090），先只读探测连通性与 /data1/jgd/workplace/agent_trace_dataset 空间，随后将 dataset/darp_eval/exp3_multiscene/（含 runs/，不触碰任何冻结核心文件）同步过去并在远端验证 verify_exp3_multiscene.py 输出 7/7 PASS；若仍不可达，向我确认新跳板机地址或代理方式。
-2. 如需执行清洁 Git 提交、参考文献核查、Word 排版导出或推进第二章，请严守 AGENTS.md 写作规范与统计口径（保留本地实测壁钟与 P3 折算区分、静态代理与预热 v0 实证说明及 SS03/SS04 边界），且提交时严禁混入 ../ThatsNOTMyBusiness/ 下的无关修改。
-```
-
----
-
-## 11. 待确认优先级清单
-
-| 优先级 | 问题或缺失确认项 | 对后续工作的影响 | 未确认前的安全默认值 |
-|---:|---|---|---|
-| 1 | `k8s-15`（`10.0.0.9` / `gpu3090`）当前可用的跳板机地址、端口或校园网代理状态 | 决定能否执行第 9 节动作 1 的远端数据集同步与远程 `7/7` 校验 | 保持本地 `dataset/darp_eval/exp3_multiscene/` 完好并暂不触发阻塞 SSH |
-| 2 | 是否立即将 `MasterGraduationProject/` 当前全部工作区修改提交至 Git `main` | 决定版本基线固化与后续排版/第二章分支起点 | 保持工作区只读稳态，等待用户明确授权后仅分目录暂存提交 |
-
----
-
-## 12. 本会话议题覆盖对照表
-
-| 讨论议题 | 最终结果 | 交接位置 |
+| 主题 | 决策与证据 | 接续影响 |
 |---|---|---|
-| 第 1.3.2 节算法梳理与实验三 18 事件 + 4 短流扩充（方案 B） | 已确认并实施 | 第 2 节 `D-03`、`U-01`；第 3 节 `K-01` |
-| `gpu02` 硬件告警避让、单卡 FP8 `Gemma-4-26B-A4B-it` 部署及 `P3` 折算（方案 A） | 已确认并替代 `12B` 归档 | 第 3 节 `K-03`–`K-05`；第 5 节 `A-02`、`A-04` |
-| 独立复查后的三项路线拍板（`3B` 一对一判分、`3D` 对称纯 `docs_v0` 短流、`2W-A` 更新率分母） | 已确认并全部落实重跑 | 第 2 节 `U-05`；第 3 节 `K-06`–`K-08` |
-| Codex 五轮只读 `split-verify`（`Round 1–4 FAIL -> Round 5 VERDICT: PASS`） | 已完成并闭环 | 第 2 节 `D-08`；第 3 节阶段 6；第 6 节补充档案 |
-| `k8s-15` `/data1/jgd/workplace/agent_trace_dataset` 远端同步 | 外部网络阻塞待恢复 | 第 1 节；第 2 节 `D-07`；第 8 节 `O-01`；第 9 节动作 1 |
-| 第一章参考文献排版导出与第二章衔接 | 已具备条件，列为可选后续动作 | 第 8 节 `O-04`；第 9 节动作 3 |
+| 主机分工 | 用户确认 gpu3090 即 k8s-15，保留全部原件作备用。日常使用 gpu02 推理、gpu04 查询。本机沿用 SSH 别名和已有跳转配置 | 本机负责版本、缓存、调度和计时。无需连接备用机即可使用查询服务。换机需重新验证 SSH，勿把旧截图中的登录信息写入文档 |
+| 数据迁移 | [迁移审计](docs/operations/gpu04_20261216/AUDIT_LOG.md)记录从 gpu3090 到 gpu04 的同路径复制。按源目录规则排除 1 个凭据文件，430 个普通文件共 2,944,150,065 字节，32 个 SQLite 库检查通过 | 用户指定同名冲突以源为准并先备份目标。实际目标为空，未遇到冲突。迁移数据根目录为远机专用路径 `/data1/jgd/workplace/agent_trace_dataset`，勿把部署产物写回副本 |
+| 轻量与规模化 | [轻量说明](docs/operations/gpu04_20261216/README.md)中的“不加载规模化后端”仅描述轻量进程。第二套独立服务已按用户要求直接接入实验三业务查询 | 不传参数走本地，`--gpu04` 走轻量，`--gpu04-scale` 走规模化。两者互斥，禁止同时指定 `--no-onnx`。使用全新 `--out`，失败显式报错。切换不必停服 |
+| 正确性 | 用户明确“关键证据一致，允许非关键检索结果变化”。SQL 结果、版本、权限过滤和业务分支需保持。查询允许返回不同的非关键片段 | 首次联调漏掉退款修订的税务证据，调整后需保留失败记录。不要以同批回归宣称独立泛化，也不要把实验标签当成生产授权机制 |
+| 性能 | 用户担心原工具太快，明确“同时支持，单请求为主，并发为补充”。真实数据处理与模型计算均计时，未加入人工等待 | 保留索引。时延升高主要来自 CPU 神经重排。单请求为主结果，2 和 4 并发为压力补充 |
+
+**部署现场已确认。** 交接时 SSH 只读检查，两进程均在 gpu04 回环地址监听。以下目录位于该机 `/data1/jgd/workplace/` 下。进程号仅供辨认当时现场，不能作为日后操作依据。
+
+| 服务 | 专用目录 | 端口与当时 PID | 数据和版本 |
+|---|---|---|---|
+| 轻量 | `agent_tools_20261216/` | 18764，814442 | 9 个 SQL 快照、15 种知识库目录组合。另提供两服务共用的用户级 Python 环境 |
+| 规模化 | `agent_scale_20261216/` | 18765，865447 | [9 个扩容快照](docs/operations/gpu04_scale_20261216/sql_build.json)各 4,490,180 行，历史数据平移四年。90,910 个背景片段叠加现行资料，BM25 与稠密召回后使用量化 bge-reranker-v2-m3 重排 |
+
+规模化服务通过 SSH 隧道访问。服务器重启后需按[运维说明](docs/operations/gpu04_scale_20261216/README.md)确认状态和资源，再视需要启动。没有系统自启。仅切回轻量时改运行参数即可。已有结果的远程副本为 `agent_scale_20261216/gpu04_scale_20261216/`。本地与远端的[校验清单](docs/operations/gpu04_scale_20261216/SHA256SUMS.txt)哈希一致，所列 27 个文件两端均通过。清单覆盖报告、日志和启动脚本，不覆盖全部数据库或本地源码。
+
+### 已确认的实现位置
+
+实验三源码位于 [dataset/darp_eval/exp3_multiscene](dataset/darp_eval/exp3_multiscene/)。第 6 节列出引擎与运行器。下列文件也需要随工作区一起保留。
+
+- [客户端](dataset/darp_eval/exp3_multiscene/gpu04_client.py)与[服务端](dataset/darp_eval/exp3_multiscene/gpu04_service.py)负责隧道、只读接口、版本校验与计时。规模化缓存键额外纳入背景版本。日志按后端分为 `gpu04_calls.jsonl` 与 `gpu04_scale_calls.jsonl`。
+- [扩容脚本](dataset/darp_eval/exp3_multiscene/build_scaled_sql.py)和[混合检索](dataset/darp_eval/exp3_multiscene/scaled_retrieval.py)定义历史数据及背景语料构成。历史日期、部分主题和门店范围为实验构造，不宜外推到任意年度或无日期过滤的查询。
+- [轻量检查](dataset/darp_eval/exp3_multiscene/check_gpu04.py)、[事件验收](dataset/darp_eval/exp3_multiscene/verify_gpu04_scale.py)、[配对负载](dataset/darp_eval/exp3_multiscene/bench_gpu04_tools.py)、[离线审计](dataset/darp_eval/exp3_multiscene/audit_gpu04_scale.py)、[远程后端单测](dataset/darp_eval/exp3_multiscene/test_gpu04_scale.py)分别负责回归与复核。
+
+### 已确认的工具层证据
+
+- [初次验收](docs/operations/gpu04_scale_20261216/integration/checks.jsonl)通过 17/18。全币种退款修订事件 E06 中，统一排序截断导致两个执行路径都漏召税务说明。改为前 8 个位置先选至多 2 个通过过滤的现行片段，其余按全局神经评分填充，不读取标准答案或事件白名单。[最终回归](docs/operations/gpu04_scale_20261216/verified/checks.jsonl)通过 18/18。轻量对照与预期分支一致，规模化完整重执行与按需修复返回内容一致。
+- [配对测试](docs/operations/gpu04_scale_20261216/load/summary.json)每个组合预热后 24 次，6 个事件提供每类 12 个查询位置，重复两次，共 288 次成功。客户端中位数含 SSH，单位 ms。单请求轻量到规模化 SQL 为 3.009 → 3.860，RAG 为 2.060 → 664.042。规模化 RAG 在 2、4 并发下为 885.164 和 1,140.257。单请求重排占服务端总耗时约 98.2%。规模与排序同时改变，不能把差异单独归因于语料量。SQL 可用日期索引，扩容不会必然增加扫描量。
+- [耗时审计](docs/operations/gpu04_scale_20261216/audit_with_timings.json)逐条匹配 665 条规模化与 312 条轻量记录，含预热和健康检查。[轻量独立回归](docs/operations/gpu04_scale_20261216/light_recheck/report.json)另有 51 条匹配。18 个事件中，完整重执行实际调用 137 次、共 34.00 秒，更新后按需修复 42 次、共 12.66 秒。差额含 93 次命中和 2 次额外分支查询。每事件仅一轮，固定顺序。没有显著性检验或基本依赖图的远程性能对照。
+- **假设分开计算**　已有缓存时，每事件工具时间配对节省中位数 1.252 秒，18 个差值均为正。若只为一次更新建缓存，计入 35.47 秒预热后，每事件配对中位数多花 0.787 秒。两者均不含完整调度与大模型生成，不证明最终答案质量或端到端提速。
+
+### 接手时的只读检查
+
+在项目根目录使用 PowerShell。离线审计依赖交付目录内已有的两份服务端记录。若副本不全先恢复原交付，避免拿今天的服务日志替换历史证据。
+
+~~~powershell
+git status --short -- .
+$e = "dataset/darp_eval/exp3_multiscene"
+$d = "docs/operations/gpu04_scale_20261216"
+Get-Content "$d/SHA256SUMS.txt" | ForEach-Object {
+    $hash, $rel = $_ -split '  ', 2
+    if ((Get-FileHash -LiteralPath (Join-Path $d $rel) -Algorithm SHA256).Hash -ne $hash) { throw $rel }
+}
+python -B "$e/audit_gpu04_scale.py" "$d"
+python -B -m unittest discover -s "$e" -p "test*.py"
+python -B "$e/verify_exp3_multiscene.py"
+ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes gpu04 'cd /data1/jgd/workplace/agent_scale_20261216/gpu04_scale_20261216 && sha256sum --quiet -c SHA256SUMS.txt && ss -lnt "sport = :18765 or sport = :18764"'
+~~~
+
+交接时已复核离线审计、9 项单测、7 组多场景检查与两端哈希。此次只读检查没有发起新业务请求。若出现跳板超时，先检查 SSH 可达性。需要重做受控联调时按运维说明使用新目录，先验收事件，再测 1、2、4 并发，紧接着收集服务日志并审计。
+
+## 10. 优先确认、分歧与下一步
+
+| 优先级与状态 | 事项 | 未确认时的处理 |
+|---|---|---|
+| 1 · 未知 TBD | 是否授权在 gpu04 规模化后端上启动新一轮正式自主实验或短流，是否需要替换论文证据 | 沿用暂不重跑的用户决定。原 162 轮、24 轮及组件折算表独立保留。gpu02 当下模型服务与资源尚未核验 |
+| 2 · 建议，未采纳为正式协议 | 保留真实 SQL 耗时。若重跑，分别报告已有缓存和包含预热的成本，单列工具时间、完整壁钟、质量通过率和共同通过子集 | 不靠延时注入扩大差距。需要新的独立事件检验现行资料优先规则的泛化。短流若要改用改进 GDSF，须先明确新比较条件 |
+| 3 · 已知差异 | 迁移审计记录评测集 README、MANIFEST 和模型量化配置与本机版本不完全相同。历史正式短流也未使用当前改进 GDSF | 迁移按源端原件保存。已核对的 33 个关键文件一致。新实验应记录实际加载的版本。差异不阻断现有离线审计 |
+
+| 顺序 | 行动与依赖 | 产出和验收 |
+|---|---|---|
+| 1 · 可执行 | 接手 Agent 在完整工作区运行第 9 节只读检查。离线部分不依赖远机 | 报告改动范围、27 项文件校验、18 事件和 288 次计量审计、9 项单测和 7 组数据检查。远程另报两个端口与清单，无法连接时注明未核实 |
+| 1 后 · 建议，待安排 | 若用户要求恢复统一审计，先明确区分历史运行源码、当前运行源码与不可变实验结果 | 历史源码按原快照哈希验，当前源码按现行清单独立验，保留所有结果的逐字节比较。两个审计入口均须通过，且仍能识别源码或结果篡改 |
+| 2 · 按需 | 用户若要求设计正式对照，先复查[评测规格](design/research/第五版实验三_多场景局部修复评测集规格_2026-12-14.md)与[原实验复核](design/research/第五版正式实验复核_2026-12-15/README.md) | 提交独立实验协议，写清模型、比较组、预热分摊、关键证据和回答质量口径，区分受控、完整自主与短流 |
+| 3 · 待授权 | 用户明确要求正式重跑后，核验 gpu02 和 gpu04 资源及版本，在新目录先做小样本检查 | 确认请求实际到达目标端、缓存和版本检查有效、日志齐全且不覆盖旧结果，再按获准协议执行。未经授权不改稿、不停服、不覆盖或删除数据 |
+
+## 11. 可复制的接续提示
+
+~~~text
+请先读 MasterGraduationProject 的 README.md、AGENTS.md 和 SESSION_HANDOFF.md，再看 docs/operations/gpu04_scale_20261216/README.md 与 RESULTS.md。保留第五版重算成本感知 GDSF 基线，区分原正式结果与 gpu04 受控工具实测。gpu3090 只作备用，gpu02 用于推理，gpu04 提供轻量和规模化查询。先执行交接第 10 节第 1 步，对照第 9 节报告 27 项文件、18 个事件、288 次计量请求、9 项单测、7 组数据检查与双端口状态。分别说明已验证事实、缺口及下一步。若无新的明确授权，到此为止，不重跑正式实验，不改论文和历史结果，不接手其他协作者的演示任务。
+~~~

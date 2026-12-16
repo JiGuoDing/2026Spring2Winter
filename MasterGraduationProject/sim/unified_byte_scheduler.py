@@ -1,6 +1,7 @@
-"""Fifth-draft Exp 2: Unified Byte-Budget Scheduler with AND-OR Path Marginal Valuation (Alg. 1-2).
+"""Fifth-draft Exp 2 shared byte-budget simulation and historical policies.
 
-Implements Section 1.2.1 & 1.3.1 of the fifth draft:
+Current Alg. 1-2 is implemented by sim.gdsf.GDSF. Equation and algorithm numbers
+below refer to the archived path-valuation chapter (2026-12-15 snapshot).
   - Unified byte accounting across `resp`, `plan`, `act`, and atomic `rag` bundles
     with shared physical chunk `ref_count` (last-reference release) and mandatory
     dependency/index byte billing (suspended entries stay billed until evicted).
@@ -10,7 +11,7 @@ Implements Section 1.2.1 & 1.3.1 of the fifth draft:
     yielding `P_clean(e) = lambda_e / (lambda_e + mu_e)` (Eq. 1-4).
   - Inverted-index incremental path marginal net savings `Delta V_q(E | M)` (Eq. 1-2/1-3)
     and transactional trial eviction (Alg. 1-2) with stale-generation commit guard.
-  - Five Exp 2 policies:
+  - Five historical Exp 2 policies:
       * `fixed_quota_path_v5`
       * `unified_independent_v5`
       * `unified_lru_v5`
@@ -62,7 +63,10 @@ from .online_cluster import (
 )
 from .set_scheduler import RespCacheEntry
 
+GDSF_POLICIES = ("unified_gdsf_cover", "unified_gdsf_global", "unified_gdsf_group",
+                 "unified_gdsf_residual", "unified_gdsf_avoided", "fixed_gdsf_avoided")
 VALID_EXP2_POLICIES = frozenset({
+    *GDSF_POLICIES,
     "fixed_quota_path_v5",
     "unified_independent_v5",
     "unified_lru_v5",
@@ -181,6 +185,8 @@ class UnifiedByteCache:
     ) -> None:
         if policy not in VALID_EXP2_POLICIES:
             raise ValueError(f"Unsupported Exp 2 policy: {policy!r}")
+        if policy in GDSF_POLICIES and type(self) is UnifiedByteCache:
+            raise ValueError("Instantiate sim.gdsf.GDSF for a GDSF policy")
         self.budget_bytes = max(0, int(budget_bytes))
         self.policy = policy
         self.cost = cost
@@ -1145,6 +1151,7 @@ def run_v5_byte_simulation(
     seed: int = 42,
     d_slo_ms: float | None = 6738.67,
     enable_shadow_audit: bool = True,
+    observations: dict | None = None,
 ) -> dict[str, Any]:
     """Run one complete Exp 2 unified byte-budget simulation using Fifth-Draft `lightweight_feedback_v5`."""
     if policy not in VALID_EXP2_POLICIES:
@@ -1164,7 +1171,11 @@ def run_v5_byte_simulation(
         tau_cls=0.94,
     )
     plan_enabler = PlanSlotBindEnabler(cap=128, acts_by_key=bundle.acts_by_key)
-    cache = UnifiedByteCache(
+    cache_type = UnifiedByteCache
+    if policy in GDSF_POLICIES:
+        from .gdsf import GDSF
+        cache_type = GDSF
+    cache = cache_type(
         budget_bytes=int(budget_lock["budget_bytes"]),
         policy=policy,
         cost=cost,
@@ -1183,6 +1194,16 @@ def run_v5_byte_simulation(
         bg_queue_mode="preemptible_idle",
     )
     eff_d_slo_ms = float(d_slo_ms) if d_slo_ms is not None else cost.default_d_slo_ms()
+    def record_outcome(**kw):
+        previous = evaluator.unsafe_reuses
+        evaluator.record_request_outcome(**kw)
+        if observations is not None:
+            key = kw["r_raw"]["req_id"]
+            if key in observations:
+                raise ValueError(f"Duplicate request {key}")
+            observations[key] = (kw["fg_ms"], kw["hit_kind"], int(evaluator.accurate_flags[-1]),
+                                 evaluator.unsafe_reuses - previous)
+
     evaluator = OfflineEvaluator(
         bundle=bundle,
         model_slot=model_slot,
@@ -1419,7 +1440,7 @@ def run_v5_byte_simulation(
             eq.push(finish_sim_t_s, PRIO_FG_FINISH, rid, f"fin_{req_o['req_id']}", ("REQ_FINISH", fg_ms_fin, wb_payload, None))
             inv.check_billing_once(req_o["req_id"], fg_ms_fin)
             last_req_finish_t_s = max(last_req_finish_t_s, finish_sim_t_s)
-            evaluator.record_request_outcome(
+            record_outcome(
                 r_raw=rctx["r_raw"], raw_ts_s=raw_ts_fin, diff=rctx["diff"], hit_kind="miss",
                 served_entry=None, fg_ms=fg_ms_fin, act_wait_ms=rctx["act_wait_ms"], llm_wait_ms=rctx["llm_wait_ms"],
             )
@@ -1576,7 +1597,7 @@ def run_v5_byte_simulation(
         eq.push(fin_t, PRIO_FG_FINISH, rid, f"fin_{req_onl['req_id']}", ("REQ_FINISH", fg_ms, None, fb_payload))
         inv.check_billing_once(req_onl["req_id"], fg_ms)
         last_req_finish_t_s = max(last_req_finish_t_s, fin_t)
-        evaluator.record_request_outcome(
+        record_outcome(
             r_raw=r_raw, raw_ts_s=raw_ts_s, diff=diff, hit_kind=hit_kind,
             served_entry=served_entry, fg_ms=fg_ms, act_wait_ms=0.0, llm_wait_ms=0.0,
         )
@@ -1593,6 +1614,7 @@ def run_v5_byte_simulation(
     return {
         "stream": stream_name,
         "policy": policy,
+        **({"gdsf_checks": cache.audit()} if policy in GDSF_POLICIES else {}),
         "budget_bytes": cache.budget_bytes,
         "peak_total_bytes": cache.peak_total_bytes,
         "peak_pool_bytes": dict(cache.peak_pool_bytes),

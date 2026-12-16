@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>第一章研究进展汇报：流式智能体的异质缓存管理</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --resp:#2f6fdf; --plan:#8a5cf6; --rag:#12a594; --act:#e8870e;
+  --reuse:#2f6fdf; --keep:#12a594; --update:#e8870e;
+  --ink:#1c2430; --mute:#5b6676; --line:#d9dfe8; --bg:#f6f8fb; --card:#fff;
+  --good:#12805c; --bad:#c0392b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0f141b;font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);overflow:hidden}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--bg);display:none;padding:34px 56px 46px;overflow:hidden}
+.slide.on{display:block}
+.tag{position:absolute;top:18px;right:56px;display:flex;gap:6px;font-size:13px}
+.tag span{padding:3px 10px;border-radius:12px;background:#e8ecf2;color:var(--mute)}
+.tag span.on-reuse{background:var(--reuse);color:#fff}
+.tag span.on-keep{background:var(--keep);color:#fff}
+.tag span.on-update{background:var(--update);color:#fff}
+.part{position:absolute;top:18px;left:56px;font-size:13px;color:var(--mute);letter-spacing:.08em}
+h1{font-size:38px;margin:30px 0 6px;line-height:1.25}
+h2{font-size:34px;margin:30px 0 6px;line-height:1.28}
+.sub{color:var(--mute);font-size:19px;margin:0 0 18px}
+.foot{position:absolute;left:56px;right:56px;bottom:14px;display:flex;justify-content:space-between;font-size:12px;color:#8892a2}
+.src{font-size:13px;color:#8892a2;margin-top:12px}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+.card h3{margin:0 0 8px;font-size:21px}
+.card p,.card li{font-size:17.5px;line-height:1.6;margin:4px 0}
+ul{margin:4px 0;padding-left:20px}
+.big{font-size:54px;font-weight:700;line-height:1.1}
+.big small{font-size:18px;font-weight:400;color:var(--mute);margin-left:4px}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .lbl{font-size:16.5px;color:var(--mute);line-height:1.5}
+.note-chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#fff3e0;color:#a35c00;margin-left:6px;vertical-align:middle}
+.demo-chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#eef0ff;color:#4a4fc4;margin-left:6px;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:16px;background:#fff}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#eef2f7;font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.arrow{color:var(--mute);font-size:22px;align-self:center;text-align:center}
+.flow{display:flex;align-items:stretch;gap:10px}
+.flow .box{flex:1;background:#fff;border:2px solid var(--line);border-radius:10px;padding:14px 16px;font-size:16.5px;line-height:1.55}
+.flow .box b{display:block;font-size:18px;margin-bottom:4px}
+.flow .arrow{flex:0 0 22px}
+.c-reuse{border-color:var(--reuse)!important}.c-keep{border-color:var(--keep)!important}.c-update{border-color:var(--update)!important}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:middle}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:10px}
+.brow{display:grid;grid-template-columns:var(--lw,230px) 1fr 100px;align-items:center;gap:12px;font-size:16px}
+.brow .lab{text-align:right;color:var(--ink)}
+.btrack{position:relative;height:26px;background:#eef1f6;border-radius:5px}
+.bfill{position:absolute;top:0;bottom:0;border-radius:5px;transition:width .35s}
+.bval{font-variant-numeric:tabular-nums;font-size:16px}
+.brow.hl .lab{font-weight:700}
+.brow:hover .btrack{outline:2px solid #c3cde0}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 14px;font-size:14.5px;cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#1c2430;color:#fff;padding:7px 10px;border-radius:7px;font-size:13px;line-height:1.45;max-width:340px;display:none;white-space:pre-line}
+.notes{display:none}
+#notebar{position:fixed;left:0;right:0;bottom:0;background:#1c2430;color:#e8ecf2;padding:12px 28px;font-size:16px;line-height:1.6;display:none;z-index:7}
+body.shownotes #notebar{display:block}
+#progress{position:fixed;left:0;bottom:0;height:3px;background:var(--keep);z-index:8;transition:width .2s}
+#help{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;font-size:11px;color:#7d889a;z-index:6;opacity:.7}
+.flowtag{font-size:13px;color:var(--mute)}
+.mini{font-size:15px;color:var(--mute)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pool{display:flex;height:42px;border-radius:7px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
+.pool div{display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.stackrow{font-size:15px;color:var(--mute);margin-top:8px}
+.eq{font-family:"Cambria Math","Times New Roman",serif;font-size:30px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-align:center}
+.ok{color:var(--good)}.warn{color:var(--bad)}
+/* overview */
+body.overview #viewport{position:static;display:block;overflow:auto;height:100vh;padding:20px}
+body.overview #stage{width:auto;height:auto;transform:none!important;display:grid;grid-template-columns:repeat(auto-fill,262px);gap:14px}
+body.overview .slide{display:block!important;position:relative;inset:auto;zoom:.2;width:1280px;height:720px;cursor:pointer;border:4px solid #000}
+body.overview .slide.on{outline:12px solid var(--keep)}
+body.overview{overflow:auto}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{overflow:visible;background:#fff;height:auto}
+  #viewport{position:static;display:block}
+  #stage{transform:none!important;width:1280px;height:auto}
+  .slide{display:block!important;position:relative;page-break-after:always;height:720px}
+  #help,#tip,#notebar,#progress{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 1 -->
+<section class="slide" data-part="" data-flow="">
+  <div style="margin-top:120px">
+    <div class="sub" style="font-size:18px;letter-spacing:.1em">硕士毕业设计 · 第一部分研究进展汇报</div>
+    <h1 style="font-size:46px;margin-top:14px">面向流式智能体的异质缓存机制<br>与生命周期管理策略</h1>
+    <p class="sub" style="font-size:22px;margin-top:26px;max-width:860px">智能体持续处理请求，历史执行结果有复用价值，但这种价值受请求差异、有限容量和外部信息更新共同影响。本部分研究如何管理这些结果，持续减少不必要的重复计算。</p>
+    <p class="sub" style="margin-top:34px">2026 年 12 月 16 日　·　汇报人、导师与会议信息待补</p>
+  </div>
+  <aside class="notes">先说主线：流式智能体里，历史执行结果值得复用，但复用要安全、留存要有限容量下划算、更新后要只重做必要的部分。三个问题对应本章三个机制。</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-part="背景与分析" data-flow="">
+  <h2>请求与更新持续交错，重复执行的代价很高</h2>
+  <p class="sub">以企业经营分析和知识问答为例：用户请求不断到达，业务文档、数据库和规则也在更新</p>
+  <div class="grid g2" style="margin-top:6px">
+    <div class="card">
+      <h3>一次请求的执行链路 <span class="demo-chip">示意</span></h3>
+      <div class="flow" style="margin-top:10px">
+        <div class="box" style="border-color:var(--plan)"><b>规划</b>制定计划</div><div class="arrow">→</div>
+        <div class="box" style="border-color:var(--rag)"><b>检索</b>取业务文档证据</div><div class="arrow">→</div>
+        <div class="box" style="border-color:var(--act)"><b>工具</b>只读数据库查询</div><div class="arrow">→</div>
+        <div class="box" style="border-color:var(--resp)"><b>回答</b>汇总生成</div>
+      </div>
+      <p style="margin-top:12px">四类结果都可以缓存：计划 <span class="sw" style="background:var(--plan)"></span>、检索证据 <span class="sw" style="background:var(--rag)"></span>、工具结果 <span class="sw" style="background:var(--act)"></span>、最终回答 <span class="sw" style="background:var(--resp)"></span>。它们体积、收益和失效范围各不相同。</p>
+    </div>
+    <div class="card">
+      <h3>为什么值得管理</h3>
+      <div class="kpi" style="margin:6px 0 10px"><span class="big" style="color:var(--act)">40.08%<small>检索与工具占请求总耗时</small></span><span class="lbl">带重排检索均值 1,862.6 ms，只读工具网关均值 3,118.0 ms（并发 8）</span></div>
+      <ul>
+        <li>同一份指标说明、同一数据快照上的查询，常被不同请求重复用到</li>
+        <li>两个公开文本到 SQL 基准：Spider 开发集 46.7% 的问题与同库先前问题使用相同的规范化 SQL</li>
+        <li>回答需要重新生成时，复用中间结果仍能省下检索、规划或取数</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">来源：第五版正文 1.1 节；分阶段标定见 exp_motivation/results/m1_stage_costs_profiles.csv。占比以 Gemma-4-26B-A4B 规划与回答生成计入后的阶段均值之和（12,426.18 ms）为分母。</div>
+  <aside class="notes">背景先抓两点：链路里有多种可缓存结果；检索加工具占四成耗时，所以中间结果也值得保留。</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-part="背景与分析" data-flow="">
+  <h2>本部分回答三个递进的问题：复用、留存、更新</h2>
+  <p class="sub">三个问题合起来构成应用层异质缓存的生命周期管理</p>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card c-reuse" style="border-width:2px"><h3 style="color:var(--reuse)">① 哪些结果可以复用？</h3><p><b>核心矛盾</b>：语义相似不代表业务条件一致</p><p><b>本文方法</b>：语义与结构解耦的在线安全复用</p><p class="mini">实验一</p></div>
+    <div class="card c-keep" style="border-width:2px"><h3 style="color:var(--keep)">② 哪些结果值得保留？</h3><p><b>核心矛盾</b>：容量有限，不同结果的重算成本和复用收益差异很大</p><p><b>本文方法</b>：统一字节预算下重算成本感知的 GDSF</p><p class="mini">实验二</p></div>
+    <div class="card c-update" style="border-width:2px"><h3 style="color:var(--update)">③ 哪些结果需要重做？</h3><p><b>核心矛盾</b>：外部更新往往只影响部分执行步骤</p><p><b>本文方法</b>：基于执行依赖的按需局部修复</p><p class="mini">实验三</p></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>统一视角</h3>
+    <p>缓存对象之间存在依赖，外部更新会让依赖变动，容量又有限。所以“复用什么、留什么、更新后重做什么”要放在同一个依赖结构与同一个预算下判断。后续每页右上角标出所属问题。</p>
+  </div>
+  <aside class="notes">这页是全章的地图。三个问题分别对应实验一二三。</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-part="背景与分析" data-flow="reuse">
+  <h2>观察一：语义相似的命中并不安全</h2>
+  <p class="sub">相同容量（回答缓存 50 条）、五条请求流的均值。语义相似度负责找候选，业务条件和版本决定能否使用</p>
+  <div class="grid g2">
+    <div class="card"><h3>命中不等于有效复用</h3><div class="bars" id="c-obs1"></div><div class="stackrow">全部请求为分母；版本感知策略命中中未观察到误用</div></div>
+    <div class="card"><h3>纯语义命中里的误用构成</h3>
+      <div class="kpi"><span class="big" style="color:var(--bad)">47.82%<small>实体、权限或时间窗条件错配</small></span></div>
+      <div class="kpi" style="margin-top:8px"><span class="big" style="color:var(--act);font-size:34px">2.15%<small>涉及版本过期</small></span></div>
+      <ul style="margin-top:10px"><li>缓存有效期（TTL）从短档调到长档：有效复用 36.45% → 37.08%，命中中误用 14.92% → 26.66%</li><li>另有 33.35% 的请求在历史中有安全候选，版本感知策略仍重新执行了它们</li></ul></div>
+  </div>
+  <div class="src">来源：第五版正文 1.1 节与图 1-1；数据 exp_motivation/results/m2_summary.md。</div>
+  <aside class="notes">纯语义命中率高达 75.55%，但真正有效的只有 37.79%。需要结构与版本核验。同时也要承认，版本感知策略仍有 33.35% 的安全候选没有用上，这是安全复用要提高覆盖率的空间。</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-part="背景与分析" data-flow="keep">
+  <h2>观察二：命中率不能相加，容量下要比较重算成本</h2>
+  <p class="sub">受控回放：缓存容量取各类对象自身工作集的 25%（五条流）</p>
+  <div class="grid g2">
+    <div class="card"><h3>各类对象的命中率</h3><div class="bars" id="c-obs2"></div><div class="stackrow">四类命中率口径不同，不能直接相加</div></div>
+    <div class="card"><h3>为什么不能按命中次数排序</h3>
+      <ul>
+        <li><b>替代</b>：回答已命中时可以跳过查询，这时缓存的查询结果没有额外收益</li>
+        <li><b>互补</b>：一项分析要同时取得两份证据，只留一份满足不了整组条件</li>
+        <li><b>成本差异</b>：频次相同、大小相近的两份查询结果，重新执行更慢的一份更值得保留</li>
+      </ul>
+      <div class="flow" style="margin-top:10px"><div class="box"><b>只按命中次数</b>可能重复计算已跳过的工作</div><div class="arrow">→</div><div class="box"><b>需要</b>按重算耗时和字节占用估价</div></div>
+      <p class="mini" style="margin-top:8px">示意：同样大小、同样频次的两份结果，重算耗时可差数倍（见第 11 页）</p>
+    </div>
+  </div>
+  <div class="src">来源：第五版正文 1.1 节；数据 exp_motivation/results/m1_capacity_reuse_5seeds.csv。</div>
+  <aside class="notes">容量有限时，只看命中次数会算重。回答命中后，下游的中间结果没有额外价值；证据缺一块整组失效。所以需要把重算成本和空间一起考虑。</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-part="背景与分析" data-flow="update">
+  <h2>观察三：按文档整体失效，范围过粗</h2>
+  <p class="sub">40 次受控更新，按文档关联与答案实际引用的证据片段分别统计影响范围</p>
+  <div class="grid g3">
+    <div class="card"><div class="kpi"><span class="big" style="color:var(--update)">60.5%</span><span class="lbl">文档关联圈出的 2,791 对中，1,689 对所用的证据片段均未改变</span></div></div>
+    <div class="card"><div class="kpi"><span class="big" style="color:var(--update)">73.0%</span><span class="lbl">确实引用了变更片段的 1,102 对中，805 对涉及的事实不足答案所列事实的一半</span></div></div>
+    <div class="card"><div class="kpi"><span class="big" style="color:var(--update)">264 / 347</span><span class="lbl">指标口径修订时按文档关联波及的 347 对里，264 对确实引用了被改动片段（数据血缘切换时仅 82 / 623）</span></div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>同一份经营简报，三种更新有三种处理 <span class="demo-chip">示意</span></h3>
+    <div class="grid g3">
+      <div><b>政策只改说明文字</b><p>窗口仍为 7 天，权限与快照不变：已有退款明细直接用于新回答</p></div>
+      <div><b>统计窗口扩大到 30 天</b><p>沿用计划模板，绑定新窗口并重新取数</p></div>
+      <div><b>新政策要求补查物流异常</b><p>原计划缺一次必要读取，要把新增读取纳入当前计划</p></div>
+    </div>
+    <p class="mini">三种情况下，未变化的仓配规则都有复用机会</p>
+  </div>
+  <div class="src">来源：第五版正文 1.1 节；逐事件统计 exp_motivation/results/m3_update_impact_events.csv。</div>
+  <aside class="notes">文档级失效会误伤：六成以上的“波及”其实证据片段没变。具体重做哪一步，取决于改动是否改变了这一步的输入。</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-part="背景与分析" data-flow="">
+  <h2>从观察到设计要求</h2>
+  <p class="sub">每个机制都对应一项实证观察</p>
+  <table>
+    <tr><th style="width:30%">观察</th><th style="width:30%">设计要求</th><th>本文机制</th><th style="width:70px">页</th></tr>
+    <tr><td>纯语义命中 75.55%，有效复用仅 37.79%，命中中近半条件错配</td><td>语义只负责找候选，放行要核对结构条件和版本</td><td>语义与结构解耦的在线安全复用</td><td>9</td></tr>
+    <tr><td>命中率不能相加；重算慢的对象更值得保留</td><td>按重算耗时和字节占用估价，四类对象共用预算</td><td>统一字节预算下重算成本感知的 GDSF</td><td>10–11</td></tr>
+    <tr><td>文档级失效中 60.5% 的证据片段没变</td><td>按读取作用域标记待核验，按当前计划补做必要步骤</td><td>基于执行依赖的按需局部修复</td><td>12</td></tr>
+  </table>
+  <div class="card" style="margin-top:16px">
+    <h3>问题范围与假设</h3>
+    <ul><li>单轮只读任务；四类缓存对象：最终回答、计划模板、检索证据、只读工具结果</li><li>长流实验为标定驱动的回放仿真；更新后的执行另由受控执行器与单卡真机任务检验</li><li>时延以串行阶段近似，不假设并行；本机仿真时延与真机、生产折算分开报告</li></ul>
+  </div>
+  <aside class="notes">到这里背景讲完。后面进入方案，每个方案都带着一个“为什么”。</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-part="方案设计" data-flow="">
+  <h2>方案总览：安全复用、统一容量、局部修复</h2>
+  <p class="sub">请求到达到更新发生的完整生命周期 <span class="demo-chip">示意</span></p>
+  <div class="flow" style="margin-top:14px">
+    <div class="box c-reuse"><b style="color:var(--reuse)">① 回答放行</b>精确匹配或语义候选，结构校验与风险门控，通过则直接返回</div><div class="arrow">→</div>
+    <div class="box c-reuse"><b style="color:var(--reuse)">未放行：按步骤复用</b>绑定计划模板，逐个核对检索证据与工具结果</div><div class="arrow">→</div>
+    <div class="box c-keep"><b style="color:var(--keep)">② 写入统一缓存</b>四类对象共用一个字节预算，按 GDSF 评分准入或淘汰</div>
+  </div>
+  <div class="flow" style="margin-top:18px;justify-content:flex-end">
+    <div class="box c-update" style="flex:0 0 33%"><b style="color:var(--update)">③ 外部更新到达</b>依据历史读取作用域，把相关条目标为待核验</div><div class="arrow">→</div>
+    <div class="box c-update" style="flex:0 0 33%"><b style="color:var(--update)">下一次相关请求</b>按当前计划重放必要的只读步骤，其余复用</div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <p>四类缓存对象 <span class="sw" style="background:var(--resp)"></span>最终回答 <span class="sw" style="background:var(--plan)"></span>计划模板 <span class="sw" style="background:var(--rag)"></span>检索证据 <span class="sw" style="background:var(--act)"></span>只读工具结果，在三个环节里共享同一套版本模型：多表独立版本向量、对显式声明分区表的单分区版本校验、整库快照变化时的安全回退。</p>
+  </div>
+  <aside class="notes">三个机制不是并列的三个孤立点，它们沿着请求的生命周期串起来：放行、留存、更新后修复。</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-part="方案设计" data-flow="reuse">
+  <h2>机制一：语义找候选，结构与风险决定放行</h2>
+  <p class="sub">语义相似度只负责召回；放行由结构硬校验和在线反馈风险门控共同决定</p>
+  <div class="flow">
+    <div class="box c-reuse"><b>1 查找候选</b>先按文本、权限、快照精确匹配。未命中时，在同域、同快照、未失效的回答中取相似度最高且 ≥ 0.88 的一项</div><div class="arrow">→</div>
+    <div class="box c-reuse"><b>2 结构校验</b>比较查询模式、日期范围、实体编码、状态过滤、指标、分组维度、返回数量。任何一项不同就放弃复用</div><div class="arrow">→</div>
+    <div class="box c-reuse"><b>3 风险门控</b>相似度 ≥ 0.92，且风险分数 ≤ 0.03。风险分数由对象词一致性的在线反馈（Beta 后验上界）给出</div><div class="arrow">→</div>
+    <div class="box c-reuse"><b>4 返回前核验</b>版本核验成功才交付，否则转按步骤复用</div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>为什么要有第 3 步</h3><p>两个问题可能都没给实体编码，却分别问不同业务对象的金额。结构字段里的空编码相同，仍会漏掉这个差别。对象词反馈补上这一信号。</p></div>
+    <div class="card"><h3>按步骤复用（未放行时）</h3><p>计划模板绑定槽位并检查必填项、残留参数，成功则省去重新规划（本地绑定与校验中位 0.0147 ms）。计划里每个只读调用再按工具、参数、权限和快照查找结果。</p></div>
+  </div>
+  <div class="src">来源：第五版正文 1.2.2 节与算法 1-1。门控参数沿用历史锁定配置。</div>
+  <aside class="notes">这个机制的分工清楚：语义只负责找，放行靠结构和风险。反馈信号偏弱，后面实验会如实写出它带来的覆盖回落和归因限制。</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-part="方案设计" data-flow="keep">
+  <h2>机制二：四类对象共用一个字节预算，用 GDSF 排序</h2>
+  <p class="sub">GDSF（Greedy-Dual-Size-Frequency）：优先保留“每字节重算收益”高的对象。固定分区各池独立淘汰，统一池让四类对象竞争同一预算</p>
+  <div class="grid g2">
+    <div class="card"><h3>固定分区与统一池 <span class="demo-chip">按实际预算比例绘制</span></h3>
+      <p class="mini" style="margin:0">固定分区（按验证流各类峰值比例分配，总预算 <span id="budget-b"></span> B）</p><div class="pool" id="pool-fixed"></div>
+      <p class="mini" style="margin:0">统一池：四类对象竞争同一预算，空间随需求流动</p><div class="pool" style="background:repeating-linear-gradient(45deg,#eef1f6,#eef1f6 8px,#e4e9f1 8px,#e4e9f1 16px)"><div style="background:#5b6676;width:100%">共享 1,064,695 B（验证流存活峰值 4,258,780 B 的 25%）</div></div>
+      <div class="stackrow"><span class="sw" style="background:var(--resp)"></span>回答 <span class="sw" style="background:var(--plan)"></span>计划 <span class="sw" style="background:var(--rag)"></span>检索证据 <span class="sw" style="background:var(--act)"></span>工具</div>
+    </div>
+    <div class="card"><h3>留存评分与准入规则</h3>
+      <div class="eq">H = L + F · C / S</div>
+      <ul style="margin-top:8px">
+        <li><b>L</b> 老化时钟，<b>F</b> 访问频次，<b>C</b> 重算成本，<b>S</b> 对象字节</li>
+        <li>检索证据按完整包准入。共享的证据块只存一份并计引用计数，增量字节只计新增部分</li>
+        <li>新结果放不下时，先在临时状态试淘汰，候选分数低于下一个受害者则回滚</li>
+        <li>更新通知移除的条目与待核验条目优先淘汰，核验前暂停直接复用</li>
+      </ul></div>
+  </div>
+  <div class="card" style="margin-top:12px"><p><b>只在重算成本 C 上做改造</b>，保留经典 GDSF 的整体框架（Cherkasova，1998）。没有引入全局路径重估、更新概率或额外权重，单次打分只在写入、刷新和命中时进行。</p></div>
+  <div class="src">来源：第五版正文 1.3.1 节；预算与配额取自 sim/results/v5_ch1/v5_budget_lock.json。</div>
+  <aside class="notes">框架是经典算法，创新放在重算成本的估计和共享证据块的计频与计费上。不要把它讲成全新算法。</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-part="方案设计" data-flow="keep">
+  <h2>机制二的改造：按难度和已有中间结果估计重算成本</h2>
+  <p class="sub">用智能体已知的工具难度和当前缓存里的中间结果，估计“命中一次能避免多少耗时”</p>
+  <div class="grid g2">
+    <div class="card"><h3>改造一：工具结果按查询难度估价</h3><div class="bars" id="c-toolcost" style="--lw:150px"></div>
+      <p class="mini" style="margin-top:8px">原基线给所有工具结果取同一个中位数约 325 ms，复杂聚合结果会被严重低估。难度用在线可见的阶段标志近似。</p></div>
+    <div class="card"><h3>改造二：回答成本扣除已驻留的中间结果 <span class="demo-chip">示意</span></h3><div class="bars" id="c-respcost" style="--lw:210px"></div>
+      <p class="mini" style="margin-top:8px">部署画像阶段均值：规划 3,179.66、检索 1,862.64、工具 3,118.03、回答生成 4,265.85 ms，合计 12,426.18 ms。计划和工具结果已驻留时，只需检索与生成，不必按完整冷执行估价。例子由标定均值组合而成，实际按每个请求的驻留情况计算。</p></div>
+  </div>
+  <div class="card" style="margin-top:12px"><p><b>可见信息</b>：只读在线记录和离线标定（近两小时、最多 2,000 条的窗口）。驻留键只是可用性近似，实际复用仍要检查权限、版本、结构与门控。</p></div>
+  <div class="src">来源：dataset/embeddings/calibration/act_prod_300.jsonl（单表 91、连接 102、复杂聚合 107 条）；右图取自 exp_motivation/results/m1_stage_costs_profiles.csv 的部署画像；GDSF 里程碑文档第二节。</div>
+  <aside class="notes">两项改造都有物理依据：复杂聚合均值是连接查询的六倍多；回答不该按完整冷执行估价。难度靠阶段标志近似，迁移性要在限制里讲。</aside>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-part="方案设计" data-flow="update">
+  <h2>机制三：只修复受影响的读取，按当前计划补做必要步骤</h2>
+  <p class="sub">依赖感知动态重放：更新时只标记，请求再到时才按需重放 <span class="demo-chip">示意</span></p>
+  <div class="grid g2">
+    <div class="card"><h3>更新到达时</h3><ul><li>记录每次读取的作用域（表、过滤条件、快照、文档与证据块）</li><li>更新与读取范围相交的条目先标为<b>待核验</b>，暂停直接复用</li><li>核验确认内容不变则恢复，确认失效才移除；已确认不变的重检不计入失效</li><li>维护代价：中位建索引 8.190 ms，更新标脏 0.0055 ms，依赖记录 779 B</li></ul></div>
+    <div class="card"><h3>相关请求到达时</h3><ul><li>按<b>当前计划</b>生成调用键，查找仍有效的结果，只执行缺失的步骤</li><li>新增分支（例如新政策要求补查物流异常）纳入当前计划</li><li>输入没有变化的步骤，其更新影响止于本次读取</li><li>安全回退：整库快照或口径变化时回到完整重执行</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:10px;padding:10px 18px"><h3>三种方法的对照</h3>
+    <table style="font-size:14px"><tr><th>方法</th><th>做法</th></tr>
+    <tr><td>完整重执行</td><td>更新后忽略缓存，整条路径重来</td></tr>
+    <tr><td>基本依赖图局部重执行</td><td>按同域保守标脏，并先核验旧图</td></tr>
+    <tr><td>本文：动态重放</td><td>按读取作用域标记，按当前计划重放，新增读取按需补做</td></tr></table></div>
+  <div class="src">来源：第五版正文 1.3.2 节；维护代价取自实验三的规范化统计。</div>
+  <aside class="notes">这一页只讲思路，不讲实现。关键是“更新只标记，请求来了才按当前计划重放”。</aside>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-part="方案设计" data-flow="keep">
+  <h2>探索与取舍：精细的路径估值收益小、开销高，因此未作主线</h2>
+  <p class="sub">曾尝试按完整执行路径估计边际价值（考虑回答命中后下游结果失去价值、证据包互补）。同一统一池内，与独立估值对比</p>
+  <div class="grid g3">
+    <div class="card"><div class="kpi"><span class="big" style="color:var(--mute)">4.36 ms</span><span class="lbl">路径估值比独立估值少的平均前台时延（1,811.68 → 1,807.32 ms，0.24%）</span></div></div>
+    <div class="card"><div class="kpi"><span class="big" style="color:var(--bad);font-size:40px">+6.1 至 8 ms</span><span class="lbl">每请求管理耗时增加（正式回放约 6.10，补充回放约 7.97）。管理计时与前台仿真时钟分开，不能直接相加</span></div></div>
+    <div class="card"><div class="kpi"><span class="big" style="color:var(--update)">92.82%</span><span class="lbl">路径估值的正向收益被另一些请求的变慢抵消；已提交淘汰步中 50.79% 换了对象，但 95.33% 的请求四类高成本调用的有无保持一致</span></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>按请求配对：更快与更慢几乎相抵</h3><div class="bars" id="c-pathcancel" style="--lw:200px"></div></div>
+    <div class="card"><h3>取舍</h3><ul><li>简化为独立估值后，统一容量的主要收益仍在</li><li>独立估值的结构接近经典 GDSF，于是改为保留 GDSF 框架，只把改进放在重算成本估计</li><li>路径估值作为扩展对照保留，结果如实呈现</li></ul></div>
+  </div>
+  <div class="src">来源：design/research/第五版正式实验复核_2026-12-15/实验二_路径估值增量收益归因.md；GDSF 里程碑文档第一节。更快与更慢统计忽略绝对差不超过 0.01 ms 的变化。</div>
+  <aside class="notes">这页是“探索过程与取舍”。收益小而开销高，这本身也是一个发现：淘汰排序的细节对端到端时延不敏感。</aside>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-part="实验与结论" data-flow="">
+  <h2>实验设计：三项实验各回答一个问题</h2>
+  <p class="sub">三条测试流各 15,000 个请求、200 次更新；统一采用 Gemma-4-26B-A4B 的阶段耗时标定</p>
+  <table>
+    <tr><th style="width:11%">实验</th><th style="width:21%">研究问题</th><th style="width:24%">比较对象</th><th style="width:22%">主要指标</th><th>证据类型</th></tr>
+    <tr><td><b style="color:var(--reuse)">实验一</b></td><td>语义放行能否在覆盖与误用间取得安全平衡</td><td>精确匹配、宽松语义、固定阈值、原版门控、仅结构校验、结构加轻量反馈</td><td>安全复用与误用（每百请求）、准确率、前台时延</td><td>长流回放仿真（标定驱动）</td></tr>
+    <tr><td><b style="color:var(--keep)">实验二</b></td><td>共享容量与重算成本估计能节省多少前台时延</td><td>固定分区、统一池最近最少使用、覆盖包 GDSF、三项消融、完整改进 GDSF</td><td>平均前台时延、P95、准确率、不安全复用、管理耗时</td><td>长流回放仿真，预算 1,064,695 B</td></tr>
+    <tr><td><b style="color:var(--update)">实验三</b></td><td>更新后局部重执行能否减少后端调用</td><td>完整重执行、基本依赖图、增强依赖图、动态重放</td><td>后端调用次数、步骤通过率、本地壁钟、生产组件折算耗时</td><td>受控执行 + 单卡 FP8 真机 162 轮 + 24 轮短流</td></tr>
+  </table>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>预算与流</h3><p>预算取验证流存活工作集峰值的 25%；测试流 4、5、6 各自从空缓存开始，种子 42</p></div>
+    <div class="card"><h3>时延口径</h3><p>仿真前台时延、管理耗时、真机壁钟、生产组件折算，四类分开报告，不混用</p></div>
+    <div class="card"><h3>证据边界</h3><p>三条流在方案探索中已多轮使用，只作描述性比较，未做统计显著性检验</p></div>
+  </div>
+  <aside class="notes">先把口径讲清楚：哪些是仿真、哪些是真机、哪些是折算。这也是后面每页图表下方“口径”小字的来源。</aside>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-part="实验与结论" data-flow="reuse">
+  <h2>实验一：结构校验加轻量反馈，把误用降低约一半</h2>
+  <p class="sub">三条测试流均值，每百请求次数；已知过期命中率在所有配置下均为 0</p>
+  <div class="tabs" id="t-exp1"></div>
+  <div class="card"><div class="bars" id="c-exp1" style="--lw:240px"></div></div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h3>结论</h3><ul><li>仅结构校验：安全复用 74.48，误用 4.9044，准确率 90.244%</li><li>叠加反馈后：误用降 49.5%（至 2.4756），准确率升至 92.607%，非版本类误用降到 0.0333</li><li>代价：安全复用由 74.48 回落到 50.86</li></ul></div>
+    <div class="card"><h3>需要一并看的限制 <span class="note-chip">限制</span></h3><ul><li>两组同时改变了先验与反馈，降错不能单独归因于反馈</li><li>固定先验的补充回放：启用反馈后安全复用 47.75 → 50.86，但 45,000 次请求的误用 1,021 → 1,114</li><li>与原版完整门控相比，误用与损失上界略高（2.4756 对 2.2600）</li></ul></div>
+  </div>
+  <div class="src">来源：sim/results/v5_ch1/exp1_table1_1.csv（三流均值，由本页脚本重算）；补充回放见第五版正式实验复核。准确率来自标定与任务哈希仿真。</div>
+  <aside class="notes">主张：降误用约一半、准确率上升，但覆盖回落。限制要一起讲：反馈本身的贡献不能单独归因。</aside>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-part="实验与结论" data-flow="keep">
+  <h2>实验二：共享容量降低 20.61%，成本改造再降低 2.76%</h2>
+  <p class="sub">45,000 个请求，预算 1,064,695 B；除固定分区外均为统一池。悬停查看三条流明细</p>
+  <div class="tabs" id="t-exp2"></div>
+  <div class="card"><div class="bars" id="c-exp2" style="--lw:250px"></div></div>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card"><b>共享容量</b><p>相同改进 GDSF，固定分区 → 统一池：2,185.66 → 1,735.18 ms（−20.61%），三流一致</p></div>
+    <div class="card"><b>成本改造</b><p>覆盖包 → 改进：1,784.48 → 1,735.18 ms（−2.76%）。两个百分比分母不同，不能相加</p></div>
+    <div class="card"><b>需并列看的指标 <span class="note-chip">限制</span></b><p>不安全复用 2,136 → 2,244 次（固定分区 → 统一池）；统一池最近最少使用最慢，但不安全复用最少、准确率最高</p></div>
+  </div>
+  <div class="src">来源：sim/results/v5_gdsf/summary.csv。P95 与 P99 为三流合并样本；管理耗时为本机调度器计时，不计入仿真前台时延。仅一个预算点，无显著性检验。</div>
+  <aside class="notes">共享容量是大头，成本改造是小头。把安全指标并排放：时延更低，不安全复用更高，这是用时延换的。</aside>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-part="实验与结论" data-flow="keep">
+  <h2>实验二：成本改造的收益主要来自少执行复杂聚合查询</h2>
+  <p class="sub">统一池内，改进 GDSF 相对覆盖包 GDSF 的每请求时延差额（正值表示节省）</p>
+  <div class="grid g2">
+    <div class="card"><h3>分阶段时延差额（ms / 请求）</h3><div class="bars" id="c-attr" style="--lw:130px"></div>
+      <p class="mini" style="margin-top:8px">复杂聚合 1,348 → 266 次（−80.27%）；回答生成多 177 次，抵消一部分。</p></div>
+    <div class="card"><h3>各项改造的单独贡献（前台均值，ms）</h3><div class="bars" id="c-abl" style="--lw:190px"></div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>稳健性 <span class="note-chip">限制</span></h3>
+    <p>主回放的工具成本估计与耗时回放用同一批 300 条标定记录。按难度对半分离并交换后，完整方案较基线降低 3.65% 和 1.20%，第二轮仅分组方案比完整方案快 0.40 ms。回答成本修正的额外收益随样本变化，难度分类的线上迁移性未验证。</p></div>
+  <div class="src">来源：GDSF 里程碑文档第四、五节；右图由 summary.csv 计算。分解描述两种调度的执行差异，不估计单项干预的因果效应。</div>
+  <aside class="notes">主要收益只有一处：少做慢查询。回答成本修正的增量很小，对半分离里甚至不稳定，所以不要夸大。</aside>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-part="实验与结论" data-flow="update">
+  <h2>实验三：动态重放把后端调用减少 40% 到 69%</h2>
+  <p class="sub">十八个更新事件，四类执行结构；单卡 FP8 的 Gemma-4-26B-A4B-it，162 轮自主运行</p>
+  <div class="tabs" id="t-exp3"></div>
+  <div class="card"><div class="bars" id="c-exp3" style="--lw:200px"></div><p class="mini" id="n-exp3" style="margin-top:8px"></p></div>
+  <div class="grid g2" style="margin-top:10px">
+    <div class="card"><h3>主要结论</h3><ul><li>受控执行：后端调用 137 → 42（相对完整重执行 −69.3%）</li><li>真机：基本与动态共同通过的 14 个事件，调用 198 → 117（−40.9%）</li><li>动态重放的维护代价很低</li></ul></div>
+    <div class="card"><h3>需一并看的限制 <span class="note-chip">限制</span></h3><ul><li>本地毫秒级数据库下，稳态壁钟基本持平；提速取决于关键路径权重</li><li>生产折算由实测调用次数代入标定组件得到，不是实测端到端</li><li>另有 4 个事件基本依赖图与动态重放均未通过，步骤通过不能替代最终答案质量</li></ul></div>
+  </div>
+  <div class="src">来源：dataset/darp_eval/exp3_multiscene/runs/（受控与真机汇总表由本页脚本重算）。短流补充对照（原独立估值与路径估值，未使用改进 GDSF）见本页讲稿备注。</div>
+  <aside class="notes">调用减少是稳的，端到端提速要看部署条件。短流四条里，路径估值有降 36% 到 41% 的，也有增加 105% 的，用的是原独立与路径估值，不是改进 GDSF。</aside>
+</section>
+
+<!-- 19 -->
+<section class="slide" data-part="实验与结论" data-flow="">
+  <h2>结论、边界与下一步</h2>
+  <div class="grid g3" style="margin-top:8px">
+    <div class="card" style="border-top:5px solid var(--ok,#12805c)"><h3>主要结论</h3>
+      <ul><li><b style="color:var(--reuse)">安全复用</b>：结构校验加轻量反馈，误用降低约一半，代价是覆盖回落</li>
+      <li><b style="color:var(--keep)">统一容量</b>：共享预算平均降低前台时延 20.61%，重算成本改造再降 2.76%，主要来自少执行复杂聚合</li>
+      <li><b style="color:var(--update)">局部修复</b>：后端调用减少 40.9% 到 69.3%，端到端收益取决于关键路径权重</li></ul></div>
+    <div class="card" style="border-top:5px solid var(--act)"><h3>结论边界</h3>
+      <ul><li>只有一个预算点；三条流多轮使用，无显著性检验</li><li>统一池不安全复用高于固定分区；改进 GDSF 的不安全复用率 4.99%，统一池最近最少使用为 2.79%</li><li>工具难度靠阶段标志近似，线上迁移性未验证</li><li>实验三短流未使用改进 GDSF，联合效果未验证</li><li>仿真与折算不等同于生产端到端</li></ul></div>
+    <div class="card" style="border-top:5px solid var(--keep)"><h3>下一步</h3>
+      <ul><li><b>收益上限对照</b>：不限容量、离线预知淘汰，回答“方案取得了可挽回时延的多少”</li><li><b>预算扫描</b>：多个预算点检验收益随容量压力的变化</li><li><b>联合验证</b>：改进 GDSF 与局部修复一起验证</li><li><b>相关工作检索</b>：核实差异化表述</li><li>第一章叙事衔接与整章定稿</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:14px"><p><b>一句话</b>：统一预算是容量调度的主要收益来源，重算成本改造是边际优化，精细路径估值收益有限。三个机制沿着“复用、留存、更新”串成一条生命周期管理链路。</p></div>
+  <aside class="notes">结论三条，限制五条，下一步五条。最想听导师意见的是：收益上限对照要不要做；贡献点要不要以统一预算为主。</aside>
+</section>
+
+</div></div>
+
+<div id="tip"></div>
+<div id="notebar"></div>
+<div id="progress"></div>
+<div id="help">← → 翻页　F 全屏　O 总览　N 讲稿</div>
+
+<script>
+const DATA = {"exp1": [{"key": "v4_exact_only", "label": "精确匹配", "safe": 19.34, "misuse": 0.6133333333333334, "silent": 0.6133333333333334, "acc": 94.33766666666668, "mean": 5766.136666666666, "p95": 13286.21}, {"key": "v4_ungated_semantic", "label": "宽松语义召回", "safe": 64.41776666666667, "misuse": 28.977766666666668, "silent": 7.637766666666667, "acc": 67.69566666666667, "mean": 355.3433333333333, "p95": 4179.92}, {"key": "v4_fixed_cosine", "label": "固定高阈值 0.95", "safe": 63.91336666666666, "misuse": 6.1711, "silent": 3.3866666666666667, "acc": 89.11366666666667, "mean": 1795.4166666666667, "p95": 7413.376666666667}, {"key": "v4_route_y_c1", "label": "原版完整门控", "safe": 46.8133, "misuse": 2.2600000000000002, "silent": 2.2333000000000003, "acc": 92.80666666666667, "mean": 3361.2766666666666, "p95": 8907.996666666666}, {"key": "v5_structure_only", "label": "仅结构校验", "safe": 74.4778, "misuse": 4.904433333333333, "silent": 4.3089, "acc": 90.24433333333333, "mean": 1180.8033333333333, "p95": 6484.903333333333}, {"key": "v5_lightweight_feedback", "label": "结构校验加轻量反馈（本文）", "safe": 50.85999999999999, "misuse": 2.4755666666666665, "silent": 2.4422, "acc": 92.60666666666667, "mean": 3002.853333333333, "p95": 8582.323333333334}], "exp2": [{"key": "unified_lru_v5", "label": "统一池 最近最少使用", "mean": 2552.4688474066766, "p95": 7549.907047417946, "p99": 10436.88545897021, "acc": 92.31777777777778, "unsafe": 2.7888888888888888, "unsafe_n": 1255, "mgmt": 0.144138, "plan": 1265, "rag": 3484, "act": 3810, "resp": 20673, "streams": {"v1_test_4": 2498.8084131934015, "v1_test_5": 2629.820886886405, "v1_test_6": 2528.7772421402237}}, {"key": "fixed_gdsf_avoided", "label": "固定分区 改进 GDSF", "mean": 2185.6627771062185, "p95": 7797.517434664769, "p99": 11987.3023701075, "acc": 90.58888888888889, "unsafe": 4.746666666666667, "unsafe_n": 2136, "mgmt": 0.029543111111111114, "plan": 3144, "rag": 7243, "act": 6122, "resp": 16427, "streams": {"v1_test_4": 2209.879531891925, "v1_test_5": 2221.7961534843535, "v1_test_6": 2125.3126459423765}}, {"key": "unified_gdsf_cover", "label": "统一池 覆盖包 GDSF（基线）", "mean": 1784.4846982716033, "p95": 6732.474456424825, "p99": 7874.311799998395, "acc": 90.36666666666666, "unsafe": 4.982222222222222, "unsafe_n": 2242, "mgmt": 0.031147111111111108, "plan": 115, "rag": 12753, "act": 4512, "resp": 15265, "streams": {"v1_test_4": 1806.6895792265454, "v1_test_5": 1796.347559433307, "v1_test_6": 1750.4169561549577}}, {"key": "unified_gdsf_global", "label": "仅改工具全局均值", "mean": 1762.055343352391, "p95": 6732.474456424825, "p99": 7762.8859474207275, "acc": 90.38666666666667, "unsafe": 4.957777777777777, "unsafe_n": 2231, "mgmt": 0.030406666666666665, "plan": 119, "rag": 12819, "act": 2358, "resp": 15481, "streams": {"v1_test_4": 1772.6370769422936, "v1_test_5": 1779.1686195367572, "v1_test_6": 1734.3603335781222}}, {"key": "unified_gdsf_group", "label": "仅改工具难度分组均值", "mean": 1741.9936824920142, "p95": 6732.473256430239, "p99": 7762.8859474207275, "acc": 90.37777777777778, "unsafe": 4.966666666666667, "unsafe_n": 2235, "mgmt": 0.037558, "plan": 114, "rag": 12759, "act": 3481, "resp": 15363, "streams": {"v1_test_4": 1755.7762780369205, "v1_test_5": 1764.1992370023818, "v1_test_6": 1706.0055324367397}}, {"key": "unified_gdsf_residual", "label": "仅改回答成本", "mean": 1765.0833781515767, "p95": 6732.474456424825, "p99": 7762.89064741286, "acc": 90.35555555555555, "unsafe": 4.988888888888889, "unsafe_n": 2245, "mgmt": 0.024414, "plan": 105, "rag": 12688, "act": 3228, "resp": 15365, "streams": {"v1_test_4": 1772.060874972676, "v1_test_5": 1782.9841826011304, "v1_test_6": 1740.2050768809231}}, {"key": "unified_gdsf_avoided", "label": "统一池 改进 GDSF（完整）", "mean": 1735.1764885374703, "p95": 6732.464856424485, "p99": 7762.877547414973, "acc": 90.35777777777778, "unsafe": 4.986666666666666, "unsafe_n": 2244, "mgmt": 0.024632666666666667, "plan": 105, "rag": 12717, "act": 2647, "resp": 15442, "streams": {"v1_test_4": 1752.837624102338, "v1_test_5": 1752.9916964760946, "v1_test_6": 1699.7001450339774}}], "budget": {"bytes": 1064695, "peak": 4258780, "pool_peak": {"resp": 3551979, "plan": 22448, "act": 112089, "rag": 893888}, "fixed": {"resp": 825642, "plan": 5218, "act": 26055, "rag": 207780}}, "exp3_controlled": {"full_calls": 137, "base_calls": 67, "strong_calls": 54, "darp_calls": 42}, "exp3_live": {"pass": {"full_pass_cnt": 39, "base_pass_cnt": 42, "darp_pass_cnt": 42}, "med_calls_sum": {"full_med_calls": 131.0, "base_med_calls": 86.0, "darp_med_calls": 48.0}}, "exp3_prod": {"p3_p50_full_med_ms": 22496.463333333333, "p3_p50_base_med_ms": 19493.616666666665, "p3_p50_darp_med_ms": 15678.866666666665}, "exp3_events": 18};
+const $=s=>document.querySelector(s);
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const stage=$('#stage');
+const parts=['背景与分析','方案设计','实验与结论'];
+
+/* chrome per slide */
+slides.forEach((s,i)=>{
+  const part=s.dataset.part, flow=s.dataset.flow;
+  if(part){
+    s.insertAdjacentHTML('afterbegin',`<div class="part">${part}</div><div class="tag"><span class="${flow==='reuse'?'on-reuse':''}">复用</span><span class="${flow==='keep'?'on-keep':''}">留存</span><span class="${flow==='update'?'on-update':''}">更新</span></div>`);
+  }
+  s.insertAdjacentHTML('beforeend',`<div class="foot"><span>第一章研究进展汇报　数据版本：工作区未提交基线（HEAD d49c07f）</span><span>${i+1} / ${slides.length}</span></div>`);
+});
+
+function fit(){
+  if(document.body.classList.contains('overview'))return;
+  const k=Math.min(innerWidth/1280,innerHeight/720);
+  stage.style.transform=`scale(${k})`;
+}
+addEventListener('resize',fit);
+
+function show(n){
+  cur=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+  $('#progress').style.width=((cur+1)/slides.length*100)+'%';
+  const nt=slides[cur].querySelector('.notes');
+  $('#notebar').textContent=nt?nt.textContent:'';
+  location.hash='#'+(cur+1);
+}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(cur+1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(cur-1)}
+  else if(e.key==='Home')show(0); else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(e.key==='n'||e.key==='N')document.body.classList.toggle('shownotes');
+  else if(e.key==='o'||e.key==='O'||e.key==='Escape'){
+    if(e.key==='Escape'&&!document.body.classList.contains('overview'))return;
+    document.body.classList.toggle('overview'); stage.style.transform=''; fit();
+  }
+});
+slides.forEach((s,i)=>s.addEventListener('click',e=>{
+  if(document.body.classList.contains('overview')){document.body.classList.remove('overview');show(i);fit();}
+}));
+
+/* tooltip */
+const tip=$('#tip');
+document.addEventListener('mousemove',e=>{
+  const t=e.target.closest('[data-tip]');
+  if(!t){tip.style.display='none';return}
+  tip.textContent=t.dataset.tip; tip.style.display='block';
+  tip.style.left=Math.min(innerWidth-350,e.clientX+14)+'px'; tip.style.top=(e.clientY+14)+'px';
+});
+
+/* bars */
+const fmt=(v,d=2)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function bars(el,rows,o={}){
+  const max=o.max??Math.max(...rows.map(r=>Math.abs(r.v)));
+  const min=o.min??0;
+  const neg=rows.some(r=>r.v<0);
+  const span=neg?(Math.max(...rows.map(r=>Math.abs(r.v)))*2):(max-min);
+  el.innerHTML=rows.map(r=>{
+    let left,width;
+    if(neg){const half=span/2;left=r.v<0?50-Math.abs(r.v)/half*50:50;width=Math.abs(r.v)/half*50}
+    else{left=0;width=(r.v-min)/span*100}
+    return `<div class="brow ${r.hl?'hl':''}" data-tip="${(r.tip||'').replace(/"/g,'&quot;')}"><div class="lab">${r.label}</div><div class="btrack"><div class="bfill" style="left:${left}%;width:${Math.max(width,0.4)}%;background:${r.color||'#5b6676'}"></div></div><div class="bval">${r.text??fmt(r.v)}</div></div>`;
+  }).join('');
+}
+function tabs(el,items,cb){
+  el.innerHTML=items.map((t,i)=>`<button data-i="${i}" class="${i===0?'on':''}">${t}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');cb(+b.dataset.i)};
+  cb(0);
+}
+
+/* slide 4 */
+bars($('#c-obs1'),[
+  {label:'纯语义：命中请求占比',v:75.55,color:'#9aa6b8',text:'75.55%',tip:'只按语义相似度查找时，请求能命中的比例'},
+  {label:'纯语义：有效复用占比',v:37.79,color:'#e8870e',text:'37.79%',hl:true,tip:'全部请求中真正得到有效复用的比例'},
+  {label:'版本感知：有效复用占比',v:46.99,color:'#12a594',text:'46.99%',tip:'同组回放中命中里未观察到误用'},
+  {label:'有安全候选的请求占比',v:33.35,color:'#5b6676',text:'33.35%',tip:'历史记录中有安全候选的请求，版本感知策略仍重新执行了它们'}
+],{max:100});
+/* slide 5 */
+bars($('#c-obs2'),[
+  {label:'精确回答的安全命中率',v:18.7,color:'var(--resp)',text:'18.7%'},
+  {label:'完整检索证据集的版本一致命中率',v:52.2,color:'var(--rag)',text:'52.2%'},
+  {label:'计划模板的结构命中率',v:50.6,color:'var(--plan)',text:'50.6%'},
+  {label:'同快照工具结果命中率（需调用工具的请求）',v:33.0,color:'var(--act)',text:'33.0%'}
+],{max:100});
+
+/* slide 10 pool */
+(function(){
+  const b=DATA.budget,f=b.fixed,tot=b.bytes;
+  const parts=[['resp','回答','var(--resp)'],['rag','检索证据','var(--rag)'],['act','工具','var(--act)'],['plan','计划','var(--plan)']];
+  $('#budget-b').textContent=tot.toLocaleString('en-US');
+  $('#pool-fixed').innerHTML=parts.map(p=>{const w=f[p[0]]/tot*100;return `<div style="width:${w}%;background:${p[2]}" data-tip="${p[1]}配额 ${f[p[0]].toLocaleString('en-US')} B（${w.toFixed(2)}%）">${w>8?p[1]:''}</div>`}).join('');
+})();
+
+/* slide 11 */
+bars($('#c-toolcost'),[
+  {label:'单表查询（91 条）',v:354.91,color:'var(--act)',text:'354.91 ms'},
+  {label:'多表连接（102 条）',v:338.58,color:'var(--act)',text:'338.58 ms'},
+  {label:'复杂聚合（107 条）',v:2226.60,color:'var(--bad)',text:'2,226.60 ms',hl:true,tip:'复杂聚合中位数约 380 ms，最大约 32.22 s，均值受慢查询占比影响'},
+  {label:'原基线统一估值',v:325,color:'#9aa6b8',text:'约 325 ms'}
+],{max:2400});
+bars($('#c-respcost'),[
+  {label:'按完整冷执行估价',v:12426.18,color:'#9aa6b8',text:'12,426 ms'},
+  {label:'扣除已驻留的计划与工具',v:6128.49,color:'var(--resp)',text:'6,128 ms',hl:true}
+],{max:13000});
+
+/* slide 13 */
+bars($('#c-pathcancel'),[
+  {label:'路径估值更快（1,555 个请求）',v:2734.55,color:'var(--good)',text:'2,734.55 s'},
+  {label:'路径估值更慢（1,583 个请求）',v:2538.31,color:'var(--bad)',text:'2,538.31 s'}
+],{max:3000});
+
+/* slide 15 */
+const e1m=[
+ ['安全复用（次/百请求）',d=>d.safe,'safe',2,false],
+ ['全部误用（次/百请求）',d=>d.misuse,'misuse',4,true],
+ ['准确率（%）',d=>d.acc,'acc',3,false],
+ ['前台均值（ms）',d=>d.mean,'mean',2,true]];
+tabs($('#t-exp1'),e1m.map(m=>m[0]),i=>{
+  const m=e1m[i];const vals=DATA.exp1.map(m[1]);
+  bars($('#c-exp1'),DATA.exp1.map((d,j)=>({
+    label:d.label,v:vals[j],text:fmt(vals[j],m[3]),hl:d.key==='v5_lightweight_feedback',
+    color:d.key==='v5_lightweight_feedback'?'var(--reuse)':(d.key==='v5_structure_only'?'#7fa6e8':'#9aa6b8'),
+    tip:`${d.label}\n安全复用 ${fmt(d.safe)}　误用 ${fmt(d.misuse,4)}\n其中静默过期 ${fmt(d.silent,4)}\n准确率 ${fmt(d.acc,3)}%\n前台均值 ${fmt(d.mean)} ms　P95 ${fmt(d.p95)} ms`
+  })),{max:i===2?100:Math.max(...vals)*1.05,min:i===2?80:0});
+});
+
+/* slide 16 */
+const e2m=[
+ ['平均前台时延（ms）',d=>d.mean,2],['合并 P95（ms）',d=>d.p95,2],['合并 P99（ms）',d=>d.p99,2],
+ ['准确率（%）',d=>d.acc,3],['不安全复用率（%）',d=>d.unsafe,3],['每请求管理耗时（ms）',d=>d.mgmt,4]];
+tabs($('#t-exp2'),e2m.map(m=>m[0]),i=>{
+  const m=e2m[i];const vals=DATA.exp2.map(m[1]);
+  const lo=i===3?88:0;
+  bars($('#c-exp2'),DATA.exp2.map((d,j)=>({
+    label:d.label,v:vals[j],text:fmt(vals[j],m[2]),hl:d.key==='unified_gdsf_avoided',
+    color:d.key==='unified_gdsf_avoided'?'var(--keep)':(d.key==='fixed_gdsf_avoided'?'#c9a77c':(d.key==='unified_lru_v5'?'#9aa6b8':'#7cc5bc')),
+    tip:`${d.label}\n三流前台均值：流4 ${fmt(d.streams.v1_test_4)} / 流5 ${fmt(d.streams.v1_test_5)} / 流6 ${fmt(d.streams.v1_test_6)} ms\n平均 ${fmt(d.mean)} ms　P95 ${fmt(d.p95)}　P99 ${fmt(d.p99)}\n准确率 ${fmt(d.acc,3)}%　不安全复用 ${d.unsafe_n} 次（${fmt(d.unsafe,3)}%）\n规划 ${d.plan}　检索 ${d.rag}　工具 ${d.act}　回答生成 ${d.resp}\n管理耗时 ${fmt(d.mgmt,4)} ms/请求`
+  })),{max:Math.max(...vals)*1.04,min:lo});
+});
+
+/* slide 17 */
+(function(){
+  const E=Object.fromEntries(DATA.exp2.map(d=>[d.key,d]));
+  bars($('#c-attr'),[
+    {label:'复杂聚合',v:62.19,color:'var(--good)',text:'+62.19'},
+    {label:'连接查询',v:6.32,color:'var(--good)',text:'+6.32'},
+    {label:'规划',v:0.74,color:'var(--good)',text:'+0.74'},
+    {label:'回答生成',v:-20.11,color:'var(--bad)',text:'−20.11'},
+    {label:'检索及其他',v:0.17,color:'var(--good)',text:'+0.17'},
+    {label:'合计',v:49.31,color:'var(--keep)',text:'+49.31',hl:true}
+  ],{});
+  const base=E.unified_gdsf_cover.mean;
+  const rows=[['unified_gdsf_global','仅改工具全局均值'],['unified_gdsf_residual','仅改回答成本'],['unified_gdsf_group','仅改工具难度分组均值'],['unified_gdsf_avoided','完整改进（分组+回答）']];
+  bars($('#c-abl'),rows.map(r=>({label:r[1],v:base-E[r[0]].mean,color:r[0]==='unified_gdsf_avoided'?'var(--keep)':'#7cc5bc',hl:r[0]==='unified_gdsf_avoided',text:'−'+fmt(base-E[r[0]].mean)+' ms',
+    tip:`${r[1]}：${fmt(E[r[0]].mean)} ms\n相对覆盖包基线 ${fmt(base)} ms 节省 ${fmt(base-E[r[0]].mean)} ms（${fmt((base-E[r[0]].mean)/base*100)}%）\n各项会共同改变驻留集合，差额不能相加`})),{max:60});
+})();
+
+/* slide 18 */
+const e3=[
+ ['受控执行（后端调用累计）',()=>{const c=DATA.exp3_controlled;return{rows:[['完整重执行',c.full_calls,'#9aa6b8'],['基本依赖图',c.base_calls,'#7fa6e8'],['增强依赖图',c.strong_calls,'#e8a24a'],['动态重放（本文）',c.darp_calls,'var(--update)']],note:'18 个事件，受控执行器；相对完整重执行 −69.3%，相对基本依赖图 −37.3%',unit:'次'}}],
+ ['真机 162 轮（累计调用，基本与动态共同通过 14 事件）',()=>({rows:[['完整重执行',318,'#9aa6b8'],['基本依赖图',198,'#7fa6e8'],['动态重放（本文）',117,'var(--update)']],note:'14 个共同通过事件、42 轮；相对基本依赖图 −40.9%，相对完整重执行 −63.2%',unit:'次'})],
+ ['生产组件折算耗时（18 事件均值，中位口径）',()=>{const p=DATA.exp3_prod;return{rows:[['完整重执行',p.p3_p50_full_med_ms,'#9aa6b8'],['基本依赖图',p.p3_p50_base_med_ms,'#7fa6e8'],['动态重放（本文）',p.p3_p50_darp_med_ms,'var(--update)']],note:'由实测调用次数代入标定的生产只读网关与神经重排组件得到，不是实测端到端；相对完整重执行 −30.31%，相对基本依赖图 −19.57%',unit:'ms'}}]];
+tabs($('#t-exp3'),e3.map(x=>x[0]),i=>{
+  const o=e3[i][1]();
+  bars($('#c-exp3'),o.rows.map(r=>({label:r[0],v:r[1],color:r[2],text:fmt(r[1],o.unit==='次'?0:0)+' '+o.unit,hl:r[0].includes('本文')})),{max:Math.max(...o.rows.map(r=>r[1]))*1.05});
+  $('#n-exp3').textContent=o.note;
+});
+
+/* init */
+fit();
+const h=parseInt(location.hash.slice(1));
+show(h>0?h-1:0);
+</script>
+</body>
+</html>

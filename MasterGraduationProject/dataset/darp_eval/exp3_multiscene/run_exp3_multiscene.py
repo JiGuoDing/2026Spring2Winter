@@ -207,10 +207,27 @@ def _check_boundary_suite(executor_obj: eng.Exp3Executor, contract: dict[str, An
     return results
 
 
-def run_controlled(out_dir: Path, use_onnx: bool = True) -> None:
+def _remote_timings(record, gpu04=True):
+    """Label real client times separately from local component measurements."""
+    for key in list(record):
+        if key.endswith(("local_rag_ms", "local_sql_ms")):
+            record[key.replace("local_", "remote_")] = record.pop(key)
+    record["tool_backend"] = "gpu04-scale" if gpu04 == "scale" else "gpu04"
+
+
+def _make_executor(contract, docs_v0, docs_by_eid, use_onnx, gpu04, out_dir, client=None):
+    if gpu04:
+        from gpu04_client import RemoteExecutor, RemoteTools
+        cls, retriever = RemoteExecutor, RemoteTools(out_dir, scale=gpu04 == "scale")
+    else:
+        cls, retriever = eng.Exp3Executor, eng.MetadataFilteredRetriever(use_onnx=use_onnx)
+    return cls(contract=contract, docs_v0=docs_v0, docs_by_eid=docs_by_eid,
+               retriever=retriever, llm_client=client)
+
+
+def run_controlled(out_dir: Path, use_onnx: bool = True, gpu04: bool | str = False) -> None:
     contract, docs_v0, docs_by_eid, events = _load_dataset()
-    retriever = eng.MetadataFilteredRetriever(use_onnx=use_onnx)
-    exec_obj = eng.Exp3Executor(contract=contract, docs_v0=docs_v0, docs_by_eid=docs_by_eid, retriever=retriever)
+    exec_obj = _make_executor(contract, docs_v0, docs_by_eid, use_onnx, gpu04, out_dir)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -223,6 +240,8 @@ def run_controlled(out_dir: Path, use_onnx: bool = True) -> None:
         for arm in eng.ARMS_ALL:
             res = exec_obj.run_event(online_visible=ov, arm=arm, mode="controlled")
             sc = _score_run(res, eo)
+            if gpu04:
+                _remote_timings(res["log"], gpu04)
             arm_scores[arm] = {**sc, "wall_ms": res["total_wall_ms"], "upd_ms": res["update_handling_ms"], "dep_bytes": res["dependency_bytes"]}
             raw_logs.append({"event_id": eid, "arm": arm, "score": sc, "res": {k: v for k, v in res.items() if k not in ("rag_results", "sql_results")}})
             assert sc["quality_pass"], f"Controlled audit quality failure on {eid} {arm}: {sc}"
@@ -288,6 +307,7 @@ def run_live_or_smoke(
     env_file: Path,
     model_override: str | None = None,
     use_onnx: bool = True,
+    gpu04: bool | str = False,
     resume: bool = False,
 ) -> None:
     contract, docs_v0, docs_by_eid, events = _load_dataset()
@@ -299,10 +319,7 @@ def run_live_or_smoke(
         raise RuntimeError(f"Missing LLM_BASE_URL or LLM_API_KEY in env / {env_file}")
 
     client = eng.OpenAICompatClient(base_url=base_url, api_key=api_key, model=model, timeout_s=120.0)
-    retriever = eng.MetadataFilteredRetriever(use_onnx=use_onnx)
-    exec_obj = eng.Exp3Executor(
-        contract=contract, docs_v0=docs_v0, docs_by_eid=docs_by_eid, retriever=retriever, llm_client=client
-    )
+    exec_obj = _make_executor(contract, docs_v0, docs_by_eid, use_onnx, gpu04, out_dir, client)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     ds_sha = _dataset_sha256()
@@ -360,6 +377,8 @@ def run_live_or_smoke(
                         **sc,
                         "answer_text": res["answer_text"],
                     }
+                    if gpu04:
+                        _remote_timings(rec, gpu04)
                     fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fout.flush()
                     existing_recs.append(rec)
@@ -443,6 +462,7 @@ def run_short_streams_mode(
     env_file: Path,
     model_override: str | None = None,
     use_onnx: bool = True,
+    gpu04: bool | str = False,
     resume: bool = False,
 ) -> None:
     contract, docs_v0, docs_by_eid, events = _load_dataset()
@@ -458,10 +478,9 @@ def run_short_streams_mode(
         raise RuntimeError(f"Missing LLM_BASE_URL or LLM_API_KEY in env / {env_file}")
 
     client = eng.OpenAICompatClient(base_url=base_url, api_key=api_key, model=model, timeout_s=120.0)
-    retriever = eng.MetadataFilteredRetriever(use_onnx=use_onnx)
-    exec_obj = eng.Exp3Executor(
-        contract=contract, docs_v0=docs_v0, docs_by_eid=docs_by_eid, retriever=retriever, llm_client=client
-    )
+    exec_obj = _make_executor(contract, docs_v0, docs_by_eid, use_onnx, gpu04, out_dir, client)
+    if gpu04 == "scale":
+        v0_doc_ids.update(exec_obj.retriever.request("references"))
 
     out_dir.mkdir(parents=True, exist_ok=True)
     ds_sha = _dataset_sha256()
@@ -558,6 +577,8 @@ def run_short_streams_mode(
                         "stream_total_calls": out["stream_total_calls"],
                         "stream_total_wall_ms": out["stream_total_wall_ms"],
                     }
+                    if gpu04:
+                        _remote_timings(rec, gpu04)
                     fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fout.flush()
                     existing_recs.append(rec)
@@ -625,12 +646,24 @@ def main() -> None:
     parser.add_argument("--model", default=None, help="Optional served model name override")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--no-onnx", action="store_true")
+    remote = parser.add_mutually_exclusive_group()
+    remote.add_argument("--gpu04", action="store_true", help="Use lightweight SQL and RAG via SSH")
+    remote.add_argument("--gpu04-scale", dest="gpu04", action="store_const", const="scale",
+                        help="Use scaled snapshots, hybrid retrieval and neural reranking via SSH")
     parser.add_argument("--include-strong", action="store_true")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
+    if args.gpu04 and args.no_onnx:
+        parser.error("gpu04 requires the pinned ONNX retriever")
+    trace = "gpu04_scale_calls.jsonl" if args.gpu04 == "scale" else "gpu04_calls.jsonl"
+    if args.gpu04 and args.out.is_dir() and any(args.out.iterdir()):
+        if not args.resume or not (args.out / trace).is_file():
+            parser.error("Use a fresh output directory for gpu04")
+    if not args.gpu04 and any(args.out.glob("gpu04*calls.jsonl")):
+        parser.error("Remote and local runs require separate output directories")
 
     if args.mode == "controlled":
-        run_controlled(args.out, use_onnx=not args.no_onnx)
+        run_controlled(args.out, use_onnx=not args.no_onnx, gpu04=args.gpu04)
         return
 
     if args.mode == "short_streams":
@@ -640,6 +673,7 @@ def main() -> None:
             env_file=args.env_file,
             model_override=args.model,
             use_onnx=not args.no_onnx,
+            gpu04=args.gpu04,
             resume=args.resume,
         )
         return
@@ -655,6 +689,7 @@ def main() -> None:
         env_file=args.env_file,
         model_override=args.model,
         use_onnx=not args.no_onnx,
+        gpu04=args.gpu04,
         resume=args.resume,
     )
 

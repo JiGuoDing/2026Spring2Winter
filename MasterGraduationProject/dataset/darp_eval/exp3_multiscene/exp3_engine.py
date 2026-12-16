@@ -510,6 +510,9 @@ class Exp3Executor:
         self.retriever = retriever
         self.llm_client = llm_client
 
+    def _execute_sql(self, db: Path, sql: str, permission: str) -> dict[str, Any]:
+        return executor.execute(str(db), sql)
+
     def _make_sql_key(
         self,
         *,
@@ -558,6 +561,9 @@ class Exp3Executor:
                 rag_filters=rs["rag_filters"],
             )
             doc_vers = tuple(sorted((it["doc_id"], it["version"]) for it in res["items"]))
+            if getattr(self.retriever, "scale", False):
+                doc_vers = tuple(sorted((d["doc_id"], d["version"]) for d in self.docs_v0
+                                        if self.retriever.matches_filter(d, rs["rag_filters"])))
             ck = self._make_rag_key(st=rs, perm=perm, doc_vers=doc_vers)
             rec = CachedRAGRecord(
                 canonical_key=ck,
@@ -577,7 +583,7 @@ class Exp3Executor:
                 state.control_hashes_v0[rec.step_id] = rec.content_hash
 
         for ss in online_visible["sql_steps"]:
-            out = executor.execute(str(base_db), ss["sql"])
+            out = self._execute_sql(base_db, ss["sql"], perm)
             if out["error"] is not None:
                 raise RuntimeError(f"Base SQL error ({ss['step_id']}): {out['error']}")
             r_hash = sha256_json({"columns": out["columns"], "rows": out["rows"]})
@@ -945,7 +951,7 @@ class Exp3Executor:
                 log["sql_reused"].append(st["step_id"])
                 return cand.result
 
-        out = executor.execute(str(tgt_db), st["sql"])
+        out = self._execute_sql(tgt_db, st["sql"], perm)
         if out["error"] is not None:
             raise RuntimeError(f"Target SQL error ({st['step_id']}): {out['error']}")
         ms = float(out["elapsed_ms"])

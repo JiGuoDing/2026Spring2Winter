@@ -1,41 +1,18 @@
-# Resume Brief
+# 接续摘要
 
-Use this template in chat by default. Do not paste the full handoff or create a
-file from this template unless the user asks.
+用当前会话语言，按实际情况省略空项。先报告结论与状态。实质判断附上 [已核实]、[部分核实] 或 [未核实及原因]，就近链接证据。
 
-## Status
+- **项目概况**　未指定目标时简列各相关任务的状态与最近进展。
+- **选择依据**　项目、任务名、记录链接、事件时间、当次或补录、有效前序。点明为何选它。历史查询区分当时情况与后来的改变。
+- **当前状态**　目标与完成标准、最近增量、已验证事实、有效结论与仍有争议的选择。保留必要的版本、环境、工作区变化和证据限制。
+- **约束和缺口**　冻结范围、越界风险、未决事项、过时信息与真实冲突分开写。
+- **下一步**　只给与目标相关的首项行动、依赖、验收标准与现有授权范围。
 
-`READY_FOR_APPROVAL | NEEDS_DECISION | BLOCKED`
+按实际情况择一结束：
 
-## Handoff
+- REVIEWED　用户只要求查阅或核对历史时，直接回答问题，区分当时结论和后续状态。没有执行请求时无需询问是否开工。
+- READY_FOR_APPROVAL　已定位可继续的任务。若尚未授权，问是否执行具体第一步。已完成且无待办时说明重开条件。
+- NEEDS_DECISION　先列相关任务或分支的名称、日期、进展差异和链接，集中问一次选择，暂不执行。
+- BLOCKED　列出关键缺失来源或无法完成的验证，以及最小解除办法。明确可独立完成的部分。
 
-- **Handoff path:**
-- **Generated / author / machine:**
-- **Scope:**
-- **Other candidates considered, and why not chosen:**
-
-## Continuation brief
-
-Tag each substantive claim: `[verified: path/commit]`, `[partial: what was
-checked]`, or `[unverified: reason]`.
-
-- **目标与完成标准:**
-- **已完成且已核实:**
-- **当前状态与核验依据:**
-- **锁定决策、冻结路径与红线:**（可单列精简清单）
-- **提案或假设（不可直接执行）:**
-- **交接冲突或过时项:**
-- **未决问题与 priority confirmations:**
-- **第一项可执行动作:**
-- **验收标准:**
-- **需要用户确认:**
-
-## Closing rule
-
-- `READY_FOR_APPROVAL`: ask one direct question whether to execute the named first
-  action.
-- `NEEDS_DECISION`: list the exact decisions as numbered questions; do not ask for
-  action authorization.
-- `BLOCKED`: name the missing source and the single step that would unblock it.
-
-Do not begin the first action before the user approves it.
+只读接手示例：`$session-resume`、`$session-resume 继续知识库迁移`、`$session-resume 查看 12 月 10 日时的方案及后续变化`。

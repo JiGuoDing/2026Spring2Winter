@@ -1,0 +1,73 @@
+{
+  "stream": "v1_test_5",
+  "policy": "unified_lru_v5",
+  "budget_bytes": 1064695,
+  "peak_total_bytes": 1064695,
+  "peak_pool_bytes": {
+    "resp": 781726,
+    "plan": 17531,
+    "act": 83771,
+    "rag": 599896
+  },
+  "final_total_bytes": 1061625,
+  "final_pool_bytes": {
+    "resp": 669022,
+    "plan": 10513,
+    "act": 63154,
+    "rag": 318936
+  },
+  "n_requests": 15000,
+  "obs_window_s": 172800.967,
+  "fg_mean_ms": 2629.82,
+  "fg_p50_ms": 1.41,
+  "fg_p95_ms": 7630.06,
+  "act_queue_wait_mean_ms": 0.0,
+  "llm_queue_wait_mean_ms": 0.3,
+  "accuracy_pct": 91.727,
+  "delta_acc_ucb_pct": 4.787,
+  "known_stale_hit_rate_pct": 0.0,
+  "silent_stale_hit_rate_pct": 3.4133,
+  "unsafe_reuse_rate_pct": 3.4733,
+  "resp_exact_hit_rate_pct": 14.9,
+  "resp_sem_hit_rate_pct": 38.433,
+  "plan_hit_rate_pct": 79.831,
+  "rag_bundle_hit_rate_pct": 83.057,
+  "act_hit_rate_pct": 72.354,
+  "rag_partial_block_fail_rate_pct": 16.843,
+  "token_saving_pct": 61.631,
+  "calls": {
+    "plan_llm_calls": 453,
+    "rag_calls": 1186,
+    "act_calls": 1319,
+    "resp_llm_calls": 7000
+  },
+  "scheduler_mgmt": {
+    "trial_admissions": 9951,
+    "trial_rollbacks": 0,
+    "eviction_steps": 7661,
+    "committed_eviction_steps": 7661,
+    "reval_req_total": 0,
+    "mgmt_overhead_ms_total": 2186.94,
+    "shadow_audit_overhead_ms_total": 0.0,
+    "stale_rag_removed_total": 654,
+    "pclean_observed_coverage_pct": 0.0
+  },
+  "shadow_audit": {
+    "resp_vs_intermediate_opportunities": 0,
+    "resp_vs_intermediate_diff": 0,
+    "shared_chunk_opportunities": 0,
+    "shared_chunk_diff": 0,
+    "high_mu_opportunities": 0,
+    "high_mu_reordered": 0,
+    "committed_eviction_steps": 0,
+    "committed_resp_vs_intermediate_opportunities": 0,
+    "committed_resp_vs_intermediate_diff": 0,
+    "committed_high_mu_opportunities": 0,
+    "committed_high_mu_reordered": 0
+  },
+  "seed": 42,
+  "slo_ms": 6738.67,
+  "updates": 200,
+  "shadow_enabled": false,
+  "fg_sum_ms": 39447313.303296074
+}

@@ -1,4 +1,4 @@
 interface:
   display_name: "Session Resume"
-  short_description: "Resume work from a session handoff"
-  default_prompt: "Use $session-resume to find the current handoff, verify it against the repository, summarize the continuation context, and wait for explicit approval before acting."
+  short_description: "只读核对项目进度，按任务或时间恢复上下文，歧义时确认"
+  default_prompt: "使用 $session-resume 读取项目概况，定位目标任务并只读核验，遇到歧义先让我选择。"

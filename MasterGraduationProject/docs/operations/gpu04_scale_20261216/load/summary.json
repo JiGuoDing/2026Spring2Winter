@@ -1,0 +1,405 @@
+{
+  "results": [
+    {
+      "phase": "first",
+      "backend": "light",
+      "tool": "sql",
+      "workers": 1,
+      "n": 1,
+      "errors": 0,
+      "rps": 136.121,
+      "client_ms": {
+        "median": 6.727,
+        "p95": 6.727
+      },
+      "service_ms": {
+        "median": 2.093,
+        "p95": 2.093
+      }
+    },
+    {
+      "phase": "first",
+      "backend": "scale",
+      "tool": "sql",
+      "workers": 1,
+      "n": 1,
+      "errors": 0,
+      "rps": 116.203,
+      "client_ms": {
+        "median": 8.021,
+        "p95": 8.021
+      },
+      "service_ms": {
+        "median": 3.501,
+        "p95": 3.501
+      }
+    },
+    {
+      "phase": "first",
+      "backend": "light",
+      "tool": "rag",
+      "workers": 1,
+      "n": 1,
+      "errors": 0,
+      "rps": 168.149,
+      "client_ms": {
+        "median": 5.643,
+        "p95": 5.643
+      },
+      "service_ms": {
+        "median": 0.578,
+        "p95": 0.578
+      }
+    },
+    {
+      "phase": "first",
+      "backend": "scale",
+      "tool": "rag",
+      "workers": 1,
+      "n": 1,
+      "errors": 0,
+      "rps": 1.084,
+      "client_ms": {
+        "median": 922.326,
+        "p95": 922.326
+      },
+      "service_ms": {
+        "median": 917.299,
+        "p95": 917.299
+      },
+      "rerank_ms": {
+        "median": 854.277,
+        "p95": 854.277
+      },
+      "background": {
+        "median": 6680,
+        "p95": 6680
+      },
+      "reranked": {
+        "median": 13,
+        "p95": 13
+      }
+    },
+    {
+      "phase": "warmup",
+      "backend": "light",
+      "tool": "sql",
+      "workers": 4,
+      "n": 12,
+      "errors": 0,
+      "rps": 140.474,
+      "client_ms": {
+        "median": 13.686,
+        "p95": 55.704
+      },
+      "service_ms": {
+        "median": 6.932,
+        "p95": 9.456
+      }
+    },
+    {
+      "phase": "warmup",
+      "backend": "scale",
+      "tool": "sql",
+      "workers": 4,
+      "n": 12,
+      "errors": 0,
+      "rps": 132.487,
+      "client_ms": {
+        "median": 15.012,
+        "p95": 53.136
+      },
+      "service_ms": {
+        "median": 6.486,
+        "p95": 11.406
+      }
+    },
+    {
+      "phase": "warmup",
+      "backend": "light",
+      "tool": "rag",
+      "workers": 4,
+      "n": 12,
+      "errors": 0,
+      "rps": 563.825,
+      "client_ms": {
+        "median": 5.375,
+        "p95": 9.684
+      },
+      "service_ms": {
+        "median": 0.156,
+        "p95": 0.572
+      }
+    },
+    {
+      "phase": "warmup",
+      "backend": "scale",
+      "tool": "rag",
+      "workers": 4,
+      "n": 12,
+      "errors": 0,
+      "rps": 2.694,
+      "client_ms": {
+        "median": 1288.284,
+        "p95": 1905.03
+      },
+      "service_ms": {
+        "median": 1282.301,
+        "p95": 1896.491
+      },
+      "rerank_ms": {
+        "median": 1260.219,
+        "p95": 1867.933
+      },
+      "background": {
+        "median": 919.5,
+        "p95": 14232
+      },
+      "reranked": {
+        "median": 13.0,
+        "p95": 14
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "light",
+      "tool": "sql",
+      "workers": 1,
+      "n": 24,
+      "errors": 0,
+      "rps": 225.929,
+      "client_ms": {
+        "median": 3.009,
+        "p95": 6.679
+      },
+      "service_ms": {
+        "median": 0.601,
+        "p95": 2.985
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "scale",
+      "tool": "sql",
+      "workers": 1,
+      "n": 24,
+      "errors": 0,
+      "rps": 221.661,
+      "client_ms": {
+        "median": 3.86,
+        "p95": 5.578
+      },
+      "service_ms": {
+        "median": 0.982,
+        "p95": 2.43
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "light",
+      "tool": "rag",
+      "workers": 1,
+      "n": 24,
+      "errors": 0,
+      "rps": 407.499,
+      "client_ms": {
+        "median": 2.06,
+        "p95": 2.448
+      },
+      "service_ms": {
+        "median": 0.101,
+        "p95": 0.19
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "scale",
+      "tool": "rag",
+      "workers": 1,
+      "n": 24,
+      "errors": 0,
+      "rps": 1.385,
+      "client_ms": {
+        "median": 664.042,
+        "p95": 1096.332
+      },
+      "service_ms": {
+        "median": 660.227,
+        "p95": 1091.772
+      },
+      "rerank_ms": {
+        "median": 659.435,
+        "p95": 1067.583
+      },
+      "background": {
+        "median": 919.5,
+        "p95": 14232
+      },
+      "reranked": {
+        "median": 13.0,
+        "p95": 14
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "light",
+      "tool": "sql",
+      "workers": 2,
+      "n": 24,
+      "errors": 0,
+      "rps": 198.149,
+      "client_ms": {
+        "median": 4.521,
+        "p95": 11.721
+      },
+      "service_ms": {
+        "median": 1.02,
+        "p95": 4.456
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "scale",
+      "tool": "sql",
+      "workers": 2,
+      "n": 24,
+      "errors": 0,
+      "rps": 230.604,
+      "client_ms": {
+        "median": 3.93,
+        "p95": 11.779
+      },
+      "service_ms": {
+        "median": 1.786,
+        "p95": 5.299
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "light",
+      "tool": "rag",
+      "workers": 2,
+      "n": 24,
+      "errors": 0,
+      "rps": 221.886,
+      "client_ms": {
+        "median": 3.978,
+        "p95": 6.335
+      },
+      "service_ms": {
+        "median": 0.136,
+        "p95": 0.464
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "scale",
+      "tool": "rag",
+      "workers": 2,
+      "n": 24,
+      "errors": 0,
+      "rps": 1.991,
+      "client_ms": {
+        "median": 885.164,
+        "p95": 1255.91
+      },
+      "service_ms": {
+        "median": 880.966,
+        "p95": 1251.347
+      },
+      "rerank_ms": {
+        "median": 873.295,
+        "p95": 1249.223
+      },
+      "background": {
+        "median": 919.5,
+        "p95": 14232
+      },
+      "reranked": {
+        "median": 13.0,
+        "p95": 14
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "light",
+      "tool": "sql",
+      "workers": 4,
+      "n": 24,
+      "errors": 0,
+      "rps": 203.415,
+      "client_ms": {
+        "median": 9.253,
+        "p95": 61.463
+      },
+      "service_ms": {
+        "median": 4.622,
+        "p95": 7.734
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "scale",
+      "tool": "sql",
+      "workers": 4,
+      "n": 24,
+      "errors": 0,
+      "rps": 228.122,
+      "client_ms": {
+        "median": 7.545,
+        "p95": 17.312
+      },
+      "service_ms": {
+        "median": 5.144,
+        "p95": 11.624
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "light",
+      "tool": "rag",
+      "workers": 4,
+      "n": 24,
+      "errors": 0,
+      "rps": 347.054,
+      "client_ms": {
+        "median": 2.725,
+        "p95": 8.658
+      },
+      "service_ms": {
+        "median": 0.122,
+        "p95": 0.455
+      }
+    },
+    {
+      "phase": "measure",
+      "backend": "scale",
+      "tool": "rag",
+      "workers": 4,
+      "n": 24,
+      "errors": 0,
+      "rps": 2.97,
+      "client_ms": {
+        "median": 1140.257,
+        "p95": 1737.516
+      },
+      "service_ms": {
+        "median": 1135.87,
+        "p95": 1729.49
+      },
+      "rerank_ms": {
+        "median": 1133.341,
+        "p95": 1727.391
+      },
+      "background": {
+        "median": 919.5,
+        "p95": 14232
+      },
+      "reranked": {
+        "median": 13.0,
+        "p95": 14
+      }
+    }
+  ],
+  "conflicts": []
+}

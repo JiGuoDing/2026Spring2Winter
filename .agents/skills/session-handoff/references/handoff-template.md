@@ -1,167 +1,36 @@
-# Session Handoff: {{Project or task name}}
+# 记录契约与索引维护
 
-> {{One-sentence statement that tells the next agent what to continue and why.}}
+一个项目一次提交一个对象或对象数组。草稿仅用于输入，后续索引完全由 Markdown 重建。以下为虚构示例，替换全部内容。
 
-| Field | Value |
-|---|---|
-| Generated | {{YYYY-MM-DD HH:mm, time zone}} |
-| Source agent / session | {{Tool, thread, session, or conversation identifier}} |
-| Handoff scope | {{Session only / Session plus project state / Full project}} |
-| Project root | {{Repository-relative or machine-specific path}} |
-| Repository state | {{Branch, commit, worktree; clean or list dirty files}} |
-| Target environment | {{Same machine / new machine / another agent / unknown}} |
-| Document completeness | {{Complete / Complete with listed gaps}} |
+~~~json
+{
+  "id": "search-20261216-compare",
+  "task": "知识库检索",
+  "title": "核对双路召回的关键证据",
+  "event": "2026-12-16",
+  "kind": "live",
+  "status": "待复测",
+  "summary": "样本回归通过，独立事件尚待验证。",
+  "parents": [],
+  "sources": ["README.md", "session:用户本轮确认按关键证据验收"],
+  "delta": "已确认：旧排序遗漏一项证据。改用来源配额并复测。仅覆盖原样本。",
+  "state": "目标为改善证据覆盖。保留原有权限过滤。对照结果见依据。独立验证尚未执行。",
+  "next": "先整理未参与调参的事件，核对预期证据和权限。验收时报告每项证据是否出现及失败样本。"
+}
+~~~
 
-## 1. 60-second continuation brief
+## 可移植字段
 
-- **Objective:** {{What must ultimately be achieved}}
-- **Definition of done:** {{Observable acceptance criteria}}
-- **Current state:** {{Verified present state}}
-- **Next move:** {{First unblocked action}}
-- **Main uncertainty:** {{Highest-impact unresolved item}}
-- **Must preserve:** {{Constraints or decisions that prevent rework}}
+- id 在项目内唯一，task 是稳定可读的任务名称，二者各 1–64 个字母、数字、汉字、下划线或连字符，推荐短名称。id 取任务、事件、阶段组合，重试复用原值。在多阶段输入中前序也可指向同一批的记录。
+- title、summary、status 使用单行纯文本。event 为 YYYY-MM-DD、带 UTC 偏移的 ISO 时间或 unknown。不要用文件修改时间或补录时间猜测事件时间。recorded 为脚本生成的本地带时区时间。可选 session 填会话来源、原交接时间或作者工具，勿写隐私。
+- kind 取 live（当次）、backfill（补录）或 revision（修订）。parents 为同一任务的直接前序 id 数组，起点为空。修订列出被修订对象和现行前序。明确不参与当前进度的旁支、后补旧史加 `"historical": true`。首批历史可以组成按证据排序的前序链，无可靠先后时保留多个分支或仅供追溯，勿虚构顺序。
+- sources 至少一项。写项目根相对路径（用 /）、公开网址或 session: 开头的可核查会话描述。文件名含空格时直接填写。缺失来源在正文说明，不伪造链接。大文件仅列路径、位置与解读。无凭据的机器专属路径置于正文。
+- delta 包括本次新增和决定依据。state 摘要须自足，保留目标、当前有效选择、工作树和提交、关键路径、测试结果与未验证项、冻结边界。next 写按顺序的下一步、依赖、验收和权限，已完结的任务可说明重开条件。三段可写 Markdown 列表、三级标题和代码块。保留二级标题给生成器，链接统一放在 sources。字段以外的未知事实用 TBD。
+- 同标识同内容重试不写。变更内容另建记录，禁止修改已登记的记录或复制后仅换标识。时间线按事件排序，日期精度不足时同日顺序只作展示。任务概况按未被后续承接的有效记录生成，分叉显示多项。已完成任务仍在目录中。
 
-## 2. User intent and boundaries
+## 校验与恢复
 
-### Goal
-
-{{Detailed statement of the user's intent, desired outcome, and intended use.}}
-
-### Deliverables
-
-| ID | Deliverable | Required form | Acceptance criteria | Status |
-|---|---|---|---|---|
-| D-01 | {{Deliverable}} | {{File, analysis, implementation, decision, etc.}} | {{How completion is verified}} | {{Pending / In progress / Done / Reopened}} |
-
-### Scope
-
-- **Included:** {{Work explicitly authorized}}
-- **Excluded:** {{Explicitly deferred or outside scope}}
-- **Constraints:** {{Time, budget, hardware, compatibility, policy, dependencies}}
-- **Success priorities:** {{What dominates when tradeoffs arise}}
-
-### User preferences and decision-critical wording
-
-| ID | Preference or quotation | Why it matters | Source |
-|---|---|---|---|
-| U-01 | {{Short exact quotation or precise paraphrase}} | {{Effect on execution or acceptance}} | {{Message, file, or section}} |
-
-## 3. Decision record
-
-| ID | Status | Decision or fact | Rationale and evidence | Consequence | Source |
-|---|---|---|---|---|---|
-| K-01 | {{Confirmed / Proposed / Assumption / Superseded / Rejected / Unknown}} | {{One decision or fact per row}} | {{Why it was chosen or how it was verified}} | {{What changes because of it}} | {{User, file, command, result}} |
-
-Expand only major decisions when the table cannot hold the necessary reasoning:
-
-### {{Decision title}}
-
-- **Status:** {{Decision status}}
-- **Decision:** {{Exact decision}}
-- **Evidence:** {{Facts, measurements, sources, or user statements}}
-- **Alternatives considered:** {{Options and tradeoffs}}
-- **Consequences:** {{Rules, dependencies, migration needs, or future constraints}}
-- **Revisit condition:** {{Only the concrete condition that would reopen this decision}}
-
-## 4. Current state
-
-### Completed work
-
-| ID | Work | Output | Verification | Status |
-|---|---|---|---|---|
-| W-01 | {{Change, analysis, experiment, or writing completed}} | {{Artifact or result}} | {{Command, review, test, or evidence}} | {{Verified / Claimed but unverified}} |
-
-### Current implementation and workspace state
-
-- **Verified at:** {{Timestamp}}
-- **Repository:** {{Branch}} at {{Commit}}; {{clean / dirty paths}}
-- **Running services or jobs:** {{Names, endpoints, process IDs, or none}}
-- **Build / test status:** {{Command and result}}
-- **Known incomplete areas:** {{Areas and exact state}}
-
-### Evidence and experiment results
-
-{{Include this section when the project depends on data, experiments, benchmarks, or measured behavior. Keep raw outputs in linked files.}}
-
-| ID | Question | Setup or comparison | Result | Interpretation status | Evidence |
-|---|---|---|---|---|---|
-| E-01 | {{Question tested}} | {{Dataset, configuration, baseline}} | {{Metric and value}} | {{Supported / Not supported / Inconclusive / Not yet analyzed}} | {{Path or command}} |
-
-## 5. Alternatives, rejected paths, and superseded decisions
-
-| ID | Option | Status | Reason | Conditions that would justify revisiting |
-|---|---|---|---|---|
-| A-01 | {{Option}} | {{Rejected / Superseded / Deferred}} | {{Evidence or user decision}} | {{Concrete trigger}} |
-
-## 6. Artifacts and source map
-
-| ID | Artifact or source | Role | Location | Authority | Last verified |
-|---|---|---|---|---|---|
-| S-01 | {{Document, code area, dataset, output, dashboard, issue, URL}} | {{Authoritative / supporting / generated / external}} | {{Repository-relative path or URL}} | {{User decision / current code / measured evidence / reference only}} | {{Timestamp or unknown}} |
-
-Path rules:
-
-- Repository files use repository-relative paths.
-- External items use stable URLs or IDs.
-- Machine-specific absolute paths are explicitly labeled and paired with the closest portable identifier.
-
-## 7. Environment and reproduction
-
-| Item | Value |
-|---|---|
-| Operating system | {{OS and relevant architecture}} |
-| Runtime / compiler / application versions | {{Exact versions}} |
-| Package or dependency state | {{Lockfile, environment, container, or toolchain}} |
-| Required services | {{Services, endpoints, models, credentials referenced by key name only}} |
-| Setup commands | {{Commands needed before continuing}} |
-| Run / build / test commands | {{Commands and expected outcomes}} |
-| Machine-specific caveats | {{Drive letters, hardware, local paths, licenses, or network assumptions}} |
-
-Never place secret values in this table. Use variable names such as `API_KEY` or secret-manager entry names.
-
-## 8. Open issues, conflicts, and evidence gaps
-
-| ID | Type | Issue | Evidence | Blocking? | Resolution needed |
-|---|---|---|---|---|---|
-| O-01 | {{Unknown / Conflict / Risk / Verification gap / User decision}} | {{Precise description}} | {{What is known and what conflicts}} | {{Yes / No}} | {{Question or action}} |
-
-Record source conflicts explicitly. Do not silently merge them.
-
-## 9. Next actions
-
-| Order | Action | Expected output | Acceptance test | Dependencies | Suggested owner | Status |
-|---:|---|---|---|---|---|---|
-| 1 | {{Smallest executable next step}} | {{File, result, decision}} | {{Observable completion condition}} | {{Inputs or prior actions}} | {{Agent / user}} | {{Ready / Blocked / Optional}} |
-
-## 10. Continuation prompt
-
-```text
-Read the complete handoff at {{path}} before acting.
-
-Treat these decisions as settled unless direct evidence conflicts with them:
-- {{confirmed decision 1}}
-- {{confirmed decision 2}}
-
-Inspect these authoritative sources first:
-- {{path or URL}}
-- {{path or URL}}
-
-Start with next action {{order}}: {{action}}.
-Produce {{expected output}} and verify it against: {{acceptance criteria}}.
-Do not repeat rejected option {{ID}} unless the recorded revisit condition occurs.
-Report what changed, verification evidence, remaining gaps, and the next unblocked action.
-```
-
-## 11. Priority confirmations
-
-| Priority | Question or missing fact | Why it blocks or changes work | Safe default until confirmed |
-|---:|---|---|---|
-| 1 | {{Highest-impact confirmation}} | {{Impact}} | {{Default or `None`}} |
-
-## 12. Session topic coverage
-
-| Topic discussed | Outcome | Handoff location |
-|---|---|---|
-| {{Substantive topic}} | {{Decision / proposal / rejection / no decision / open issue}} | {{Section and ID}} |
-
-Every substantive topic from the source session must appear here or be represented directly in a preceding section.
+- check 只读，严格核对派生索引、记录标识、前序图和本地证据链接。网页、会话、文件内容真伪需人工复核。旧记录的外部附件缺失会在写入时告警，允许其他任务继续登记，但 check 仍报告失败。新记录的本地证据必须存在。若证据移动，先定位原件并报告，未经许可不改历史。
+- 获准修复后运行 `python -B scripts/handoff_index.py rebuild --root PROJECT`，再 check。缺失索引可重建。有生成标识但被手工改写的索引会先留存 .bak。无法识别的人工文件不会被接管。索引只能保存可从原始记录重建的内容。
+- 发布使用项目内短时目录锁、临时文件和同盘硬链接，要求文件系统支持。并发超时先检查是否仍有写入者，不自行清除未知锁。批次中断先核对已落盘内容，按原草稿重试。发现来源链接不再有效、文件损坏、同标识异文或冲突时报告相关路径，保护原件。
+- 在独立临时项目验证脚本可运行 `python -B scripts/test_handoff_index.py`。

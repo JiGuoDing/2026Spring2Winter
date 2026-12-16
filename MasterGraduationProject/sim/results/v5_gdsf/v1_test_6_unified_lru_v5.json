@@ -1,0 +1,73 @@
+{
+  "stream": "v1_test_6",
+  "policy": "unified_lru_v5",
+  "budget_bytes": 1064695,
+  "peak_total_bytes": 1064694,
+  "peak_pool_bytes": {
+    "resp": 774175,
+    "plan": 19648,
+    "act": 81215,
+    "rag": 567528
+  },
+  "final_total_bytes": 1062162,
+  "final_pool_bytes": {
+    "resp": 681688,
+    "plan": 12613,
+    "act": 60581,
+    "rag": 307280
+  },
+  "n_requests": 15000,
+  "obs_window_s": 172796.0,
+  "fg_mean_ms": 2528.78,
+  "fg_p50_ms": 1.41,
+  "fg_p95_ms": 7549.91,
+  "act_queue_wait_mean_ms": 0.0,
+  "llm_queue_wait_mean_ms": 0.75,
+  "accuracy_pct": 92.873,
+  "delta_acc_ucb_pct": 3.974,
+  "known_stale_hit_rate_pct": 0.0,
+  "silent_stale_hit_rate_pct": 3.1,
+  "unsafe_reuse_rate_pct": 3.1,
+  "resp_exact_hit_rate_pct": 15.08,
+  "resp_sem_hit_rate_pct": 39.333,
+  "plan_hit_rate_pct": 82.986,
+  "rag_bundle_hit_rate_pct": 83.577,
+  "act_hit_rate_pct": 72.849,
+  "rag_partial_block_fail_rate_pct": 16.306,
+  "token_saving_pct": 62.983,
+  "calls": {
+    "plan_llm_calls": 416,
+    "rag_calls": 1123,
+    "act_calls": 1300,
+    "resp_llm_calls": 6838
+  },
+  "scheduler_mgmt": {
+    "trial_admissions": 9672,
+    "trial_rollbacks": 0,
+    "eviction_steps": 7549,
+    "committed_eviction_steps": 7549,
+    "reval_req_total": 0,
+    "mgmt_overhead_ms_total": 2161.02,
+    "shadow_audit_overhead_ms_total": 0.0,
+    "stale_rag_removed_total": 578,
+    "pclean_observed_coverage_pct": 0.0
+  },
+  "shadow_audit": {
+    "resp_vs_intermediate_opportunities": 0,
+    "resp_vs_intermediate_diff": 0,
+    "shared_chunk_opportunities": 0,
+    "shared_chunk_diff": 0,
+    "high_mu_opportunities": 0,
+    "high_mu_reordered": 0,
+    "committed_eviction_steps": 0,
+    "committed_resp_vs_intermediate_opportunities": 0,
+    "committed_resp_vs_intermediate_diff": 0,
+    "committed_high_mu_opportunities": 0,
+    "committed_high_mu_reordered": 0
+  },
+  "seed": 42,
+  "slo_ms": 6738.67,
+  "updates": 200,
+  "shadow_enabled": false,
+  "fg_sum_ms": 37931658.632103354
+}

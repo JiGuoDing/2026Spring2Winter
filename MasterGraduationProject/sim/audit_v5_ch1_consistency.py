@@ -6,7 +6,7 @@ aggregation helpers from `run_v5_experiments.py` or `project_prod_latency.py`.
 Layers:
   1. Calibration provenance & input SHA-256 verification (`repair_v2` 29/30 = 96.6667%)
   2. Exp 1 (6 strategies x 3 streams, feedback conservation, raw integer single-round formulas, 12/12 audits)
-  3. Exp 2 (5 policies x 3 streams, budget bounds, RAG chunk invalidation activation, mgmt overhead bounds)
+  3. Exp 2 (legacy 5 x 3 plus current GDSF 7 x 3, observation and capacity checks)
   4. Exp 3 (162 live + 24 short integrity, 1-to-1 re-scoring, standard medians, 18/14/13 subsets, Decimal projections)
   5. Markdown documents (`第一章_改后初稿_第五版.md`, `第五版第一章_实验设计_2026-12-11.md`, `SESSION_HANDOFF.md`)
 """
@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / "design/archive/第五版路径估值基线_2026-12-15"
 
 
 class AuditError(AssertionError):
@@ -913,9 +914,32 @@ def audit_layer5_docs(
             _req(len(listed_sha) == 64 and listed_sha == actual_sha, f"SHA-256 mismatch for {r[0]} ({rel}): {listed_sha} != {actual_sha}")
 
 
+def verify_manifest(base: Path, manifest: Path) -> dict[str, str]:
+    files = {}
+    for line in manifest.read_text(encoding="utf8").splitlines():
+        digest, rel = line.split("  ", 1)
+        path = base / rel
+        _req(rel not in files and path.resolve().is_relative_to(base.resolve()), f"Invalid entry: {rel}")
+        _req(path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest,
+             f"SHA-256 mismatch in {manifest}: {rel}")
+        files[rel] = digest
+    return files
+
+
+def verify_archive() -> None:
+    files = verify_manifest(ARCHIVE, ARCHIVE / "SHA256SUMS")
+    _req(len(files) == 43, "Incomplete path-valuation snapshot")
+    for rel, digest in files.items():
+        if rel.startswith(("sim/results/", "dataset/", "thesis/ch1/figures/")):
+            _req(hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() == digest,
+                 f"Original evidence differs from archived copy: {rel}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Independent 5-layer consistency auditor for Fifth-Draft Ch1.")
-    ap.add_argument("--check-all", action="store_true")
+    scope = ap.add_mutually_exclusive_group()
+    scope.add_argument("--check-all", action="store_true", help="Check both research baselines (default)")
+    scope.add_argument("--legacy-only", action="store_true", help="Check the archived chapter and original evidence only")
     ap.add_argument("--skip-docs", action="store_true")
     args = ap.parse_args()
 
@@ -924,13 +948,25 @@ def main() -> int:
     e1 = audit_layer2_exp1(ROOT)
     print(f"[PASS Layer 2] Exp 1 verified (18 rows, 12/12 audits, pooled fb_cov={e1['lw_pooled']['pooled_coverage_pct']}%)")
     e2 = audit_layer3_exp2(ROOT)
-    print(f"[PASS Layer 3] Exp 2 verified (15 rows, B_max={e2['budget_lock']['budget_bytes']} B)")
+    print(f"[PASS Layer 3] Original Exp 2 verified (15 runs, B_max={e2['budget_lock']['budget_bytes']} B)")
+    if not args.legacy_only:
+        if not __package__:
+            sys.path.insert(0, str(ROOT))
+        from sim.audit_v5_gdsf import verify, verify_documents
+        current = verify()
+        print("[PASS Layer 3] Current Exp 2 verified (21 runs, 315000 observations)")
     e3 = audit_layer4_exp3(ROOT)
     s14 = e3["live_canon"]["subsets"]["common_pass_base_darp"]
     print(f"[PASS Layer 4] Exp 3 verified (162 live + 24 short, Base+DARP common={s14['n_events']} events)")
     if not args.skip_docs:
-        audit_layer5_docs(ROOT, e1=e1, e2=e2, e3=e3)
-        print("[PASS Layer 5] Thesis, design doc, and SESSION_HANDOFF.md match canonical values")
+        verify_archive()
+        audit_layer5_docs(ARCHIVE, e1=e1, e2=e2, e3=e3)
+        print("[PASS Layer 5] Original chapter, design, handoff and 43 archived files")
+        if not args.legacy_only:
+            audit_layer5_docs(ROOT, e1=e1, e2=None, e3=e3)
+            files = verify_manifest(ROOT, ROOT / "sim/results/v5_gdsf/SHA256SUMS")
+            verify_documents(current, files)
+            print(f"[PASS Layer 5] Current chapter, design, figures, handoff and {len(files)} baseline files")
     return 0
 
 
