@@ -1,0 +1,12 @@
+
+p1=open("nanjing-3d-tour/build/app.part1.js",encoding="utf-8").read()
+p1=p1.replace("makeRibbon(yangtze, 1.55, 0x073546, 0.68, 1.13, true);","makeRibbon(yangtze, 1.55, 0x073546, 0.68, 1.19, true);",1)
+p1=p1.replace("makeRibbon(jiajiang, 0.34, 0x084050, 0.55, 1.135, false);","makeRibbon(jiajiang, 0.34, 0x084050, 0.55, 1.19, false);",1)
+p1=p1.replace("makeRibbon(qinhuai, 0.11, 0x1b6b75, 0.62, 1.17, false);","makeRibbon(qinhuai, 0.11, 0x1b6b75, 0.62, 1.22, false);",1)
+p1=p1.replace("lakeMesh.position.y = 1.14;","lakeMesh.position.y = 1.19;",1)
+p1=p1.replace("new THREE.Vector3(p.x, 1.165, p.z)","new THREE.Vector3(p.x, 1.215, p.z)",1)
+p1=p1.replace("lakeGlow.position.set(project(118.798, 32.073).x, 1.2, project(118.798, 32.073).z);","lakeGlow.position.set(project(118.798, 32.073).x, 1.23, project(118.798, 32.073).z);",1)
+p1=p1.replace("flowPos.push(p.x + side * .3, 1.2 + Math.random() * .12, p.z + side);","flowPos.push(p.x + side * .3, 1.21 + Math.random() * .12, p.z + side);",1)
+p1=p1.replace("attr.setXYZ(i, x, 1.2 + Math.sin(time * 2 + i) * 0.05, z);","attr.setXYZ(i, x, 1.21 + Math.sin(time * 2 + i) * 0.05, z);",1)
+open("nanjing-3d-tour/build/app.part1.js","w",encoding="utf-8").write(p1)
+print("water heights patched")
