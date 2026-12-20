@@ -1,0 +1,13 @@
+{
+ "fact_refunds": [
+  {
+   "args": [],
+   "rows": 2044,
+   "statement": "UPDATE fact_refunds SET net_amount=ROUND(net_amount*0.28,2),updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E09' WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code='CNY' AND is_deleted=0 AND store_key IN (101,102)"
+  },
+  {
+   "rows": 1000,
+   "statement": "INSERT INTO fact_refunds SELECT 1800000000+orders_id-1000000000,\n                       date_key,'2024-05-15T06:00:00Z','window_E09',quantity,amount,gross_amount,\n                       net_amount,discount_amount,tax_amount,unit_price,cost_amount,currency_code,\n                       order_no,customer_key,product_key,store_key,channel_key,'approved',is_deleted\n                       FROM fact_orders WHERE store_key=105 AND date_key BETWEEN 20240401 AND 20240430\n                       AND (CAST(substr(order_no,7) AS INTEGER)/400)%250 BETWEEN 30 AND 79"
+  }
+ ]
+}

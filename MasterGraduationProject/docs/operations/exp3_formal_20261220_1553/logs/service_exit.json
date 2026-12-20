@@ -1,0 +1,36 @@
+{
+  "time": "2026-12-20T18:21:28+08:00",
+  "logs": {
+    "gpu02": [
+      "e0c9b928577f6c690003ba23787fdef00c0cf38a7436c6f453ed4eb1e2526b52  /home/jgd/g4/logs/dual_96Qarz2M/vllm.log",
+      "  1973 256994 /home/jgd/g4/logs/dual_96Qarz2M/vllm.log"
+    ],
+    "gpu04": [
+      "6d67da0a11bb99a77f89e4b1118b9b6c3b656d4d88874d5f471eb513c4ad4f01  service.log",
+      "  7291 642514 service.log"
+    ]
+  },
+  "explicit_check_after_shutdown": {
+    "model_profile_absent": true,
+    "tools_auth_absent": true,
+    "ports_released": [
+      18262,
+      21619,
+      25905
+    ],
+    "devices_when_checked": [
+      {
+        "index": 1,
+        "used_MiB": 1,
+        "busy_percent": 0
+      },
+      {
+        "index": 2,
+        "used_MiB": 1,
+        "busy_percent": 0
+      }
+    ],
+    "checkpoint_blocks": 160
+  },
+  "record": "Remote source logs retained on hosts. Only request identifiers, tools, response sizes and service times are exported for the backend."
+}

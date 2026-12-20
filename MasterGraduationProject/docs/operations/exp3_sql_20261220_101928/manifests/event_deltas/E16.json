@@ -1,0 +1,11 @@
+{
+ "fact_invoices": [
+  {
+   "args": [
+    1006000030
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_invoices SET net_amount=round(net_amount+49.5,2),updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E16' WHERE invoices_id=?"
+  }
+ ]
+}

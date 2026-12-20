@@ -15,6 +15,9 @@ def records(path):
 
 
 class Tools:
+    expected_snapshots = 9
+    sql_timeout = eng.executor.TIMEOUT_SECONDS
+
     def __init__(self):
         base = eng.EXP_DIR
         docs = records(base / "docs/docs_v0.jsonl")
@@ -28,7 +31,7 @@ class Tools:
         self.snapshots = {"db/base_v0.sqlite": base / "db/base_v0.sqlite"}
         for path in (base / "db/events").glob("E[0-9][0-9].sqlite"):
             self.snapshots[path.relative_to(base).as_posix()] = path
-        if len(self.snapshots) != 9 or not all(p.is_file() for p in self.snapshots.values()):
+        if len(self.snapshots) != self.expected_snapshots or not all(p.is_file() for p in self.snapshots.values()):
             raise RuntimeError("Missing SQL snapshots")
         # This deployment uses the same dense model as the local engine, no reranker.
         retriever = eng.MetadataFilteredRetriever(threads=2)
@@ -47,7 +50,8 @@ class Tools:
         if params.get("permission") not in eng.PRIV_MAP:
             raise ValueError("Unknown permission")
         if name == "sql":
-            return eng.executor.execute(str(self.snapshots[params["snapshot"]]), params["sql"])
+            return eng.executor.execute(str(self.snapshots[params["snapshot"]]), params["sql"],
+                                        timeout_s=self.sql_timeout)
         if name == "rag" and 1 <= params["top_k"] <= 30:
             filters = dict(params["filters"], permission=params["permission"])
             return self.engine.retriever.retrieve(

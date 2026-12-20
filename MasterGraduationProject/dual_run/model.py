@@ -42,16 +42,20 @@ def available():
     cards = []
     for row in raw.splitlines():
         fields = [s.strip() for s in row.split(',')]
-        if len(fields)!=5 or not all(s.isdigit() for s in fields):
+        if (len(fields)!=5 or not all(s.isdigit() for s in fields[:4])
+                or not fields[4].replace('.', '', 1).isdigit()):
             continue
-        i,used,busy,fan,temp=map(int,fields)
+        i,used,busy,fan=map(int,fields[:4])
+        temp=float(fields[4])
         # GPU 0 failed a CUDA request on 17 December. Keep it out until separately retested.
         if i in (1,2,3) and used<=100 and busy==0 and temp<=80:
             cards.append(i)
     return cards
 
 
-def launch(root, cards):
+def launch(root, cards, *, reasoning=False, remote_port=8000):
+    if type(remote_port) is not int or not 1024<=remote_port<=65535:
+        raise ValueError('Invalid loopback port')
     import shlex
     # Keep a private, transient endpoint description in the user's profile, outside Git.
     key = secrets.token_hex(32)
@@ -63,7 +67,10 @@ def launch(root, cards):
     if len(set(cards))!=2 or not set(cards)<=set(available()):
         raise RuntimeError('Need two idle healthy cards')
     script=REMOTE.replace('CARDS_HERE',','.join(map(str,cards)))
-    proc = subprocess.Popen([*SSH,'-L',f'127.0.0.1:{port}:127.0.0.1:8000','gpu02',
+    script=script.replace(':8000',':'+str(remote_port)).replace('--port 8000','--port '+str(remote_port))
+    if reasoning:
+        script=script.replace('--tool-call-parser gemma4','--tool-call-parser gemma4 --reasoning-parser gemma4')
+    proc = subprocess.Popen([*SSH,'-L',f'127.0.0.1:{port}:127.0.0.1:{remote_port}','gpu02',
                              'bash -c '+shlex.quote(script)],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
     try:
         folder = proc.stdout.readline().decode().strip()
@@ -87,7 +94,7 @@ def launch(root, cards):
         else:
             raise TimeoutError('Startup timeout')
         info = dict(cards=cards,precision='BF16',tp=2,model=NAME,context=32768,
-                    prefix_cache=False,folder=folder,ready_seconds=round(time.monotonic()-start,2))
+                    prefix_cache=False,reasoning_parser=reasoning,folder=folder,ready_seconds=round(time.monotonic()-start,2))
         with (root/('model-'+folder.split('/')[-1]+'.json')).open('x') as f:
             json.dump(info,f)
         with path.open('x') as f:
@@ -121,5 +128,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('root',type=Path)
     parser.add_argument('--cards',nargs=2,type=int)
+    parser.add_argument('--reasoning',action='store_true')
+    parser.add_argument('--remote-port',type=int,default=8000)
     args=parser.parse_args()
-    launch(args.root,args.cards or available()[:2])
+    launch(args.root,args.cards or available()[:2],reasoning=args.reasoning,remote_port=args.remote_port)

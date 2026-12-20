@@ -1,0 +1,542 @@
+{
+ "agg_channel_mix": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_channel_mix SET channel_mix_id=channel_mix_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE channel_mix_id=?"
+  }
+ ],
+ "agg_cohort_retention": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_cohort_retention SET cohort_retention_id=cohort_retention_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE cohort_retention_id=?"
+  }
+ ],
+ "agg_cost_breakdown": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_cost_breakdown SET cost_breakdown_id=cost_breakdown_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE cost_breakdown_id=?"
+  }
+ ],
+ "agg_customer_ltv": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_customer_ltv SET customer_ltv_id=customer_ltv_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE customer_ltv_id=?"
+  }
+ ],
+ "agg_daily_sales": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_daily_sales SET daily_sales_id=daily_sales_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE daily_sales_id=?"
+  }
+ ],
+ "agg_forecast_error": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_forecast_error SET forecast_error_id=forecast_error_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE forecast_error_id=?"
+  }
+ ],
+ "agg_funnel": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_funnel SET funnel_id=funnel_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE funnel_id=?"
+  }
+ ],
+ "agg_inventory_turnover": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_inventory_turnover SET inventory_turnover_id=inventory_turnover_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE inventory_turnover_id=?"
+  }
+ ],
+ "agg_monthly_gmv": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_monthly_gmv SET monthly_gmv_id=monthly_gmv_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE monthly_gmv_id=?"
+  }
+ ],
+ "agg_product_rank": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_product_rank SET product_rank_id=product_rank_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE product_rank_id=?"
+  }
+ ],
+ "agg_region_share": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_region_share SET region_share_id=region_share_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE region_share_id=?"
+  }
+ ],
+ "agg_sla_summary": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE agg_sla_summary SET sla_summary_id=sla_summary_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE sla_summary_id=?"
+  }
+ ],
+ "dim_channel": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE dim_channel SET channel_id=channel_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE channel_id=?"
+  }
+ ],
+ "dim_customer": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE dim_customer SET customer_id=customer_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE customer_id=?"
+  }
+ ],
+ "dim_date": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE dim_date SET date_id=date_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE date_id=?"
+  }
+ ],
+ "dim_employee": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE dim_employee SET employee_id=employee_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE employee_id=?"
+  }
+ ],
+ "dim_product": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE dim_product SET product_id=product_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE product_id=?"
+  }
+ ],
+ "dim_promotion": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE dim_promotion SET promotion_id=promotion_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE promotion_id=?"
+  }
+ ],
+ "dim_region": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE dim_region SET region_id=region_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE region_id=?"
+  }
+ ],
+ "dim_store": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE dim_store SET store_id=store_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE store_id=?"
+  }
+ ],
+ "fact_budget": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_budget SET budget_id=budget_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE budget_id=?"
+  }
+ ],
+ "fact_campaign_touch": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_campaign_touch SET campaign_touch_id=campaign_touch_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE campaign_touch_id=?"
+  }
+ ],
+ "fact_churn": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_churn SET churn_id=churn_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE churn_id=?"
+  }
+ ],
+ "fact_clicks": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_clicks SET clicks_id=clicks_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE clicks_id=?"
+  }
+ ],
+ "fact_collections": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_collections SET collections_id=collections_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE collections_id=?"
+  }
+ ],
+ "fact_contracts": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_contracts SET contracts_id=contracts_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE contracts_id=?"
+  }
+ ],
+ "fact_costs": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_costs SET costs_id=costs_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE costs_id=?"
+  }
+ ],
+ "fact_deliveries": [
+  {
+   "args": [
+    1006000030
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_deliveries SET deliveries_id=deliveries_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE deliveries_id=?"
+  }
+ ],
+ "fact_engagement": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_engagement SET engagement_id=engagement_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE engagement_id=?"
+  }
+ ],
+ "fact_forecast": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_forecast SET forecast_id=forecast_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE forecast_id=?"
+  }
+ ],
+ "fact_inventory": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_inventory SET inventory_id=inventory_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE inventory_id=?"
+  }
+ ],
+ "fact_inventory_snapshot": [
+  {
+   "args": [
+    1006000030
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_inventory_snapshot SET quantity=quantity+1,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE inventory_snapshot_id=?"
+  }
+ ],
+ "fact_invoices": [
+  {
+   "args": [
+    1006000030
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_invoices SET invoices_id=invoices_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE invoices_id=?"
+  }
+ ],
+ "fact_leads": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_leads SET leads_id=leads_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE leads_id=?"
+  }
+ ],
+ "fact_order_item": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_order_item SET order_item_id=order_item_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE order_item_id=?"
+  }
+ ],
+ "fact_orders": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_orders SET orders_id=orders_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE orders_id=?"
+  }
+ ],
+ "fact_payments": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_payments SET payments_id=payments_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE payments_id=?"
+  }
+ ],
+ "fact_price_change": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_price_change SET price_change_id=price_change_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE price_change_id=?"
+  }
+ ],
+ "fact_promotion_apply": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_promotion_apply SET promotion_apply_id=promotion_apply_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE promotion_apply_id=?"
+  }
+ ],
+ "fact_quality_checks": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_quality_checks SET quality_checks_id=quality_checks_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE quality_checks_id=?"
+  }
+ ],
+ "fact_quotes": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_quotes SET quotes_id=quotes_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE quotes_id=?"
+  }
+ ],
+ "fact_refunds": [
+  {
+   "args": [
+    1006000030
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_refunds SET net_amount=round(net_amount*.98,2),updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE refunds_id=?"
+  }
+ ],
+ "fact_renewals": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_renewals SET renewals_id=renewals_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE renewals_id=?"
+  }
+ ],
+ "fact_returns": [
+  {
+   "args": [
+    30
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_returns SET returns_id=returns_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE returns_id=?"
+  }
+ ],
+ "fact_sales_daily": [
+  {
+   "args": [
+    1006000030
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_sales_daily SET net_amount=round(net_amount*.98,2),updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE sales_daily_id=?"
+  }
+ ],
+ "fact_sessions": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_sessions SET sessions_id=sessions_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE sessions_id=?"
+  }
+ ],
+ "fact_shipments": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_shipments SET shipments_id=shipments_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE shipments_id=?"
+  }
+ ],
+ "fact_sla_events": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_sla_events SET sla_events_id=sla_events_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE sla_events_id=?"
+  }
+ ],
+ "fact_stock_move": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_stock_move SET stock_move_id=stock_move_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE stock_move_id=?"
+  }
+ ],
+ "fact_subscriptions": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_subscriptions SET subscriptions_id=subscriptions_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE subscriptions_id=?"
+  }
+ ],
+ "fact_supplier_orders": [
+  {
+   "args": [
+    1006000030
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_supplier_orders SET supplier_orders_id=supplier_orders_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE supplier_orders_id=?"
+  }
+ ],
+ "fact_targets": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_targets SET targets_id=targets_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE targets_id=?"
+  }
+ ],
+ "fact_tickets": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_tickets SET tickets_id=tickets_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE tickets_id=?"
+  }
+ ],
+ "fact_usage": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_usage SET usage_id=usage_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE usage_id=?"
+  }
+ ],
+ "log_access": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE log_access SET access_id=access_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE access_id=?"
+  }
+ ],
+ "log_backfill": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE log_backfill SET backfill_id=backfill_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE backfill_id=?"
+  }
+ ],
+ "log_etl_run": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE log_etl_run SET etl_run_id=etl_run_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE etl_run_id=?"
+  }
+ ],
+ "log_metric_change": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE log_metric_change SET metric_change_id=metric_change_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE metric_change_id=?"
+  }
+ ],
+ "log_query_audit": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE log_query_audit SET query_audit_id=query_audit_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE query_audit_id=?"
+  }
+ ],
+ "log_schema_change": [
+  {
+   "args": [
+    1
+   ],
+   "rows": 1,
+   "statement": "UPDATE log_schema_change SET schema_change_id=schema_change_id,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E03' WHERE schema_change_id=?"
+  }
+ ]
+}

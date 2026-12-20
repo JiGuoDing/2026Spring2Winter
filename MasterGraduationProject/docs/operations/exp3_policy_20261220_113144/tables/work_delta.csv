@@ -1,0 +1,73 @@
+﻿backend,phase,event,baseline,method,tool,matched,removed,added,skipped_steps,removed_ms,added_ms,shared_delta_ms,net_delta_ms
+normal,controlled,E16,Full-Reexec,DARP,sql,1,6,0,"['sql_contracts_pending', 'sql_costs_2024_04', 'sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03', 'sql_payments_base']",599.9021,0,-2.445999999999998,597.4561
+normal,controlled,E16,Full-Reexec,DARP,rag,1,2,0,"['rag_t6_threshold', 'rag_t6_fin_std']",1551.3795,0,-22.975299999999947,1528.4042
+normal,controlled,E16,DepGraph-Base,DARP,sql,1,3,0,"['sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03']",568.9141999999999,0,-3.8900999999999897,565.0241
+normal,controlled,E16,DepGraph-Base,DARP,rag,1,0,0,[],0,0,-29.109699999999975,-29.109699999999975
+normal,controlled,E16,DepGraph-Strong,DARP,sql,1,3,0,"['sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03']",569.5706,0,-1.5264999999999986,568.0441000000001
+normal,controlled,E16,DepGraph-Strong,DARP,rag,1,0,0,[],0,0,25.73700000000008,25.73700000000008
+normal,controlled,E16,DepGraph-Base,DepGraph-Strong,sql,4,0,0,[],0,0,-3.0200000000000102,-3.0200000000000102
+normal,controlled,E16,DepGraph-Base,DepGraph-Strong,rag,1,0,0,[],0,0,-54.846700000000055,-54.846700000000055
+normal,autonomous,E04,Full-Reexec,DARP,sql,0,2,0,"['sql_refund_7d', 'sql_returns_base']",219.9812,0,0,219.9812
+normal,autonomous,E04,Full-Reexec,DARP,rag,0,2,0,"['rag_t2_policy', 'rag_t2_tax']",2108.3828,0,0,2108.3828
+normal,autonomous,E04,DepGraph-Base,DARP,sql,0,0,0,[],0,0,0,0
+normal,autonomous,E04,DepGraph-Base,DARP,rag,0,2,0,"['rag_t2_policy', 'rag_t2_tax']",2426.4751,0,0,2426.4751
+normal,autonomous,E04,DepGraph-Strong,DARP,sql,0,0,0,[],0,0,0,0
+normal,autonomous,E04,DepGraph-Strong,DARP,rag,0,2,0,"['rag_t2_policy', 'rag_t2_tax']",1832.4088,0,0,1832.4088
+normal,autonomous,E04,DepGraph-Base,DepGraph-Strong,sql,0,0,0,[],0,0,0,0
+normal,autonomous,E04,DepGraph-Base,DepGraph-Strong,rag,2,0,0,[],0,0,594.0663000000002,594.0663000000002
+normal,autonomous,E05,Full-Reexec,DARP,sql,1,1,0,['sql_returns_base'],184.7669,0,10.058500000000002,194.8254
+normal,autonomous,E05,Full-Reexec,DARP,rag,1,1,0,['rag_t2_tax'],1201.8554,0,156.90190000000007,1358.7573
+normal,autonomous,E05,DepGraph-Base,DARP,sql,1,0,0,[],0,0,-2.3019000000000034,-2.3019000000000034
+normal,autonomous,E05,DepGraph-Base,DARP,rag,1,0,0,[],0,0,-151.74399999999991,-151.74399999999991
+normal,autonomous,E05,DepGraph-Strong,DARP,sql,1,0,0,[],0,0,-1.6347999999999985,-1.6347999999999985
+normal,autonomous,E05,DepGraph-Strong,DARP,rag,1,0,0,[],0,0,-193.40179999999998,-193.40179999999998
+normal,autonomous,E05,DepGraph-Base,DepGraph-Strong,sql,1,0,0,[],0,0,-0.6671000000000049,-0.6671000000000049
+normal,autonomous,E05,DepGraph-Base,DepGraph-Strong,rag,1,0,0,[],0,0,41.657800000000066,41.657800000000066
+normal,autonomous,E06,Full-Reexec,DARP,sql,2,0,0,[],0,0,-4.279299999999987,-4.279299999999987
+normal,autonomous,E06,Full-Reexec,DARP,rag,2,0,0,[],0,0,-323.88159999999993,-323.88159999999993
+normal,autonomous,E06,DepGraph-Base,DARP,sql,2,0,0,[],0,0,2.4789000000000065,2.4789000000000065
+normal,autonomous,E06,DepGraph-Base,DARP,rag,2,0,0,[],0,0,-318.17779999999993,-318.17779999999993
+normal,autonomous,E06,DepGraph-Strong,DARP,sql,2,0,0,[],0,0,3.1102000000000167,3.1102000000000167
+normal,autonomous,E06,DepGraph-Strong,DARP,rag,2,0,0,[],0,0,-57.952499999999986,-57.952499999999986
+normal,autonomous,E06,DepGraph-Base,DepGraph-Strong,sql,2,0,0,[],0,0,-0.6313000000000102,-0.6313000000000102
+normal,autonomous,E06,DepGraph-Base,DepGraph-Strong,rag,2,0,0,[],0,0,-260.22529999999995,-260.22529999999995
+normal,autonomous,E16,Full-Reexec,DARP,sql,1,6,0,"['sql_contracts_pending_check', 'sql_costs_2024_04', 'sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03', 'sql_payments_base']",607.9768,0,-9.5591,598.4177
+normal,autonomous,E16,Full-Reexec,DARP,rag,1,2,0,"['rag_t6_threshold', 'rag_t6_fin_std']",1288.7587,0,1.8192000000000235,1290.5779
+normal,autonomous,E16,DepGraph-Base,DARP,sql,1,4,0,"['sql_contracts_pending_check', 'sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03']",597.9319,0,-11.071499999999986,586.8604
+normal,autonomous,E16,DepGraph-Base,DARP,rag,1,0,0,[],0,0,-27.84540000000004,-27.84540000000004
+normal,autonomous,E16,DepGraph-Strong,DARP,sql,1,3,0,"['sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03']",611.1990000000001,0,-11.320300000000003,599.8787
+normal,autonomous,E16,DepGraph-Strong,DARP,rag,1,0,0,[],0,0,134.48879999999997,134.48879999999997
+normal,autonomous,E16,DepGraph-Base,DepGraph-Strong,sql,4,1,0,['sql_contracts_pending_check'],7.0139,0,-20.03219999999999,-13.01829999999999
+normal,autonomous,E16,DepGraph-Base,DepGraph-Strong,rag,1,0,0,[],0,0,-162.3342,-162.3342
+normal,autonomous,E17,Full-Reexec,DARP,sql,0,6,0,"['sql_costs_2024_04', 'sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03', 'sql_inv_2024-04', 'sql_payments_base']",808.8272,0,0,808.8272
+normal,autonomous,E17,Full-Reexec,DARP,rag,1,1,0,['rag_t6_fin_std'],643.2487,0,-47.09259999999995,596.1561
+normal,autonomous,E17,DepGraph-Base,DARP,sql,0,0,0,[],0,0,0,0
+normal,autonomous,E17,DepGraph-Base,DARP,rag,1,1,0,['rag_t6_detail'],696.3145,0,-75.75619999999992,620.5583
+normal,autonomous,E17,DepGraph-Strong,DARP,sql,0,0,0,[],0,0,0,0
+normal,autonomous,E17,DepGraph-Strong,DARP,rag,1,0,0,[],0,0,-39.67439999999999,-39.67439999999999
+normal,autonomous,E17,DepGraph-Base,DepGraph-Strong,sql,0,0,0,[],0,0,0,0
+normal,autonomous,E17,DepGraph-Base,DepGraph-Strong,rag,1,1,0,['rag_t6_detail'],696.3145,0,-36.08179999999993,660.2327
+normal,autonomous,E18,Full-Reexec,DARP,sql,1,6,0,"['sql_costs_2024_04', 'sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03', 'sql_inv_2024-04', 'sql_payments_base']",765.3167,0,0.5297000000000001,765.8464
+normal,autonomous,E18,Full-Reexec,DARP,rag,1,1,0,['rag_t6_fin_std'],602.5863,0,188.31190000000004,790.8982000000001
+normal,autonomous,E18,DepGraph-Base,DARP,sql,1,0,0,[],0,0,1.0187999999999997,1.0187999999999997
+normal,autonomous,E18,DepGraph-Base,DARP,rag,1,1,0,['rag_t6_detail'],565.2127,0,-27.394000000000005,537.8187
+normal,autonomous,E18,DepGraph-Strong,DARP,sql,1,0,0,[],0,0,2.226499999999999,2.226499999999999
+normal,autonomous,E18,DepGraph-Strong,DARP,rag,1,0,0,[],0,0,1.7975000000000136,1.7975000000000136
+normal,autonomous,E18,DepGraph-Base,DepGraph-Strong,sql,1,0,0,[],0,0,-1.207699999999999,-1.207699999999999
+normal,autonomous,E18,DepGraph-Base,DepGraph-Strong,rag,1,1,0,['rag_t6_detail'],565.2127,0,-29.19150000000002,536.0212
+heavy,controlled,E16,Full-Reexec,DARP,sql,1,6,0,"['sql_contracts_pending', 'sql_costs_2024_04', 'sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03', 'sql_payments_base']",17765.0861,0,130.14289999999983,17895.229
+heavy,controlled,E16,Full-Reexec,DARP,rag,1,2,0,"['rag_t6_threshold', 'rag_t6_fin_std']",1382.4784,0,-100.0974,1282.381
+heavy,controlled,E16,DepGraph-Base,DARP,sql,1,3,0,"['sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03']",17116.785,0,-0.14730000000054133,17116.6377
+heavy,controlled,E16,DepGraph-Base,DARP,rag,1,0,0,[],0,0,96.42020000000002,96.42020000000002
+heavy,controlled,E16,DepGraph-Strong,DARP,sql,1,3,0,"['sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03']",17071.7454,0,-7.053600000000188,17064.6918
+heavy,controlled,E16,DepGraph-Strong,DARP,rag,1,0,0,[],0,0,67.13099999999997,67.13099999999997
+heavy,controlled,E16,DepGraph-Base,DepGraph-Strong,sql,4,0,0,[],0,0,51.9458999999988,51.9458999999988
+heavy,controlled,E16,DepGraph-Base,DepGraph-Strong,rag,1,0,0,[],0,0,29.28920000000005,29.28920000000005
+heavy,autonomous,E16,Full-Reexec,DARP,sql,1,6,0,"['sql_contracts_pending_check', 'sql_costs_2024_04', 'sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03', 'sql_payments_base']",17119.3303,0,-17.52059999999983,17101.8097
+heavy,autonomous,E16,Full-Reexec,DARP,rag,1,2,0,"['rag_t6_threshold', 'rag_t6_fin_std']",1543.2508,0,10.999400000000037,1554.2502
+heavy,autonomous,E16,DepGraph-Base,DARP,sql,1,4,0,"['sql_contracts_pending_check', 'sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03']",17098.373,0,-22.339500000000044,17076.0335
+heavy,autonomous,E16,DepGraph-Base,DARP,rag,1,0,0,[],0,0,-21.518699999999967,-21.518699999999967
+heavy,autonomous,E16,DepGraph-Strong,DARP,sql,1,3,0,"['sql_inv_2024-01', 'sql_inv_2024-02', 'sql_inv_2024-03']",17085.1401,0,-26.657400000000052,17058.4827
+heavy,autonomous,E16,DepGraph-Strong,DARP,rag,1,0,0,[],0,0,10.41050000000007,10.41050000000007
+heavy,autonomous,E16,DepGraph-Base,DepGraph-Strong,sql,4,1,0,['sql_contracts_pending_check'],8.239,0,9.311800000001313,17.550800000001313
+heavy,autonomous,E16,DepGraph-Base,DepGraph-Strong,rag,1,0,0,[],0,0,-31.929200000000037,-31.929200000000037

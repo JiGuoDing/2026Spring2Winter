@@ -1,0 +1,70 @@
+{
+  "tests": {
+    "engine": {
+      "args": [
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "dataset/darp_eval/exp3_multiscene"
+      ],
+      "count": 9,
+      "passed": true,
+      "warnings": 0
+    },
+    "runner": {
+      "args": [
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "dual_run",
+        "-t",
+        "."
+      ],
+      "count": 83,
+      "passed": true,
+      "warnings": 0
+    },
+    "simulation": {
+      "args": [
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "sim/tests"
+      ],
+      "count": 37,
+      "passed": true,
+      "warnings": 2
+    }
+  },
+  "formal_runs": 0,
+  "match_keys": [
+    "kind",
+    "trial",
+    "role",
+    "question",
+    "method"
+  ],
+  "previous_omissions": 12,
+  "same_positions_corrected": 12,
+  "new_omissions": 0,
+  "additional_overview_checks": 8,
+  "deliveries_checked": 28,
+  "short_stream_base_answer": {
+    "text_digest": "e2c7cd882c4f7559e153931c53a874fb1ea020de23f83e924c166c3233cf4304",
+    "identical_hits": 4,
+    "inference_calls": 0,
+    "tool_calls": 0
+  },
+  "archive": {
+    "identical_sources": 42,
+    "receipt_files": 59,
+    "identical_rebuilt_outputs": 7
+  },
+  "independent_adjudication": "pending"
+}

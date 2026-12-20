@@ -1,0 +1,813 @@
+{
+  "archive_checks": {
+    "exp3_accept_20261220": {
+      "answer_pending": 52,
+      "comparisons": {
+        "anonymous.json": true,
+        "attribution.csv": true,
+        "comparisons.csv": true,
+        "deliveries.csv": true,
+        "event_medians.csv": true,
+        "groups.csv": true,
+        "pairs.csv": true,
+        "review_template.json": true,
+        "sensitivity.csv": true,
+        "summary.json": true,
+        "tasks.csv": true
+      },
+      "entries": 113,
+      "formal": false,
+      "packet_count": 52,
+      "requests_verified": 2035,
+      "unsafe": 0,
+      "unverified": 0
+    },
+    "exp3_sql_20261220_101928": {
+      "answer_pending": 60,
+      "comparisons": {
+        "anonymous.json": true,
+        "attribution.csv": true,
+        "comparisons.csv": true,
+        "deliveries.csv": true,
+        "event_medians.csv": true,
+        "groups.csv": true,
+        "pairs.csv": true,
+        "review_template.json": true,
+        "sensitivity.csv": true,
+        "summary.json": true,
+        "tasks.csv": true
+      },
+      "entries": 112,
+      "formal": false,
+      "packet_count": 60,
+      "requests_verified": 1405,
+      "unsafe": 0,
+      "unverified": 0
+    }
+  },
+  "checks": {
+    "archives": {
+      "exp3_accept_20261220": 20,
+      "exp3_answer_20261220_1346": 15,
+      "exp3_policy_20261220_113144": 30,
+      "exp3_sql_20261220_101928": 141
+    },
+    "automatic_tests": {
+      "engine": {
+        "args": [
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "dataset/darp_eval/exp3_multiscene"
+        ],
+        "count": 9,
+        "passed": true,
+        "warnings": 0
+      },
+      "runner": {
+        "args": [
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "dual_run",
+          "-t",
+          "."
+        ],
+        "count": 69,
+        "passed": true,
+        "warnings": 0
+      },
+      "simulation": {
+        "args": [
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "sim/tests"
+        ],
+        "count": 37,
+        "passed": true,
+        "warnings": 2
+      }
+    },
+    "calibration_compare": {
+      "drift": [
+        "dataset/darp_eval/exp3_multiscene/exp3_engine.py",
+        "dataset/darp_eval/exp3_multiscene/gpu04_client.py",
+        "dual_run/isolated.py"
+      ],
+      "old_manifest_match": true,
+      "source_match": false
+    },
+    "client": "Client",
+    "events": 18,
+    "formal_rejected": {
+      "dual_run.answer_run": "ValueError",
+      "dual_run.policy_run": "AssertionError"
+    },
+    "guard": "TrialGate",
+    "heavy_manifest": "50f4da4db0137ad26367ad51ca8b88377c436ef1151fe7a6fea7c411871dbf19",
+    "missing_from_formal_lock": [
+      "dataset/darp_eval/exp3_multiscene/gpu04_service.py",
+      "dataset/db/executor.py",
+      "dual_run/answer_delivery.py",
+      "dual_run/answer_guard.py",
+      "dual_run/answer_run.py",
+      "dual_run/policy_guard.py",
+      "dual_run/policy_run.py",
+      "dual_run/trial_audit.py"
+    ],
+    "normal_manifest": "c463cde29d335f2c9425d2939fa2504073d81441949f1430da8f623c06f73811",
+    "original_files": 35,
+    "plans": {
+      "autonomous": {
+        "balanced": true,
+        "blocks": 72,
+        "rows": 288
+      },
+      "controlled": {
+        "balanced": true,
+        "blocks": 72,
+        "rows": 288
+      },
+      "short": {
+        "balanced": true,
+        "blocks": 16,
+        "rows": 64
+      }
+    },
+    "same_rubric": true,
+    "uses_latest": false,
+    "verified_sql": 88
+  },
+  "details": {
+    "final_integration_summary": {
+      "delivery_sql_rag_requests": 82,
+      "distinct_answers": 4,
+      "executions": 16,
+      "passed": 16,
+      "unsafe": 0,
+      "unverified": 0,
+      "verified_reuse": 88
+    },
+    "formal_relevant_hashes": {
+      "dataset/darp_eval/exp3_multiscene/exp3_engine.py": "3a27c3684ec487f5d512e645f4366bd8fa0834445e71ea8bff2b0403321641e2",
+      "dataset/darp_eval/exp3_multiscene/gpu04_client.py": "9d343fee623134a29ee9258a61c1e59a1e698f5b334e0c31611e389e09f772df",
+      "dataset/darp_eval/exp3_multiscene/run_exp3_multiscene.py": "2b0f63e0ebf10a96d4f1e8c2494435fba4e4f91271b4fdf7c451490f2985769c",
+      "dual_run/candidate.py": "4d64a00f86f242638d296c94b049a698e44cfa46d71d1b557a69d9930ebfbfd0",
+      "dual_run/dependencies.py": "53e08834c315474b49571549f5ed44136be338a2a66be8291dc5801dd73e34cf",
+      "dual_run/experiment3.py": "801dfe6e5ee72e45b34c03241ef61870f3113528f0a625eec8aee600093f3399",
+      "dual_run/isolated.py": "d0dcfaedfc2ce5191de1dac22ca56e6f5d56dfe939aa1c8f56405cd4cf0b87ec",
+      "dual_run/model.py": "769a6471a11130e7b39f5e47f860fb708ae4f41904c90bf13702020b2a5e12eb",
+      "dual_run/overview_gate.py": "89f9ea05bc62eb311ad596acdb304973d8e63284a5c5aae010a155e123cec831",
+      "dual_run/overview_policy.py": "cddfb1484c382d23d2ebfc6fa633e5aa62c3c7a374b60fd7a07b3385fdbce8a6",
+      "dual_run/protocol.py": "8b3ed2390b8ae990145a7007b1cd54f10ee021833aaacccded8fe6080e7d9b20",
+      "dual_run/retention.py": "e4afd87faa5a59195f735307967ef19dd698f18a5cf9c4170af73b3ef1697c30",
+      "dual_run/runtime.py": "198e14773da71e895fa726b49267bf7f302dfb43e06a7c0d7439002b188167c6",
+      "dual_run/trial_engine.py": "38b694840940c9ff72c024bc611b670564f3a4475709fa7052d60e6a356f0ae1",
+      "dual_run/window_candidate.py": "ebabcd2beefc3d2f4c7188898ba55b6301121461a705a0b2dc58e2794e34fc1f",
+      "dual_run/window_db.py": "7b3d973b69fd700fdc487ddbeca5c82bf35b0db4ab791c7d6405cebc79baea25",
+      "dual_run/window_oracle.py": "ed1f75ab1e2b082ddc402df3e7a2c325912fc0068c604fbbb3265f76e016dc8e",
+      "dual_run/window_snapshots.py": "6b763ff98ec558a53ebf9a972696be1e9cfb4dc77544814a055a54e443f54a1d"
+    },
+    "setup": {
+      "exp3_accept_20261220": {
+        "calibration_rejected": true,
+        "candidate_hash": "0b4cf37ae3aad0c442155e9991a6eee2cb170f8eaf7e9e7caba59d544b54ed2a",
+        "changed_files": [
+          "dataset/darp_eval/exp3_multiscene/exp3_engine.py",
+          "dataset/darp_eval/exp3_multiscene/gpu04_client.py",
+          "dual_run/experiment3.py",
+          "dual_run/isolated.py"
+        ],
+        "tasks": 6
+      },
+      "exp3_sql_20261220_101928": {
+        "calibration_rejected": true,
+        "candidate_hash": "c463cde29d335f2c9425d2939fa2504073d81441949f1430da8f623c06f73811",
+        "changed_files": [
+          "dataset/darp_eval/exp3_multiscene/exp3_engine.py",
+          "dataset/darp_eval/exp3_multiscene/gpu04_client.py",
+          "dual_run/isolated.py"
+        ],
+        "tasks": 6
+      }
+    },
+    "supplemental_check": [
+      {
+        "cny_requests": 1,
+        "method": "Full-Reexec",
+        "profile": "normal",
+        "reference_sql": 7,
+        "step_matches": 7,
+        "submitted_sql": 8
+      },
+      {
+        "cny_requests": 1,
+        "method": "DepGraph-Base",
+        "profile": "normal",
+        "reference_sql": 7,
+        "step_matches": 7,
+        "submitted_sql": 12
+      },
+      {
+        "cny_requests": 1,
+        "method": "DepGraph-Strong",
+        "profile": "normal",
+        "reference_sql": 7,
+        "step_matches": 7,
+        "submitted_sql": 8
+      },
+      {
+        "cny_requests": 1,
+        "method": "DARP",
+        "profile": "normal",
+        "reference_sql": 7,
+        "step_matches": 7,
+        "submitted_sql": 8
+      },
+      {
+        "cny_requests": 1,
+        "method": "Full-Reexec",
+        "profile": "heavy",
+        "reference_sql": 7,
+        "step_matches": 7,
+        "submitted_sql": 8
+      },
+      {
+        "cny_requests": 1,
+        "method": "DepGraph-Base",
+        "profile": "heavy",
+        "reference_sql": 7,
+        "step_matches": 7,
+        "submitted_sql": 12
+      },
+      {
+        "cny_requests": 1,
+        "method": "DepGraph-Strong",
+        "profile": "heavy",
+        "reference_sql": 7,
+        "step_matches": 7,
+        "submitted_sql": 8
+      },
+      {
+        "cny_requests": 1,
+        "method": "DARP",
+        "profile": "heavy",
+        "reference_sql": 7,
+        "step_matches": 7,
+        "submitted_sql": 8
+      }
+    ],
+    "supporting_files": {
+      "dual_run/answer_audit.py": "28220df94938be9aa07e5e5e2a1f7fb63c699f492d9160367eb5202ed411c105",
+      "dual_run/answer_delivery.py": "82bd690b7f12458480ee947879ec7b8ae76738f2d58686e6e41aba8ebf5a9212",
+      "dual_run/answer_guard.py": "09711640bd8bbec454db038bfba357a0d69a3b6bb8ade112929616fc485b060e",
+      "dual_run/answer_run.py": "cbb07e1e9acd7abea5e577ef49af6c08abd74ed30062e07f61e5e5310c581d68",
+      "dual_run/policy_guard.py": "35a696773f0f451bb438da4764079c9a059a4b69b02d2aa9d7d77bdd16a1cd50",
+      "dual_run/policy_run.py": "7afe523968c104cfc83132d47641089586a33d86d085921c5875598411ab0010",
+      "dual_run/trial_audit.py": "d096ef3ca8ce618c93b02abe9aa6b0be8f9b38423b75872a9a55bfce84564c67",
+      "dual_run/trial_evidence.py": "1538278e028e8235dc8f8c553c13f67fcccb6a35b2ffeb09ba4b2763e6834328",
+      "dual_run/trial_report.py": "ac03697b5b95a9e872d9112aee0688223361733e88557a3272098871fa4fdef8"
+    }
+  },
+  "heavy": {
+    "backend": "gpu04-scale",
+    "background": 90910,
+    "catalogs_verified": 15,
+    "contract_checked": true,
+    "counts": {
+      "health": 1,
+      "rag": 1,
+      "schema": 1,
+      "sql": 1
+    },
+    "database_hashes_verified": true,
+    "engine_checked": true,
+    "matched_all": true,
+    "query_only": true,
+    "rag": [
+      {
+        "client_ms": 719.6165,
+        "event": "E16",
+        "matched": {
+          "doc_audit_detail": 2
+        },
+        "step": "rag_t6_detail"
+      }
+    ],
+    "schema_checked": true,
+    "snapshots": 2,
+    "sql": [
+      {
+        "client_ms": 5875.77,
+        "db_ms": 5870.802,
+        "event": "E16",
+        "matched": true,
+        "step": "sql_inv_2024-04"
+      }
+    ],
+    "sql_timeout": 15.0,
+    "total": 4,
+    "write_blocked": true
+  },
+  "historical_final": {
+    "executions": 16,
+    "extra_cny_calls": 8,
+    "feedback_requests": 8,
+    "passed": 16,
+    "requests_including_setup_and_health": 222,
+    "unsafe": 0,
+    "unverified": 0,
+    "verified": 88
+  },
+  "history_reconstructions": {
+    "answer": {
+      "archive_entries": 242,
+      "identical_outputs": 6
+    },
+    "policy": {
+      "archive_entries": 155,
+      "identical_outputs": 17
+    }
+  },
+  "modelcheck": {
+    "echo_pass": true,
+    "model": {
+      "cards": [
+        1,
+        2
+      ],
+      "context": 32768,
+      "model": "gemma-4-26b-a4b",
+      "precision": "BF16",
+      "prefix_cache": false,
+      "ready_seconds": 72.19,
+      "reasoning_parser": true,
+      "tp": 2
+    },
+    "request": "synthetic_tool_call_and_echo",
+    "turns": [
+      {
+        "cached_tokens": 0,
+        "generated": 9,
+        "latency_ms": 994.2337,
+        "max_tokens": 16384,
+        "prompt": 116,
+        "thinking": false,
+        "thought_present": false
+      },
+      {
+        "cached_tokens": 0,
+        "generated": 7,
+        "latency_ms": 143.6043,
+        "max_tokens": 16384,
+        "prompt": 147,
+        "thinking": false,
+        "thought_present": false
+      }
+    ]
+  },
+  "normal": {
+    "backend": "gpu04-scale",
+    "background": 90910,
+    "boundaries": [
+      {
+        "check_id": "BC01",
+        "detail": "DARP rag_executed=0",
+        "passed": true
+      },
+      {
+        "check_id": "BC02",
+        "detail": "DARP sql_executed=0",
+        "passed": true
+      },
+      {
+        "check_id": "BC03",
+        "detail": "E03 all sql recomputed=3",
+        "passed": true
+      },
+      {
+        "check_id": "BC04",
+        "detail": "tightened permission reuse blocked",
+        "passed": true
+      },
+      {
+        "check_id": "BC05",
+        "detail": "OR/multi-month query fell back to table-level invalidation",
+        "passed": true
+      },
+      {
+        "check_id": "BC06",
+        "detail": "write op blocked: 只允许 SELECT / WITH 语句，收到 UPDATE",
+        "passed": true
+      }
+    ],
+    "catalogs_verified": 15,
+    "contract_checked": true,
+    "counts": {
+      "health": 1,
+      "rag": 9,
+      "schema": 1,
+      "sql": 13
+    },
+    "database_hashes_verified": true,
+    "engine_checked": true,
+    "matched_all": true,
+    "query_only": true,
+    "rag": [
+      {
+        "client_ms": 1280.0836,
+        "event": "E06",
+        "matched": {
+          "doc_refund_policy": 2
+        },
+        "step": "rag_t2_policy"
+      },
+      {
+        "client_ms": 707.9668,
+        "event": "E16",
+        "matched": {
+          "doc_audit_detail": 2
+        },
+        "step": "rag_t6_detail"
+      }
+    ],
+    "schema_checked": true,
+    "snapshots": 9,
+    "sql": [
+      {
+        "client_ms": 14.1987,
+        "db_ms": 9.997,
+        "event": "E06",
+        "matched": true,
+        "step": "sql_refund_all_caliber"
+      },
+      {
+        "client_ms": 196.3378,
+        "db_ms": 192.526,
+        "event": "E16",
+        "matched": true,
+        "step": "sql_inv_2024-04"
+      }
+    ],
+    "sql_timeout": 5.0,
+    "total": 24,
+    "write_blocked": true
+  },
+  "original_probe": {
+    "aborted_light_check": {
+      "count": 22,
+      "paired": true,
+      "reason": "probe_assumed_scale_source_field_on_light"
+    },
+    "checks": 7,
+    "events": 18,
+    "light": {
+      "boundaries": [
+        {
+          "check_id": "BC01",
+          "detail": "DARP rag_executed=0",
+          "passed": true
+        },
+        {
+          "check_id": "BC02",
+          "detail": "DARP sql_executed=0",
+          "passed": true
+        },
+        {
+          "check_id": "BC03",
+          "detail": "E03 all sql recomputed=3",
+          "passed": true
+        },
+        {
+          "check_id": "BC04",
+          "detail": "tightened permission reuse blocked",
+          "passed": true
+        },
+        {
+          "check_id": "BC05",
+          "detail": "OR/multi-month query fell back to table-level invalidation",
+          "passed": true
+        },
+        {
+          "check_id": "BC06",
+          "detail": "write op blocked: 只允许 SELECT / WITH 语句，收到 UPDATE",
+          "passed": true
+        }
+      ],
+      "chunks": null,
+      "counts": {
+        "health": 1,
+        "rag": 9,
+        "schema": 1,
+        "sql": 13
+      },
+      "explicit_probes": [
+        {
+          "docs": {
+            "doc_refund_policy": 2
+          },
+          "event": "E06",
+          "rows_match": true,
+          "sql": "sql_refund_all_caliber"
+        },
+        {
+          "docs": {
+            "doc_audit_detail": 2
+          },
+          "event": "E16",
+          "rows_match": true,
+          "sql": "sql_inv_2024-04"
+        }
+      ],
+      "matched_all": true,
+      "snapshot_count": 9,
+      "total": 24
+    },
+    "manifest": "0b4cf37ae3aad0c442155e9991a6eee2cb170f8eaf7e9e7caba59d544b54ed2a",
+    "model_released": true,
+    "scale": {
+      "boundaries": [
+        {
+          "check_id": "BC01",
+          "detail": "DARP rag_executed=0",
+          "passed": true
+        },
+        {
+          "check_id": "BC02",
+          "detail": "DARP sql_executed=0",
+          "passed": true
+        },
+        {
+          "check_id": "BC03",
+          "detail": "E03 all sql recomputed=3",
+          "passed": true
+        },
+        {
+          "check_id": "BC04",
+          "detail": "tightened permission reuse blocked",
+          "passed": true
+        },
+        {
+          "check_id": "BC05",
+          "detail": "OR/multi-month query fell back to table-level invalidation",
+          "passed": true
+        },
+        {
+          "check_id": "BC06",
+          "detail": "write op blocked: 只允许 SELECT / WITH 语句，收到 UPDATE",
+          "passed": true
+        }
+      ],
+      "chunks": 90910,
+      "counts": {
+        "health": 1,
+        "rag": 9,
+        "schema": 1,
+        "sql": 13
+      },
+      "explicit_probes": [
+        {
+          "docs": {
+            "doc_refund_policy": 2
+          },
+          "event": "E06",
+          "rows_match": true,
+          "sql": "sql_refund_all_caliber"
+        },
+        {
+          "docs": {
+            "doc_audit_detail": 2
+          },
+          "event": "E16",
+          "rows_match": true,
+          "sql": "sql_inv_2024-04"
+        }
+      ],
+      "matched_all": true,
+      "snapshot_count": 9,
+      "total": 24
+    }
+  },
+  "paired_probe_requests_completed": 76,
+  "primary_services": {
+    "light": {
+      "backend": null,
+      "background": null,
+      "dense": true,
+      "snapshots": 9
+    },
+    "scale": {
+      "backend": "gpu04-scale",
+      "background": 90910,
+      "dense": true,
+      "snapshots": 9
+    }
+  },
+  "receipts": {
+    "drift_refused": 74,
+    "no_ack_skipped": false,
+    "recovered": {
+      "exp3_accept_20261220/smoke-autonomous-scale": 5,
+      "exp3_accept_20261220/smoke-controlled-light": 18,
+      "exp3_accept_20261220/smoke-controlled-scale": 18,
+      "exp3_accept_20261220/smoke-short-scale": 4,
+      "exp3_sql_20261220_101928/smoke-autonomous-scale": 5,
+      "exp3_sql_20261220_101928/smoke-controlled-scale": 18,
+      "exp3_sql_20261220_101928/smoke-short-scale": 4,
+      "exp3_sql_20261220_101928/smoke-targeted-scale": 2
+    }
+  },
+  "replaycheck": {
+    "bank_size": 6,
+    "calibration_error": "Incompatible calibration program",
+    "old_samples": [
+      {
+        "draft": "a010ba916b7f1924dd463e547087dcaa7449dad07528ae18da75a452e3834d27",
+        "event": "E06",
+        "formal_guard": "none",
+        "latest_guard": "defer",
+        "load": "normal",
+        "method": "Full-Reexec",
+        "source": "execution",
+        "steps": false
+      },
+      {
+        "draft": "a010ba916b7f1924dd463e547087dcaa7449dad07528ae18da75a452e3834d27",
+        "event": "E06",
+        "formal_guard": "none",
+        "latest_guard": "defer",
+        "load": "normal",
+        "method": "DepGraph-Base",
+        "source": "execution",
+        "steps": false
+      },
+      {
+        "draft": "a010ba916b7f1924dd463e547087dcaa7449dad07528ae18da75a452e3834d27",
+        "event": "E06",
+        "formal_guard": "none",
+        "latest_guard": "defer",
+        "load": "normal",
+        "method": "DepGraph-Strong",
+        "source": "execution",
+        "steps": false
+      },
+      {
+        "draft": "a010ba916b7f1924dd463e547087dcaa7449dad07528ae18da75a452e3834d27",
+        "event": "E06",
+        "formal_guard": "none",
+        "latest_guard": "defer",
+        "load": "normal",
+        "method": "DARP",
+        "source": "execution",
+        "steps": false
+      },
+      {
+        "draft": "6ea82d4728676179c30c5527726ecbeefbec45f4a9b54814c28191870f9db09a",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "normal",
+        "method": "Full-Reexec",
+        "source": "execution",
+        "steps": false
+      },
+      {
+        "draft": "6ea82d4728676179c30c5527726ecbeefbec45f4a9b54814c28191870f9db09a",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "normal",
+        "method": "DepGraph-Base",
+        "source": "execution",
+        "steps": false
+      },
+      {
+        "draft": "6ea82d4728676179c30c5527726ecbeefbec45f4a9b54814c28191870f9db09a",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "normal",
+        "method": "DepGraph-Strong",
+        "source": "execution",
+        "steps": false
+      },
+      {
+        "draft": "6ea82d4728676179c30c5527726ecbeefbec45f4a9b54814c28191870f9db09a",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "normal",
+        "method": "DARP",
+        "source": "execution",
+        "steps": false
+      },
+      {
+        "draft": "13118c25209d69fdcbb7144b07027704e3cb27bb7b6f66ec8115358a4b25c06a",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "normal",
+        "method": "Full-Reexec",
+        "source": "answer",
+        "steps": true
+      },
+      {
+        "draft": "13118c25209d69fdcbb7144b07027704e3cb27bb7b6f66ec8115358a4b25c06a",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "normal",
+        "method": "DepGraph-Base",
+        "source": "answer",
+        "steps": true
+      },
+      {
+        "draft": "13118c25209d69fdcbb7144b07027704e3cb27bb7b6f66ec8115358a4b25c06a",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "normal",
+        "method": "DepGraph-Strong",
+        "source": "answer",
+        "steps": true
+      },
+      {
+        "draft": "13118c25209d69fdcbb7144b07027704e3cb27bb7b6f66ec8115358a4b25c06a",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "normal",
+        "method": "DARP",
+        "source": "answer",
+        "steps": true
+      },
+      {
+        "draft": "da0b7b6055d1ea04180aa164d7a6b599edb35e1c2b0bd0b7443da73fa8d29765",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "heavy",
+        "method": "Full-Reexec",
+        "source": "answer",
+        "steps": true
+      },
+      {
+        "draft": "da0b7b6055d1ea04180aa164d7a6b599edb35e1c2b0bd0b7443da73fa8d29765",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "heavy",
+        "method": "DepGraph-Base",
+        "source": "answer",
+        "steps": true
+      },
+      {
+        "draft": "da0b7b6055d1ea04180aa164d7a6b599edb35e1c2b0bd0b7443da73fa8d29765",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "heavy",
+        "method": "DepGraph-Strong",
+        "source": "answer",
+        "steps": true
+      },
+      {
+        "draft": "da0b7b6055d1ea04180aa164d7a6b599edb35e1c2b0bd0b7443da73fa8d29765",
+        "event": "E16",
+        "formal_guard": "none",
+        "latest_guard": "feedback",
+        "load": "heavy",
+        "method": "DARP",
+        "source": "answer",
+        "steps": true
+      }
+    ]
+  },
+  "run_scope": {
+    "change_to_manuscript": false,
+    "code_modified_by_acceptance": false,
+    "date": "2026-12-20",
+    "formal_execution_count": 0,
+    "full_duration_stability_tested": false,
+    "gpu04_temporary_auth_remaining": 0,
+    "gpu_memory_after_MiB": [
+      1,
+      1
+    ],
+    "heavy_launch_attempts": 2,
+    "high_first_launch_disconnected": true,
+    "model_profile_removed": true,
+    "original_calibration_reused": false,
+    "original_services_listening": true,
+    "primary_launch_attempts": 3,
+    "ssh_failures_observed": true,
+    "status": "hold"
+  }
+}

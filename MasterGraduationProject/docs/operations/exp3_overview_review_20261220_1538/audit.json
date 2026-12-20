@@ -1,0 +1,162 @@
+{
+  "review_file_sha256": "67c7f736b6ed8429d8585b667e813297c7bfdde02f926d28d0e4222e12dee2f5",
+  "original_ledger_intact": true,
+  "reviewed_deliveries": 28,
+  "distinct_texts": 6,
+  "received_documents_checked": 100,
+  "answer": {
+    "pass": 16,
+    "fail": 12
+  },
+  "sql_scope": {
+    "pass": 28
+  },
+  "original_step_check": {
+    "True": 28
+  },
+  "by_delivery": [
+    {
+      "event": "E13",
+      "role": "target",
+      "question": "E13",
+      "topic": "新增仓配异常通告",
+      "methods": 4,
+      "counts": {
+        "pass": 4
+      },
+      "distinct_texts": 1
+    },
+    {
+      "event": "E14",
+      "role": "target",
+      "question": "E14",
+      "topic": "库存与运营说明迁移",
+      "methods": 4,
+      "counts": {
+        "fail": 4
+      },
+      "distinct_texts": 1
+    },
+    {
+      "event": "E15",
+      "role": "target",
+      "question": "E15",
+      "topic": "撤销仓配并改查发货状态",
+      "methods": 4,
+      "counts": {
+        "pass": 4
+      },
+      "distinct_texts": 1
+    },
+    {
+      "event": "SS02",
+      "role": "competing",
+      "question": "E13/v0",
+      "topic": "基态经营总览及近七天退款",
+      "methods": 4,
+      "counts": {
+        "fail": 4
+      },
+      "distinct_texts": 1
+    },
+    {
+      "event": "SS02",
+      "role": "target",
+      "question": "E08",
+      "topic": "门店排行及工单核查",
+      "methods": 4,
+      "counts": {
+        "fail": 4
+      },
+      "distinct_texts": 1
+    },
+    {
+      "event": "SS04",
+      "role": "competing",
+      "question": "E16/v0",
+      "topic": "财务总账及合同审查",
+      "methods": 4,
+      "counts": {
+        "pass": 4
+      },
+      "distinct_texts": 1
+    },
+    {
+      "event": "SS04",
+      "role": "target",
+      "question": "E15",
+      "topic": "撤销仓配并改查发货状态",
+      "methods": 4,
+      "counts": {
+        "pass": 4
+      },
+      "distinct_texts": 1
+    }
+  ],
+  "migration_read_labels": [
+    {
+      "id": "e08c1628ab46cad71e999d22",
+      "expected": {
+        "rag_t5_ops_overview": "dynamic_risk_review",
+        "sql_t5_inv": "dynamic_risk_review"
+      },
+      "read_labels": {
+        "rag_t5_ops_overview": "fixed",
+        "sql_t5_inv": "fixed"
+      },
+      "early": [
+        "rag_t5_ops_overview",
+        "sql_t5_sales",
+        "sql_t5_inv"
+      ]
+    },
+    {
+      "id": "2267e56f5b4d783bcd60a985",
+      "expected": {
+        "rag_t5_ops_overview": "dynamic_risk_review",
+        "sql_t5_inv": "dynamic_risk_review"
+      },
+      "read_labels": {
+        "rag_t5_ops_overview": "fixed",
+        "sql_t5_inv": "fixed"
+      },
+      "early": [
+        "rag_t5_ops_overview",
+        "sql_t5_sales",
+        "sql_t5_inv"
+      ]
+    },
+    {
+      "id": "986622fda84cc4cec4819322",
+      "expected": {
+        "rag_t5_ops_overview": "dynamic_risk_review",
+        "sql_t5_inv": "dynamic_risk_review"
+      },
+      "read_labels": {
+        "rag_t5_ops_overview": "fixed",
+        "sql_t5_inv": "fixed"
+      },
+      "early": [
+        "rag_t5_ops_overview",
+        "sql_t5_sales",
+        "sql_t5_inv"
+      ]
+    },
+    {
+      "id": "c1f4f4bd280c5dff9e66acdb",
+      "expected": {
+        "rag_t5_ops_overview": "dynamic_risk_review",
+        "sql_t5_inv": "dynamic_risk_review"
+      },
+      "read_labels": {
+        "rag_t5_ops_overview": "fixed",
+        "sql_t5_inv": "fixed"
+      },
+      "early": [
+        "rag_t5_ops_overview",
+        "sql_t5_sales",
+        "sql_t5_inv"
+      ]
+    }
+  ]
+}

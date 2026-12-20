@@ -1,0 +1,9 @@
+{
+ "fact_deliveries": [
+  {
+   "args": [],
+   "rows": 39150,
+   "statement": "UPDATE fact_deliveries SET status_code='completed',updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E11' WHERE date_key BETWEEN 20240401 AND 20240430 AND store_key IN (SELECT store_id FROM dim_store WHERE region_code='RG01') AND status_code='created'"
+  }
+ ]
+}

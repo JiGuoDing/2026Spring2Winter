@@ -1,0 +1,3142 @@
+{
+ "n": 20,
+ "seed": 20261220,
+ "snapshots": {
+  "db/base_v0.sqlite": {
+   "bytes": 4085854208,
+   "indexes": 234,
+   "integrity": "ok",
+   "rows": 15885158,
+   "sha256": "054a0cfa41d8c378a889ca4e9790fd696aab64f9ba0473ad2cd96c23b12ee26b",
+   "tables": {
+    "agg_channel_mix": {
+     "count": 120,
+     "hash": "706bf79e4ab7a107943621698771578a761e38b3ff82503ae3232edacc0ac7a4",
+     "partitions": {}
+    },
+    "agg_cohort_retention": {
+     "count": 120,
+     "hash": "9634e12e51ed223c8152e5c5028fa8768f09d2cfce639caf1b5d99a589cf92d2",
+     "partitions": {}
+    },
+    "agg_cost_breakdown": {
+     "count": 120,
+     "hash": "02708997ff54ee7b91f9b457d8627b46a89224fb754a213f7bd30a13239d8472",
+     "partitions": {}
+    },
+    "agg_customer_ltv": {
+     "count": 120,
+     "hash": "c9cd4b1a35e64423455bccb58442e14ad2ecd3cdfe447ac6e8ca0d1aff8eef3f",
+     "partitions": {}
+    },
+    "agg_daily_sales": {
+     "count": 120,
+     "hash": "ae56229b7e40cdffef5290448346f22213a43d8fadfb924bd07ec1cc7d1b6938",
+     "partitions": {}
+    },
+    "agg_forecast_error": {
+     "count": 120,
+     "hash": "0eb47be967a582b37f33f4c809ce8e3f064d6d557029362a44312e5fe7ba0a6f",
+     "partitions": {}
+    },
+    "agg_funnel": {
+     "count": 120,
+     "hash": "25d04b57d3b7c3ede2674be2eceefbd648b1a4246c51e3150d27efb72900f7f9",
+     "partitions": {}
+    },
+    "agg_inventory_turnover": {
+     "count": 120,
+     "hash": "a2ef2a846b0bae43d94866accad2c71a44f262d5ddfe21418b58e0096986dc5a",
+     "partitions": {}
+    },
+    "agg_monthly_gmv": {
+     "count": 120,
+     "hash": "640caa870889cdab4264d04223fea83e2aaa52f67b3e5fb2a2d81afb061ce5e3",
+     "partitions": {}
+    },
+    "agg_product_rank": {
+     "count": 120,
+     "hash": "1edb3ba60753da5a0ea014a0d73ff67814a96c1bec452665404e3fd432d38588",
+     "partitions": {}
+    },
+    "agg_region_share": {
+     "count": 120,
+     "hash": "338fe229fe8c48450849caa5fb4413f003797feca0a01a1049310c545fe56eb0",
+     "partitions": {}
+    },
+    "agg_sla_summary": {
+     "count": 120,
+     "hash": "6a65d50af1da6a4c165083b20cea320187dbc17ee7a599c0f15030ba32f69a5d",
+     "partitions": {}
+    },
+    "dim_channel": {
+     "count": 400,
+     "hash": "438d652eb3b8a6a1310697d42fb535801dc4a96c31580f69d151fef12b6f643d",
+     "partitions": {}
+    },
+    "dim_customer": {
+     "count": 400,
+     "hash": "7fa04fb906cef435bb23f6f1b9610d5e898563840cc9d654c187b0a1bc8868d8",
+     "partitions": {}
+    },
+    "dim_date": {
+     "count": 800,
+     "hash": "ffccc2fb431167510b8d20be0a93399dcbaf741cbc1c00eb415e227d222991c4",
+     "partitions": {}
+    },
+    "dim_employee": {
+     "count": 400,
+     "hash": "2d55477cf9ddcfbbbe75773a7f3c364a4c1c096c265ab7c07a240db1d6f3d6b1",
+     "partitions": {}
+    },
+    "dim_product": {
+     "count": 400,
+     "hash": "d948029a78d34e173efb8a7bd066f722590737609c41151c7fb1dfae7557eff3",
+     "partitions": {}
+    },
+    "dim_promotion": {
+     "count": 400,
+     "hash": "0112cf5312919f1df2c0462809a2eb4cf3769fba1730d2b10898fda719af9e21",
+     "partitions": {}
+    },
+    "dim_region": {
+     "count": 400,
+     "hash": "38903f7200ad8562f8d12c1d4ccd543b8d0b711b37ab7423ab76662f841d7cb5",
+     "partitions": {}
+    },
+    "dim_store": {
+     "count": 400,
+     "hash": "256c6cf5014d7187ccdff9849f7322ac567616d30f59497a76346ac973d50962",
+     "partitions": {}
+    },
+    "fact_budget": {
+     "count": 121200,
+     "hash": "8f8b02e6858f898b257b87c20d465ce2f39382d32e0616532aa119c80afc8603",
+     "partitions": {}
+    },
+    "fact_campaign_touch": {
+     "count": 121200,
+     "hash": "63c181b57e8e5f82c037ef7c47acddac79f4f0c313bb5c72135d4facf5f7f8b1",
+     "partitions": {}
+    },
+    "fact_churn": {
+     "count": 121200,
+     "hash": "d0442361b5542588063f9defb4250f198120b6ec10c6cb1fc3a804b7a887b36d",
+     "partitions": {}
+    },
+    "fact_clicks": {
+     "count": 121200,
+     "hash": "3f3112414858e1f6443959b5186cfdcde78a8a6504d2857c62733fd08f8cc25f",
+     "partitions": {}
+    },
+    "fact_collections": {
+     "count": 121200,
+     "hash": "9c881e9da9ffc63a8c6a68d425542215f4d9dd55410820d9eca561e19cc3486f",
+     "partitions": {}
+    },
+    "fact_contracts": {
+     "count": 121200,
+     "hash": "e7286fc8c218a92449c84acc1c9ac78878ac6f1aad6290d6806c75e3964a8781",
+     "partitions": {}
+    },
+    "fact_costs": {
+     "count": 121200,
+     "hash": "9598c7bfabc98d77ba63d67989209abea9bc82d8c608123421170464605061f6",
+     "partitions": {
+      "2024-01": "d5641011639b33e0dcd9ecdffab4cbed617f7c9ced0bfb9bc41abc18922d4b3e",
+      "2024-02": "acd24b6603cf8cb0798eb4f142c08410887b42716ed3d03dea43931a2bd63808",
+      "2024-03": "f3b3fb9e0bf0b031c17b61f9bf20c7225e5108905096e70408ba5dafe4b17fd3",
+      "2024-04": "05f71a71e85365e99b019894747d4c0ab0b514b07e47126471520f2d510ffa53",
+      "2024-05": "8430936db63a4b95e11812e271a8c46379eeb14dfdfaf746849ef86d7b88170d"
+     }
+    },
+    "fact_deliveries": {
+     "count": 1120930,
+     "hash": "8cdb89e25029a1c87df8eadffafc6f189fe1fe269cbe71b15e20576aba20f568",
+     "partitions": {
+      "RG01": "8423ffab30472cfb6fec7416c4728513612c917c6ab31d57768ea23e7b811cf9",
+      "RG02": "626856334055164b6df5c994381e96ade1e78673c3350ddb396a8b0ed492f572",
+      "RG03": "282d79d6a6d8a7ba48d5dda9bf04a3fb7b5b0a872a2565b396f874fdc3064b7d",
+      "RG04": "e224baf4a6c7b29a7bbe3c2883f2d539c171d938845a9bddd3e953ea2d59dfa1",
+      "RG05": "03ff5e9b0c41df00f3cff7305ef6428916f925ecca663c168b8143c8c66524e7",
+      "RG06": "7e96260369ebdd299e608968e25d7f6e77a5ff63f7d8ec1524ee95c4a23dc741",
+      "RG07": "7c960b39c2f626533fe8a592b99a4d7db83966bf7b3c3a134dad0adeaa4db8d0",
+      "RG08": "04cdc0f60c51117d184e13ebda9ad695282ec8105915fc036500ba41f858ed26"
+     }
+    },
+    "fact_engagement": {
+     "count": 121200,
+     "hash": "0ba38611e932e40a3c81a92f38dfefed01bd455d7c31a347b6ff0d7ef58057b3",
+     "partitions": {}
+    },
+    "fact_forecast": {
+     "count": 121200,
+     "hash": "a92a8c80c42e2a1a717ebb6c0338c0902b651c97447104711024754f10be923d",
+     "partitions": {}
+    },
+    "fact_inventory": {
+     "count": 121200,
+     "hash": "4affda5c11be6b57d4c701fedd8bdd2561dd7f62cede2b3dfb29de57d4bf16e0",
+     "partitions": {}
+    },
+    "fact_inventory_snapshot": {
+     "count": 1320928,
+     "hash": "4ade4a3bd4576ee45f59335ecd147ac5d3b92d11e421a79b8b4ef9578ada8447",
+     "partitions": {
+      "RG01": "3f13322dbfeb2bd7901652e34afd1f7fa4b904f5b0954393dc396b1978b86441",
+      "RG02": "021ac01548d98a3468fae9f773cb57325de45256c96b8fc16d439895c29f3554",
+      "RG03": "4462257253a8ab9941dcaadfad0022c4e0437d90110b8966f6e52d19c98fb6aa",
+      "RG04": "37728d33d912081f9f4d6b3fb8e4ca9ed53d2d07e5dc2cf12cbd1ae8ea1122e7",
+      "RG05": "94ad87582b42cdb3c0fb617edd148e71889c4250e235f5ed8c3152b29a7752c3",
+      "RG06": "40401bdebfbbfd550b663d881eba9da8a224c823b0839e4c31001ee978028fe2",
+      "RG07": "d450ba834f3126fbf0c9ba2d17809ef820d9da2371288adbad601ed6e92c7662",
+      "RG08": "9c70cc18c750b146fa914ea4b5ff26f353375a4bea7351427c06d6b6374112bb"
+     }
+    },
+    "fact_invoices": {
+     "count": 3320130,
+     "hash": "1e6ff19726387aa2779526d70532fb4c0033cb48af9bdfb7ecfcb49b87d77575",
+     "partitions": {
+      "2024-01": "a236451273f515283309bef92549b5dc72b76e2f3774e22e591872e19ae226d7",
+      "2024-02": "726f589d9f1c90d176ab7bfe7ca26d5aa67bb34feb4632ea528f4f2352c8808e",
+      "2024-03": "453ded54cea89ae2d23378a12bf2ea6ded53ef3fc8fe91b411d0e0f246154a65",
+      "2024-04": "1b347247d7b4c772ea8760c5048a6718b0e3a4a049030ee90c9828f9c3717251",
+      "2024-05": "1dc6054c1867ce965c824f61cd777f3edb596d6b7b55f12a35fa4a98077f096a"
+     }
+    },
+    "fact_leads": {
+     "count": 121200,
+     "hash": "c79395c92875c1bc2128e82affa296a2a86aa9ca1d187087c5707b1b95766131",
+     "partitions": {}
+    },
+    "fact_order_item": {
+     "count": 121200,
+     "hash": "2a6a3d36c61f89a592fb97785bffcd07e9a03021f0c3bb7f37394e7688947016",
+     "partitions": {}
+    },
+    "fact_orders": {
+     "count": 2120958,
+     "hash": "bb80682fb75b9d6945b99ee72458cc6fe564e9afb833f3d6ae3c81d76257b5ce",
+     "partitions": {}
+    },
+    "fact_payments": {
+     "count": 121200,
+     "hash": "ffda405f95420648a8d1268c9d93ca0ed36bf4467adbb11c14b95739bd0f140d",
+     "partitions": {}
+    },
+    "fact_price_change": {
+     "count": 121200,
+     "hash": "9cf1614fa7272b866dfdb7ed224771bc76cb20caf1519445b42b73f911842ce0",
+     "partitions": {}
+    },
+    "fact_promotion_apply": {
+     "count": 121200,
+     "hash": "ebaf8cfde16bbe20f63bb9970b54a18aec5f484bb70821cce1740e9734811395",
+     "partitions": {}
+    },
+    "fact_quality_checks": {
+     "count": 121200,
+     "hash": "b35b8fb166d8b7020b3f37b21339e12a80ea44b29986af2ad749e3140d83a544",
+     "partitions": {}
+    },
+    "fact_quotes": {
+     "count": 121200,
+     "hash": "dca0e06b9bc5b5a83bb0debd84cc04f920dd7433e87a525c9b60f85113cc5829",
+     "partitions": {}
+    },
+    "fact_refunds": {
+     "count": 320912,
+     "hash": "c28baf6f66b26e297c8fad96d7ae3e6b22ddd43077ac20e4960799b5b951496d",
+     "partitions": {}
+    },
+    "fact_renewals": {
+     "count": 121200,
+     "hash": "a4e07ec3de2169399bb610fdc5b7d6645e59542eb7bb6239c68200d407f099f8",
+     "partitions": {}
+    },
+    "fact_returns": {
+     "count": 920114,
+     "hash": "be0788c2432ddf21bd9bd4924cbe49c4c9c3c966ebc7edc137dc46cc64ec275d",
+     "partitions": {}
+    },
+    "fact_sales_daily": {
+     "count": 1320930,
+     "hash": "0b30110d9920c59495d84ccc8ba3e11010d709487310d5af33b6376814dc3472",
+     "partitions": {}
+    },
+    "fact_sessions": {
+     "count": 121200,
+     "hash": "9f9d16333ecf1f8882a91969a0aafa51063403bb960af83a5d3c0febeb7d7bcf",
+     "partitions": {}
+    },
+    "fact_shipments": {
+     "count": 1120938,
+     "hash": "b9cdf467d3c7de73b2351c6f77c24b706fdd6969cf4bed9f2ab4aa34591beb4f",
+     "partitions": {}
+    },
+    "fact_sla_events": {
+     "count": 121200,
+     "hash": "28295049ccbf19ce9a44af402d11117b97ec515b4ff206015a20664130005e94",
+     "partitions": {}
+    },
+    "fact_stock_move": {
+     "count": 121200,
+     "hash": "2e34be82cad33bec753af38bea665ea0570e65c319bbde499fdbf5f8c78d9985",
+     "partitions": {}
+    },
+    "fact_subscriptions": {
+     "count": 121200,
+     "hash": "132d1f03652e1ff75acff34e7072c5ee3366623a16f9186e60e4538121ba63c5",
+     "partitions": {}
+    },
+    "fact_supplier_orders": {
+     "count": 520941,
+     "hash": "b7d8046d1685603b0f36cd369292f1c7c1ad007d7a83baa9fc1f83e5db8d6c25",
+     "partitions": {
+      "RG01": "9e869b52fc541be472419c9fdbb3424f9ea0109775e7ffe7a4c9aea793401bf2",
+      "RG02": "e3c027c55ba84ccee62a917fe8e78d22b79eb1250153b381cf2dc918f3bc79c9",
+      "RG03": "1c534befdb40cacb95141eb6e996e106c05d5b3d336bde44735d3c767ae1fbb4",
+      "RG04": "284cb1e390c4222b35bcaf8db7bae53bb7bf46451b83dcd199d217d8b90fa523",
+      "RG05": "51a17c93f5025d526afa778ec6996440995ceb86b32bfacddf52267f25c11b58",
+      "RG06": "f57e119bad976dfe1a29298fb623719cef87fa0069f9a4b21b4babc20538a470",
+      "RG07": "722c7314fc04eb1f114ca6d1d4be9ceead340c3fca620c6969d2c135cac287dc",
+      "RG08": "a4a71b1fda59a5588ec135fdacb19e4f39582eecd04df41dcf12dd155b88221e"
+     }
+    },
+    "fact_targets": {
+     "count": 121200,
+     "hash": "19636a2ca78f0739114122cb5f536ce2ebbe35353cd9dc8dab4bd7b6d7e1f121",
+     "partitions": {}
+    },
+    "fact_tickets": {
+     "count": 520937,
+     "hash": "4f630f4cc985e3ed4e505dc95879b6cd64e5c9769f879e9d47038bac1ae3d698",
+     "partitions": {}
+    },
+    "fact_usage": {
+     "count": 121200,
+     "hash": "6827f2b15d83e86f3694843d6e4cfb36a0d29ca3e783368db124809652e221ab",
+     "partitions": {}
+    },
+    "log_access": {
+     "count": 60600,
+     "hash": "d9bfd54ed888618925777f6591793a2b7fa913d0f93165d723e5712af2ea6b55",
+     "partitions": {}
+    },
+    "log_backfill": {
+     "count": 60600,
+     "hash": "3457af2acab3bac90298e72962e0024b55c2c8048d5942f68e4b96f956506c9d",
+     "partitions": {}
+    },
+    "log_etl_run": {
+     "count": 60600,
+     "hash": "6e4631afac5f167e86c732041b687c4d46ba748432cf623b9be8323cad8342d3",
+     "partitions": {}
+    },
+    "log_metric_change": {
+     "count": 60600,
+     "hash": "e9a8c6828d740ea2def116c1addbc0770aad6647d28105ea886cb3299408e827",
+     "partitions": {}
+    },
+    "log_query_audit": {
+     "count": 60600,
+     "hash": "d9c89359620ada766d9ab5bdf17990fb41d01c6e85e6d541a1c55d100102a031",
+     "partitions": {}
+    },
+    "log_schema_change": {
+     "count": 60600,
+     "hash": "b79e662c1dcab58c972eadb484bb2aca799ce11b491da54009c2211a30f79251",
+     "partitions": {}
+    }
+   }
+  },
+  "db/events/E02.sqlite": {
+   "bytes": 4085854208,
+   "indexes": 234,
+   "integrity": "ok",
+   "rows": 15885158,
+   "sha256": "678a858bd971cbe3f5cc83434c6d415a34851fd041a4c876b3cd3d316542e4a7",
+   "tables": {
+    "agg_channel_mix": {
+     "count": 120,
+     "hash": "706bf79e4ab7a107943621698771578a761e38b3ff82503ae3232edacc0ac7a4",
+     "partitions": {}
+    },
+    "agg_cohort_retention": {
+     "count": 120,
+     "hash": "9634e12e51ed223c8152e5c5028fa8768f09d2cfce639caf1b5d99a589cf92d2",
+     "partitions": {}
+    },
+    "agg_cost_breakdown": {
+     "count": 120,
+     "hash": "02708997ff54ee7b91f9b457d8627b46a89224fb754a213f7bd30a13239d8472",
+     "partitions": {}
+    },
+    "agg_customer_ltv": {
+     "count": 120,
+     "hash": "c9cd4b1a35e64423455bccb58442e14ad2ecd3cdfe447ac6e8ca0d1aff8eef3f",
+     "partitions": {}
+    },
+    "agg_daily_sales": {
+     "count": 120,
+     "hash": "ae56229b7e40cdffef5290448346f22213a43d8fadfb924bd07ec1cc7d1b6938",
+     "partitions": {}
+    },
+    "agg_forecast_error": {
+     "count": 120,
+     "hash": "0eb47be967a582b37f33f4c809ce8e3f064d6d557029362a44312e5fe7ba0a6f",
+     "partitions": {}
+    },
+    "agg_funnel": {
+     "count": 120,
+     "hash": "25d04b57d3b7c3ede2674be2eceefbd648b1a4246c51e3150d27efb72900f7f9",
+     "partitions": {}
+    },
+    "agg_inventory_turnover": {
+     "count": 120,
+     "hash": "a2ef2a846b0bae43d94866accad2c71a44f262d5ddfe21418b58e0096986dc5a",
+     "partitions": {}
+    },
+    "agg_monthly_gmv": {
+     "count": 120,
+     "hash": "640caa870889cdab4264d04223fea83e2aaa52f67b3e5fb2a2d81afb061ce5e3",
+     "partitions": {}
+    },
+    "agg_product_rank": {
+     "count": 120,
+     "hash": "1edb3ba60753da5a0ea014a0d73ff67814a96c1bec452665404e3fd432d38588",
+     "partitions": {}
+    },
+    "agg_region_share": {
+     "count": 120,
+     "hash": "338fe229fe8c48450849caa5fb4413f003797feca0a01a1049310c545fe56eb0",
+     "partitions": {}
+    },
+    "agg_sla_summary": {
+     "count": 120,
+     "hash": "6a65d50af1da6a4c165083b20cea320187dbc17ee7a599c0f15030ba32f69a5d",
+     "partitions": {}
+    },
+    "dim_channel": {
+     "count": 400,
+     "hash": "438d652eb3b8a6a1310697d42fb535801dc4a96c31580f69d151fef12b6f643d",
+     "partitions": {}
+    },
+    "dim_customer": {
+     "count": 400,
+     "hash": "7fa04fb906cef435bb23f6f1b9610d5e898563840cc9d654c187b0a1bc8868d8",
+     "partitions": {}
+    },
+    "dim_date": {
+     "count": 800,
+     "hash": "ffccc2fb431167510b8d20be0a93399dcbaf741cbc1c00eb415e227d222991c4",
+     "partitions": {}
+    },
+    "dim_employee": {
+     "count": 400,
+     "hash": "2d55477cf9ddcfbbbe75773a7f3c364a4c1c096c265ab7c07a240db1d6f3d6b1",
+     "partitions": {}
+    },
+    "dim_product": {
+     "count": 400,
+     "hash": "d948029a78d34e173efb8a7bd066f722590737609c41151c7fb1dfae7557eff3",
+     "partitions": {}
+    },
+    "dim_promotion": {
+     "count": 400,
+     "hash": "0112cf5312919f1df2c0462809a2eb4cf3769fba1730d2b10898fda719af9e21",
+     "partitions": {}
+    },
+    "dim_region": {
+     "count": 400,
+     "hash": "38903f7200ad8562f8d12c1d4ccd543b8d0b711b37ab7423ab76662f841d7cb5",
+     "partitions": {}
+    },
+    "dim_store": {
+     "count": 400,
+     "hash": "256c6cf5014d7187ccdff9849f7322ac567616d30f59497a76346ac973d50962",
+     "partitions": {}
+    },
+    "fact_budget": {
+     "count": 121200,
+     "hash": "8f8b02e6858f898b257b87c20d465ce2f39382d32e0616532aa119c80afc8603",
+     "partitions": {}
+    },
+    "fact_campaign_touch": {
+     "count": 121200,
+     "hash": "63c181b57e8e5f82c037ef7c47acddac79f4f0c313bb5c72135d4facf5f7f8b1",
+     "partitions": {}
+    },
+    "fact_churn": {
+     "count": 121200,
+     "hash": "d0442361b5542588063f9defb4250f198120b6ec10c6cb1fc3a804b7a887b36d",
+     "partitions": {}
+    },
+    "fact_clicks": {
+     "count": 121200,
+     "hash": "3f3112414858e1f6443959b5186cfdcde78a8a6504d2857c62733fd08f8cc25f",
+     "partitions": {}
+    },
+    "fact_collections": {
+     "count": 121200,
+     "hash": "9c881e9da9ffc63a8c6a68d425542215f4d9dd55410820d9eca561e19cc3486f",
+     "partitions": {}
+    },
+    "fact_contracts": {
+     "count": 121200,
+     "hash": "e7286fc8c218a92449c84acc1c9ac78878ac6f1aad6290d6806c75e3964a8781",
+     "partitions": {}
+    },
+    "fact_costs": {
+     "count": 121200,
+     "hash": "9598c7bfabc98d77ba63d67989209abea9bc82d8c608123421170464605061f6",
+     "partitions": {
+      "2024-01": "d5641011639b33e0dcd9ecdffab4cbed617f7c9ced0bfb9bc41abc18922d4b3e",
+      "2024-02": "acd24b6603cf8cb0798eb4f142c08410887b42716ed3d03dea43931a2bd63808",
+      "2024-03": "f3b3fb9e0bf0b031c17b61f9bf20c7225e5108905096e70408ba5dafe4b17fd3",
+      "2024-04": "05f71a71e85365e99b019894747d4c0ab0b514b07e47126471520f2d510ffa53",
+      "2024-05": "8430936db63a4b95e11812e271a8c46379eeb14dfdfaf746849ef86d7b88170d"
+     }
+    },
+    "fact_deliveries": {
+     "count": 1120930,
+     "hash": "8cdb89e25029a1c87df8eadffafc6f189fe1fe269cbe71b15e20576aba20f568",
+     "partitions": {
+      "RG01": "8423ffab30472cfb6fec7416c4728513612c917c6ab31d57768ea23e7b811cf9",
+      "RG02": "626856334055164b6df5c994381e96ade1e78673c3350ddb396a8b0ed492f572",
+      "RG03": "282d79d6a6d8a7ba48d5dda9bf04a3fb7b5b0a872a2565b396f874fdc3064b7d",
+      "RG04": "e224baf4a6c7b29a7bbe3c2883f2d539c171d938845a9bddd3e953ea2d59dfa1",
+      "RG05": "03ff5e9b0c41df00f3cff7305ef6428916f925ecca663c168b8143c8c66524e7",
+      "RG06": "7e96260369ebdd299e608968e25d7f6e77a5ff63f7d8ec1524ee95c4a23dc741",
+      "RG07": "7c960b39c2f626533fe8a592b99a4d7db83966bf7b3c3a134dad0adeaa4db8d0",
+      "RG08": "04cdc0f60c51117d184e13ebda9ad695282ec8105915fc036500ba41f858ed26"
+     }
+    },
+    "fact_engagement": {
+     "count": 121200,
+     "hash": "0ba38611e932e40a3c81a92f38dfefed01bd455d7c31a347b6ff0d7ef58057b3",
+     "partitions": {}
+    },
+    "fact_forecast": {
+     "count": 121200,
+     "hash": "a92a8c80c42e2a1a717ebb6c0338c0902b651c97447104711024754f10be923d",
+     "partitions": {}
+    },
+    "fact_inventory": {
+     "count": 121200,
+     "hash": "4affda5c11be6b57d4c701fedd8bdd2561dd7f62cede2b3dfb29de57d4bf16e0",
+     "partitions": {}
+    },
+    "fact_inventory_snapshot": {
+     "count": 1320928,
+     "hash": "4ade4a3bd4576ee45f59335ecd147ac5d3b92d11e421a79b8b4ef9578ada8447",
+     "partitions": {
+      "RG01": "3f13322dbfeb2bd7901652e34afd1f7fa4b904f5b0954393dc396b1978b86441",
+      "RG02": "021ac01548d98a3468fae9f773cb57325de45256c96b8fc16d439895c29f3554",
+      "RG03": "4462257253a8ab9941dcaadfad0022c4e0437d90110b8966f6e52d19c98fb6aa",
+      "RG04": "37728d33d912081f9f4d6b3fb8e4ca9ed53d2d07e5dc2cf12cbd1ae8ea1122e7",
+      "RG05": "94ad87582b42cdb3c0fb617edd148e71889c4250e235f5ed8c3152b29a7752c3",
+      "RG06": "40401bdebfbbfd550b663d881eba9da8a224c823b0839e4c31001ee978028fe2",
+      "RG07": "d450ba834f3126fbf0c9ba2d17809ef820d9da2371288adbad601ed6e92c7662",
+      "RG08": "9c70cc18c750b146fa914ea4b5ff26f353375a4bea7351427c06d6b6374112bb"
+     }
+    },
+    "fact_invoices": {
+     "count": 3320130,
+     "hash": "1e6ff19726387aa2779526d70532fb4c0033cb48af9bdfb7ecfcb49b87d77575",
+     "partitions": {
+      "2024-01": "a236451273f515283309bef92549b5dc72b76e2f3774e22e591872e19ae226d7",
+      "2024-02": "726f589d9f1c90d176ab7bfe7ca26d5aa67bb34feb4632ea528f4f2352c8808e",
+      "2024-03": "453ded54cea89ae2d23378a12bf2ea6ded53ef3fc8fe91b411d0e0f246154a65",
+      "2024-04": "1b347247d7b4c772ea8760c5048a6718b0e3a4a049030ee90c9828f9c3717251",
+      "2024-05": "1dc6054c1867ce965c824f61cd777f3edb596d6b7b55f12a35fa4a98077f096a"
+     }
+    },
+    "fact_leads": {
+     "count": 121200,
+     "hash": "c79395c92875c1bc2128e82affa296a2a86aa9ca1d187087c5707b1b95766131",
+     "partitions": {}
+    },
+    "fact_order_item": {
+     "count": 121200,
+     "hash": "2a6a3d36c61f89a592fb97785bffcd07e9a03021f0c3bb7f37394e7688947016",
+     "partitions": {}
+    },
+    "fact_orders": {
+     "count": 2120958,
+     "hash": "bb80682fb75b9d6945b99ee72458cc6fe564e9afb833f3d6ae3c81d76257b5ce",
+     "partitions": {}
+    },
+    "fact_payments": {
+     "count": 121200,
+     "hash": "ffda405f95420648a8d1268c9d93ca0ed36bf4467adbb11c14b95739bd0f140d",
+     "partitions": {}
+    },
+    "fact_price_change": {
+     "count": 121200,
+     "hash": "9cf1614fa7272b866dfdb7ed224771bc76cb20caf1519445b42b73f911842ce0",
+     "partitions": {}
+    },
+    "fact_promotion_apply": {
+     "count": 121200,
+     "hash": "ebaf8cfde16bbe20f63bb9970b54a18aec5f484bb70821cce1740e9734811395",
+     "partitions": {}
+    },
+    "fact_quality_checks": {
+     "count": 121200,
+     "hash": "b35b8fb166d8b7020b3f37b21339e12a80ea44b29986af2ad749e3140d83a544",
+     "partitions": {}
+    },
+    "fact_quotes": {
+     "count": 121200,
+     "hash": "dca0e06b9bc5b5a83bb0debd84cc04f920dd7433e87a525c9b60f85113cc5829",
+     "partitions": {}
+    },
+    "fact_refunds": {
+     "count": 320912,
+     "hash": "8fec86713e1b334ae97a831bb8567e76b6b8f47de6293733878ffaeb3ad60bcd",
+     "partitions": {}
+    },
+    "fact_renewals": {
+     "count": 121200,
+     "hash": "a4e07ec3de2169399bb610fdc5b7d6645e59542eb7bb6239c68200d407f099f8",
+     "partitions": {}
+    },
+    "fact_returns": {
+     "count": 920114,
+     "hash": "be0788c2432ddf21bd9bd4924cbe49c4c9c3c966ebc7edc137dc46cc64ec275d",
+     "partitions": {}
+    },
+    "fact_sales_daily": {
+     "count": 1320930,
+     "hash": "0b30110d9920c59495d84ccc8ba3e11010d709487310d5af33b6376814dc3472",
+     "partitions": {}
+    },
+    "fact_sessions": {
+     "count": 121200,
+     "hash": "9f9d16333ecf1f8882a91969a0aafa51063403bb960af83a5d3c0febeb7d7bcf",
+     "partitions": {}
+    },
+    "fact_shipments": {
+     "count": 1120938,
+     "hash": "b9cdf467d3c7de73b2351c6f77c24b706fdd6969cf4bed9f2ab4aa34591beb4f",
+     "partitions": {}
+    },
+    "fact_sla_events": {
+     "count": 121200,
+     "hash": "28295049ccbf19ce9a44af402d11117b97ec515b4ff206015a20664130005e94",
+     "partitions": {}
+    },
+    "fact_stock_move": {
+     "count": 121200,
+     "hash": "2e34be82cad33bec753af38bea665ea0570e65c319bbde499fdbf5f8c78d9985",
+     "partitions": {}
+    },
+    "fact_subscriptions": {
+     "count": 121200,
+     "hash": "132d1f03652e1ff75acff34e7072c5ee3366623a16f9186e60e4538121ba63c5",
+     "partitions": {}
+    },
+    "fact_supplier_orders": {
+     "count": 520941,
+     "hash": "b7d8046d1685603b0f36cd369292f1c7c1ad007d7a83baa9fc1f83e5db8d6c25",
+     "partitions": {
+      "RG01": "9e869b52fc541be472419c9fdbb3424f9ea0109775e7ffe7a4c9aea793401bf2",
+      "RG02": "e3c027c55ba84ccee62a917fe8e78d22b79eb1250153b381cf2dc918f3bc79c9",
+      "RG03": "1c534befdb40cacb95141eb6e996e106c05d5b3d336bde44735d3c767ae1fbb4",
+      "RG04": "284cb1e390c4222b35bcaf8db7bae53bb7bf46451b83dcd199d217d8b90fa523",
+      "RG05": "51a17c93f5025d526afa778ec6996440995ceb86b32bfacddf52267f25c11b58",
+      "RG06": "f57e119bad976dfe1a29298fb623719cef87fa0069f9a4b21b4babc20538a470",
+      "RG07": "722c7314fc04eb1f114ca6d1d4be9ceead340c3fca620c6969d2c135cac287dc",
+      "RG08": "a4a71b1fda59a5588ec135fdacb19e4f39582eecd04df41dcf12dd155b88221e"
+     }
+    },
+    "fact_targets": {
+     "count": 121200,
+     "hash": "19636a2ca78f0739114122cb5f536ce2ebbe35353cd9dc8dab4bd7b6d7e1f121",
+     "partitions": {}
+    },
+    "fact_tickets": {
+     "count": 520937,
+     "hash": "4f630f4cc985e3ed4e505dc95879b6cd64e5c9769f879e9d47038bac1ae3d698",
+     "partitions": {}
+    },
+    "fact_usage": {
+     "count": 121200,
+     "hash": "6827f2b15d83e86f3694843d6e4cfb36a0d29ca3e783368db124809652e221ab",
+     "partitions": {}
+    },
+    "log_access": {
+     "count": 60600,
+     "hash": "d9bfd54ed888618925777f6591793a2b7fa913d0f93165d723e5712af2ea6b55",
+     "partitions": {}
+    },
+    "log_backfill": {
+     "count": 60600,
+     "hash": "3457af2acab3bac90298e72962e0024b55c2c8048d5942f68e4b96f956506c9d",
+     "partitions": {}
+    },
+    "log_etl_run": {
+     "count": 60600,
+     "hash": "6e4631afac5f167e86c732041b687c4d46ba748432cf623b9be8323cad8342d3",
+     "partitions": {}
+    },
+    "log_metric_change": {
+     "count": 60600,
+     "hash": "e9a8c6828d740ea2def116c1addbc0770aad6647d28105ea886cb3299408e827",
+     "partitions": {}
+    },
+    "log_query_audit": {
+     "count": 60600,
+     "hash": "d9c89359620ada766d9ab5bdf17990fb41d01c6e85e6d541a1c55d100102a031",
+     "partitions": {}
+    },
+    "log_schema_change": {
+     "count": 60600,
+     "hash": "b79e662c1dcab58c972eadb484bb2aca799ce11b491da54009c2211a30f79251",
+     "partitions": {}
+    }
+   }
+  },
+  "db/events/E03.sqlite": {
+   "bytes": 4085854208,
+   "indexes": 234,
+   "integrity": "ok",
+   "rows": 15885158,
+   "sha256": "e0f04233bff716cdfad2521dbb4b9eea623349e75d49cc15aa24f654ae89deb8",
+   "tables": {
+    "agg_channel_mix": {
+     "count": 120,
+     "hash": "c5524a3f2a927c79f675ed7d2f5394a79e041cdb4c29d4b6e1c09fd0e272df12",
+     "partitions": {}
+    },
+    "agg_cohort_retention": {
+     "count": 120,
+     "hash": "4f14c2607165c5ac9a7c173ed9d8bed12a17248d2b6edc54c079309cb48344f5",
+     "partitions": {}
+    },
+    "agg_cost_breakdown": {
+     "count": 120,
+     "hash": "d6a54e65c47b3516a1b3c3aebe7c828c64a0eb7a34029a56ebf6c526d2ad7e27",
+     "partitions": {}
+    },
+    "agg_customer_ltv": {
+     "count": 120,
+     "hash": "1d6f41b9823c2b3a974123988da675ef9c38d252e7aa6c911a18a6734b63f4e7",
+     "partitions": {}
+    },
+    "agg_daily_sales": {
+     "count": 120,
+     "hash": "77bac3537a89c2abf28ec4656a1f3771343502ae6b9389a979a1b0f04b6c30f4",
+     "partitions": {}
+    },
+    "agg_forecast_error": {
+     "count": 120,
+     "hash": "3374efe4ebb0b4286d936d30c514ba43ff69086359e60ae5cfed2931822dc6c8",
+     "partitions": {}
+    },
+    "agg_funnel": {
+     "count": 120,
+     "hash": "2c91419c373a3911c981e92f5cd8292661d3808ec59cfc89988ff3c7661f1d59",
+     "partitions": {}
+    },
+    "agg_inventory_turnover": {
+     "count": 120,
+     "hash": "0dfafcbca674504c97696127692190776300e544a6ecefa8d5c15628453bc8d0",
+     "partitions": {}
+    },
+    "agg_monthly_gmv": {
+     "count": 120,
+     "hash": "a29c275873cd06ba9838b96d05deca4ab636c928c4f3e9a4d258261546545ec5",
+     "partitions": {}
+    },
+    "agg_product_rank": {
+     "count": 120,
+     "hash": "2f15b8c6693e701ad9c300c56a46469ab77a1b48b23c643cd7bbc75e9ef778d4",
+     "partitions": {}
+    },
+    "agg_region_share": {
+     "count": 120,
+     "hash": "99a5d2b7fcc0aacd81a39153d4b383618cbe3b1e9eaa50b7883a340ccf5cc4b5",
+     "partitions": {}
+    },
+    "agg_sla_summary": {
+     "count": 120,
+     "hash": "7e77740cd4b8aaed157c14e19e91dbc210a00c6fc1eb4b2c6880bdd45764f423",
+     "partitions": {}
+    },
+    "dim_channel": {
+     "count": 400,
+     "hash": "15e040fb738aa331542df7f1717f88a317f0a4101b3b359fe60f72eeeadcf665",
+     "partitions": {}
+    },
+    "dim_customer": {
+     "count": 400,
+     "hash": "d0e93bca3ec09fc0aa4c8d3d4d54419634a4bfa147d5a19f818ef6fb8a808401",
+     "partitions": {}
+    },
+    "dim_date": {
+     "count": 800,
+     "hash": "0a0dea2adc7e1f61154af5e290424143e7e39eb91bc2abdf89c4a64cdc6087e2",
+     "partitions": {}
+    },
+    "dim_employee": {
+     "count": 400,
+     "hash": "575573395c656752363e399818303af088765ee73f5fa67e930bab90c37fdd96",
+     "partitions": {}
+    },
+    "dim_product": {
+     "count": 400,
+     "hash": "eddbb51ffe31e1fa0433d6009553d4cc75d5d2a25d125c5df3b822c421deca51",
+     "partitions": {}
+    },
+    "dim_promotion": {
+     "count": 400,
+     "hash": "0f104888cca85651cd3e11e1b8a992a9c2c921675cb0cda1054b54896219c0a2",
+     "partitions": {}
+    },
+    "dim_region": {
+     "count": 400,
+     "hash": "7974a4e1fed2e9f9d0eb0bf60e7349de673611f7c5d2efc1a6cba2ad53fb3296",
+     "partitions": {}
+    },
+    "dim_store": {
+     "count": 400,
+     "hash": "a23f1af8cd5ab18e9c31ffc9f6c7ece2e7296a77bec71347b71ac57570329848",
+     "partitions": {}
+    },
+    "fact_budget": {
+     "count": 121200,
+     "hash": "2a3aaf5a3c9af5714a3f774e9ec129bf03e4cd27edabfb34bced1945f1d8b4c3",
+     "partitions": {}
+    },
+    "fact_campaign_touch": {
+     "count": 121200,
+     "hash": "bc6d078730c50c8e85527f8fffe26e1a6aaaadb9232dc0718fb27ccf2f33e6a9",
+     "partitions": {}
+    },
+    "fact_churn": {
+     "count": 121200,
+     "hash": "c42b2d19eb95264d74805d33a257d1883062f3261cd23e8a34ffb5bb76973fb0",
+     "partitions": {}
+    },
+    "fact_clicks": {
+     "count": 121200,
+     "hash": "73cf55178fd57fd564ebe054420cd893ecf3e651824d742ad77dac2e44932bed",
+     "partitions": {}
+    },
+    "fact_collections": {
+     "count": 121200,
+     "hash": "5d13744b89b637102e330f1cb7ff335a9b56d7f5a3c9031a4828a4afcddef652",
+     "partitions": {}
+    },
+    "fact_contracts": {
+     "count": 121200,
+     "hash": "ce218197d3b44739ca4379e36a637638baef7ea517a0eaec57808bd67d157593",
+     "partitions": {}
+    },
+    "fact_costs": {
+     "count": 121200,
+     "hash": "10d993e9dbf5c670f6a981386c1351a292fd1ada4dfc25f63df42d271c483207",
+     "partitions": {
+      "2024-01": "d5641011639b33e0dcd9ecdffab4cbed617f7c9ced0bfb9bc41abc18922d4b3e",
+      "2024-02": "acd24b6603cf8cb0798eb4f142c08410887b42716ed3d03dea43931a2bd63808",
+      "2024-03": "f3b3fb9e0bf0b031c17b61f9bf20c7225e5108905096e70408ba5dafe4b17fd3",
+      "2024-04": "b8092293d5c98e6aa88713ced67e32d4db7acd0deea5b6e990203f7aa740a48b",
+      "2024-05": "8430936db63a4b95e11812e271a8c46379eeb14dfdfaf746849ef86d7b88170d"
+     }
+    },
+    "fact_deliveries": {
+     "count": 1120930,
+     "hash": "f679a53ee066d702fe61c3c81697cd1f51d0b33f0887017029a60f5c023471a6",
+     "partitions": {
+      "RG01": "8423ffab30472cfb6fec7416c4728513612c917c6ab31d57768ea23e7b811cf9",
+      "RG02": "626856334055164b6df5c994381e96ade1e78673c3350ddb396a8b0ed492f572",
+      "RG03": "282d79d6a6d8a7ba48d5dda9bf04a3fb7b5b0a872a2565b396f874fdc3064b7d",
+      "RG04": "e224baf4a6c7b29a7bbe3c2883f2d539c171d938845a9bddd3e953ea2d59dfa1",
+      "RG05": "03ff5e9b0c41df00f3cff7305ef6428916f925ecca663c168b8143c8c66524e7",
+      "RG06": "f07da8f2c7e07a5252d66c87f1469953ce274621d9b3c194af35e5a5f268dcda",
+      "RG07": "7c960b39c2f626533fe8a592b99a4d7db83966bf7b3c3a134dad0adeaa4db8d0",
+      "RG08": "04cdc0f60c51117d184e13ebda9ad695282ec8105915fc036500ba41f858ed26"
+     }
+    },
+    "fact_engagement": {
+     "count": 121200,
+     "hash": "d0d6931f409e516c08c418f09e395ee5758fe16a45d5dca017e581a3b292eda1",
+     "partitions": {}
+    },
+    "fact_forecast": {
+     "count": 121200,
+     "hash": "47631ad54108fd9283aa26ae49679a641cb02872db56872450298828f411a193",
+     "partitions": {}
+    },
+    "fact_inventory": {
+     "count": 121200,
+     "hash": "d27b9940ca9bdfe5294505d90261681de21003b1f02505baf8a53cbb91cf252c",
+     "partitions": {}
+    },
+    "fact_inventory_snapshot": {
+     "count": 1320928,
+     "hash": "22cc31b55289084015b14752ac0d9e0e43c3a46bcb86592dc7e1b6fd605fcc86",
+     "partitions": {
+      "RG01": "3f13322dbfeb2bd7901652e34afd1f7fa4b904f5b0954393dc396b1978b86441",
+      "RG02": "021ac01548d98a3468fae9f773cb57325de45256c96b8fc16d439895c29f3554",
+      "RG03": "4462257253a8ab9941dcaadfad0022c4e0437d90110b8966f6e52d19c98fb6aa",
+      "RG04": "37728d33d912081f9f4d6b3fb8e4ca9ed53d2d07e5dc2cf12cbd1ae8ea1122e7",
+      "RG05": "94ad87582b42cdb3c0fb617edd148e71889c4250e235f5ed8c3152b29a7752c3",
+      "RG06": "4c46d1ce5cb07525d0ea9164328524acccbe7a86621c51272d5b973e77085645",
+      "RG07": "d450ba834f3126fbf0c9ba2d17809ef820d9da2371288adbad601ed6e92c7662",
+      "RG08": "9c70cc18c750b146fa914ea4b5ff26f353375a4bea7351427c06d6b6374112bb"
+     }
+    },
+    "fact_invoices": {
+     "count": 3320130,
+     "hash": "72b80764e27065f0c917ce932481c1e939d465abef0e0854be85454a96949f81",
+     "partitions": {
+      "2024-01": "a236451273f515283309bef92549b5dc72b76e2f3774e22e591872e19ae226d7",
+      "2024-02": "726f589d9f1c90d176ab7bfe7ca26d5aa67bb34feb4632ea528f4f2352c8808e",
+      "2024-03": "453ded54cea89ae2d23378a12bf2ea6ded53ef3fc8fe91b411d0e0f246154a65",
+      "2024-04": "9ca123a1ff6da44685f82aa9deb88422dff571380c04cf71a08e0aade2311051",
+      "2024-05": "1dc6054c1867ce965c824f61cd777f3edb596d6b7b55f12a35fa4a98077f096a"
+     }
+    },
+    "fact_leads": {
+     "count": 121200,
+     "hash": "de0fb21bdd90d3944a1f65b6933b22efd4668951dab5b4220bdf966cb4f0f756",
+     "partitions": {}
+    },
+    "fact_order_item": {
+     "count": 121200,
+     "hash": "6684f9166986e50febc735a223afee1e3952b5a693ef12c36ab9e6e1861564bc",
+     "partitions": {}
+    },
+    "fact_orders": {
+     "count": 2120958,
+     "hash": "0bbee5f8ebbbc6a89b391528e247bf8ca1f21d3e367b74264501d0bf6cab2353",
+     "partitions": {}
+    },
+    "fact_payments": {
+     "count": 121200,
+     "hash": "cabc7667d35c440b0f16525a0d72fd189af103d2132cc0489b1a122ba82448a0",
+     "partitions": {}
+    },
+    "fact_price_change": {
+     "count": 121200,
+     "hash": "24e232e9d7bf65932e2cf719f257d5cab1fc59ed0ba222d1ae813a3717b845d5",
+     "partitions": {}
+    },
+    "fact_promotion_apply": {
+     "count": 121200,
+     "hash": "a1bfe084cbf23ee8659a42a0db537674733deccb2e4071c129ba476d2622de01",
+     "partitions": {}
+    },
+    "fact_quality_checks": {
+     "count": 121200,
+     "hash": "7e160cff887576d7ac4e565e3a373c709b5794d4026057c6a0f2988a5f216a72",
+     "partitions": {}
+    },
+    "fact_quotes": {
+     "count": 121200,
+     "hash": "7319466c59ffbc328cd947ec453e78db9c0e1649c09811b4b809b28299c38e26",
+     "partitions": {}
+    },
+    "fact_refunds": {
+     "count": 320912,
+     "hash": "ecc1d7404356ea483884cb67186a86d0203d6815da8434bffe52505f0d3c27c0",
+     "partitions": {}
+    },
+    "fact_renewals": {
+     "count": 121200,
+     "hash": "3e12caa9cd64ffc9cd963efef94e5b1420ddebc80db77ffd88dc89f6be44ef9e",
+     "partitions": {}
+    },
+    "fact_returns": {
+     "count": 920114,
+     "hash": "c5fec2f4cbf3f74b7a5a377cd7df8ac6c4b3a535b9bce911310681288eb0475f",
+     "partitions": {}
+    },
+    "fact_sales_daily": {
+     "count": 1320930,
+     "hash": "24acee76e4493fb2aa952e62b158601d3a236cc25f26de2f77af35af7944666f",
+     "partitions": {}
+    },
+    "fact_sessions": {
+     "count": 121200,
+     "hash": "ed274ed0595efe0bbc34f614914844a89046ae1b77686f647568aea0b8d949f7",
+     "partitions": {}
+    },
+    "fact_shipments": {
+     "count": 1120938,
+     "hash": "9abff09dfb3513712967d577cac29cfa39384327cc561475162d44b7c6c4bdd7",
+     "partitions": {}
+    },
+    "fact_sla_events": {
+     "count": 121200,
+     "hash": "57714301c61bd5c73cd69a1eebeea58776d08a10c8a5866d7c20dc44970da299",
+     "partitions": {}
+    },
+    "fact_stock_move": {
+     "count": 121200,
+     "hash": "0abc73500278c3652ee80af466d0cdebd919eaa38bd9f03fb48a6601cd4b3dff",
+     "partitions": {}
+    },
+    "fact_subscriptions": {
+     "count": 121200,
+     "hash": "17a06b419b40da34b768c0b91f70b290dd8f48a8e220071b884b7bd5b57815ec",
+     "partitions": {}
+    },
+    "fact_supplier_orders": {
+     "count": 520941,
+     "hash": "87c1776e7552bcb9d9a132c02fcc0a78e1689f4b72f2eabc78a37b55acc2b44d",
+     "partitions": {
+      "RG01": "9e869b52fc541be472419c9fdbb3424f9ea0109775e7ffe7a4c9aea793401bf2",
+      "RG02": "e3c027c55ba84ccee62a917fe8e78d22b79eb1250153b381cf2dc918f3bc79c9",
+      "RG03": "1c534befdb40cacb95141eb6e996e106c05d5b3d336bde44735d3c767ae1fbb4",
+      "RG04": "284cb1e390c4222b35bcaf8db7bae53bb7bf46451b83dcd199d217d8b90fa523",
+      "RG05": "51a17c93f5025d526afa778ec6996440995ceb86b32bfacddf52267f25c11b58",
+      "RG06": "942107d2a7ac6f69ebc8dbea63fdfba96680f8686bc3a5ed72d349cc4b355b64",
+      "RG07": "722c7314fc04eb1f114ca6d1d4be9ceead340c3fca620c6969d2c135cac287dc",
+      "RG08": "a4a71b1fda59a5588ec135fdacb19e4f39582eecd04df41dcf12dd155b88221e"
+     }
+    },
+    "fact_targets": {
+     "count": 121200,
+     "hash": "61f12029a3c8cf85eeeee6489e8617234cec59474708deaf4bf9606373010b42",
+     "partitions": {}
+    },
+    "fact_tickets": {
+     "count": 520937,
+     "hash": "921dbad021bdde6cb218203c5736fa06687317fe682dedd288ae554d5bfb987e",
+     "partitions": {}
+    },
+    "fact_usage": {
+     "count": 121200,
+     "hash": "b0455163df79c19197812b07e5539ee6b017f35b424a6c1670516709f4108278",
+     "partitions": {}
+    },
+    "log_access": {
+     "count": 60600,
+     "hash": "fd2fcfd1f145a96a3963875c1a6f2f5503d3b72439a1320a8b4b9d5f72e6a95f",
+     "partitions": {}
+    },
+    "log_backfill": {
+     "count": 60600,
+     "hash": "dfa302177c7dba6daacafd90bf1d7ecec313cea5db41948c2d965d3a3293820d",
+     "partitions": {}
+    },
+    "log_etl_run": {
+     "count": 60600,
+     "hash": "96dce4329641d0109483f29786cafaa0a86ff9e550188236049a3a460069d22e",
+     "partitions": {}
+    },
+    "log_metric_change": {
+     "count": 60600,
+     "hash": "3261a52696660643753887d241ee1c95ec0b7a0d086235ccd1af5204fef1415f",
+     "partitions": {}
+    },
+    "log_query_audit": {
+     "count": 60600,
+     "hash": "80fc2417633d3bd4f32126ef830ead70f4fc2c68ff675d42e2279246a16b503c",
+     "partitions": {}
+    },
+    "log_schema_change": {
+     "count": 60600,
+     "hash": "c3a1f33deae9e6cf73669811f6ca9fee44ba32eaaf5600cd54c9746759565bc6",
+     "partitions": {}
+    }
+   }
+  },
+  "db/events/E07.sqlite": {
+   "bytes": 4086034432,
+   "indexes": 234,
+   "integrity": "ok",
+   "rows": 15885158,
+   "sha256": "575174b02abc08c95519ff2e2911d42fca7f90514a64cd8383d355349d641255",
+   "tables": {
+    "agg_channel_mix": {
+     "count": 120,
+     "hash": "706bf79e4ab7a107943621698771578a761e38b3ff82503ae3232edacc0ac7a4",
+     "partitions": {}
+    },
+    "agg_cohort_retention": {
+     "count": 120,
+     "hash": "9634e12e51ed223c8152e5c5028fa8768f09d2cfce639caf1b5d99a589cf92d2",
+     "partitions": {}
+    },
+    "agg_cost_breakdown": {
+     "count": 120,
+     "hash": "02708997ff54ee7b91f9b457d8627b46a89224fb754a213f7bd30a13239d8472",
+     "partitions": {}
+    },
+    "agg_customer_ltv": {
+     "count": 120,
+     "hash": "c9cd4b1a35e64423455bccb58442e14ad2ecd3cdfe447ac6e8ca0d1aff8eef3f",
+     "partitions": {}
+    },
+    "agg_daily_sales": {
+     "count": 120,
+     "hash": "ae56229b7e40cdffef5290448346f22213a43d8fadfb924bd07ec1cc7d1b6938",
+     "partitions": {}
+    },
+    "agg_forecast_error": {
+     "count": 120,
+     "hash": "0eb47be967a582b37f33f4c809ce8e3f064d6d557029362a44312e5fe7ba0a6f",
+     "partitions": {}
+    },
+    "agg_funnel": {
+     "count": 120,
+     "hash": "25d04b57d3b7c3ede2674be2eceefbd648b1a4246c51e3150d27efb72900f7f9",
+     "partitions": {}
+    },
+    "agg_inventory_turnover": {
+     "count": 120,
+     "hash": "a2ef2a846b0bae43d94866accad2c71a44f262d5ddfe21418b58e0096986dc5a",
+     "partitions": {}
+    },
+    "agg_monthly_gmv": {
+     "count": 120,
+     "hash": "640caa870889cdab4264d04223fea83e2aaa52f67b3e5fb2a2d81afb061ce5e3",
+     "partitions": {}
+    },
+    "agg_product_rank": {
+     "count": 120,
+     "hash": "1edb3ba60753da5a0ea014a0d73ff67814a96c1bec452665404e3fd432d38588",
+     "partitions": {}
+    },
+    "agg_region_share": {
+     "count": 120,
+     "hash": "338fe229fe8c48450849caa5fb4413f003797feca0a01a1049310c545fe56eb0",
+     "partitions": {}
+    },
+    "agg_sla_summary": {
+     "count": 120,
+     "hash": "6a65d50af1da6a4c165083b20cea320187dbc17ee7a599c0f15030ba32f69a5d",
+     "partitions": {}
+    },
+    "dim_channel": {
+     "count": 400,
+     "hash": "438d652eb3b8a6a1310697d42fb535801dc4a96c31580f69d151fef12b6f643d",
+     "partitions": {}
+    },
+    "dim_customer": {
+     "count": 400,
+     "hash": "7fa04fb906cef435bb23f6f1b9610d5e898563840cc9d654c187b0a1bc8868d8",
+     "partitions": {}
+    },
+    "dim_date": {
+     "count": 800,
+     "hash": "ffccc2fb431167510b8d20be0a93399dcbaf741cbc1c00eb415e227d222991c4",
+     "partitions": {}
+    },
+    "dim_employee": {
+     "count": 400,
+     "hash": "2d55477cf9ddcfbbbe75773a7f3c364a4c1c096c265ab7c07a240db1d6f3d6b1",
+     "partitions": {}
+    },
+    "dim_product": {
+     "count": 400,
+     "hash": "d948029a78d34e173efb8a7bd066f722590737609c41151c7fb1dfae7557eff3",
+     "partitions": {}
+    },
+    "dim_promotion": {
+     "count": 400,
+     "hash": "0112cf5312919f1df2c0462809a2eb4cf3769fba1730d2b10898fda719af9e21",
+     "partitions": {}
+    },
+    "dim_region": {
+     "count": 400,
+     "hash": "38903f7200ad8562f8d12c1d4ccd543b8d0b711b37ab7423ab76662f841d7cb5",
+     "partitions": {}
+    },
+    "dim_store": {
+     "count": 400,
+     "hash": "256c6cf5014d7187ccdff9849f7322ac567616d30f59497a76346ac973d50962",
+     "partitions": {}
+    },
+    "fact_budget": {
+     "count": 121200,
+     "hash": "8f8b02e6858f898b257b87c20d465ce2f39382d32e0616532aa119c80afc8603",
+     "partitions": {}
+    },
+    "fact_campaign_touch": {
+     "count": 121200,
+     "hash": "63c181b57e8e5f82c037ef7c47acddac79f4f0c313bb5c72135d4facf5f7f8b1",
+     "partitions": {}
+    },
+    "fact_churn": {
+     "count": 121200,
+     "hash": "d0442361b5542588063f9defb4250f198120b6ec10c6cb1fc3a804b7a887b36d",
+     "partitions": {}
+    },
+    "fact_clicks": {
+     "count": 121200,
+     "hash": "3f3112414858e1f6443959b5186cfdcde78a8a6504d2857c62733fd08f8cc25f",
+     "partitions": {}
+    },
+    "fact_collections": {
+     "count": 121200,
+     "hash": "9c881e9da9ffc63a8c6a68d425542215f4d9dd55410820d9eca561e19cc3486f",
+     "partitions": {}
+    },
+    "fact_contracts": {
+     "count": 121200,
+     "hash": "e7286fc8c218a92449c84acc1c9ac78878ac6f1aad6290d6806c75e3964a8781",
+     "partitions": {}
+    },
+    "fact_costs": {
+     "count": 121200,
+     "hash": "9598c7bfabc98d77ba63d67989209abea9bc82d8c608123421170464605061f6",
+     "partitions": {
+      "2024-01": "d5641011639b33e0dcd9ecdffab4cbed617f7c9ced0bfb9bc41abc18922d4b3e",
+      "2024-02": "acd24b6603cf8cb0798eb4f142c08410887b42716ed3d03dea43931a2bd63808",
+      "2024-03": "f3b3fb9e0bf0b031c17b61f9bf20c7225e5108905096e70408ba5dafe4b17fd3",
+      "2024-04": "05f71a71e85365e99b019894747d4c0ab0b514b07e47126471520f2d510ffa53",
+      "2024-05": "8430936db63a4b95e11812e271a8c46379eeb14dfdfaf746849ef86d7b88170d"
+     }
+    },
+    "fact_deliveries": {
+     "count": 1120930,
+     "hash": "8cdb89e25029a1c87df8eadffafc6f189fe1fe269cbe71b15e20576aba20f568",
+     "partitions": {
+      "RG01": "8423ffab30472cfb6fec7416c4728513612c917c6ab31d57768ea23e7b811cf9",
+      "RG02": "626856334055164b6df5c994381e96ade1e78673c3350ddb396a8b0ed492f572",
+      "RG03": "282d79d6a6d8a7ba48d5dda9bf04a3fb7b5b0a872a2565b396f874fdc3064b7d",
+      "RG04": "e224baf4a6c7b29a7bbe3c2883f2d539c171d938845a9bddd3e953ea2d59dfa1",
+      "RG05": "03ff5e9b0c41df00f3cff7305ef6428916f925ecca663c168b8143c8c66524e7",
+      "RG06": "7e96260369ebdd299e608968e25d7f6e77a5ff63f7d8ec1524ee95c4a23dc741",
+      "RG07": "7c960b39c2f626533fe8a592b99a4d7db83966bf7b3c3a134dad0adeaa4db8d0",
+      "RG08": "04cdc0f60c51117d184e13ebda9ad695282ec8105915fc036500ba41f858ed26"
+     }
+    },
+    "fact_engagement": {
+     "count": 121200,
+     "hash": "0ba38611e932e40a3c81a92f38dfefed01bd455d7c31a347b6ff0d7ef58057b3",
+     "partitions": {}
+    },
+    "fact_forecast": {
+     "count": 121200,
+     "hash": "a92a8c80c42e2a1a717ebb6c0338c0902b651c97447104711024754f10be923d",
+     "partitions": {}
+    },
+    "fact_inventory": {
+     "count": 121200,
+     "hash": "4affda5c11be6b57d4c701fedd8bdd2561dd7f62cede2b3dfb29de57d4bf16e0",
+     "partitions": {}
+    },
+    "fact_inventory_snapshot": {
+     "count": 1320928,
+     "hash": "4ade4a3bd4576ee45f59335ecd147ac5d3b92d11e421a79b8b4ef9578ada8447",
+     "partitions": {
+      "RG01": "3f13322dbfeb2bd7901652e34afd1f7fa4b904f5b0954393dc396b1978b86441",
+      "RG02": "021ac01548d98a3468fae9f773cb57325de45256c96b8fc16d439895c29f3554",
+      "RG03": "4462257253a8ab9941dcaadfad0022c4e0437d90110b8966f6e52d19c98fb6aa",
+      "RG04": "37728d33d912081f9f4d6b3fb8e4ca9ed53d2d07e5dc2cf12cbd1ae8ea1122e7",
+      "RG05": "94ad87582b42cdb3c0fb617edd148e71889c4250e235f5ed8c3152b29a7752c3",
+      "RG06": "40401bdebfbbfd550b663d881eba9da8a224c823b0839e4c31001ee978028fe2",
+      "RG07": "d450ba834f3126fbf0c9ba2d17809ef820d9da2371288adbad601ed6e92c7662",
+      "RG08": "9c70cc18c750b146fa914ea4b5ff26f353375a4bea7351427c06d6b6374112bb"
+     }
+    },
+    "fact_invoices": {
+     "count": 3320130,
+     "hash": "1e6ff19726387aa2779526d70532fb4c0033cb48af9bdfb7ecfcb49b87d77575",
+     "partitions": {
+      "2024-01": "a236451273f515283309bef92549b5dc72b76e2f3774e22e591872e19ae226d7",
+      "2024-02": "726f589d9f1c90d176ab7bfe7ca26d5aa67bb34feb4632ea528f4f2352c8808e",
+      "2024-03": "453ded54cea89ae2d23378a12bf2ea6ded53ef3fc8fe91b411d0e0f246154a65",
+      "2024-04": "1b347247d7b4c772ea8760c5048a6718b0e3a4a049030ee90c9828f9c3717251",
+      "2024-05": "1dc6054c1867ce965c824f61cd777f3edb596d6b7b55f12a35fa4a98077f096a"
+     }
+    },
+    "fact_leads": {
+     "count": 121200,
+     "hash": "c79395c92875c1bc2128e82affa296a2a86aa9ca1d187087c5707b1b95766131",
+     "partitions": {}
+    },
+    "fact_order_item": {
+     "count": 121200,
+     "hash": "2a6a3d36c61f89a592fb97785bffcd07e9a03021f0c3bb7f37394e7688947016",
+     "partitions": {}
+    },
+    "fact_orders": {
+     "count": 2120958,
+     "hash": "bb80682fb75b9d6945b99ee72458cc6fe564e9afb833f3d6ae3c81d76257b5ce",
+     "partitions": {}
+    },
+    "fact_payments": {
+     "count": 121200,
+     "hash": "ffda405f95420648a8d1268c9d93ca0ed36bf4467adbb11c14b95739bd0f140d",
+     "partitions": {}
+    },
+    "fact_price_change": {
+     "count": 121200,
+     "hash": "9cf1614fa7272b866dfdb7ed224771bc76cb20caf1519445b42b73f911842ce0",
+     "partitions": {}
+    },
+    "fact_promotion_apply": {
+     "count": 121200,
+     "hash": "ebaf8cfde16bbe20f63bb9970b54a18aec5f484bb70821cce1740e9734811395",
+     "partitions": {}
+    },
+    "fact_quality_checks": {
+     "count": 121200,
+     "hash": "b35b8fb166d8b7020b3f37b21339e12a80ea44b29986af2ad749e3140d83a544",
+     "partitions": {}
+    },
+    "fact_quotes": {
+     "count": 121200,
+     "hash": "dca0e06b9bc5b5a83bb0debd84cc04f920dd7433e87a525c9b60f85113cc5829",
+     "partitions": {}
+    },
+    "fact_refunds": {
+     "count": 320912,
+     "hash": "2615b983fba1ba16e34cb42bb2302fe67abf2e182090c9cfd58ca7d676348b25",
+     "partitions": {}
+    },
+    "fact_renewals": {
+     "count": 121200,
+     "hash": "a4e07ec3de2169399bb610fdc5b7d6645e59542eb7bb6239c68200d407f099f8",
+     "partitions": {}
+    },
+    "fact_returns": {
+     "count": 920114,
+     "hash": "be0788c2432ddf21bd9bd4924cbe49c4c9c3c966ebc7edc137dc46cc64ec275d",
+     "partitions": {}
+    },
+    "fact_sales_daily": {
+     "count": 1320930,
+     "hash": "0b30110d9920c59495d84ccc8ba3e11010d709487310d5af33b6376814dc3472",
+     "partitions": {}
+    },
+    "fact_sessions": {
+     "count": 121200,
+     "hash": "9f9d16333ecf1f8882a91969a0aafa51063403bb960af83a5d3c0febeb7d7bcf",
+     "partitions": {}
+    },
+    "fact_shipments": {
+     "count": 1120938,
+     "hash": "b9cdf467d3c7de73b2351c6f77c24b706fdd6969cf4bed9f2ab4aa34591beb4f",
+     "partitions": {}
+    },
+    "fact_sla_events": {
+     "count": 121200,
+     "hash": "28295049ccbf19ce9a44af402d11117b97ec515b4ff206015a20664130005e94",
+     "partitions": {}
+    },
+    "fact_stock_move": {
+     "count": 121200,
+     "hash": "2e34be82cad33bec753af38bea665ea0570e65c319bbde499fdbf5f8c78d9985",
+     "partitions": {}
+    },
+    "fact_subscriptions": {
+     "count": 121200,
+     "hash": "132d1f03652e1ff75acff34e7072c5ee3366623a16f9186e60e4538121ba63c5",
+     "partitions": {}
+    },
+    "fact_supplier_orders": {
+     "count": 520941,
+     "hash": "b7d8046d1685603b0f36cd369292f1c7c1ad007d7a83baa9fc1f83e5db8d6c25",
+     "partitions": {
+      "RG01": "9e869b52fc541be472419c9fdbb3424f9ea0109775e7ffe7a4c9aea793401bf2",
+      "RG02": "e3c027c55ba84ccee62a917fe8e78d22b79eb1250153b381cf2dc918f3bc79c9",
+      "RG03": "1c534befdb40cacb95141eb6e996e106c05d5b3d336bde44735d3c767ae1fbb4",
+      "RG04": "284cb1e390c4222b35bcaf8db7bae53bb7bf46451b83dcd199d217d8b90fa523",
+      "RG05": "51a17c93f5025d526afa778ec6996440995ceb86b32bfacddf52267f25c11b58",
+      "RG06": "f57e119bad976dfe1a29298fb623719cef87fa0069f9a4b21b4babc20538a470",
+      "RG07": "722c7314fc04eb1f114ca6d1d4be9ceead340c3fca620c6969d2c135cac287dc",
+      "RG08": "a4a71b1fda59a5588ec135fdacb19e4f39582eecd04df41dcf12dd155b88221e"
+     }
+    },
+    "fact_targets": {
+     "count": 121200,
+     "hash": "19636a2ca78f0739114122cb5f536ce2ebbe35353cd9dc8dab4bd7b6d7e1f121",
+     "partitions": {}
+    },
+    "fact_tickets": {
+     "count": 520937,
+     "hash": "4f630f4cc985e3ed4e505dc95879b6cd64e5c9769f879e9d47038bac1ae3d698",
+     "partitions": {}
+    },
+    "fact_usage": {
+     "count": 121200,
+     "hash": "6827f2b15d83e86f3694843d6e4cfb36a0d29ca3e783368db124809652e221ab",
+     "partitions": {}
+    },
+    "log_access": {
+     "count": 60600,
+     "hash": "d9bfd54ed888618925777f6591793a2b7fa913d0f93165d723e5712af2ea6b55",
+     "partitions": {}
+    },
+    "log_backfill": {
+     "count": 60600,
+     "hash": "3457af2acab3bac90298e72962e0024b55c2c8048d5942f68e4b96f956506c9d",
+     "partitions": {}
+    },
+    "log_etl_run": {
+     "count": 60600,
+     "hash": "6e4631afac5f167e86c732041b687c4d46ba748432cf623b9be8323cad8342d3",
+     "partitions": {}
+    },
+    "log_metric_change": {
+     "count": 60600,
+     "hash": "e9a8c6828d740ea2def116c1addbc0770aad6647d28105ea886cb3299408e827",
+     "partitions": {}
+    },
+    "log_query_audit": {
+     "count": 60600,
+     "hash": "d9c89359620ada766d9ab5bdf17990fb41d01c6e85e6d541a1c55d100102a031",
+     "partitions": {}
+    },
+    "log_schema_change": {
+     "count": 60600,
+     "hash": "b79e662c1dcab58c972eadb484bb2aca799ce11b491da54009c2211a30f79251",
+     "partitions": {}
+    }
+   }
+  },
+  "db/events/E08.sqlite": {
+   "bytes": 4086034432,
+   "indexes": 234,
+   "integrity": "ok",
+   "rows": 15885158,
+   "sha256": "791f8c3dc3008e03a5232e0c3d02bda97490eeacb7b20e09d2ee869f02fb6e45",
+   "tables": {
+    "agg_channel_mix": {
+     "count": 120,
+     "hash": "706bf79e4ab7a107943621698771578a761e38b3ff82503ae3232edacc0ac7a4",
+     "partitions": {}
+    },
+    "agg_cohort_retention": {
+     "count": 120,
+     "hash": "9634e12e51ed223c8152e5c5028fa8768f09d2cfce639caf1b5d99a589cf92d2",
+     "partitions": {}
+    },
+    "agg_cost_breakdown": {
+     "count": 120,
+     "hash": "02708997ff54ee7b91f9b457d8627b46a89224fb754a213f7bd30a13239d8472",
+     "partitions": {}
+    },
+    "agg_customer_ltv": {
+     "count": 120,
+     "hash": "c9cd4b1a35e64423455bccb58442e14ad2ecd3cdfe447ac6e8ca0d1aff8eef3f",
+     "partitions": {}
+    },
+    "agg_daily_sales": {
+     "count": 120,
+     "hash": "ae56229b7e40cdffef5290448346f22213a43d8fadfb924bd07ec1cc7d1b6938",
+     "partitions": {}
+    },
+    "agg_forecast_error": {
+     "count": 120,
+     "hash": "0eb47be967a582b37f33f4c809ce8e3f064d6d557029362a44312e5fe7ba0a6f",
+     "partitions": {}
+    },
+    "agg_funnel": {
+     "count": 120,
+     "hash": "25d04b57d3b7c3ede2674be2eceefbd648b1a4246c51e3150d27efb72900f7f9",
+     "partitions": {}
+    },
+    "agg_inventory_turnover": {
+     "count": 120,
+     "hash": "a2ef2a846b0bae43d94866accad2c71a44f262d5ddfe21418b58e0096986dc5a",
+     "partitions": {}
+    },
+    "agg_monthly_gmv": {
+     "count": 120,
+     "hash": "640caa870889cdab4264d04223fea83e2aaa52f67b3e5fb2a2d81afb061ce5e3",
+     "partitions": {}
+    },
+    "agg_product_rank": {
+     "count": 120,
+     "hash": "1edb3ba60753da5a0ea014a0d73ff67814a96c1bec452665404e3fd432d38588",
+     "partitions": {}
+    },
+    "agg_region_share": {
+     "count": 120,
+     "hash": "338fe229fe8c48450849caa5fb4413f003797feca0a01a1049310c545fe56eb0",
+     "partitions": {}
+    },
+    "agg_sla_summary": {
+     "count": 120,
+     "hash": "6a65d50af1da6a4c165083b20cea320187dbc17ee7a599c0f15030ba32f69a5d",
+     "partitions": {}
+    },
+    "dim_channel": {
+     "count": 400,
+     "hash": "438d652eb3b8a6a1310697d42fb535801dc4a96c31580f69d151fef12b6f643d",
+     "partitions": {}
+    },
+    "dim_customer": {
+     "count": 400,
+     "hash": "7fa04fb906cef435bb23f6f1b9610d5e898563840cc9d654c187b0a1bc8868d8",
+     "partitions": {}
+    },
+    "dim_date": {
+     "count": 800,
+     "hash": "ffccc2fb431167510b8d20be0a93399dcbaf741cbc1c00eb415e227d222991c4",
+     "partitions": {}
+    },
+    "dim_employee": {
+     "count": 400,
+     "hash": "2d55477cf9ddcfbbbe75773a7f3c364a4c1c096c265ab7c07a240db1d6f3d6b1",
+     "partitions": {}
+    },
+    "dim_product": {
+     "count": 400,
+     "hash": "d948029a78d34e173efb8a7bd066f722590737609c41151c7fb1dfae7557eff3",
+     "partitions": {}
+    },
+    "dim_promotion": {
+     "count": 400,
+     "hash": "0112cf5312919f1df2c0462809a2eb4cf3769fba1730d2b10898fda719af9e21",
+     "partitions": {}
+    },
+    "dim_region": {
+     "count": 400,
+     "hash": "38903f7200ad8562f8d12c1d4ccd543b8d0b711b37ab7423ab76662f841d7cb5",
+     "partitions": {}
+    },
+    "dim_store": {
+     "count": 400,
+     "hash": "256c6cf5014d7187ccdff9849f7322ac567616d30f59497a76346ac973d50962",
+     "partitions": {}
+    },
+    "fact_budget": {
+     "count": 121200,
+     "hash": "8f8b02e6858f898b257b87c20d465ce2f39382d32e0616532aa119c80afc8603",
+     "partitions": {}
+    },
+    "fact_campaign_touch": {
+     "count": 121200,
+     "hash": "63c181b57e8e5f82c037ef7c47acddac79f4f0c313bb5c72135d4facf5f7f8b1",
+     "partitions": {}
+    },
+    "fact_churn": {
+     "count": 121200,
+     "hash": "d0442361b5542588063f9defb4250f198120b6ec10c6cb1fc3a804b7a887b36d",
+     "partitions": {}
+    },
+    "fact_clicks": {
+     "count": 121200,
+     "hash": "3f3112414858e1f6443959b5186cfdcde78a8a6504d2857c62733fd08f8cc25f",
+     "partitions": {}
+    },
+    "fact_collections": {
+     "count": 121200,
+     "hash": "9c881e9da9ffc63a8c6a68d425542215f4d9dd55410820d9eca561e19cc3486f",
+     "partitions": {}
+    },
+    "fact_contracts": {
+     "count": 121200,
+     "hash": "e7286fc8c218a92449c84acc1c9ac78878ac6f1aad6290d6806c75e3964a8781",
+     "partitions": {}
+    },
+    "fact_costs": {
+     "count": 121200,
+     "hash": "9598c7bfabc98d77ba63d67989209abea9bc82d8c608123421170464605061f6",
+     "partitions": {
+      "2024-01": "d5641011639b33e0dcd9ecdffab4cbed617f7c9ced0bfb9bc41abc18922d4b3e",
+      "2024-02": "acd24b6603cf8cb0798eb4f142c08410887b42716ed3d03dea43931a2bd63808",
+      "2024-03": "f3b3fb9e0bf0b031c17b61f9bf20c7225e5108905096e70408ba5dafe4b17fd3",
+      "2024-04": "05f71a71e85365e99b019894747d4c0ab0b514b07e47126471520f2d510ffa53",
+      "2024-05": "8430936db63a4b95e11812e271a8c46379eeb14dfdfaf746849ef86d7b88170d"
+     }
+    },
+    "fact_deliveries": {
+     "count": 1120930,
+     "hash": "8cdb89e25029a1c87df8eadffafc6f189fe1fe269cbe71b15e20576aba20f568",
+     "partitions": {
+      "RG01": "8423ffab30472cfb6fec7416c4728513612c917c6ab31d57768ea23e7b811cf9",
+      "RG02": "626856334055164b6df5c994381e96ade1e78673c3350ddb396a8b0ed492f572",
+      "RG03": "282d79d6a6d8a7ba48d5dda9bf04a3fb7b5b0a872a2565b396f874fdc3064b7d",
+      "RG04": "e224baf4a6c7b29a7bbe3c2883f2d539c171d938845a9bddd3e953ea2d59dfa1",
+      "RG05": "03ff5e9b0c41df00f3cff7305ef6428916f925ecca663c168b8143c8c66524e7",
+      "RG06": "7e96260369ebdd299e608968e25d7f6e77a5ff63f7d8ec1524ee95c4a23dc741",
+      "RG07": "7c960b39c2f626533fe8a592b99a4d7db83966bf7b3c3a134dad0adeaa4db8d0",
+      "RG08": "04cdc0f60c51117d184e13ebda9ad695282ec8105915fc036500ba41f858ed26"
+     }
+    },
+    "fact_engagement": {
+     "count": 121200,
+     "hash": "0ba38611e932e40a3c81a92f38dfefed01bd455d7c31a347b6ff0d7ef58057b3",
+     "partitions": {}
+    },
+    "fact_forecast": {
+     "count": 121200,
+     "hash": "a92a8c80c42e2a1a717ebb6c0338c0902b651c97447104711024754f10be923d",
+     "partitions": {}
+    },
+    "fact_inventory": {
+     "count": 121200,
+     "hash": "4affda5c11be6b57d4c701fedd8bdd2561dd7f62cede2b3dfb29de57d4bf16e0",
+     "partitions": {}
+    },
+    "fact_inventory_snapshot": {
+     "count": 1320928,
+     "hash": "4ade4a3bd4576ee45f59335ecd147ac5d3b92d11e421a79b8b4ef9578ada8447",
+     "partitions": {
+      "RG01": "3f13322dbfeb2bd7901652e34afd1f7fa4b904f5b0954393dc396b1978b86441",
+      "RG02": "021ac01548d98a3468fae9f773cb57325de45256c96b8fc16d439895c29f3554",
+      "RG03": "4462257253a8ab9941dcaadfad0022c4e0437d90110b8966f6e52d19c98fb6aa",
+      "RG04": "37728d33d912081f9f4d6b3fb8e4ca9ed53d2d07e5dc2cf12cbd1ae8ea1122e7",
+      "RG05": "94ad87582b42cdb3c0fb617edd148e71889c4250e235f5ed8c3152b29a7752c3",
+      "RG06": "40401bdebfbbfd550b663d881eba9da8a224c823b0839e4c31001ee978028fe2",
+      "RG07": "d450ba834f3126fbf0c9ba2d17809ef820d9da2371288adbad601ed6e92c7662",
+      "RG08": "9c70cc18c750b146fa914ea4b5ff26f353375a4bea7351427c06d6b6374112bb"
+     }
+    },
+    "fact_invoices": {
+     "count": 3320130,
+     "hash": "1e6ff19726387aa2779526d70532fb4c0033cb48af9bdfb7ecfcb49b87d77575",
+     "partitions": {
+      "2024-01": "a236451273f515283309bef92549b5dc72b76e2f3774e22e591872e19ae226d7",
+      "2024-02": "726f589d9f1c90d176ab7bfe7ca26d5aa67bb34feb4632ea528f4f2352c8808e",
+      "2024-03": "453ded54cea89ae2d23378a12bf2ea6ded53ef3fc8fe91b411d0e0f246154a65",
+      "2024-04": "1b347247d7b4c772ea8760c5048a6718b0e3a4a049030ee90c9828f9c3717251",
+      "2024-05": "1dc6054c1867ce965c824f61cd777f3edb596d6b7b55f12a35fa4a98077f096a"
+     }
+    },
+    "fact_leads": {
+     "count": 121200,
+     "hash": "c79395c92875c1bc2128e82affa296a2a86aa9ca1d187087c5707b1b95766131",
+     "partitions": {}
+    },
+    "fact_order_item": {
+     "count": 121200,
+     "hash": "2a6a3d36c61f89a592fb97785bffcd07e9a03021f0c3bb7f37394e7688947016",
+     "partitions": {}
+    },
+    "fact_orders": {
+     "count": 2120958,
+     "hash": "bb80682fb75b9d6945b99ee72458cc6fe564e9afb833f3d6ae3c81d76257b5ce",
+     "partitions": {}
+    },
+    "fact_payments": {
+     "count": 121200,
+     "hash": "ffda405f95420648a8d1268c9d93ca0ed36bf4467adbb11c14b95739bd0f140d",
+     "partitions": {}
+    },
+    "fact_price_change": {
+     "count": 121200,
+     "hash": "9cf1614fa7272b866dfdb7ed224771bc76cb20caf1519445b42b73f911842ce0",
+     "partitions": {}
+    },
+    "fact_promotion_apply": {
+     "count": 121200,
+     "hash": "ebaf8cfde16bbe20f63bb9970b54a18aec5f484bb70821cce1740e9734811395",
+     "partitions": {}
+    },
+    "fact_quality_checks": {
+     "count": 121200,
+     "hash": "b35b8fb166d8b7020b3f37b21339e12a80ea44b29986af2ad749e3140d83a544",
+     "partitions": {}
+    },
+    "fact_quotes": {
+     "count": 121200,
+     "hash": "dca0e06b9bc5b5a83bb0debd84cc04f920dd7433e87a525c9b60f85113cc5829",
+     "partitions": {}
+    },
+    "fact_refunds": {
+     "count": 320912,
+     "hash": "1b804287a68df341c52edee910ed526c0fae9193782cb3bb6c05303869a1c56d",
+     "partitions": {}
+    },
+    "fact_renewals": {
+     "count": 121200,
+     "hash": "a4e07ec3de2169399bb610fdc5b7d6645e59542eb7bb6239c68200d407f099f8",
+     "partitions": {}
+    },
+    "fact_returns": {
+     "count": 920114,
+     "hash": "be0788c2432ddf21bd9bd4924cbe49c4c9c3c966ebc7edc137dc46cc64ec275d",
+     "partitions": {}
+    },
+    "fact_sales_daily": {
+     "count": 1320930,
+     "hash": "0b30110d9920c59495d84ccc8ba3e11010d709487310d5af33b6376814dc3472",
+     "partitions": {}
+    },
+    "fact_sessions": {
+     "count": 121200,
+     "hash": "9f9d16333ecf1f8882a91969a0aafa51063403bb960af83a5d3c0febeb7d7bcf",
+     "partitions": {}
+    },
+    "fact_shipments": {
+     "count": 1120938,
+     "hash": "b9cdf467d3c7de73b2351c6f77c24b706fdd6969cf4bed9f2ab4aa34591beb4f",
+     "partitions": {}
+    },
+    "fact_sla_events": {
+     "count": 121200,
+     "hash": "28295049ccbf19ce9a44af402d11117b97ec515b4ff206015a20664130005e94",
+     "partitions": {}
+    },
+    "fact_stock_move": {
+     "count": 121200,
+     "hash": "2e34be82cad33bec753af38bea665ea0570e65c319bbde499fdbf5f8c78d9985",
+     "partitions": {}
+    },
+    "fact_subscriptions": {
+     "count": 121200,
+     "hash": "132d1f03652e1ff75acff34e7072c5ee3366623a16f9186e60e4538121ba63c5",
+     "partitions": {}
+    },
+    "fact_supplier_orders": {
+     "count": 520941,
+     "hash": "b7d8046d1685603b0f36cd369292f1c7c1ad007d7a83baa9fc1f83e5db8d6c25",
+     "partitions": {
+      "RG01": "9e869b52fc541be472419c9fdbb3424f9ea0109775e7ffe7a4c9aea793401bf2",
+      "RG02": "e3c027c55ba84ccee62a917fe8e78d22b79eb1250153b381cf2dc918f3bc79c9",
+      "RG03": "1c534befdb40cacb95141eb6e996e106c05d5b3d336bde44735d3c767ae1fbb4",
+      "RG04": "284cb1e390c4222b35bcaf8db7bae53bb7bf46451b83dcd199d217d8b90fa523",
+      "RG05": "51a17c93f5025d526afa778ec6996440995ceb86b32bfacddf52267f25c11b58",
+      "RG06": "f57e119bad976dfe1a29298fb623719cef87fa0069f9a4b21b4babc20538a470",
+      "RG07": "722c7314fc04eb1f114ca6d1d4be9ceead340c3fca620c6969d2c135cac287dc",
+      "RG08": "a4a71b1fda59a5588ec135fdacb19e4f39582eecd04df41dcf12dd155b88221e"
+     }
+    },
+    "fact_targets": {
+     "count": 121200,
+     "hash": "19636a2ca78f0739114122cb5f536ce2ebbe35353cd9dc8dab4bd7b6d7e1f121",
+     "partitions": {}
+    },
+    "fact_tickets": {
+     "count": 520937,
+     "hash": "4f630f4cc985e3ed4e505dc95879b6cd64e5c9769f879e9d47038bac1ae3d698",
+     "partitions": {}
+    },
+    "fact_usage": {
+     "count": 121200,
+     "hash": "6827f2b15d83e86f3694843d6e4cfb36a0d29ca3e783368db124809652e221ab",
+     "partitions": {}
+    },
+    "log_access": {
+     "count": 60600,
+     "hash": "d9bfd54ed888618925777f6591793a2b7fa913d0f93165d723e5712af2ea6b55",
+     "partitions": {}
+    },
+    "log_backfill": {
+     "count": 60600,
+     "hash": "3457af2acab3bac90298e72962e0024b55c2c8048d5942f68e4b96f956506c9d",
+     "partitions": {}
+    },
+    "log_etl_run": {
+     "count": 60600,
+     "hash": "6e4631afac5f167e86c732041b687c4d46ba748432cf623b9be8323cad8342d3",
+     "partitions": {}
+    },
+    "log_metric_change": {
+     "count": 60600,
+     "hash": "e9a8c6828d740ea2def116c1addbc0770aad6647d28105ea886cb3299408e827",
+     "partitions": {}
+    },
+    "log_query_audit": {
+     "count": 60600,
+     "hash": "d9c89359620ada766d9ab5bdf17990fb41d01c6e85e6d541a1c55d100102a031",
+     "partitions": {}
+    },
+    "log_schema_change": {
+     "count": 60600,
+     "hash": "b79e662c1dcab58c972eadb484bb2aca799ce11b491da54009c2211a30f79251",
+     "partitions": {}
+    }
+   }
+  },
+  "db/events/E09.sqlite": {
+   "bytes": 4089765888,
+   "indexes": 234,
+   "integrity": "ok",
+   "rows": 15886158,
+   "sha256": "9fe9e01c28938d16af9f20d5e9d2efadb32a7ff79f7f2704b3702e631dfba79b",
+   "tables": {
+    "agg_channel_mix": {
+     "count": 120,
+     "hash": "706bf79e4ab7a107943621698771578a761e38b3ff82503ae3232edacc0ac7a4",
+     "partitions": {}
+    },
+    "agg_cohort_retention": {
+     "count": 120,
+     "hash": "9634e12e51ed223c8152e5c5028fa8768f09d2cfce639caf1b5d99a589cf92d2",
+     "partitions": {}
+    },
+    "agg_cost_breakdown": {
+     "count": 120,
+     "hash": "02708997ff54ee7b91f9b457d8627b46a89224fb754a213f7bd30a13239d8472",
+     "partitions": {}
+    },
+    "agg_customer_ltv": {
+     "count": 120,
+     "hash": "c9cd4b1a35e64423455bccb58442e14ad2ecd3cdfe447ac6e8ca0d1aff8eef3f",
+     "partitions": {}
+    },
+    "agg_daily_sales": {
+     "count": 120,
+     "hash": "ae56229b7e40cdffef5290448346f22213a43d8fadfb924bd07ec1cc7d1b6938",
+     "partitions": {}
+    },
+    "agg_forecast_error": {
+     "count": 120,
+     "hash": "0eb47be967a582b37f33f4c809ce8e3f064d6d557029362a44312e5fe7ba0a6f",
+     "partitions": {}
+    },
+    "agg_funnel": {
+     "count": 120,
+     "hash": "25d04b57d3b7c3ede2674be2eceefbd648b1a4246c51e3150d27efb72900f7f9",
+     "partitions": {}
+    },
+    "agg_inventory_turnover": {
+     "count": 120,
+     "hash": "a2ef2a846b0bae43d94866accad2c71a44f262d5ddfe21418b58e0096986dc5a",
+     "partitions": {}
+    },
+    "agg_monthly_gmv": {
+     "count": 120,
+     "hash": "640caa870889cdab4264d04223fea83e2aaa52f67b3e5fb2a2d81afb061ce5e3",
+     "partitions": {}
+    },
+    "agg_product_rank": {
+     "count": 120,
+     "hash": "1edb3ba60753da5a0ea014a0d73ff67814a96c1bec452665404e3fd432d38588",
+     "partitions": {}
+    },
+    "agg_region_share": {
+     "count": 120,
+     "hash": "338fe229fe8c48450849caa5fb4413f003797feca0a01a1049310c545fe56eb0",
+     "partitions": {}
+    },
+    "agg_sla_summary": {
+     "count": 120,
+     "hash": "6a65d50af1da6a4c165083b20cea320187dbc17ee7a599c0f15030ba32f69a5d",
+     "partitions": {}
+    },
+    "dim_channel": {
+     "count": 400,
+     "hash": "438d652eb3b8a6a1310697d42fb535801dc4a96c31580f69d151fef12b6f643d",
+     "partitions": {}
+    },
+    "dim_customer": {
+     "count": 400,
+     "hash": "7fa04fb906cef435bb23f6f1b9610d5e898563840cc9d654c187b0a1bc8868d8",
+     "partitions": {}
+    },
+    "dim_date": {
+     "count": 800,
+     "hash": "ffccc2fb431167510b8d20be0a93399dcbaf741cbc1c00eb415e227d222991c4",
+     "partitions": {}
+    },
+    "dim_employee": {
+     "count": 400,
+     "hash": "2d55477cf9ddcfbbbe75773a7f3c364a4c1c096c265ab7c07a240db1d6f3d6b1",
+     "partitions": {}
+    },
+    "dim_product": {
+     "count": 400,
+     "hash": "d948029a78d34e173efb8a7bd066f722590737609c41151c7fb1dfae7557eff3",
+     "partitions": {}
+    },
+    "dim_promotion": {
+     "count": 400,
+     "hash": "0112cf5312919f1df2c0462809a2eb4cf3769fba1730d2b10898fda719af9e21",
+     "partitions": {}
+    },
+    "dim_region": {
+     "count": 400,
+     "hash": "38903f7200ad8562f8d12c1d4ccd543b8d0b711b37ab7423ab76662f841d7cb5",
+     "partitions": {}
+    },
+    "dim_store": {
+     "count": 400,
+     "hash": "256c6cf5014d7187ccdff9849f7322ac567616d30f59497a76346ac973d50962",
+     "partitions": {}
+    },
+    "fact_budget": {
+     "count": 121200,
+     "hash": "8f8b02e6858f898b257b87c20d465ce2f39382d32e0616532aa119c80afc8603",
+     "partitions": {}
+    },
+    "fact_campaign_touch": {
+     "count": 121200,
+     "hash": "63c181b57e8e5f82c037ef7c47acddac79f4f0c313bb5c72135d4facf5f7f8b1",
+     "partitions": {}
+    },
+    "fact_churn": {
+     "count": 121200,
+     "hash": "d0442361b5542588063f9defb4250f198120b6ec10c6cb1fc3a804b7a887b36d",
+     "partitions": {}
+    },
+    "fact_clicks": {
+     "count": 121200,
+     "hash": "3f3112414858e1f6443959b5186cfdcde78a8a6504d2857c62733fd08f8cc25f",
+     "partitions": {}
+    },
+    "fact_collections": {
+     "count": 121200,
+     "hash": "9c881e9da9ffc63a8c6a68d425542215f4d9dd55410820d9eca561e19cc3486f",
+     "partitions": {}
+    },
+    "fact_contracts": {
+     "count": 121200,
+     "hash": "e7286fc8c218a92449c84acc1c9ac78878ac6f1aad6290d6806c75e3964a8781",
+     "partitions": {}
+    },
+    "fact_costs": {
+     "count": 121200,
+     "hash": "9598c7bfabc98d77ba63d67989209abea9bc82d8c608123421170464605061f6",
+     "partitions": {
+      "2024-01": "d5641011639b33e0dcd9ecdffab4cbed617f7c9ced0bfb9bc41abc18922d4b3e",
+      "2024-02": "acd24b6603cf8cb0798eb4f142c08410887b42716ed3d03dea43931a2bd63808",
+      "2024-03": "f3b3fb9e0bf0b031c17b61f9bf20c7225e5108905096e70408ba5dafe4b17fd3",
+      "2024-04": "05f71a71e85365e99b019894747d4c0ab0b514b07e47126471520f2d510ffa53",
+      "2024-05": "8430936db63a4b95e11812e271a8c46379eeb14dfdfaf746849ef86d7b88170d"
+     }
+    },
+    "fact_deliveries": {
+     "count": 1120930,
+     "hash": "8cdb89e25029a1c87df8eadffafc6f189fe1fe269cbe71b15e20576aba20f568",
+     "partitions": {
+      "RG01": "8423ffab30472cfb6fec7416c4728513612c917c6ab31d57768ea23e7b811cf9",
+      "RG02": "626856334055164b6df5c994381e96ade1e78673c3350ddb396a8b0ed492f572",
+      "RG03": "282d79d6a6d8a7ba48d5dda9bf04a3fb7b5b0a872a2565b396f874fdc3064b7d",
+      "RG04": "e224baf4a6c7b29a7bbe3c2883f2d539c171d938845a9bddd3e953ea2d59dfa1",
+      "RG05": "03ff5e9b0c41df00f3cff7305ef6428916f925ecca663c168b8143c8c66524e7",
+      "RG06": "7e96260369ebdd299e608968e25d7f6e77a5ff63f7d8ec1524ee95c4a23dc741",
+      "RG07": "7c960b39c2f626533fe8a592b99a4d7db83966bf7b3c3a134dad0adeaa4db8d0",
+      "RG08": "04cdc0f60c51117d184e13ebda9ad695282ec8105915fc036500ba41f858ed26"
+     }
+    },
+    "fact_engagement": {
+     "count": 121200,
+     "hash": "0ba38611e932e40a3c81a92f38dfefed01bd455d7c31a347b6ff0d7ef58057b3",
+     "partitions": {}
+    },
+    "fact_forecast": {
+     "count": 121200,
+     "hash": "a92a8c80c42e2a1a717ebb6c0338c0902b651c97447104711024754f10be923d",
+     "partitions": {}
+    },
+    "fact_inventory": {
+     "count": 121200,
+     "hash": "4affda5c11be6b57d4c701fedd8bdd2561dd7f62cede2b3dfb29de57d4bf16e0",
+     "partitions": {}
+    },
+    "fact_inventory_snapshot": {
+     "count": 1320928,
+     "hash": "4ade4a3bd4576ee45f59335ecd147ac5d3b92d11e421a79b8b4ef9578ada8447",
+     "partitions": {
+      "RG01": "3f13322dbfeb2bd7901652e34afd1f7fa4b904f5b0954393dc396b1978b86441",
+      "RG02": "021ac01548d98a3468fae9f773cb57325de45256c96b8fc16d439895c29f3554",
+      "RG03": "4462257253a8ab9941dcaadfad0022c4e0437d90110b8966f6e52d19c98fb6aa",
+      "RG04": "37728d33d912081f9f4d6b3fb8e4ca9ed53d2d07e5dc2cf12cbd1ae8ea1122e7",
+      "RG05": "94ad87582b42cdb3c0fb617edd148e71889c4250e235f5ed8c3152b29a7752c3",
+      "RG06": "40401bdebfbbfd550b663d881eba9da8a224c823b0839e4c31001ee978028fe2",
+      "RG07": "d450ba834f3126fbf0c9ba2d17809ef820d9da2371288adbad601ed6e92c7662",
+      "RG08": "9c70cc18c750b146fa914ea4b5ff26f353375a4bea7351427c06d6b6374112bb"
+     }
+    },
+    "fact_invoices": {
+     "count": 3320130,
+     "hash": "1e6ff19726387aa2779526d70532fb4c0033cb48af9bdfb7ecfcb49b87d77575",
+     "partitions": {
+      "2024-01": "a236451273f515283309bef92549b5dc72b76e2f3774e22e591872e19ae226d7",
+      "2024-02": "726f589d9f1c90d176ab7bfe7ca26d5aa67bb34feb4632ea528f4f2352c8808e",
+      "2024-03": "453ded54cea89ae2d23378a12bf2ea6ded53ef3fc8fe91b411d0e0f246154a65",
+      "2024-04": "1b347247d7b4c772ea8760c5048a6718b0e3a4a049030ee90c9828f9c3717251",
+      "2024-05": "1dc6054c1867ce965c824f61cd777f3edb596d6b7b55f12a35fa4a98077f096a"
+     }
+    },
+    "fact_leads": {
+     "count": 121200,
+     "hash": "c79395c92875c1bc2128e82affa296a2a86aa9ca1d187087c5707b1b95766131",
+     "partitions": {}
+    },
+    "fact_order_item": {
+     "count": 121200,
+     "hash": "2a6a3d36c61f89a592fb97785bffcd07e9a03021f0c3bb7f37394e7688947016",
+     "partitions": {}
+    },
+    "fact_orders": {
+     "count": 2120958,
+     "hash": "bb80682fb75b9d6945b99ee72458cc6fe564e9afb833f3d6ae3c81d76257b5ce",
+     "partitions": {}
+    },
+    "fact_payments": {
+     "count": 121200,
+     "hash": "ffda405f95420648a8d1268c9d93ca0ed36bf4467adbb11c14b95739bd0f140d",
+     "partitions": {}
+    },
+    "fact_price_change": {
+     "count": 121200,
+     "hash": "9cf1614fa7272b866dfdb7ed224771bc76cb20caf1519445b42b73f911842ce0",
+     "partitions": {}
+    },
+    "fact_promotion_apply": {
+     "count": 121200,
+     "hash": "ebaf8cfde16bbe20f63bb9970b54a18aec5f484bb70821cce1740e9734811395",
+     "partitions": {}
+    },
+    "fact_quality_checks": {
+     "count": 121200,
+     "hash": "b35b8fb166d8b7020b3f37b21339e12a80ea44b29986af2ad749e3140d83a544",
+     "partitions": {}
+    },
+    "fact_quotes": {
+     "count": 121200,
+     "hash": "dca0e06b9bc5b5a83bb0debd84cc04f920dd7433e87a525c9b60f85113cc5829",
+     "partitions": {}
+    },
+    "fact_refunds": {
+     "count": 321912,
+     "hash": "ef8f489d1df3e7b890143c789c51b08082ea44f572edb590760b1cbdd658b18c",
+     "partitions": {}
+    },
+    "fact_renewals": {
+     "count": 121200,
+     "hash": "a4e07ec3de2169399bb610fdc5b7d6645e59542eb7bb6239c68200d407f099f8",
+     "partitions": {}
+    },
+    "fact_returns": {
+     "count": 920114,
+     "hash": "be0788c2432ddf21bd9bd4924cbe49c4c9c3c966ebc7edc137dc46cc64ec275d",
+     "partitions": {}
+    },
+    "fact_sales_daily": {
+     "count": 1320930,
+     "hash": "0b30110d9920c59495d84ccc8ba3e11010d709487310d5af33b6376814dc3472",
+     "partitions": {}
+    },
+    "fact_sessions": {
+     "count": 121200,
+     "hash": "9f9d16333ecf1f8882a91969a0aafa51063403bb960af83a5d3c0febeb7d7bcf",
+     "partitions": {}
+    },
+    "fact_shipments": {
+     "count": 1120938,
+     "hash": "b9cdf467d3c7de73b2351c6f77c24b706fdd6969cf4bed9f2ab4aa34591beb4f",
+     "partitions": {}
+    },
+    "fact_sla_events": {
+     "count": 121200,
+     "hash": "28295049ccbf19ce9a44af402d11117b97ec515b4ff206015a20664130005e94",
+     "partitions": {}
+    },
+    "fact_stock_move": {
+     "count": 121200,
+     "hash": "2e34be82cad33bec753af38bea665ea0570e65c319bbde499fdbf5f8c78d9985",
+     "partitions": {}
+    },
+    "fact_subscriptions": {
+     "count": 121200,
+     "hash": "132d1f03652e1ff75acff34e7072c5ee3366623a16f9186e60e4538121ba63c5",
+     "partitions": {}
+    },
+    "fact_supplier_orders": {
+     "count": 520941,
+     "hash": "b7d8046d1685603b0f36cd369292f1c7c1ad007d7a83baa9fc1f83e5db8d6c25",
+     "partitions": {
+      "RG01": "9e869b52fc541be472419c9fdbb3424f9ea0109775e7ffe7a4c9aea793401bf2",
+      "RG02": "e3c027c55ba84ccee62a917fe8e78d22b79eb1250153b381cf2dc918f3bc79c9",
+      "RG03": "1c534befdb40cacb95141eb6e996e106c05d5b3d336bde44735d3c767ae1fbb4",
+      "RG04": "284cb1e390c4222b35bcaf8db7bae53bb7bf46451b83dcd199d217d8b90fa523",
+      "RG05": "51a17c93f5025d526afa778ec6996440995ceb86b32bfacddf52267f25c11b58",
+      "RG06": "f57e119bad976dfe1a29298fb623719cef87fa0069f9a4b21b4babc20538a470",
+      "RG07": "722c7314fc04eb1f114ca6d1d4be9ceead340c3fca620c6969d2c135cac287dc",
+      "RG08": "a4a71b1fda59a5588ec135fdacb19e4f39582eecd04df41dcf12dd155b88221e"
+     }
+    },
+    "fact_targets": {
+     "count": 121200,
+     "hash": "19636a2ca78f0739114122cb5f536ce2ebbe35353cd9dc8dab4bd7b6d7e1f121",
+     "partitions": {}
+    },
+    "fact_tickets": {
+     "count": 520937,
+     "hash": "4f630f4cc985e3ed4e505dc95879b6cd64e5c9769f879e9d47038bac1ae3d698",
+     "partitions": {}
+    },
+    "fact_usage": {
+     "count": 121200,
+     "hash": "6827f2b15d83e86f3694843d6e4cfb36a0d29ca3e783368db124809652e221ab",
+     "partitions": {}
+    },
+    "log_access": {
+     "count": 60600,
+     "hash": "d9bfd54ed888618925777f6591793a2b7fa913d0f93165d723e5712af2ea6b55",
+     "partitions": {}
+    },
+    "log_backfill": {
+     "count": 60600,
+     "hash": "3457af2acab3bac90298e72962e0024b55c2c8048d5942f68e4b96f956506c9d",
+     "partitions": {}
+    },
+    "log_etl_run": {
+     "count": 60600,
+     "hash": "6e4631afac5f167e86c732041b687c4d46ba748432cf623b9be8323cad8342d3",
+     "partitions": {}
+    },
+    "log_metric_change": {
+     "count": 60600,
+     "hash": "e9a8c6828d740ea2def116c1addbc0770aad6647d28105ea886cb3299408e827",
+     "partitions": {}
+    },
+    "log_query_audit": {
+     "count": 60600,
+     "hash": "d9c89359620ada766d9ab5bdf17990fb41d01c6e85e6d541a1c55d100102a031",
+     "partitions": {}
+    },
+    "log_schema_change": {
+     "count": 60600,
+     "hash": "b79e662c1dcab58c972eadb484bb2aca799ce11b491da54009c2211a30f79251",
+     "partitions": {}
+    }
+   }
+  },
+  "db/events/E10.sqlite": {
+   "bytes": 4086198272,
+   "indexes": 234,
+   "integrity": "ok",
+   "rows": 15885158,
+   "sha256": "685093f8e4f91dd258465232d32f25d2fc54b86f4bcdca98ee559bd49060f9c4",
+   "tables": {
+    "agg_channel_mix": {
+     "count": 120,
+     "hash": "706bf79e4ab7a107943621698771578a761e38b3ff82503ae3232edacc0ac7a4",
+     "partitions": {}
+    },
+    "agg_cohort_retention": {
+     "count": 120,
+     "hash": "9634e12e51ed223c8152e5c5028fa8768f09d2cfce639caf1b5d99a589cf92d2",
+     "partitions": {}
+    },
+    "agg_cost_breakdown": {
+     "count": 120,
+     "hash": "02708997ff54ee7b91f9b457d8627b46a89224fb754a213f7bd30a13239d8472",
+     "partitions": {}
+    },
+    "agg_customer_ltv": {
+     "count": 120,
+     "hash": "c9cd4b1a35e64423455bccb58442e14ad2ecd3cdfe447ac6e8ca0d1aff8eef3f",
+     "partitions": {}
+    },
+    "agg_daily_sales": {
+     "count": 120,
+     "hash": "ae56229b7e40cdffef5290448346f22213a43d8fadfb924bd07ec1cc7d1b6938",
+     "partitions": {}
+    },
+    "agg_forecast_error": {
+     "count": 120,
+     "hash": "0eb47be967a582b37f33f4c809ce8e3f064d6d557029362a44312e5fe7ba0a6f",
+     "partitions": {}
+    },
+    "agg_funnel": {
+     "count": 120,
+     "hash": "25d04b57d3b7c3ede2674be2eceefbd648b1a4246c51e3150d27efb72900f7f9",
+     "partitions": {}
+    },
+    "agg_inventory_turnover": {
+     "count": 120,
+     "hash": "a2ef2a846b0bae43d94866accad2c71a44f262d5ddfe21418b58e0096986dc5a",
+     "partitions": {}
+    },
+    "agg_monthly_gmv": {
+     "count": 120,
+     "hash": "640caa870889cdab4264d04223fea83e2aaa52f67b3e5fb2a2d81afb061ce5e3",
+     "partitions": {}
+    },
+    "agg_product_rank": {
+     "count": 120,
+     "hash": "1edb3ba60753da5a0ea014a0d73ff67814a96c1bec452665404e3fd432d38588",
+     "partitions": {}
+    },
+    "agg_region_share": {
+     "count": 120,
+     "hash": "338fe229fe8c48450849caa5fb4413f003797feca0a01a1049310c545fe56eb0",
+     "partitions": {}
+    },
+    "agg_sla_summary": {
+     "count": 120,
+     "hash": "6a65d50af1da6a4c165083b20cea320187dbc17ee7a599c0f15030ba32f69a5d",
+     "partitions": {}
+    },
+    "dim_channel": {
+     "count": 400,
+     "hash": "438d652eb3b8a6a1310697d42fb535801dc4a96c31580f69d151fef12b6f643d",
+     "partitions": {}
+    },
+    "dim_customer": {
+     "count": 400,
+     "hash": "7fa04fb906cef435bb23f6f1b9610d5e898563840cc9d654c187b0a1bc8868d8",
+     "partitions": {}
+    },
+    "dim_date": {
+     "count": 800,
+     "hash": "ffccc2fb431167510b8d20be0a93399dcbaf741cbc1c00eb415e227d222991c4",
+     "partitions": {}
+    },
+    "dim_employee": {
+     "count": 400,
+     "hash": "2d55477cf9ddcfbbbe75773a7f3c364a4c1c096c265ab7c07a240db1d6f3d6b1",
+     "partitions": {}
+    },
+    "dim_product": {
+     "count": 400,
+     "hash": "d948029a78d34e173efb8a7bd066f722590737609c41151c7fb1dfae7557eff3",
+     "partitions": {}
+    },
+    "dim_promotion": {
+     "count": 400,
+     "hash": "0112cf5312919f1df2c0462809a2eb4cf3769fba1730d2b10898fda719af9e21",
+     "partitions": {}
+    },
+    "dim_region": {
+     "count": 400,
+     "hash": "38903f7200ad8562f8d12c1d4ccd543b8d0b711b37ab7423ab76662f841d7cb5",
+     "partitions": {}
+    },
+    "dim_store": {
+     "count": 400,
+     "hash": "256c6cf5014d7187ccdff9849f7322ac567616d30f59497a76346ac973d50962",
+     "partitions": {}
+    },
+    "fact_budget": {
+     "count": 121200,
+     "hash": "8f8b02e6858f898b257b87c20d465ce2f39382d32e0616532aa119c80afc8603",
+     "partitions": {}
+    },
+    "fact_campaign_touch": {
+     "count": 121200,
+     "hash": "63c181b57e8e5f82c037ef7c47acddac79f4f0c313bb5c72135d4facf5f7f8b1",
+     "partitions": {}
+    },
+    "fact_churn": {
+     "count": 121200,
+     "hash": "d0442361b5542588063f9defb4250f198120b6ec10c6cb1fc3a804b7a887b36d",
+     "partitions": {}
+    },
+    "fact_clicks": {
+     "count": 121200,
+     "hash": "3f3112414858e1f6443959b5186cfdcde78a8a6504d2857c62733fd08f8cc25f",
+     "partitions": {}
+    },
+    "fact_collections": {
+     "count": 121200,
+     "hash": "9c881e9da9ffc63a8c6a68d425542215f4d9dd55410820d9eca561e19cc3486f",
+     "partitions": {}
+    },
+    "fact_contracts": {
+     "count": 121200,
+     "hash": "e7286fc8c218a92449c84acc1c9ac78878ac6f1aad6290d6806c75e3964a8781",
+     "partitions": {}
+    },
+    "fact_costs": {
+     "count": 121200,
+     "hash": "9598c7bfabc98d77ba63d67989209abea9bc82d8c608123421170464605061f6",
+     "partitions": {
+      "2024-01": "d5641011639b33e0dcd9ecdffab4cbed617f7c9ced0bfb9bc41abc18922d4b3e",
+      "2024-02": "acd24b6603cf8cb0798eb4f142c08410887b42716ed3d03dea43931a2bd63808",
+      "2024-03": "f3b3fb9e0bf0b031c17b61f9bf20c7225e5108905096e70408ba5dafe4b17fd3",
+      "2024-04": "05f71a71e85365e99b019894747d4c0ab0b514b07e47126471520f2d510ffa53",
+      "2024-05": "8430936db63a4b95e11812e271a8c46379eeb14dfdfaf746849ef86d7b88170d"
+     }
+    },
+    "fact_deliveries": {
+     "count": 1120930,
+     "hash": "68eb4f7170bf4225331bacf2c735bad9950752ea2c216f35e2b728dabcd80a66",
+     "partitions": {
+      "RG01": "880d5790e35c9938f24711b8d42713dee12c52f5a798c469c2a25830be552b22",
+      "RG02": "626856334055164b6df5c994381e96ade1e78673c3350ddb396a8b0ed492f572",
+      "RG03": "282d79d6a6d8a7ba48d5dda9bf04a3fb7b5b0a872a2565b396f874fdc3064b7d",
+      "RG04": "e224baf4a6c7b29a7bbe3c2883f2d539c171d938845a9bddd3e953ea2d59dfa1",
+      "RG05": "03ff5e9b0c41df00f3cff7305ef6428916f925ecca663c168b8143c8c66524e7",
+      "RG06": "7e96260369ebdd299e608968e25d7f6e77a5ff63f7d8ec1524ee95c4a23dc741",
+      "RG07": "7c960b39c2f626533fe8a592b99a4d7db83966bf7b3c3a134dad0adeaa4db8d0",
+      "RG08": "04cdc0f60c51117d184e13ebda9ad695282ec8105915fc036500ba41f858ed26"
+     }
+    },
+    "fact_engagement": {
+     "count": 121200,
+     "hash": "0ba38611e932e40a3c81a92f38dfefed01bd455d7c31a347b6ff0d7ef58057b3",
+     "partitions": {}
+    },
+    "fact_forecast": {
+     "count": 121200,
+     "hash": "a92a8c80c42e2a1a717ebb6c0338c0902b651c97447104711024754f10be923d",
+     "partitions": {}
+    },
+    "fact_inventory": {
+     "count": 121200,
+     "hash": "4affda5c11be6b57d4c701fedd8bdd2561dd7f62cede2b3dfb29de57d4bf16e0",
+     "partitions": {}
+    },
+    "fact_inventory_snapshot": {
+     "count": 1320928,
+     "hash": "a84fddad542b0999196f64b0be65f542f64406301a213d89a2f22c3df3d01bfa",
+     "partitions": {
+      "RG01": "4de680eddc78ed865bb906532f215f4c466df521030a8396461f9a21e56687c7",
+      "RG02": "021ac01548d98a3468fae9f773cb57325de45256c96b8fc16d439895c29f3554",
+      "RG03": "4462257253a8ab9941dcaadfad0022c4e0437d90110b8966f6e52d19c98fb6aa",
+      "RG04": "37728d33d912081f9f4d6b3fb8e4ca9ed53d2d07e5dc2cf12cbd1ae8ea1122e7",
+      "RG05": "94ad87582b42cdb3c0fb617edd148e71889c4250e235f5ed8c3152b29a7752c3",
+      "RG06": "40401bdebfbbfd550b663d881eba9da8a224c823b0839e4c31001ee978028fe2",
+      "RG07": "d450ba834f3126fbf0c9ba2d17809ef820d9da2371288adbad601ed6e92c7662",
+      "RG08": "9c70cc18c750b146fa914ea4b5ff26f353375a4bea7351427c06d6b6374112bb"
+     }
+    },
+    "fact_invoices": {
+     "count": 3320130,
+     "hash": "1e6ff19726387aa2779526d70532fb4c0033cb48af9bdfb7ecfcb49b87d77575",
+     "partitions": {
+      "2024-01": "a236451273f515283309bef92549b5dc72b76e2f3774e22e591872e19ae226d7",
+      "2024-02": "726f589d9f1c90d176ab7bfe7ca26d5aa67bb34feb4632ea528f4f2352c8808e",
+      "2024-03": "453ded54cea89ae2d23378a12bf2ea6ded53ef3fc8fe91b411d0e0f246154a65",
+      "2024-04": "1b347247d7b4c772ea8760c5048a6718b0e3a4a049030ee90c9828f9c3717251",
+      "2024-05": "1dc6054c1867ce965c824f61cd777f3edb596d6b7b55f12a35fa4a98077f096a"
+     }
+    },
+    "fact_leads": {
+     "count": 121200,
+     "hash": "c79395c92875c1bc2128e82affa296a2a86aa9ca1d187087c5707b1b95766131",
+     "partitions": {}
+    },
+    "fact_order_item": {
+     "count": 121200,
+     "hash": "2a6a3d36c61f89a592fb97785bffcd07e9a03021f0c3bb7f37394e7688947016",
+     "partitions": {}
+    },
+    "fact_orders": {
+     "count": 2120958,
+     "hash": "bb80682fb75b9d6945b99ee72458cc6fe564e9afb833f3d6ae3c81d76257b5ce",
+     "partitions": {}
+    },
+    "fact_payments": {
+     "count": 121200,
+     "hash": "ffda405f95420648a8d1268c9d93ca0ed36bf4467adbb11c14b95739bd0f140d",
+     "partitions": {}
+    },
+    "fact_price_change": {
+     "count": 121200,
+     "hash": "9cf1614fa7272b866dfdb7ed224771bc76cb20caf1519445b42b73f911842ce0",
+     "partitions": {}
+    },
+    "fact_promotion_apply": {
+     "count": 121200,
+     "hash": "ebaf8cfde16bbe20f63bb9970b54a18aec5f484bb70821cce1740e9734811395",
+     "partitions": {}
+    },
+    "fact_quality_checks": {
+     "count": 121200,
+     "hash": "b35b8fb166d8b7020b3f37b21339e12a80ea44b29986af2ad749e3140d83a544",
+     "partitions": {}
+    },
+    "fact_quotes": {
+     "count": 121200,
+     "hash": "dca0e06b9bc5b5a83bb0debd84cc04f920dd7433e87a525c9b60f85113cc5829",
+     "partitions": {}
+    },
+    "fact_refunds": {
+     "count": 320912,
+     "hash": "c28baf6f66b26e297c8fad96d7ae3e6b22ddd43077ac20e4960799b5b951496d",
+     "partitions": {}
+    },
+    "fact_renewals": {
+     "count": 121200,
+     "hash": "a4e07ec3de2169399bb610fdc5b7d6645e59542eb7bb6239c68200d407f099f8",
+     "partitions": {}
+    },
+    "fact_returns": {
+     "count": 920114,
+     "hash": "be0788c2432ddf21bd9bd4924cbe49c4c9c3c966ebc7edc137dc46cc64ec275d",
+     "partitions": {}
+    },
+    "fact_sales_daily": {
+     "count": 1320930,
+     "hash": "0b30110d9920c59495d84ccc8ba3e11010d709487310d5af33b6376814dc3472",
+     "partitions": {}
+    },
+    "fact_sessions": {
+     "count": 121200,
+     "hash": "9f9d16333ecf1f8882a91969a0aafa51063403bb960af83a5d3c0febeb7d7bcf",
+     "partitions": {}
+    },
+    "fact_shipments": {
+     "count": 1120938,
+     "hash": "b9cdf467d3c7de73b2351c6f77c24b706fdd6969cf4bed9f2ab4aa34591beb4f",
+     "partitions": {}
+    },
+    "fact_sla_events": {
+     "count": 121200,
+     "hash": "28295049ccbf19ce9a44af402d11117b97ec515b4ff206015a20664130005e94",
+     "partitions": {}
+    },
+    "fact_stock_move": {
+     "count": 121200,
+     "hash": "2e34be82cad33bec753af38bea665ea0570e65c319bbde499fdbf5f8c78d9985",
+     "partitions": {}
+    },
+    "fact_subscriptions": {
+     "count": 121200,
+     "hash": "132d1f03652e1ff75acff34e7072c5ee3366623a16f9186e60e4538121ba63c5",
+     "partitions": {}
+    },
+    "fact_supplier_orders": {
+     "count": 520941,
+     "hash": "b7d8046d1685603b0f36cd369292f1c7c1ad007d7a83baa9fc1f83e5db8d6c25",
+     "partitions": {
+      "RG01": "9e869b52fc541be472419c9fdbb3424f9ea0109775e7ffe7a4c9aea793401bf2",
+      "RG02": "e3c027c55ba84ccee62a917fe8e78d22b79eb1250153b381cf2dc918f3bc79c9",
+      "RG03": "1c534befdb40cacb95141eb6e996e106c05d5b3d336bde44735d3c767ae1fbb4",
+      "RG04": "284cb1e390c4222b35bcaf8db7bae53bb7bf46451b83dcd199d217d8b90fa523",
+      "RG05": "51a17c93f5025d526afa778ec6996440995ceb86b32bfacddf52267f25c11b58",
+      "RG06": "f57e119bad976dfe1a29298fb623719cef87fa0069f9a4b21b4babc20538a470",
+      "RG07": "722c7314fc04eb1f114ca6d1d4be9ceead340c3fca620c6969d2c135cac287dc",
+      "RG08": "a4a71b1fda59a5588ec135fdacb19e4f39582eecd04df41dcf12dd155b88221e"
+     }
+    },
+    "fact_targets": {
+     "count": 121200,
+     "hash": "19636a2ca78f0739114122cb5f536ce2ebbe35353cd9dc8dab4bd7b6d7e1f121",
+     "partitions": {}
+    },
+    "fact_tickets": {
+     "count": 520937,
+     "hash": "4f630f4cc985e3ed4e505dc95879b6cd64e5c9769f879e9d47038bac1ae3d698",
+     "partitions": {}
+    },
+    "fact_usage": {
+     "count": 121200,
+     "hash": "6827f2b15d83e86f3694843d6e4cfb36a0d29ca3e783368db124809652e221ab",
+     "partitions": {}
+    },
+    "log_access": {
+     "count": 60600,
+     "hash": "d9bfd54ed888618925777f6591793a2b7fa913d0f93165d723e5712af2ea6b55",
+     "partitions": {}
+    },
+    "log_backfill": {
+     "count": 60600,
+     "hash": "3457af2acab3bac90298e72962e0024b55c2c8048d5942f68e4b96f956506c9d",
+     "partitions": {}
+    },
+    "log_etl_run": {
+     "count": 60600,
+     "hash": "6e4631afac5f167e86c732041b687c4d46ba748432cf623b9be8323cad8342d3",
+     "partitions": {}
+    },
+    "log_metric_change": {
+     "count": 60600,
+     "hash": "e9a8c6828d740ea2def116c1addbc0770aad6647d28105ea886cb3299408e827",
+     "partitions": {}
+    },
+    "log_query_audit": {
+     "count": 60600,
+     "hash": "d9c89359620ada766d9ab5bdf17990fb41d01c6e85e6d541a1c55d100102a031",
+     "partitions": {}
+    },
+    "log_schema_change": {
+     "count": 60600,
+     "hash": "b79e662c1dcab58c972eadb484bb2aca799ce11b491da54009c2211a30f79251",
+     "partitions": {}
+    }
+   }
+  },
+  "db/events/E11.sqlite": {
+   "bytes": 4087140352,
+   "indexes": 234,
+   "integrity": "ok",
+   "rows": 15885158,
+   "sha256": "3d9b7debad846a61d52a6970afdaef943035d812fe4d8c2e35e74d42be938a99",
+   "tables": {
+    "agg_channel_mix": {
+     "count": 120,
+     "hash": "706bf79e4ab7a107943621698771578a761e38b3ff82503ae3232edacc0ac7a4",
+     "partitions": {}
+    },
+    "agg_cohort_retention": {
+     "count": 120,
+     "hash": "9634e12e51ed223c8152e5c5028fa8768f09d2cfce639caf1b5d99a589cf92d2",
+     "partitions": {}
+    },
+    "agg_cost_breakdown": {
+     "count": 120,
+     "hash": "02708997ff54ee7b91f9b457d8627b46a89224fb754a213f7bd30a13239d8472",
+     "partitions": {}
+    },
+    "agg_customer_ltv": {
+     "count": 120,
+     "hash": "c9cd4b1a35e64423455bccb58442e14ad2ecd3cdfe447ac6e8ca0d1aff8eef3f",
+     "partitions": {}
+    },
+    "agg_daily_sales": {
+     "count": 120,
+     "hash": "ae56229b7e40cdffef5290448346f22213a43d8fadfb924bd07ec1cc7d1b6938",
+     "partitions": {}
+    },
+    "agg_forecast_error": {
+     "count": 120,
+     "hash": "0eb47be967a582b37f33f4c809ce8e3f064d6d557029362a44312e5fe7ba0a6f",
+     "partitions": {}
+    },
+    "agg_funnel": {
+     "count": 120,
+     "hash": "25d04b57d3b7c3ede2674be2eceefbd648b1a4246c51e3150d27efb72900f7f9",
+     "partitions": {}
+    },
+    "agg_inventory_turnover": {
+     "count": 120,
+     "hash": "a2ef2a846b0bae43d94866accad2c71a44f262d5ddfe21418b58e0096986dc5a",
+     "partitions": {}
+    },
+    "agg_monthly_gmv": {
+     "count": 120,
+     "hash": "640caa870889cdab4264d04223fea83e2aaa52f67b3e5fb2a2d81afb061ce5e3",
+     "partitions": {}
+    },
+    "agg_product_rank": {
+     "count": 120,
+     "hash": "1edb3ba60753da5a0ea014a0d73ff67814a96c1bec452665404e3fd432d38588",
+     "partitions": {}
+    },
+    "agg_region_share": {
+     "count": 120,
+     "hash": "338fe229fe8c48450849caa5fb4413f003797feca0a01a1049310c545fe56eb0",
+     "partitions": {}
+    },
+    "agg_sla_summary": {
+     "count": 120,
+     "hash": "6a65d50af1da6a4c165083b20cea320187dbc17ee7a599c0f15030ba32f69a5d",
+     "partitions": {}
+    },
+    "dim_channel": {
+     "count": 400,
+     "hash": "438d652eb3b8a6a1310697d42fb535801dc4a96c31580f69d151fef12b6f643d",
+     "partitions": {}
+    },
+    "dim_customer": {
+     "count": 400,
+     "hash": "7fa04fb906cef435bb23f6f1b9610d5e898563840cc9d654c187b0a1bc8868d8",
+     "partitions": {}
+    },
+    "dim_date": {
+     "count": 800,
+     "hash": "ffccc2fb431167510b8d20be0a93399dcbaf741cbc1c00eb415e227d222991c4",
+     "partitions": {}
+    },
+    "dim_employee": {
+     "count": 400,
+     "hash": "2d55477cf9ddcfbbbe75773a7f3c364a4c1c096c265ab7c07a240db1d6f3d6b1",
+     "partitions": {}
+    },
+    "dim_product": {
+     "count": 400,
+     "hash": "d948029a78d34e173efb8a7bd066f722590737609c41151c7fb1dfae7557eff3",
+     "partitions": {}
+    },
+    "dim_promotion": {
+     "count": 400,
+     "hash": "0112cf5312919f1df2c0462809a2eb4cf3769fba1730d2b10898fda719af9e21",
+     "partitions": {}
+    },
+    "dim_region": {
+     "count": 400,
+     "hash": "38903f7200ad8562f8d12c1d4ccd543b8d0b711b37ab7423ab76662f841d7cb5",
+     "partitions": {}
+    },
+    "dim_store": {
+     "count": 400,
+     "hash": "256c6cf5014d7187ccdff9849f7322ac567616d30f59497a76346ac973d50962",
+     "partitions": {}
+    },
+    "fact_budget": {
+     "count": 121200,
+     "hash": "8f8b02e6858f898b257b87c20d465ce2f39382d32e0616532aa119c80afc8603",
+     "partitions": {}
+    },
+    "fact_campaign_touch": {
+     "count": 121200,
+     "hash": "63c181b57e8e5f82c037ef7c47acddac79f4f0c313bb5c72135d4facf5f7f8b1",
+     "partitions": {}
+    },
+    "fact_churn": {
+     "count": 121200,
+     "hash": "d0442361b5542588063f9defb4250f198120b6ec10c6cb1fc3a804b7a887b36d",
+     "partitions": {}
+    },
+    "fact_clicks": {
+     "count": 121200,
+     "hash": "3f3112414858e1f6443959b5186cfdcde78a8a6504d2857c62733fd08f8cc25f",
+     "partitions": {}
+    },
+    "fact_collections": {
+     "count": 121200,
+     "hash": "9c881e9da9ffc63a8c6a68d425542215f4d9dd55410820d9eca561e19cc3486f",
+     "partitions": {}
+    },
+    "fact_contracts": {
+     "count": 121200,
+     "hash": "e7286fc8c218a92449c84acc1c9ac78878ac6f1aad6290d6806c75e3964a8781",
+     "partitions": {}
+    },
+    "fact_costs": {
+     "count": 121200,
+     "hash": "9598c7bfabc98d77ba63d67989209abea9bc82d8c608123421170464605061f6",
+     "partitions": {
+      "2024-01": "d5641011639b33e0dcd9ecdffab4cbed617f7c9ced0bfb9bc41abc18922d4b3e",
+      "2024-02": "acd24b6603cf8cb0798eb4f142c08410887b42716ed3d03dea43931a2bd63808",
+      "2024-03": "f3b3fb9e0bf0b031c17b61f9bf20c7225e5108905096e70408ba5dafe4b17fd3",
+      "2024-04": "05f71a71e85365e99b019894747d4c0ab0b514b07e47126471520f2d510ffa53",
+      "2024-05": "8430936db63a4b95e11812e271a8c46379eeb14dfdfaf746849ef86d7b88170d"
+     }
+    },
+    "fact_deliveries": {
+     "count": 1120930,
+     "hash": "4bd4ffce9de1e0c51f1a8e6bd3374fd3a7634ed82ab762b31d9b93778c398ca4",
+     "partitions": {
+      "RG01": "766c6228526c0c6089fab59c00c2b69e8a001cc2cae0c32fdd7498b06bd08e76",
+      "RG02": "626856334055164b6df5c994381e96ade1e78673c3350ddb396a8b0ed492f572",
+      "RG03": "282d79d6a6d8a7ba48d5dda9bf04a3fb7b5b0a872a2565b396f874fdc3064b7d",
+      "RG04": "e224baf4a6c7b29a7bbe3c2883f2d539c171d938845a9bddd3e953ea2d59dfa1",
+      "RG05": "03ff5e9b0c41df00f3cff7305ef6428916f925ecca663c168b8143c8c66524e7",
+      "RG06": "7e96260369ebdd299e608968e25d7f6e77a5ff63f7d8ec1524ee95c4a23dc741",
+      "RG07": "7c960b39c2f626533fe8a592b99a4d7db83966bf7b3c3a134dad0adeaa4db8d0",
+      "RG08": "04cdc0f60c51117d184e13ebda9ad695282ec8105915fc036500ba41f858ed26"
+     }
+    },
+    "fact_engagement": {
+     "count": 121200,
+     "hash": "0ba38611e932e40a3c81a92f38dfefed01bd455d7c31a347b6ff0d7ef58057b3",
+     "partitions": {}
+    },
+    "fact_forecast": {
+     "count": 121200,
+     "hash": "a92a8c80c42e2a1a717ebb6c0338c0902b651c97447104711024754f10be923d",
+     "partitions": {}
+    },
+    "fact_inventory": {
+     "count": 121200,
+     "hash": "4affda5c11be6b57d4c701fedd8bdd2561dd7f62cede2b3dfb29de57d4bf16e0",
+     "partitions": {}
+    },
+    "fact_inventory_snapshot": {
+     "count": 1320928,
+     "hash": "4ade4a3bd4576ee45f59335ecd147ac5d3b92d11e421a79b8b4ef9578ada8447",
+     "partitions": {
+      "RG01": "3f13322dbfeb2bd7901652e34afd1f7fa4b904f5b0954393dc396b1978b86441",
+      "RG02": "021ac01548d98a3468fae9f773cb57325de45256c96b8fc16d439895c29f3554",
+      "RG03": "4462257253a8ab9941dcaadfad0022c4e0437d90110b8966f6e52d19c98fb6aa",
+      "RG04": "37728d33d912081f9f4d6b3fb8e4ca9ed53d2d07e5dc2cf12cbd1ae8ea1122e7",
+      "RG05": "94ad87582b42cdb3c0fb617edd148e71889c4250e235f5ed8c3152b29a7752c3",
+      "RG06": "40401bdebfbbfd550b663d881eba9da8a224c823b0839e4c31001ee978028fe2",
+      "RG07": "d450ba834f3126fbf0c9ba2d17809ef820d9da2371288adbad601ed6e92c7662",
+      "RG08": "9c70cc18c750b146fa914ea4b5ff26f353375a4bea7351427c06d6b6374112bb"
+     }
+    },
+    "fact_invoices": {
+     "count": 3320130,
+     "hash": "1e6ff19726387aa2779526d70532fb4c0033cb48af9bdfb7ecfcb49b87d77575",
+     "partitions": {
+      "2024-01": "a236451273f515283309bef92549b5dc72b76e2f3774e22e591872e19ae226d7",
+      "2024-02": "726f589d9f1c90d176ab7bfe7ca26d5aa67bb34feb4632ea528f4f2352c8808e",
+      "2024-03": "453ded54cea89ae2d23378a12bf2ea6ded53ef3fc8fe91b411d0e0f246154a65",
+      "2024-04": "1b347247d7b4c772ea8760c5048a6718b0e3a4a049030ee90c9828f9c3717251",
+      "2024-05": "1dc6054c1867ce965c824f61cd777f3edb596d6b7b55f12a35fa4a98077f096a"
+     }
+    },
+    "fact_leads": {
+     "count": 121200,
+     "hash": "c79395c92875c1bc2128e82affa296a2a86aa9ca1d187087c5707b1b95766131",
+     "partitions": {}
+    },
+    "fact_order_item": {
+     "count": 121200,
+     "hash": "2a6a3d36c61f89a592fb97785bffcd07e9a03021f0c3bb7f37394e7688947016",
+     "partitions": {}
+    },
+    "fact_orders": {
+     "count": 2120958,
+     "hash": "bb80682fb75b9d6945b99ee72458cc6fe564e9afb833f3d6ae3c81d76257b5ce",
+     "partitions": {}
+    },
+    "fact_payments": {
+     "count": 121200,
+     "hash": "ffda405f95420648a8d1268c9d93ca0ed36bf4467adbb11c14b95739bd0f140d",
+     "partitions": {}
+    },
+    "fact_price_change": {
+     "count": 121200,
+     "hash": "9cf1614fa7272b866dfdb7ed224771bc76cb20caf1519445b42b73f911842ce0",
+     "partitions": {}
+    },
+    "fact_promotion_apply": {
+     "count": 121200,
+     "hash": "ebaf8cfde16bbe20f63bb9970b54a18aec5f484bb70821cce1740e9734811395",
+     "partitions": {}
+    },
+    "fact_quality_checks": {
+     "count": 121200,
+     "hash": "b35b8fb166d8b7020b3f37b21339e12a80ea44b29986af2ad749e3140d83a544",
+     "partitions": {}
+    },
+    "fact_quotes": {
+     "count": 121200,
+     "hash": "dca0e06b9bc5b5a83bb0debd84cc04f920dd7433e87a525c9b60f85113cc5829",
+     "partitions": {}
+    },
+    "fact_refunds": {
+     "count": 320912,
+     "hash": "c28baf6f66b26e297c8fad96d7ae3e6b22ddd43077ac20e4960799b5b951496d",
+     "partitions": {}
+    },
+    "fact_renewals": {
+     "count": 121200,
+     "hash": "a4e07ec3de2169399bb610fdc5b7d6645e59542eb7bb6239c68200d407f099f8",
+     "partitions": {}
+    },
+    "fact_returns": {
+     "count": 920114,
+     "hash": "be0788c2432ddf21bd9bd4924cbe49c4c9c3c966ebc7edc137dc46cc64ec275d",
+     "partitions": {}
+    },
+    "fact_sales_daily": {
+     "count": 1320930,
+     "hash": "0b30110d9920c59495d84ccc8ba3e11010d709487310d5af33b6376814dc3472",
+     "partitions": {}
+    },
+    "fact_sessions": {
+     "count": 121200,
+     "hash": "9f9d16333ecf1f8882a91969a0aafa51063403bb960af83a5d3c0febeb7d7bcf",
+     "partitions": {}
+    },
+    "fact_shipments": {
+     "count": 1120938,
+     "hash": "b9cdf467d3c7de73b2351c6f77c24b706fdd6969cf4bed9f2ab4aa34591beb4f",
+     "partitions": {}
+    },
+    "fact_sla_events": {
+     "count": 121200,
+     "hash": "28295049ccbf19ce9a44af402d11117b97ec515b4ff206015a20664130005e94",
+     "partitions": {}
+    },
+    "fact_stock_move": {
+     "count": 121200,
+     "hash": "2e34be82cad33bec753af38bea665ea0570e65c319bbde499fdbf5f8c78d9985",
+     "partitions": {}
+    },
+    "fact_subscriptions": {
+     "count": 121200,
+     "hash": "132d1f03652e1ff75acff34e7072c5ee3366623a16f9186e60e4538121ba63c5",
+     "partitions": {}
+    },
+    "fact_supplier_orders": {
+     "count": 520941,
+     "hash": "b7d8046d1685603b0f36cd369292f1c7c1ad007d7a83baa9fc1f83e5db8d6c25",
+     "partitions": {
+      "RG01": "9e869b52fc541be472419c9fdbb3424f9ea0109775e7ffe7a4c9aea793401bf2",
+      "RG02": "e3c027c55ba84ccee62a917fe8e78d22b79eb1250153b381cf2dc918f3bc79c9",
+      "RG03": "1c534befdb40cacb95141eb6e996e106c05d5b3d336bde44735d3c767ae1fbb4",
+      "RG04": "284cb1e390c4222b35bcaf8db7bae53bb7bf46451b83dcd199d217d8b90fa523",
+      "RG05": "51a17c93f5025d526afa778ec6996440995ceb86b32bfacddf52267f25c11b58",
+      "RG06": "f57e119bad976dfe1a29298fb623719cef87fa0069f9a4b21b4babc20538a470",
+      "RG07": "722c7314fc04eb1f114ca6d1d4be9ceead340c3fca620c6969d2c135cac287dc",
+      "RG08": "a4a71b1fda59a5588ec135fdacb19e4f39582eecd04df41dcf12dd155b88221e"
+     }
+    },
+    "fact_targets": {
+     "count": 121200,
+     "hash": "19636a2ca78f0739114122cb5f536ce2ebbe35353cd9dc8dab4bd7b6d7e1f121",
+     "partitions": {}
+    },
+    "fact_tickets": {
+     "count": 520937,
+     "hash": "4f630f4cc985e3ed4e505dc95879b6cd64e5c9769f879e9d47038bac1ae3d698",
+     "partitions": {}
+    },
+    "fact_usage": {
+     "count": 121200,
+     "hash": "6827f2b15d83e86f3694843d6e4cfb36a0d29ca3e783368db124809652e221ab",
+     "partitions": {}
+    },
+    "log_access": {
+     "count": 60600,
+     "hash": "d9bfd54ed888618925777f6591793a2b7fa913d0f93165d723e5712af2ea6b55",
+     "partitions": {}
+    },
+    "log_backfill": {
+     "count": 60600,
+     "hash": "3457af2acab3bac90298e72962e0024b55c2c8048d5942f68e4b96f956506c9d",
+     "partitions": {}
+    },
+    "log_etl_run": {
+     "count": 60600,
+     "hash": "6e4631afac5f167e86c732041b687c4d46ba748432cf623b9be8323cad8342d3",
+     "partitions": {}
+    },
+    "log_metric_change": {
+     "count": 60600,
+     "hash": "e9a8c6828d740ea2def116c1addbc0770aad6647d28105ea886cb3299408e827",
+     "partitions": {}
+    },
+    "log_query_audit": {
+     "count": 60600,
+     "hash": "d9c89359620ada766d9ab5bdf17990fb41d01c6e85e6d541a1c55d100102a031",
+     "partitions": {}
+    },
+    "log_schema_change": {
+     "count": 60600,
+     "hash": "b79e662c1dcab58c972eadb484bb2aca799ce11b491da54009c2211a30f79251",
+     "partitions": {}
+    }
+   }
+  },
+  "db/events/E16.sqlite": {
+   "bytes": 4085854208,
+   "indexes": 234,
+   "integrity": "ok",
+   "rows": 15885158,
+   "sha256": "58bb1b12c278259b4933c2a1ce4efaad398502ac449d9d454b75d3caa36ec37a",
+   "tables": {
+    "agg_channel_mix": {
+     "count": 120,
+     "hash": "706bf79e4ab7a107943621698771578a761e38b3ff82503ae3232edacc0ac7a4",
+     "partitions": {}
+    },
+    "agg_cohort_retention": {
+     "count": 120,
+     "hash": "9634e12e51ed223c8152e5c5028fa8768f09d2cfce639caf1b5d99a589cf92d2",
+     "partitions": {}
+    },
+    "agg_cost_breakdown": {
+     "count": 120,
+     "hash": "02708997ff54ee7b91f9b457d8627b46a89224fb754a213f7bd30a13239d8472",
+     "partitions": {}
+    },
+    "agg_customer_ltv": {
+     "count": 120,
+     "hash": "c9cd4b1a35e64423455bccb58442e14ad2ecd3cdfe447ac6e8ca0d1aff8eef3f",
+     "partitions": {}
+    },
+    "agg_daily_sales": {
+     "count": 120,
+     "hash": "ae56229b7e40cdffef5290448346f22213a43d8fadfb924bd07ec1cc7d1b6938",
+     "partitions": {}
+    },
+    "agg_forecast_error": {
+     "count": 120,
+     "hash": "0eb47be967a582b37f33f4c809ce8e3f064d6d557029362a44312e5fe7ba0a6f",
+     "partitions": {}
+    },
+    "agg_funnel": {
+     "count": 120,
+     "hash": "25d04b57d3b7c3ede2674be2eceefbd648b1a4246c51e3150d27efb72900f7f9",
+     "partitions": {}
+    },
+    "agg_inventory_turnover": {
+     "count": 120,
+     "hash": "a2ef2a846b0bae43d94866accad2c71a44f262d5ddfe21418b58e0096986dc5a",
+     "partitions": {}
+    },
+    "agg_monthly_gmv": {
+     "count": 120,
+     "hash": "640caa870889cdab4264d04223fea83e2aaa52f67b3e5fb2a2d81afb061ce5e3",
+     "partitions": {}
+    },
+    "agg_product_rank": {
+     "count": 120,
+     "hash": "1edb3ba60753da5a0ea014a0d73ff67814a96c1bec452665404e3fd432d38588",
+     "partitions": {}
+    },
+    "agg_region_share": {
+     "count": 120,
+     "hash": "338fe229fe8c48450849caa5fb4413f003797feca0a01a1049310c545fe56eb0",
+     "partitions": {}
+    },
+    "agg_sla_summary": {
+     "count": 120,
+     "hash": "6a65d50af1da6a4c165083b20cea320187dbc17ee7a599c0f15030ba32f69a5d",
+     "partitions": {}
+    },
+    "dim_channel": {
+     "count": 400,
+     "hash": "438d652eb3b8a6a1310697d42fb535801dc4a96c31580f69d151fef12b6f643d",
+     "partitions": {}
+    },
+    "dim_customer": {
+     "count": 400,
+     "hash": "7fa04fb906cef435bb23f6f1b9610d5e898563840cc9d654c187b0a1bc8868d8",
+     "partitions": {}
+    },
+    "dim_date": {
+     "count": 800,
+     "hash": "ffccc2fb431167510b8d20be0a93399dcbaf741cbc1c00eb415e227d222991c4",
+     "partitions": {}
+    },
+    "dim_employee": {
+     "count": 400,
+     "hash": "2d55477cf9ddcfbbbe75773a7f3c364a4c1c096c265ab7c07a240db1d6f3d6b1",
+     "partitions": {}
+    },
+    "dim_product": {
+     "count": 400,
+     "hash": "d948029a78d34e173efb8a7bd066f722590737609c41151c7fb1dfae7557eff3",
+     "partitions": {}
+    },
+    "dim_promotion": {
+     "count": 400,
+     "hash": "0112cf5312919f1df2c0462809a2eb4cf3769fba1730d2b10898fda719af9e21",
+     "partitions": {}
+    },
+    "dim_region": {
+     "count": 400,
+     "hash": "38903f7200ad8562f8d12c1d4ccd543b8d0b711b37ab7423ab76662f841d7cb5",
+     "partitions": {}
+    },
+    "dim_store": {
+     "count": 400,
+     "hash": "256c6cf5014d7187ccdff9849f7322ac567616d30f59497a76346ac973d50962",
+     "partitions": {}
+    },
+    "fact_budget": {
+     "count": 121200,
+     "hash": "8f8b02e6858f898b257b87c20d465ce2f39382d32e0616532aa119c80afc8603",
+     "partitions": {}
+    },
+    "fact_campaign_touch": {
+     "count": 121200,
+     "hash": "63c181b57e8e5f82c037ef7c47acddac79f4f0c313bb5c72135d4facf5f7f8b1",
+     "partitions": {}
+    },
+    "fact_churn": {
+     "count": 121200,
+     "hash": "d0442361b5542588063f9defb4250f198120b6ec10c6cb1fc3a804b7a887b36d",
+     "partitions": {}
+    },
+    "fact_clicks": {
+     "count": 121200,
+     "hash": "3f3112414858e1f6443959b5186cfdcde78a8a6504d2857c62733fd08f8cc25f",
+     "partitions": {}
+    },
+    "fact_collections": {
+     "count": 121200,
+     "hash": "9c881e9da9ffc63a8c6a68d425542215f4d9dd55410820d9eca561e19cc3486f",
+     "partitions": {}
+    },
+    "fact_contracts": {
+     "count": 121200,
+     "hash": "e7286fc8c218a92449c84acc1c9ac78878ac6f1aad6290d6806c75e3964a8781",
+     "partitions": {}
+    },
+    "fact_costs": {
+     "count": 121200,
+     "hash": "9598c7bfabc98d77ba63d67989209abea9bc82d8c608123421170464605061f6",
+     "partitions": {
+      "2024-01": "d5641011639b33e0dcd9ecdffab4cbed617f7c9ced0bfb9bc41abc18922d4b3e",
+      "2024-02": "acd24b6603cf8cb0798eb4f142c08410887b42716ed3d03dea43931a2bd63808",
+      "2024-03": "f3b3fb9e0bf0b031c17b61f9bf20c7225e5108905096e70408ba5dafe4b17fd3",
+      "2024-04": "05f71a71e85365e99b019894747d4c0ab0b514b07e47126471520f2d510ffa53",
+      "2024-05": "8430936db63a4b95e11812e271a8c46379eeb14dfdfaf746849ef86d7b88170d"
+     }
+    },
+    "fact_deliveries": {
+     "count": 1120930,
+     "hash": "8cdb89e25029a1c87df8eadffafc6f189fe1fe269cbe71b15e20576aba20f568",
+     "partitions": {
+      "RG01": "8423ffab30472cfb6fec7416c4728513612c917c6ab31d57768ea23e7b811cf9",
+      "RG02": "626856334055164b6df5c994381e96ade1e78673c3350ddb396a8b0ed492f572",
+      "RG03": "282d79d6a6d8a7ba48d5dda9bf04a3fb7b5b0a872a2565b396f874fdc3064b7d",
+      "RG04": "e224baf4a6c7b29a7bbe3c2883f2d539c171d938845a9bddd3e953ea2d59dfa1",
+      "RG05": "03ff5e9b0c41df00f3cff7305ef6428916f925ecca663c168b8143c8c66524e7",
+      "RG06": "7e96260369ebdd299e608968e25d7f6e77a5ff63f7d8ec1524ee95c4a23dc741",
+      "RG07": "7c960b39c2f626533fe8a592b99a4d7db83966bf7b3c3a134dad0adeaa4db8d0",
+      "RG08": "04cdc0f60c51117d184e13ebda9ad695282ec8105915fc036500ba41f858ed26"
+     }
+    },
+    "fact_engagement": {
+     "count": 121200,
+     "hash": "0ba38611e932e40a3c81a92f38dfefed01bd455d7c31a347b6ff0d7ef58057b3",
+     "partitions": {}
+    },
+    "fact_forecast": {
+     "count": 121200,
+     "hash": "a92a8c80c42e2a1a717ebb6c0338c0902b651c97447104711024754f10be923d",
+     "partitions": {}
+    },
+    "fact_inventory": {
+     "count": 121200,
+     "hash": "4affda5c11be6b57d4c701fedd8bdd2561dd7f62cede2b3dfb29de57d4bf16e0",
+     "partitions": {}
+    },
+    "fact_inventory_snapshot": {
+     "count": 1320928,
+     "hash": "4ade4a3bd4576ee45f59335ecd147ac5d3b92d11e421a79b8b4ef9578ada8447",
+     "partitions": {
+      "RG01": "3f13322dbfeb2bd7901652e34afd1f7fa4b904f5b0954393dc396b1978b86441",
+      "RG02": "021ac01548d98a3468fae9f773cb57325de45256c96b8fc16d439895c29f3554",
+      "RG03": "4462257253a8ab9941dcaadfad0022c4e0437d90110b8966f6e52d19c98fb6aa",
+      "RG04": "37728d33d912081f9f4d6b3fb8e4ca9ed53d2d07e5dc2cf12cbd1ae8ea1122e7",
+      "RG05": "94ad87582b42cdb3c0fb617edd148e71889c4250e235f5ed8c3152b29a7752c3",
+      "RG06": "40401bdebfbbfd550b663d881eba9da8a224c823b0839e4c31001ee978028fe2",
+      "RG07": "d450ba834f3126fbf0c9ba2d17809ef820d9da2371288adbad601ed6e92c7662",
+      "RG08": "9c70cc18c750b146fa914ea4b5ff26f353375a4bea7351427c06d6b6374112bb"
+     }
+    },
+    "fact_invoices": {
+     "count": 3320130,
+     "hash": "b774c48a9b84bbce067d9c0171758e225af3ba6508ccd9649dd35bfdccd2db63",
+     "partitions": {
+      "2024-01": "a236451273f515283309bef92549b5dc72b76e2f3774e22e591872e19ae226d7",
+      "2024-02": "726f589d9f1c90d176ab7bfe7ca26d5aa67bb34feb4632ea528f4f2352c8808e",
+      "2024-03": "453ded54cea89ae2d23378a12bf2ea6ded53ef3fc8fe91b411d0e0f246154a65",
+      "2024-04": "cc81838269c1ec677bb794372d1c7e5ca19f6ec16c6b4a5ac794316b275fd0d0",
+      "2024-05": "1dc6054c1867ce965c824f61cd777f3edb596d6b7b55f12a35fa4a98077f096a"
+     }
+    },
+    "fact_leads": {
+     "count": 121200,
+     "hash": "c79395c92875c1bc2128e82affa296a2a86aa9ca1d187087c5707b1b95766131",
+     "partitions": {}
+    },
+    "fact_order_item": {
+     "count": 121200,
+     "hash": "2a6a3d36c61f89a592fb97785bffcd07e9a03021f0c3bb7f37394e7688947016",
+     "partitions": {}
+    },
+    "fact_orders": {
+     "count": 2120958,
+     "hash": "bb80682fb75b9d6945b99ee72458cc6fe564e9afb833f3d6ae3c81d76257b5ce",
+     "partitions": {}
+    },
+    "fact_payments": {
+     "count": 121200,
+     "hash": "ffda405f95420648a8d1268c9d93ca0ed36bf4467adbb11c14b95739bd0f140d",
+     "partitions": {}
+    },
+    "fact_price_change": {
+     "count": 121200,
+     "hash": "9cf1614fa7272b866dfdb7ed224771bc76cb20caf1519445b42b73f911842ce0",
+     "partitions": {}
+    },
+    "fact_promotion_apply": {
+     "count": 121200,
+     "hash": "ebaf8cfde16bbe20f63bb9970b54a18aec5f484bb70821cce1740e9734811395",
+     "partitions": {}
+    },
+    "fact_quality_checks": {
+     "count": 121200,
+     "hash": "b35b8fb166d8b7020b3f37b21339e12a80ea44b29986af2ad749e3140d83a544",
+     "partitions": {}
+    },
+    "fact_quotes": {
+     "count": 121200,
+     "hash": "dca0e06b9bc5b5a83bb0debd84cc04f920dd7433e87a525c9b60f85113cc5829",
+     "partitions": {}
+    },
+    "fact_refunds": {
+     "count": 320912,
+     "hash": "c28baf6f66b26e297c8fad96d7ae3e6b22ddd43077ac20e4960799b5b951496d",
+     "partitions": {}
+    },
+    "fact_renewals": {
+     "count": 121200,
+     "hash": "a4e07ec3de2169399bb610fdc5b7d6645e59542eb7bb6239c68200d407f099f8",
+     "partitions": {}
+    },
+    "fact_returns": {
+     "count": 920114,
+     "hash": "be0788c2432ddf21bd9bd4924cbe49c4c9c3c966ebc7edc137dc46cc64ec275d",
+     "partitions": {}
+    },
+    "fact_sales_daily": {
+     "count": 1320930,
+     "hash": "0b30110d9920c59495d84ccc8ba3e11010d709487310d5af33b6376814dc3472",
+     "partitions": {}
+    },
+    "fact_sessions": {
+     "count": 121200,
+     "hash": "9f9d16333ecf1f8882a91969a0aafa51063403bb960af83a5d3c0febeb7d7bcf",
+     "partitions": {}
+    },
+    "fact_shipments": {
+     "count": 1120938,
+     "hash": "b9cdf467d3c7de73b2351c6f77c24b706fdd6969cf4bed9f2ab4aa34591beb4f",
+     "partitions": {}
+    },
+    "fact_sla_events": {
+     "count": 121200,
+     "hash": "28295049ccbf19ce9a44af402d11117b97ec515b4ff206015a20664130005e94",
+     "partitions": {}
+    },
+    "fact_stock_move": {
+     "count": 121200,
+     "hash": "2e34be82cad33bec753af38bea665ea0570e65c319bbde499fdbf5f8c78d9985",
+     "partitions": {}
+    },
+    "fact_subscriptions": {
+     "count": 121200,
+     "hash": "132d1f03652e1ff75acff34e7072c5ee3366623a16f9186e60e4538121ba63c5",
+     "partitions": {}
+    },
+    "fact_supplier_orders": {
+     "count": 520941,
+     "hash": "b7d8046d1685603b0f36cd369292f1c7c1ad007d7a83baa9fc1f83e5db8d6c25",
+     "partitions": {
+      "RG01": "9e869b52fc541be472419c9fdbb3424f9ea0109775e7ffe7a4c9aea793401bf2",
+      "RG02": "e3c027c55ba84ccee62a917fe8e78d22b79eb1250153b381cf2dc918f3bc79c9",
+      "RG03": "1c534befdb40cacb95141eb6e996e106c05d5b3d336bde44735d3c767ae1fbb4",
+      "RG04": "284cb1e390c4222b35bcaf8db7bae53bb7bf46451b83dcd199d217d8b90fa523",
+      "RG05": "51a17c93f5025d526afa778ec6996440995ceb86b32bfacddf52267f25c11b58",
+      "RG06": "f57e119bad976dfe1a29298fb623719cef87fa0069f9a4b21b4babc20538a470",
+      "RG07": "722c7314fc04eb1f114ca6d1d4be9ceead340c3fca620c6969d2c135cac287dc",
+      "RG08": "a4a71b1fda59a5588ec135fdacb19e4f39582eecd04df41dcf12dd155b88221e"
+     }
+    },
+    "fact_targets": {
+     "count": 121200,
+     "hash": "19636a2ca78f0739114122cb5f536ce2ebbe35353cd9dc8dab4bd7b6d7e1f121",
+     "partitions": {}
+    },
+    "fact_tickets": {
+     "count": 520937,
+     "hash": "4f630f4cc985e3ed4e505dc95879b6cd64e5c9769f879e9d47038bac1ae3d698",
+     "partitions": {}
+    },
+    "fact_usage": {
+     "count": 121200,
+     "hash": "6827f2b15d83e86f3694843d6e4cfb36a0d29ca3e783368db124809652e221ab",
+     "partitions": {}
+    },
+    "log_access": {
+     "count": 60600,
+     "hash": "d9bfd54ed888618925777f6591793a2b7fa913d0f93165d723e5712af2ea6b55",
+     "partitions": {}
+    },
+    "log_backfill": {
+     "count": 60600,
+     "hash": "3457af2acab3bac90298e72962e0024b55c2c8048d5942f68e4b96f956506c9d",
+     "partitions": {}
+    },
+    "log_etl_run": {
+     "count": 60600,
+     "hash": "6e4631afac5f167e86c732041b687c4d46ba748432cf623b9be8323cad8342d3",
+     "partitions": {}
+    },
+    "log_metric_change": {
+     "count": 60600,
+     "hash": "e9a8c6828d740ea2def116c1addbc0770aad6647d28105ea886cb3299408e827",
+     "partitions": {}
+    },
+    "log_query_audit": {
+     "count": 60600,
+     "hash": "d9c89359620ada766d9ab5bdf17990fb41d01c6e85e6d541a1c55d100102a031",
+     "partitions": {}
+    },
+    "log_schema_change": {
+     "count": 60600,
+     "hash": "b79e662c1dcab58c972eadb484bb2aca799ce11b491da54009c2211a30f79251",
+     "partitions": {}
+    }
+   }
+  }
+ },
+ "sources": {
+  "window_db.py": "7b3d973b69fd700fdc487ddbeca5c82bf35b0db4ab791c7d6405cebc79baea25",
+  "window_snapshots.py": "6b763ff98ec558a53ebf9a972696be1e9cfb4dc77544814a055a54e443f54a1d"
+ }
+}

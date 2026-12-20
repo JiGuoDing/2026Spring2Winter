@@ -1,0 +1,122 @@
+{
+  "baseline_rebuilt": {
+    "answer": 6,
+    "policy": 17
+  },
+  "coverage": {
+    "heavy/smoke-autonomous-scale": {
+      "arms": 4,
+      "calls": 27,
+      "steps": 4
+    },
+    "normal/smoke-autonomous-scale": {
+      "arms": 20,
+      "calls": 86,
+      "steps": 20
+    },
+    "normal/smoke-controlled-light": {
+      "arms": 72,
+      "calls": 300,
+      "steps": 72
+    },
+    "normal/smoke-controlled-scale": {
+      "arms": 72,
+      "calls": 300,
+      "steps": 72
+    },
+    "normal/smoke-short-scale": {
+      "arms": 16,
+      "calls": 68,
+      "steps": 16
+    },
+    "normal/smoke-targeted-scale": {
+      "arms": 12,
+      "calls": 68,
+      "steps": 12
+    }
+  },
+  "formal_executions": 0,
+  "heavy_invoice_sql_ms": {
+    "maximum": 8934.266,
+    "median": 6123.082,
+    "minimum": 5995.728,
+    "n": 13
+  },
+  "llm_delivery": {
+    "feedback": 8,
+    "truncations": 0,
+    "turns": 172
+  },
+  "preflight_only": true,
+  "response_screen": {
+    "missing": 12,
+    "pending": 68,
+    "unique_texts": 14
+  },
+  "schedule_only": {
+    "autonomous": 288,
+    "controlled": 288,
+    "short": 64
+  },
+  "short_costs": {
+    "hit": 7.5538e-05,
+    "join": 610.346025,
+    "rag": 715.0559375,
+    "response": 5259.725416666667,
+    "single_table": 101.83295454545454,
+    "sql": 237.43644
+  },
+  "tests": {
+    "engine": {
+      "args": [
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "dataset/darp_eval/exp3_multiscene"
+      ],
+      "count": 9,
+      "passed": true,
+      "warnings": 0
+    },
+    "runner": {
+      "args": [
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "dual_run",
+        "-t",
+        "."
+      ],
+      "count": 75,
+      "passed": true,
+      "warnings": 0
+    },
+    "simulation": {
+      "args": [
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "sim/tests"
+      ],
+      "count": 37,
+      "passed": true,
+      "warnings": 2
+    }
+  },
+  "transport_recovery": {
+    "changed_lock_rejected": true,
+    "failure": "TransportError",
+    "included_in_experiment": false,
+    "partial_committed": false,
+    "partial_preserved": true,
+    "repeated_calls": 0,
+    "requests_verified": 25,
+    "resumed_methods": 4
+  }
+}

@@ -59,6 +59,9 @@ _TABLE_RE = re.compile(r"\b(?:FROM|JOIN)\s+([A-Za-z_][A-Za-z0-9_]*)", re.I)
 
 ARMS_CORE = ("Full-Reexec", "DepGraph-Base", "DARP")
 ARMS_ALL = ("Full-Reexec", "DepGraph-Base", "DepGraph-Strong", "DARP")
+# One generation, including any reasoning and tool tokens, within the serving context.
+AGENT_OUTPUT_LIMIT = 16_384
+AGENT_TIMEOUT_S = 360
 
 
 def _strip_non_deterministic_fields(obj: Any) -> Any:
@@ -445,7 +448,7 @@ def load_env_file(path: Path) -> dict[str, str]:
 class OpenAICompatClient:
     """Zero-dependency OpenAI-compatible chat client supporting tool calls and cached_tokens tracking."""
 
-    def __init__(self, *, base_url: str, api_key: str, model: str, timeout_s: float = 120.0) -> None:
+    def __init__(self, *, base_url: str, api_key: str, model: str, timeout_s: float = AGENT_TIMEOUT_S) -> None:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.model = model
@@ -457,7 +460,7 @@ class OpenAICompatClient:
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]] | None = None,
         temperature: float = 0.0,
-        max_tokens: int = 1024,
+        max_tokens: int = AGENT_OUTPUT_LIMIT,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "model": self.model,
@@ -702,7 +705,8 @@ class Exp3Executor:
                     if "全币种" in pol_text or "冲正" in pol_text:
                         sql_steps.append({
                             "step_id": "sql_refund_all_caliber", "branch": "fixed", "tables": ["fact_refunds"], "partition": None,
-                            "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS refund_amt FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430",
+                            "sql": ("SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS refund_amt FROM fact_refunds WHERE date_key BETWEEN "
+                                    + ("20240424" if "沿用各自的原时间窗口" in pol_text else "20240401") + " AND 20240430"),
                         })
                     elif "30 天" in pol_text or "2024-04-01 至 2024-04-30" in pol_text:
                         sql_steps.append({
@@ -1137,6 +1141,12 @@ class Exp3Executor:
             "3. 强制执行政策/通告新增或切换查询：当检索到的政策或异常通告要求“补查/补核/切换为某状态分布或某明细”、“扩大时间窗”或“改为全币种/含冲正口径”时，严禁只在最终报告中转述政策文字而跳过查询——必须立即依据 public_table_schema（含 table_descriptions 与 public_enums）与 public_rag_taxonomy 构造并调用对应的 sql_query（如按 status_code 分组查询 fact_shipments、按 status_code='cancelled' 查询 fact_payments 等，4月默认条件 date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0）或 rag_search，取得真实行结果后再作答；聚合列别名尽量与模板一致（如 cnt、net_total、qty_total、amt）。\n"
             "取得全部所需结果后，用中文给出精炼、逐项核对数值的最终分析报告。"
         )
+        gate_factory = getattr(self, "gate_factory", None)
+        gate = gate_factory(online_visible, log) if gate_factory else None
+        if gate:
+            if hasattr(gate, "revise_prompt"):
+                sys_prompt = gate.revise_prompt(sys_prompt)
+            sys_prompt += gate.prompt()
         user_msg = json.dumps({
             "task_id": online_visible["task_id"],
             "question": online_visible["question"],
@@ -1161,7 +1171,11 @@ class Exp3Executor:
         answer_text = ""
 
         for _ in range(16):
-            resp = self.llm_client.chat(messages=messages, tools=tools, temperature=0.0, max_tokens=1536)
+            if gate:
+                gate.before_turn(rag_results, sql_results)
+                if getattr(gate, "terminal", False):
+                    break
+            resp = self.llm_client.chat(messages=messages, tools=tools, temperature=0.0, max_tokens=AGENT_OUTPUT_LIMIT)
             llm_calls += 1
             llm_ms_total += resp["latency_ms"]
             cached_tokens_total += int(resp.get("cached_tokens", 0))
@@ -1169,6 +1183,11 @@ class Exp3Executor:
             messages.append(msg)
             tcalls = msg.get("tool_calls") or []
             if not tcalls:
+                if gate and hasattr(gate, "final_feedback"):
+                    correction = gate.final_feedback(rag_results, sql_results)
+                    if correction:
+                        messages.append({"role": "user", "content": correction})
+                        continue
                 answer_text = str(msg.get("content") or "")
                 break
             for tc in tcalls:
@@ -1178,6 +1197,12 @@ class Exp3Executor:
                 except Exception as exc:
                     messages.append({"role": "tool", "tool_call_id": tc["id"], "content": json.dumps({"error": str(exc)})})
                     continue
+                if gate:
+                    reason = gate.defer(fn, args)
+                    if reason:
+                        messages.append({"role": "tool", "tool_call_id": tc["id"],
+                                         "content": json.dumps({"deferred": reason}, ensure_ascii=False)})
+                        continue
                 if fn == "rag_search":
                     flt = {"domain": args["domain"], "sub_topic": args["sub_topic"], "permission": perm}
                     if args.get("region_scope"):

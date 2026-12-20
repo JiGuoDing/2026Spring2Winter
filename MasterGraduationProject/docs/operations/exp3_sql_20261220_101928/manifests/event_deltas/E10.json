@@ -1,0 +1,18 @@
+{
+ "fact_deliveries": [
+  {
+   "args": [
+    1006042105
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_deliveries SET status_code='created',updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E10' WHERE deliveries_id=?"
+  }
+ ],
+ "fact_inventory_snapshot": [
+  {
+   "args": [],
+   "rows": 3000,
+   "statement": "UPDATE fact_inventory_snapshot SET quantity=quantity+1,updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E10' WHERE date_key BETWEEN 20240401 AND 20240430 AND store_key=105"
+  }
+ ]
+}

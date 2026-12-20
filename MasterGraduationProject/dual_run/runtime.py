@@ -61,23 +61,26 @@ class Client:
         self.cards = read(model.profile(root))[2]
         self.turns = []
         self.notice = None
+        self.thinking = False
+        self.output_limit = eng.AGENT_OUTPUT_LIMIT
 
-    def chat(self, *, messages, tools=None, temperature=0., max_tokens=1536):
+    def chat(self, *, messages, tools=None, temperature=0., max_tokens=eng.AGENT_OUTPUT_LIMIT):
         outgoing = list(messages)
         if tools:
             # Explicitly supply the identical public update, including for Full-Reexec.
             content = json.loads(outgoing[1]['content'])
             content['notification_summary'] = self.notice
             outgoing[1] = dict(outgoing[1], content=encode(content).decode())
-        body = dict(model=model.NAME, messages=outgoing, temperature=temperature, max_tokens=max_tokens,
-                    chat_template_kwargs={'enable_thinking':False})
+        body = dict(model=model.NAME, messages=outgoing, temperature=temperature,
+                    max_tokens=self.output_limit if tools else max_tokens,
+                    chat_template_kwargs={'enable_thinking':self.thinking})
         if tools:
             body.update(tools=tools, tool_choice='auto')
         req = urllib.request.Request(self.base+'/chat/completions', data=encode(body),
             headers={'Content-Type':'application/json','Authorization':'Bearer '+self.key})
         start = clock()
         try:
-            with urllib.request.urlopen(req,timeout=180) as response:
+            with urllib.request.urlopen(req,timeout=eng.AGENT_TIMEOUT_S) as response:
                 result = json.load(response)
         except urllib.error.HTTPError as exc:
             if exc.code in (400,422):
@@ -88,9 +91,14 @@ class Client:
         usage = result['usage']
         cached = (usage.get('prompt_tokens_details') or {}).get('cached_tokens',0) or 0
         choice = result['choices'][0]
-        if cached or choice['message'].get('reasoning') or choice['message'].get('reasoning_content'):
+        message = choice['message']
+        has_thought = any([bool(message.pop(k,None)) for k in ('reasoning','reasoning_content')])
+        if cached or (has_thought and not self.thinking):
             raise TransportError('Unexpected prefix cache or reasoning')
-        self.turns.append(dict(latency_ms=duration, cached_tokens=cached,
+        if any(x in (message.get('content') or '') for x in ('<|channel>thought','<think>','<channel|>')):
+            raise TransportError('Unparsed reasoning channel')
+        self.turns.append(dict(latency_ms=duration, cached_tokens=cached, max_tokens=body['max_tokens'],
+                               thought_present=has_thought, thinking=self.thinking,
                                prompt=usage['prompt_tokens'], generated=usage['completion_tokens'],
                                input_hash=digest(outgoing[:2]), choice=choice))
         return dict(choice=choice, latency_ms=duration, cached_tokens=cached)

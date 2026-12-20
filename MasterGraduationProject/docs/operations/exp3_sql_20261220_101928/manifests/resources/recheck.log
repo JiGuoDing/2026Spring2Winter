@@ -1,0 +1,17 @@
+10:41:29 db/events/E03.sqlite 3 checked
+10:41:29 db/events/E02.sqlite 3 checked
+10:41:39 db/events/E08.sqlite 9 checked
+10:41:40 db/events/E07.sqlite 7 checked
+10:41:47 db/events/E10.sqlite 7 checked
+10:41:50 db/events/E09.sqlite 11 checked
+10:41:50 db/base_v0.sqlite 35 checked
+10:41:54 db/events/E16.sqlite 7 checked
+10:41:54 db/events/E11.sqlite 9 checked
+Traceback (most recent call last):
+  File "/data1/jgd/workplace/exp3_sql_20261220_101928/window_oracle_v2.py", line 160, in <module>
+    oracle(HERE/sys.argv[1])
+    ~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/data1/jgd/workplace/exp3_sql_20261220_101928/window_oracle_v2.py", line 156, in oracle
+    sql_manifest=sha(folder/'db_manifest.json'),program=sha(Path(__file__)),snapshots=results))
+                                                            ^^^^
+NameError: name 'Path' is not defined

@@ -76,7 +76,7 @@ def fingerprint(ex, events, root, short):
         files.append(root/'precalibration/lock.json')
     files += [Path(__file__).with_name(n+'.py') for n in names]
     return dict(backend=ex.retriever.status, model='gemma-4-26b-a4b',dtype='BF16',tp=2,cards=ex.llm_client.cards,
-                prefix=False,thinking=False,temperature=0,max_tokens=1536,max_steps=16,context=32768,
+                prefix=False,thinking=False,temperature=0,max_tokens=ex.llm_client.output_limit,max_steps=16,context=32768,
                 strategies=STRATEGIES if short else eng.ARMS_ALL,
                 files={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
                        for p in files},rubric={eid+suffix:facts(ex,ev,base)

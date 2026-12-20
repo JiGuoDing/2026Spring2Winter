@@ -1,0 +1,9 @@
+{
+ "fact_refunds": [
+  {
+   "args": [],
+   "rows": 1107,
+   "statement": "UPDATE fact_refunds SET net_amount=ROUND(net_amount*0.99,2),updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E07' WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code='CNY' AND is_deleted=0 AND store_key IN (101)"
+  }
+ ]
+}

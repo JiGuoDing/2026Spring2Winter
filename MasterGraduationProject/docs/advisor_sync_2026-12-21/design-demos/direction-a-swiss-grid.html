@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方向 A · 瑞士学术网格 — 问题背景与分析</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #18181b; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .viewport { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; }
+  .stage {
+    width: 1920px; height: 1080px; position: relative; overflow: hidden;
+    background: #ffffff; color: #111315; transform-origin: center center;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.45);
+  }
+  .slide { position: absolute; inset: 0; padding: 84px 96px 76px; display: none; flex-direction: column; justify-content: space-between; }
+  .slide.active { display: flex; }
+
+  /* Swiss Grid Lines */
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(17,19,21,0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17,19,21,0.05) 1px, transparent 1px);
+    background-size: 160px 108px;
+  }
+
+  .header-rule { border-bottom: 2px solid #111315; padding-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+  .kicker { font-size: 20px; font-weight: 700; color: #1d4ed8; letter-spacing: 0.04em; margin-bottom: 10px; }
+  h1 { font-size: 64px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: #111315; }
+  h2 { font-size: 54px; font-weight: 800; line-height: 1.18; letter-spacing: -0.02em; color: #111315; }
+  .scope-tag { font-size: 18px; font-family: ui-monospace, Consolas, monospace; color: #475569; border: 1px solid #cbd5e1; padding: 8px 16px; background: #f8fafc; white-space: nowrap; }
+
+  .two-col { display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; flex: 1; padding-top: 44px; align-items: stretch; }
+  .lead { font-size: 28px; line-height: 1.55; color: #1e293b; font-weight: 500; margin-bottom: 36px; }
+
+  .obj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .obj-card { border: 1.5px solid #111315; padding: 24px 26px; background: #ffffff; }
+  .obj-card.accent { background: #eff6ff; border-color: #1d4ed8; }
+  .obj-code { font-family: ui-monospace, Consolas, monospace; font-size: 20px; font-weight: 700; color: #1d4ed8; margin-bottom: 6px; }
+  .obj-name { font-size: 26px; font-weight: 700; color: #111315; margin-bottom: 8px; }
+  .obj-desc { font-size: 20px; line-height: 1.45; color: #334155; }
+
+  .diagram-panel { border: 1.5px solid #cbd5e1; background: #f8fafc; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; }
+  .panel-title { font-size: 22px; font-weight: 700; color: #111315; margin-bottom: 16px; }
+  .foot-note { border-top: 1px solid #cbd5e1; padding-top: 18px; font-size: 18px; color: #475569; display: flex; justify-content: space-between; }
+
+  /* Slide 2 Data Layout */
+  .data-layout { display: grid; grid-template-columns: 1.45fr 0.85fr; gap: 56px; flex: 1; padding-top: 40px; align-items: stretch; }
+  .chart-box { border: 1.5px solid #111315; padding: 32px 36px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; }
+  .insight-col { display: flex; flex-direction: column; gap: 24px; }
+  .stat-block { border: 1.5px solid #111315; padding: 28px 30px; background: #ffffff; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .stat-block.danger { border-color: #c2410c; background: #fff7ed; }
+  .stat-block.primary { border-color: #1d4ed8; background: #eff6ff; }
+  .big-num { font-size: 64px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; line-height: 1.05; margin-bottom: 10px; }
+  .stat-block.danger .big-num { color: #c2410c; }
+  .stat-block.primary .big-num { color: #1d4ed8; }
+  .stat-title { font-size: 24px; font-weight: 700; color: #111315; margin-bottom: 8px; }
+  .stat-desc { font-size: 20px; line-height: 1.45; color: #334155; }
+
+  /* External Shell Nav */
+  .shell-nav {
+    position: fixed; bottom: 18px; right: 24px; z-index: 50;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(17,19,21,0.86); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 15px;
+  }
+  .shell-nav button {
+    background: #334155; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 14px;
+  }
+  .shell-nav button:hover { background: #1d4ed8; }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage grid-bg" id="stage">
+    <!-- Slide 1 -->
+    <section class="slide active">
+      <div class="header-rule">
+        <div>
+          <div class="kicker">方向 A · 问题背景与研究对象界定</div>
+          <h1>流式智能体中的异质缓存复用问题</h1>
+        </div>
+        <div class="scope-tag">应用层缓存 · 区别于推理层 KV Cache</div>
+      </div>
+
+      <div class="two-col">
+        <div style="display:flex; flex-direction:column; justify-content:space-between;">
+          <p class="lead">
+            在企业经营分析与知识问答场景中，用户请求与文档、数据库、业务规则更新持续交错到达。快速推理模型配置下，检索与只读工具调用占单次请求总耗时的 <strong style="color:#1d4ed8; font-family:ui-monospace,Consolas,monospace;">40.08%</strong>，仅缓存最终回答无法释放跨请求的中间步骤复用潜力。
+          </p>
+          <div class="obj-grid">
+            <div class="obj-card accent">
+              <div class="obj-code">resp · 18.7% 安全命中</div>
+              <div class="obj-name">最终回答</div>
+              <div class="obj-desc">通过业务条件、权限与版本核验后可直接跳过整条执行链路。</div>
+            </div>
+            <div class="obj-card">
+              <div class="obj-code">plan · 50.6% 结构命中</div>
+              <div class="obj-name">参数化计划</div>
+              <div class="obj-desc">复用操作结构，重新绑定实体与时间窗参数以省去规划开销。</div>
+            </div>
+            <div class="obj-card">
+              <div class="obj-code">rag · 52.2% 版本一致</div>
+              <div class="obj-name">检索证据集合</div>
+              <div class="obj-desc">受证据版本与权限约束，所需证据块齐备时方可省去整次检索。</div>
+            </div>
+            <div class="obj-card">
+              <div class="obj-code">act · 33.0% 同快照命中</div>
+              <div class="obj-name">只读工具结果</div>
+              <div class="obj-desc">要求工具名、规范参数、权限与数据库快照同时一致。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="diagram-panel">
+          <div class="panel-title">单次请求执行链与外部更新交错示意</div>
+          <svg viewBox="0 0 760 560" width="100%" height="520" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrowB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#111315"/>
+              </marker>
+              <marker id="arrowR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c"/>
+              </marker>
+            </defs>
+            <!-- Request stream -->
+            <rect x="24" y="24" width="210" height="68" fill="#111315"/>
+            <text x="129" y="65" fill="#ffffff" font-size="22" font-weight="700" text-anchor="middle">连续到达的请求流</text>
+
+            <!-- Update stream -->
+            <rect x="486" y="24" width="250" height="68" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+            <text x="611" y="54" fill="#c2410c" font-size="21" font-weight="700" text-anchor="middle">外部信息更新流</text>
+            <text x="611" y="79" fill="#7c2d12" font-size="16" text-anchor="middle">文档修订 · 快照切换 · 规则变更</text>
+
+            <!-- Flow boxes -->
+            <line x1="129" y1="92" x2="129" y2="146" stroke="#111315" stroke-width="2.5" marker-end="url(#arrowB)"/>
+            <rect x="24" y="152" width="380" height="80" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+            <text x="44" y="186" fill="#1d4ed8" font-size="22" font-weight="700">1. 回答层核验 (resp)</text>
+            <text x="44" y="216" fill="#334155" font-size="18">语义召回 + 业务条件/权限/版本门控</text>
+
+            <line x1="214" y1="232" x2="214" y2="286" stroke="#111315" stroke-width="2.5" marker-end="url(#arrowB)"/>
+            <text x="228" y="266" fill="#475569" font-size="17">未命中或已失效 → 按步复用</text>
+
+            <rect x="24" y="292" width="220" height="106" fill="#ffffff" stroke="#111315" stroke-width="2"/>
+            <text x="42" y="330" fill="#111315" font-size="21" font-weight="700">计划模板 (plan)</text>
+            <text x="42" y="362" fill="#475569" font-size="17">绑定新参数</text>
+            <text x="42" y="384" fill="#1d4ed8" font-size="17" font-family="ui-monospace,Consolas,monospace">Spider 46.7% 重复</text>
+
+            <rect x="268" y="292" width="220" height="106" fill="#ffffff" stroke="#111315" stroke-width="2"/>
+            <text x="286" y="330" fill="#111315" font-size="21" font-weight="700">检索证据 (rag)</text>
+            <text x="286" y="362" fill="#475569" font-size="17">平均 1,862.6 ms</text>
+            <text x="286" y="384" fill="#1d4ed8" font-size="17" font-family="ui-monospace,Consolas,monospace">多块齐备方可复用</text>
+
+            <rect x="512" y="292" width="224" height="106" fill="#ffffff" stroke="#111315" stroke-width="2"/>
+            <text x="530" y="330" fill="#111315" font-size="21" font-weight="700">工具结果 (act)</text>
+            <text x="530" y="362" fill="#475569" font-size="17">平均 3,118.0 ms</text>
+            <text x="530" y="384" fill="#1d4ed8" font-size="17" font-family="ui-monospace,Consolas,monospace">同快照与参数一致</text>
+
+            <!-- Update arrows -->
+            <path d="M 611 92 L 611 286" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrowR)"/>
+            <path d="M 550 92 L 378 286" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrowR)"/>
+            <text x="624" y="210" fill="#c2410c" font-size="17" font-weight="700">局部波及</text>
+            <text x="624" y="234" fill="#7c2d12" font-size="16">60.5% 关联对</text>
+            <text x="624" y="256" fill="#7c2d12" font-size="16">证据实际未变</text>
+
+            <!-- Bottom generation -->
+            <line x1="134" y1="398" x2="320" y2="454" stroke="#111315" stroke-width="2" marker-end="url(#arrowB)"/>
+            <line x1="378" y1="398" x2="378" y2="454" stroke="#111315" stroke-width="2" marker-end="url(#arrowB)"/>
+            <line x1="624" y1="398" x2="436" y2="454" stroke="#111315" stroke-width="2" marker-end="url(#arrowB)"/>
+
+            <rect x="190" y="460" width="380" height="76" fill="#111315"/>
+            <text x="380" y="496" fill="#ffffff" font-size="22" font-weight="700" text-anchor="middle">汇总生成并核验最终回答</text>
+            <text x="380" y="522" fill="#cbd5e1" font-size="17" text-anchor="middle">上层命中会遮蔽下层收益，留存价值不可简单相加</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="foot-note">
+        <span>依据：第一章第五版第 1.1 节 · Gemma-4-26B-A4B 阶段标定（总均值 12,426.18 ms）与 5 条种子流 25% 工作集受控回放</span>
+        <span>口径：标定与受控回放</span>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <div class="header-rule">
+        <div>
+          <div class="kicker">方向 A · 核心动机证据（图 1-1 对照）</div>
+          <h2>纯语义匹配高命中伴随近半数误用，静态策略难兼顾安全与覆盖</h2>
+        </div>
+        <div class="scope-tag">5 条请求流均值 · 容量 50 条 LRU</div>
+      </div>
+
+      <div class="data-layout">
+        <div class="chart-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <span class="panel-title" style="margin:0;">五种回答缓存策略：有效复用率 vs 命中中误用比例</span>
+            <span style="font-size:18px; color:#475569;">
+              <span style="display:inline-block;width:14px;height:14px;background:#1d4ed8;vertical-align:middle;margin-right:6px;"></span>有效复用率（全请求）
+              <span style="display:inline-block;width:14px;height:14px;background:#c2410c;vertical-align:middle;margin:0 6px 0 18px;"></span>命中中误用率
+            </span>
+          </div>
+
+          <svg viewBox="0 0 980 540" width="100%" height="510" xmlns="http://www.w3.org/2000/svg">
+            <!-- Axis -->
+            <line x1="250" y1="30" x2="250" y2="495" stroke="#111315" stroke-width="2"/>
+            <line x1="250" y1="495" x2="940" y2="495" stroke="#cbd5e1" stroke-width="1.5"/>
+            <!-- Grid ticks 0, 25, 50, 75 -->
+            <line x1="465" y1="30" x2="465" y2="495" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="680" y1="30" x2="680" y2="495" stroke="#e2e8f0" stroke-width="1"/>
+            <line x1="895" y1="30" x2="895" y2="495" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="250" y="525" font-size="18" fill="#475569" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">0%</text>
+            <text x="465" y="525" font-size="18" fill="#475569" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">25%</text>
+            <text x="680" y="525" font-size="18" fill="#475569" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">50%</text>
+            <text x="895" y="525" font-size="18" fill="#475569" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">75%</text>
+
+            <!-- Row 1: 短档 TTL -->
+            <text x="232" y="88" font-size="22" font-weight="700" fill="#111315" text-anchor="end">TTL（短档）</text>
+            <rect x="250" y="54" width="313.5" height="28" fill="#1d4ed8"/>
+            <text x="574" y="75" font-size="19" font-weight="700" fill="#1d4ed8" font-family="ui-monospace,Consolas,monospace">36.45%</text>
+            <rect x="250" y="88" width="128.3" height="28" fill="#c2410c"/>
+            <text x="388" y="109" font-size="19" font-weight="700" fill="#c2410c" font-family="ui-monospace,Consolas,monospace">14.92% 误用</text>
+
+            <!-- Row 2: 长档 TTL -->
+            <text x="232" y="202" font-size="22" font-weight="700" fill="#111315" text-anchor="end">TTL（长档）</text>
+            <rect x="250" y="168" width="318.9" height="28" fill="#1d4ed8"/>
+            <text x="579" y="189" font-size="19" font-weight="700" fill="#1d4ed8" font-family="ui-monospace,Consolas,monospace">37.08%</text>
+            <rect x="250" y="202" width="229.3" height="28" fill="#c2410c"/>
+            <text x="489" y="223" font-size="19" font-weight="700" fill="#c2410c" font-family="ui-monospace,Consolas,monospace">26.66% 误用（增幅显著）</text>
+
+            <!-- Row 3: 纯语义相似度 -->
+            <text x="232" y="316" font-size="22" font-weight="700" fill="#111315" text-anchor="end">纯语义相似度</text>
+            <text x="232" y="342" font-size="17" fill="#64748b" text-anchor="end">总命中 75.55%</text>
+            <rect x="250" y="282" width="325.0" height="28" fill="#1d4ed8"/>
+            <text x="585" y="303" font-size="19" font-weight="700" fill="#1d4ed8" font-family="ui-monospace,Consolas,monospace">37.79%</text>
+            <rect x="250" y="316" width="411.3" height="28" fill="#c2410c"/>
+            <rect x="661.3" y="316" width="18.5" height="28" fill="#f59e0b"/>
+            <text x="690" y="337" font-size="19" font-weight="700" fill="#c2410c" font-family="ui-monospace,Consolas,monospace">47.82% 错配 + 2.15% 过期</text>
+
+            <!-- Row 4: 版本感知策略 -->
+            <text x="232" y="430" font-size="22" font-weight="700" fill="#111315" text-anchor="end">版本感知策略</text>
+            <rect x="250" y="396" width="404.1" height="28" fill="#1d4ed8"/>
+            <text x="664" y="417" font-size="19" font-weight="700" fill="#1d4ed8" font-family="ui-monospace,Consolas,monospace">46.99%</text>
+            <rect x="250" y="430" width="4" height="28" fill="#059669"/>
+            <text x="266" y="451" font-size="19" font-weight="700" fill="#059669" font-family="ui-monospace,Consolas,monospace">0% 误用（但仍有 33.35% 安全候选被重算）</text>
+          </svg>
+        </div>
+
+        <div class="insight-col">
+          <div class="stat-block danger">
+            <div class="big-num">49.97%</div>
+            <div class="stat-title">纯语义命中的误用占比</div>
+            <div class="stat-desc">其中 47.82% 为实体、权限或时间窗错配，2.15% 为版本过期。语义相似度只能召回候选，不能直接放行。</div>
+          </div>
+          <div class="stat-block primary">
+            <div class="big-num">33.35%</div>
+            <div class="stat-title">版本感知策略仍错失的安全候选</div>
+            <div class="stat-desc">在历史记录存在安全候选时依然触发重执行。有限容量下，必须结合重算成本决定留存对象。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot-note">
+        <span>依据：exp_motivation/results/m2_summary.md · 五条请求流按真值标注评估均值</span>
+        <span>导出结论：引出「在线安全复用」与「统一预算留存」</span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="shell-nav">
+  <button onclick="go(-1)">← 上一页</button>
+  <span id="counter">1 / 2</span>
+  <button onclick="go(1)">下一页 →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let idx = 0;
+  function show(i) {
+    idx = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+    document.getElementById('counter').textContent = `${idx + 1} / ${slides.length}`;
+  }
+  function go(d) { show(idx + d); }
+  function fit() {
+    const stage = document.getElementById('stage');
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `scale(${s})`;
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+  fit();
+</script>
+</body>
+</html>

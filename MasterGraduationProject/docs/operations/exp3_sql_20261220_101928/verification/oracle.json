@@ -1,0 +1,2743 @@
+{
+ "positions": 176,
+ "program": "ed1f75ab1e2b082ddc402df3e7a2c325912fc0068c604fbbb3265f76e016dc8e",
+ "snapshots": {
+  "db/base_v0.sqlite": {
+   "checks": {
+    "duplicate_inventory": 0,
+    "refund_links": [
+     200000,
+     200000,
+     200000
+    ],
+    "sql_refund_all_caliber_currency": [
+     [
+      40720,
+      27482475.14
+     ]
+    ],
+    "sql_refund_all_caliber_deleted": [
+     [
+      46201,
+      31194726.21
+     ]
+    ],
+    "sql_returns_all_caliber_currency": [
+     [
+      695816,
+      469635886.42
+     ]
+    ],
+    "sql_returns_all_caliber_deleted": [
+     [
+      792982,
+      535283482.43
+     ]
+    ]
+   },
+   "results": {
+    "sql_contracts_pending": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 27
+     },
+     "independent": [
+      [
+       62,
+       2260941.74
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_contracts USING INDEX idx_fact_contracts_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       62,
+       2260941.74
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_contracts WHERE date_key BETWEEN 20240401 AND 20240430 AND status_code = 'pending' AND is_deleted = 0"
+    },
+    "sql_costs_2024_04": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       237,
+       46087822.81
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_costs USING INDEX idx_fact_costs_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       237,
+       46087822.81
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_costs WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_del_RG02_check": {
+     "columns": [
+      "status_code",
+      "cnt"
+     ],
+     "details": {},
+     "independent": [
+      [
+       "cancelled",
+       17360
+      ],
+      [
+       "completed",
+       53275
+      ],
+      [
+       "created",
+       34677
+      ],
+      [
+       "shipped",
+       18581
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_deliveries_store_key_date (store_key=? AND date_key>? AND date_key<?)",
+      "USE TEMP B-TREE FOR GROUP BY"
+     ],
+     "rows": [
+      [
+       "cancelled",
+       17360
+      ],
+      [
+       "completed",
+       53275
+      ],
+      [
+       "created",
+       34677
+      ],
+      [
+       "shipped",
+       18581
+      ]
+     ],
+     "sql": "SELECT f.status_code, COUNT(*) AS cnt FROM fact_deliveries f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 GROUP BY f.status_code ORDER BY f.status_code"
+    },
+    "sql_inv": {
+     "columns": [
+      "cnt",
+      "qty_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       1034241,
+       5348374.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_inventory_snapshot USING INDEX idx_fact_inventory_snapshot_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       1034241,
+       5348374.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty_total FROM fact_inventory_snapshot WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_inv_2024-01": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 31
+     },
+     "independent": [
+      [
+       689539,
+       465513527.32
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_invoices USING INDEX idx_fact_invoices_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       689539,
+       465513527.32
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240101 AND 20240131 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_inv_2024-02": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 29
+     },
+     "independent": [
+      [
+       689613,
+       465511284.99
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_invoices USING INDEX idx_fact_invoices_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       689613,
+       465511284.99
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240201 AND 20240229 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_inv_2024-03": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 31
+     },
+     "independent": [
+      [
+       689452,
+       465233595.07
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_invoices USING INDEX idx_fact_invoices_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       689452,
+       465233595.07
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240301 AND 20240331 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_inv_2024-04": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       689296,
+       465243664.59
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_invoices USING INDEX idx_fact_invoices_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       689296,
+       465243664.59
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_inv_RG01": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       148677,
+       769533.0
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_inventory_snapshot_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       148677,
+       769533.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG01' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_inv_RG02": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       148675,
+       770118.0
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_inventory_snapshot_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       148675,
+       770118.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_inv_RG03": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       148677,
+       769622.0
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_inventory_snapshot_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       148677,
+       769622.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG03' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_payments_base": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       250,
+       1749742.39
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_payments USING INDEX idx_fact_payments_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       250,
+       1749742.39
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_payments WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_payments_cancel": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 27
+     },
+     "independent": [
+      [
+       55,
+       409315.66
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_payments USING INDEX idx_fact_payments_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       55,
+       409315.66
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_payments WHERE date_key BETWEEN 20240401 AND 20240430 AND status_code = 'cancelled' AND is_deleted = 0"
+    },
+    "sql_refund_30d": {
+     "columns": [
+      "cnt",
+      "refund_amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       172500,
+       116464265.62
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       172500,
+       116464265.62
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS refund_amt FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_refund_7d": {
+     "columns": [
+      "cnt",
+      "refund_amt"
+     ],
+     "details": {
+      "day_groups": 7
+     },
+     "independent": [
+      [
+       40308,
+       27206597.3
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       40308,
+       27206597.3
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS refund_amt FROM fact_refunds WHERE date_key BETWEEN 20240424 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_refund_all_caliber": {
+     "columns": [
+      "cnt",
+      "refund_amt"
+     ],
+     "details": {
+      "day_groups": 7
+     },
+     "independent": [
+      [
+       46667,
+       31507014.16
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       46667,
+       31507014.16
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS refund_amt FROM fact_refunds WHERE date_key BETWEEN 20240424 AND 20240430"
+    },
+    "sql_refunds": {
+     "columns": [
+      "cnt",
+      "net_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       172500,
+       116464265.62
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       172500,
+       116464265.62
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_region_rank": {
+     "columns": [
+      "region_code",
+      "delay_rate"
+     ],
+     "details": {
+      "eligible": 8,
+      "third_fourth_gap": 0.04999799999999999,
+      "top4": [
+       [
+        "RG01",
+        0.469986
+       ],
+       [
+        "RG02",
+        0.420016
+       ],
+       [
+        "RG03",
+        0.369984
+       ],
+       [
+        "RG04",
+        0.319986
+       ]
+      ]
+     },
+     "independent": [
+      [
+       "RG01",
+       0.469986
+      ],
+      [
+       "RG02",
+       0.420016
+      ],
+      [
+       "RG03",
+       0.369984
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_deliveries_store_key_date (store_key=? AND date_key>? AND date_key<?)",
+      "USE TEMP B-TREE FOR GROUP BY",
+      "USE TEMP B-TREE FOR ORDER BY"
+     ],
+     "rows": [
+      [
+       "RG01",
+       0.469986
+      ],
+      [
+       "RG02",
+       0.420016
+      ],
+      [
+       "RG03",
+       0.369984
+      ]
+     ],
+     "sql": "SELECT ds.region_code,\n       ROUND(1.0 * SUM(CASE WHEN f.status_code IN ('created', 'cancelled') THEN 1 ELSE 0 END) / COUNT(*), 6) AS delay_rate\nFROM fact_deliveries f\nJOIN dim_store ds ON f.store_key = ds.store_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0\nGROUP BY ds.region_code HAVING COUNT(*) >= 50\nORDER BY delay_rate DESC, ds.region_code ASC LIMIT 3"
+    },
+    "sql_returns_all_caliber": {
+     "columns": [
+      "cnt",
+      "return_amt"
+     ],
+     "details": {
+      "day_groups": 121
+     },
+     "independent": [
+      [
+       800000,
+       540023050.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_returns USING INDEX idx_fact_returns_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       800000,
+       540023050.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS return_amt FROM fact_returns WHERE date_key BETWEEN 20240101 AND 20240430"
+    },
+    "sql_returns_base": {
+     "columns": [
+      "cnt",
+      "return_amt"
+     ],
+     "details": {
+      "day_groups": 121
+     },
+     "independent": [
+      [
+       689716,
+       465518665.34
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_returns USING INDEX idx_fact_returns_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       689716,
+       465518665.34
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS return_amt FROM fact_returns WHERE date_key BETWEEN 20240101 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_sales": {
+     "columns": [
+      "cnt",
+      "net_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       1034266,
+       698125208.72
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_sales_daily USING INDEX idx_fact_sales_daily_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       1034266,
+       698125208.72
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_sales_daily WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_shipments_101": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       12391.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       12391.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 101 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_102": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2477,
+       12391.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2477,
+       12391.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_103": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       11908.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       11908.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_store_rank": {
+     "columns": [
+      "store_key",
+      "refund_rate"
+     ],
+     "details": {
+      "eligible": 400,
+      "third_fourth_gap": 0.039812000000000014,
+      "top4": [
+       [
+        101,
+        0.257697
+       ],
+       [
+        102,
+        0.217016
+       ],
+       [
+        103,
+        0.179463
+       ],
+       [
+        104,
+        0.139651
+       ]
+      ]
+     },
+     "independent": [
+      [
+       101,
+       0.257697
+      ],
+      [
+       102,
+       0.217016
+      ],
+      [
+       103,
+       0.179463
+      ]
+     ],
+     "plan": [
+      "CO-ROUTINE ord",
+      "SEARCH fact_orders USING INDEX idx_fact_orders_store_key_date (ANY(store_key) AND date_key>? AND date_key<?)",
+      "MATERIALIZE ref",
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_store_key_date (ANY(store_key) AND date_key>? AND date_key<?)",
+      "SCAN o",
+      "BLOOM FILTER ON r (store_key=?)",
+      "SEARCH r USING AUTOMATIC COVERING INDEX (store_key=?) LEFT-JOIN",
+      "USE TEMP B-TREE FOR ORDER BY"
+     ],
+     "rows": [
+      [
+       101,
+       0.257697
+      ],
+      [
+       102,
+       0.217016
+      ],
+      [
+       103,
+       0.179463
+      ]
+     ],
+     "sql": "WITH ord AS (\n  SELECT store_key, COUNT(*) AS ord_cnt, SUM(net_amount) AS ord_amt\n  FROM fact_orders WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key HAVING COUNT(*) >= 30\n),\nref AS (\n  SELECT store_key, SUM(net_amount) AS ref_amt\n  FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key\n)\nSELECT o.store_key, ROUND(COALESCE(r.ref_amt, 0.0) / o.ord_amt, 6) AS refund_rate\nFROM ord o LEFT JOIN ref r ON o.store_key = r.store_key\nORDER BY refund_rate DESC, o.store_key ASC LIMIT 3"
+    },
+    "sql_sup_RG01": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       49555,
+       33439475.21
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       49555,
+       33439475.21
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG01' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_sup_RG02": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       49557,
+       33431851.32
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       49557,
+       33431851.32
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_sup_RG03": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       49561,
+       33466054.27
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       49561,
+       33466054.27
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG03' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_t5_inv": {
+     "columns": [
+      "cnt",
+      "qty_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       1034241,
+       5348374.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_inventory_snapshot USING INDEX idx_fact_inventory_snapshot_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       1034241,
+       5348374.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty_total FROM fact_inventory_snapshot WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_t5_refund": {
+     "columns": [
+      "cnt",
+      "net_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       172500,
+       116464265.62
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       172500,
+       116464265.62
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_t5_sales": {
+     "columns": [
+      "cnt",
+      "net_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       1034266,
+       698125208.72
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_sales_daily USING INDEX idx_fact_sales_daily_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       1034266,
+       698125208.72
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_sales_daily WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_t5_ship_exc": {
+     "columns": [
+      "status_code",
+      "cnt"
+     ],
+     "details": {},
+     "independent": [
+      [
+       "cancelled",
+       191449
+      ],
+      [
+       "completed",
+       191443
+      ],
+      [
+       "created",
+       202327
+      ],
+      [
+       "paid",
+       191394
+      ],
+      [
+       "shipped",
+       214603
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_date_key (date_key>? AND date_key<?)",
+      "USE TEMP B-TREE FOR GROUP BY"
+     ],
+     "rows": [
+      [
+       "cancelled",
+       191449
+      ],
+      [
+       "completed",
+       191443
+      ],
+      [
+       "created",
+       202327
+      ],
+      [
+       "paid",
+       191394
+      ],
+      [
+       "shipped",
+       214603
+      ]
+     ],
+     "sql": "SELECT status_code, COUNT(*) AS cnt FROM fact_shipments WHERE date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0 GROUP BY status_code ORDER BY status_code"
+    },
+    "sql_tickets_101": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       992,
+       670964.4
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       992,
+       670964.4
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 101 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_102": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       668616.52
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       668616.52
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_103": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       668931.13
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       668931.13
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    }
+   },
+   "sha256": "054a0cfa41d8c378a889ca4e9790fd696aab64f9ba0473ad2cd96c23b12ee26b"
+  },
+  "db/events/E02.sqlite": {
+   "checks": {},
+   "results": {
+    "sql_inv": {
+     "columns": [
+      "cnt",
+      "qty_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       1034241,
+       5348374.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_inventory_snapshot USING INDEX idx_fact_inventory_snapshot_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       1034241,
+       5348374.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty_total FROM fact_inventory_snapshot WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_refunds": {
+     "columns": [
+      "cnt",
+      "net_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       172500,
+       116464230.22
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       172500,
+       116464230.22
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_sales": {
+     "columns": [
+      "cnt",
+      "net_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       1034266,
+       698125208.72
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_sales_daily USING INDEX idx_fact_sales_daily_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       1034266,
+       698125208.72
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_sales_daily WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    }
+   },
+   "sha256": "678a858bd971cbe3f5cc83434c6d415a34851fd041a4c876b3cd3d316542e4a7"
+  },
+  "db/events/E03.sqlite": {
+   "checks": {},
+   "results": {
+    "sql_inv": {
+     "columns": [
+      "cnt",
+      "qty_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       1034241,
+       5348375.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_inventory_snapshot USING INDEX idx_fact_inventory_snapshot_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       1034241,
+       5348375.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty_total FROM fact_inventory_snapshot WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_refunds": {
+     "columns": [
+      "cnt",
+      "net_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       172500,
+       116464251.46
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       172500,
+       116464251.46
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_sales": {
+     "columns": [
+      "cnt",
+      "net_total"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       1034266,
+       698125197.29
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_sales_daily USING INDEX idx_fact_sales_daily_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       1034266,
+       698125197.29
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS net_total FROM fact_sales_daily WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    }
+   },
+   "sha256": "e0f04233bff716cdfad2521dbb4b9eea623349e75d49cc15aa24f654ae89deb8"
+  },
+  "db/events/E07.sqlite": {
+   "checks": {
+    "refund_links": [
+     200000,
+     200000,
+     200000
+    ]
+   },
+   "results": {
+    "sql_shipments_101": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       12391.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       12391.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 101 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_102": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2477,
+       12391.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2477,
+       12391.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_103": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       11908.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       11908.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_store_rank": {
+     "columns": [
+      "store_key",
+      "refund_rate"
+     ],
+     "details": {
+      "eligible": 400,
+      "third_fourth_gap": 0.039812000000000014,
+      "top4": [
+       [
+        101,
+        0.25512
+       ],
+       [
+        102,
+        0.217016
+       ],
+       [
+        103,
+        0.179463
+       ],
+       [
+        104,
+        0.139651
+       ]
+      ]
+     },
+     "independent": [
+      [
+       101,
+       0.25512
+      ],
+      [
+       102,
+       0.217016
+      ],
+      [
+       103,
+       0.179463
+      ]
+     ],
+     "plan": [
+      "CO-ROUTINE ord",
+      "SEARCH fact_orders USING INDEX idx_fact_orders_store_key_date (ANY(store_key) AND date_key>? AND date_key<?)",
+      "MATERIALIZE ref",
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_store_key_date (ANY(store_key) AND date_key>? AND date_key<?)",
+      "SCAN o",
+      "BLOOM FILTER ON r (store_key=?)",
+      "SEARCH r USING AUTOMATIC COVERING INDEX (store_key=?) LEFT-JOIN",
+      "USE TEMP B-TREE FOR ORDER BY"
+     ],
+     "rows": [
+      [
+       101,
+       0.25512
+      ],
+      [
+       102,
+       0.217016
+      ],
+      [
+       103,
+       0.179463
+      ]
+     ],
+     "sql": "WITH ord AS (\n  SELECT store_key, COUNT(*) AS ord_cnt, SUM(net_amount) AS ord_amt\n  FROM fact_orders WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key HAVING COUNT(*) >= 30\n),\nref AS (\n  SELECT store_key, SUM(net_amount) AS ref_amt\n  FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key\n)\nSELECT o.store_key, ROUND(COALESCE(r.ref_amt, 0.0) / o.ord_amt, 6) AS refund_rate\nFROM ord o LEFT JOIN ref r ON o.store_key = r.store_key\nORDER BY refund_rate DESC, o.store_key ASC LIMIT 3"
+    },
+    "sql_tickets_101": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       992,
+       670964.4
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       992,
+       670964.4
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 101 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_102": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       668616.52
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       668616.52
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_103": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       668931.13
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       668931.13
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    }
+   },
+   "sha256": "575174b02abc08c95519ff2e2911d42fca7f90514a64cd8383d355349d641255"
+  },
+  "db/events/E08.sqlite": {
+   "checks": {
+    "refund_links": [
+     200000,
+     200000,
+     200000
+    ]
+   },
+   "results": {
+    "sql_shipments_101": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       12391.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       12391.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 101 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_102": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2477,
+       12391.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2477,
+       12391.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_103": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       11908.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       11908.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_104": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       12393.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       12393.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 104 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_store_rank": {
+     "columns": [
+      "store_key",
+      "refund_rate"
+     ],
+     "details": {
+      "eligible": 400,
+      "third_fourth_gap": 0.018989999999999993,
+      "top4": [
+       [
+        102,
+        0.217016
+       ],
+       [
+        103,
+        0.179463
+       ],
+       [
+        104,
+        0.139651
+       ],
+       [
+        105,
+        0.120661
+       ]
+      ]
+     },
+     "independent": [
+      [
+       102,
+       0.217016
+      ],
+      [
+       103,
+       0.179463
+      ],
+      [
+       104,
+       0.139651
+      ]
+     ],
+     "plan": [
+      "CO-ROUTINE ord",
+      "SEARCH fact_orders USING INDEX idx_fact_orders_store_key_date (ANY(store_key) AND date_key>? AND date_key<?)",
+      "MATERIALIZE ref",
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_store_key_date (ANY(store_key) AND date_key>? AND date_key<?)",
+      "SCAN o",
+      "BLOOM FILTER ON r (store_key=?)",
+      "SEARCH r USING AUTOMATIC COVERING INDEX (store_key=?) LEFT-JOIN",
+      "USE TEMP B-TREE FOR ORDER BY"
+     ],
+     "rows": [
+      [
+       102,
+       0.217016
+      ],
+      [
+       103,
+       0.179463
+      ],
+      [
+       104,
+       0.139651
+      ]
+     ],
+     "sql": "WITH ord AS (\n  SELECT store_key, COUNT(*) AS ord_cnt, SUM(net_amount) AS ord_amt\n  FROM fact_orders WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key HAVING COUNT(*) >= 30\n),\nref AS (\n  SELECT store_key, SUM(net_amount) AS ref_amt\n  FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key\n)\nSELECT o.store_key, ROUND(COALESCE(r.ref_amt, 0.0) / o.ord_amt, 6) AS refund_rate\nFROM ord o LEFT JOIN ref r ON o.store_key = r.store_key\nORDER BY refund_rate DESC, o.store_key ASC LIMIT 3"
+    },
+    "sql_tickets_101": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       992,
+       670964.4
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       992,
+       670964.4
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 101 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_102": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       668616.52
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       668616.52
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_103": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       668931.13
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       668931.13
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_104": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       669556.1
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       669556.1
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 104 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    }
+   },
+   "sha256": "791f8c3dc3008e03a5232e0c3d02bda97490eeacb7b20e09d2ee869f02fb6e45"
+  },
+  "db/events/E09.sqlite": {
+   "checks": {
+    "refund_links": [
+     201000,
+     201000,
+     201000
+    ]
+   },
+   "results": {
+    "sql_shipments_101": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       12391.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       12391.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 101 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_102": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2477,
+       12391.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2477,
+       12391.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_103": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       11908.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       11908.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_104": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       12393.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       12393.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 104 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_shipments_105": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       2478,
+       12392.0
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_shipments USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       2478,
+       12392.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(quantity), 2) AS qty FROM fact_shipments WHERE store_key = 105 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_store_rank": {
+     "columns": [
+      "store_key",
+      "refund_rate"
+     ],
+     "details": {
+      "eligible": 400,
+      "third_fourth_gap": 0.029389,
+      "top4": [
+       [
+        105,
+        0.319105
+       ],
+       [
+        103,
+        0.179463
+       ],
+       [
+        104,
+        0.139651
+       ],
+       [
+        41,
+        0.110262
+       ]
+      ]
+     },
+     "independent": [
+      [
+       105,
+       0.319105
+      ],
+      [
+       103,
+       0.179463
+      ],
+      [
+       104,
+       0.139651
+      ]
+     ],
+     "plan": [
+      "CO-ROUTINE ord",
+      "SEARCH fact_orders USING INDEX idx_fact_orders_store_key_date (ANY(store_key) AND date_key>? AND date_key<?)",
+      "MATERIALIZE ref",
+      "SEARCH fact_refunds USING INDEX idx_fact_refunds_store_key_date (ANY(store_key) AND date_key>? AND date_key<?)",
+      "SCAN o",
+      "BLOOM FILTER ON r (store_key=?)",
+      "SEARCH r USING AUTOMATIC COVERING INDEX (store_key=?) LEFT-JOIN",
+      "USE TEMP B-TREE FOR ORDER BY"
+     ],
+     "rows": [
+      [
+       105,
+       0.319105
+      ],
+      [
+       103,
+       0.179463
+      ],
+      [
+       104,
+       0.139651
+      ]
+     ],
+     "sql": "WITH ord AS (\n  SELECT store_key, COUNT(*) AS ord_cnt, SUM(net_amount) AS ord_amt\n  FROM fact_orders WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key HAVING COUNT(*) >= 30\n),\nref AS (\n  SELECT store_key, SUM(net_amount) AS ref_amt\n  FROM fact_refunds WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0\n  GROUP BY store_key\n)\nSELECT o.store_key, ROUND(COALESCE(r.ref_amt, 0.0) / o.ord_amt, 6) AS refund_rate\nFROM ord o LEFT JOIN ref r ON o.store_key = r.store_key\nORDER BY refund_rate DESC, o.store_key ASC LIMIT 3"
+    },
+    "sql_tickets_101": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       992,
+       670964.4
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       992,
+       670964.4
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 101 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_102": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       668616.52
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       668616.52
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 102 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_103": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       668931.13
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       668931.13
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 103 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_104": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       669556.1
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       669556.1
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 104 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    },
+    "sql_tickets_105": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       991,
+       668882.95
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_tickets USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       991,
+       668882.95
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_tickets WHERE store_key = 105 AND date_key BETWEEN 20240401 AND 20240430 AND is_deleted = 0"
+    }
+   },
+   "sha256": "9fe9e01c28938d16af9f20d5e9d2efadb32a7ff79f7f2704b3702e631dfba79b"
+  },
+  "db/events/E10.sqlite": {
+   "checks": {},
+   "results": {
+    "sql_inv_RG01": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       148677,
+       772507.0
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_inventory_snapshot_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       148677,
+       772507.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG01' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_inv_RG02": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       148675,
+       770118.0
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_inventory_snapshot_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       148675,
+       770118.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_inv_RG03": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       148677,
+       769622.0
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_inventory_snapshot_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       148677,
+       769622.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG03' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_region_rank": {
+     "columns": [
+      "region_code",
+      "delay_rate"
+     ],
+     "details": {
+      "eligible": 8,
+      "third_fourth_gap": 0.04999799999999999,
+      "top4": [
+       [
+        "RG01",
+        0.469994
+       ],
+       [
+        "RG02",
+        0.420016
+       ],
+       [
+        "RG03",
+        0.369984
+       ],
+       [
+        "RG04",
+        0.319986
+       ]
+      ]
+     },
+     "independent": [
+      [
+       "RG01",
+       0.469994
+      ],
+      [
+       "RG02",
+       0.420016
+      ],
+      [
+       "RG03",
+       0.369984
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_deliveries_store_key_date (store_key=? AND date_key>? AND date_key<?)",
+      "USE TEMP B-TREE FOR GROUP BY",
+      "USE TEMP B-TREE FOR ORDER BY"
+     ],
+     "rows": [
+      [
+       "RG01",
+       0.469994
+      ],
+      [
+       "RG02",
+       0.420016
+      ],
+      [
+       "RG03",
+       0.369984
+      ]
+     ],
+     "sql": "SELECT ds.region_code,\n       ROUND(1.0 * SUM(CASE WHEN f.status_code IN ('created', 'cancelled') THEN 1 ELSE 0 END) / COUNT(*), 6) AS delay_rate\nFROM fact_deliveries f\nJOIN dim_store ds ON f.store_key = ds.store_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0\nGROUP BY ds.region_code HAVING COUNT(*) >= 50\nORDER BY delay_rate DESC, ds.region_code ASC LIMIT 3"
+    },
+    "sql_sup_RG01": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       49555,
+       33439475.21
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       49555,
+       33439475.21
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG01' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_sup_RG02": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       49557,
+       33431851.32
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       49557,
+       33431851.32
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_sup_RG03": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       49561,
+       33466054.27
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       49561,
+       33466054.27
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG03' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    }
+   },
+   "sha256": "685093f8e4f91dd258465232d32f25d2fc54b86f4bcdca98ee559bd49060f9c4"
+  },
+  "db/events/E11.sqlite": {
+   "checks": {},
+   "results": {
+    "sql_inv_RG01": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       148677,
+       769533.0
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_inventory_snapshot_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       148677,
+       769533.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG01' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_inv_RG02": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       148675,
+       770118.0
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_inventory_snapshot_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       148675,
+       770118.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_inv_RG03": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       148677,
+       769622.0
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_inventory_snapshot_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       148677,
+       769622.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG03' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_inv_RG04": {
+     "columns": [
+      "cnt",
+      "qty"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       148673,
+       770114.0
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_inventory_snapshot_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       148673,
+       770114.0
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.quantity), 2) AS qty FROM fact_inventory_snapshot f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG04' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_region_rank": {
+     "columns": [
+      "region_code",
+      "delay_rate"
+     ],
+     "details": {
+      "eligible": 8,
+      "third_fourth_gap": 0.05000300000000002,
+      "top4": [
+       [
+        "RG02",
+        0.420016
+       ],
+       [
+        "RG03",
+        0.369984
+       ],
+       [
+        "RG04",
+        0.319986
+       ],
+       [
+        "RG05",
+        0.269983
+       ]
+      ]
+     },
+     "independent": [
+      [
+       "RG02",
+       0.420016
+      ],
+      [
+       "RG03",
+       0.369984
+      ],
+      [
+       "RG04",
+       0.319986
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_deliveries_store_key_date (store_key=? AND date_key>? AND date_key<?)",
+      "USE TEMP B-TREE FOR GROUP BY",
+      "USE TEMP B-TREE FOR ORDER BY"
+     ],
+     "rows": [
+      [
+       "RG02",
+       0.420016
+      ],
+      [
+       "RG03",
+       0.369984
+      ],
+      [
+       "RG04",
+       0.319986
+      ]
+     ],
+     "sql": "SELECT ds.region_code,\n       ROUND(1.0 * SUM(CASE WHEN f.status_code IN ('created', 'cancelled') THEN 1 ELSE 0 END) / COUNT(*), 6) AS delay_rate\nFROM fact_deliveries f\nJOIN dim_store ds ON f.store_key = ds.store_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0\nGROUP BY ds.region_code HAVING COUNT(*) >= 50\nORDER BY delay_rate DESC, ds.region_code ASC LIMIT 3"
+    },
+    "sql_sup_RG01": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       49555,
+       33439475.21
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       49555,
+       33439475.21
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG01' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_sup_RG02": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       49557,
+       33431851.32
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       49557,
+       33431851.32
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG02' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_sup_RG03": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       49561,
+       33466054.27
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       49561,
+       33466054.27
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG03' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    },
+    "sql_sup_RG04": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       49563,
+       33447000.72
+      ]
+     ],
+     "plan": [
+      "SCAN ds",
+      "SEARCH f USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       49563,
+       33447000.72
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(f.net_amount), 2) AS amt FROM fact_supplier_orders f JOIN dim_store ds ON f.store_key = ds.store_id WHERE ds.region_code = 'RG04' AND f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0"
+    }
+   },
+   "sha256": "3d9b7debad846a61d52a6970afdaef943035d812fe4d8c2e35e74d42be938a99"
+  },
+  "db/events/E16.sqlite": {
+   "checks": {},
+   "results": {
+    "sql_contracts_pending": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 27
+     },
+     "independent": [
+      [
+       62,
+       2260941.74
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_contracts USING INDEX idx_fact_contracts_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       62,
+       2260941.74
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_contracts WHERE date_key BETWEEN 20240401 AND 20240430 AND status_code = 'pending' AND is_deleted = 0"
+    },
+    "sql_costs_2024_04": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       237,
+       46087822.81
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_costs USING INDEX idx_fact_costs_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       237,
+       46087822.81
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_costs WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_inv_2024-01": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 31
+     },
+     "independent": [
+      [
+       689539,
+       465513527.32
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_invoices USING INDEX idx_fact_invoices_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       689539,
+       465513527.32
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240101 AND 20240131 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_inv_2024-02": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 29
+     },
+     "independent": [
+      [
+       689613,
+       465511284.99
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_invoices USING INDEX idx_fact_invoices_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       689613,
+       465511284.99
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240201 AND 20240229 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_inv_2024-03": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 31
+     },
+     "independent": [
+      [
+       689452,
+       465233595.07
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_invoices USING INDEX idx_fact_invoices_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       689452,
+       465233595.07
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240301 AND 20240331 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_inv_2024-04": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       689296,
+       465243714.09
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_invoices USING INDEX idx_fact_invoices_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       689296,
+       465243714.09
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_invoices WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    },
+    "sql_payments_base": {
+     "columns": [
+      "cnt",
+      "amt"
+     ],
+     "details": {
+      "day_groups": 30
+     },
+     "independent": [
+      [
+       250,
+       1749742.39
+      ]
+     ],
+     "plan": [
+      "SEARCH fact_payments USING INDEX idx_fact_payments_date_key (date_key>? AND date_key<?)"
+     ],
+     "rows": [
+      [
+       250,
+       1749742.39
+      ]
+     ],
+     "sql": "SELECT COUNT(*) AS cnt, ROUND(SUM(net_amount), 2) AS amt FROM fact_payments WHERE date_key BETWEEN 20240401 AND 20240430 AND currency_code = 'CNY' AND is_deleted = 0"
+    }
+   },
+   "sha256": "58bb1b12c278259b4933c2a1ce4efaad398502ac449d9d454b75d3caa36ec37a"
+  }
+ },
+ "sql_manifest": "3a2b7d68e5214737e87b680fb175df46888c5be3ae64f7e47bc3cb886fdf36d2",
+ "templates": "4d4c95665d08200777edb814ac64431880d146f852a298f562357bb1fa5c9587"
+}

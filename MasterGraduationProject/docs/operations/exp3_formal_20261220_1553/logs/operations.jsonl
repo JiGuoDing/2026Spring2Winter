@@ -1,0 +1,18 @@
+{"time": "2026-12-20T15:54:32+08:00", "job": "tools01", "action": "started", "arguments": ["-m", "dual_run.isolated", "Q:\\workspace\\2026Spring2Winter\\MasterGraduationProject\\.tmp\\dual\\m201553\\exp3_policy_20261220_113144\\normal"]}
+{"time": "2026-12-20T15:55:39+08:00", "job": "controlled01", "action": "started", "arguments": ["-m", "dual_run.experiment3", "Q:\\workspace\\2026Spring2Winter\\MasterGraduationProject\\.tmp\\dual\\m201553\\exp3_policy_20261220_113144\\normal", "controlled", "--formal"]}
+{"time": "2026-12-20T16:20:04+08:00", "job": "controlled01", "action": "exited 0", "arguments": ["-m", "dual_run.experiment3", "Q:\\workspace\\2026Spring2Winter\\MasterGraduationProject\\.tmp\\dual\\m201553\\exp3_policy_20261220_113144\\normal", "controlled", "--formal"]}
+{"time": "2026-12-20T16:20:06+08:00", "job": "controlled", "action": "verified 288 rows and 2840 service receipts", "arguments": []}
+{"time": "2026-12-20T16:20:07+08:00", "job": "gpu02", "action": "preflight", "arguments": ["gpu02", "jgd", "0, 1, 0, 30, 27.88", "1, 1, 0, 30, 27.88", "2, 1, 0, 30, 28.53", "3, 48212, 0, 30, 28.00", "Filesystem     1024-blocks       Used Available Capacity Mounted on", "/dev/sda2       1844263476 1575964956 174541336      91% /", "ready"]}
+{"time": "2026-12-20T16:20:07+08:00", "job": "inference1797754807318095800", "action": "started", "arguments": ["-m", "dual_run.model", "Q:\\workspace\\2026Spring2Winter\\MasterGraduationProject\\.tmp\\dual\\m201553\\exp3_policy_20261220_113144\\normal", "--cards", "1", "2", "--reasoning", "--remote-port", "18262"]}
+{"time": "2026-12-20T16:21:15+08:00", "job": "gpu02", "action": "health, models, completions and chat verified", "arguments": [1, 2]}
+{"time": "2026-12-20T16:21:15+08:00", "job": "calibrate1797754875752047600", "action": "started", "arguments": ["-m", "dual_run.retention", "Q:\\workspace\\2026Spring2Winter\\MasterGraduationProject\\.tmp\\dual\\m201553\\exp3_policy_20261220_113144\\normal"]}
+{"time": "2026-12-20T16:22:17+08:00", "job": "calibrate1797754875752047600", "action": "exited 0", "arguments": []}
+{"time": "2026-12-20T16:22:17+08:00", "job": "autonomous1797754937891193900", "action": "started", "arguments": ["-m", "dual_run.experiment3", "Q:\\workspace\\2026Spring2Winter\\MasterGraduationProject\\.tmp\\dual\\m201553\\exp3_policy_20261220_113144\\normal", "autonomous", "--formal"]}
+{"time": "2026-12-20T17:52:24+08:00", "job": "autonomous1797754937891193900", "action": "exited 0", "arguments": []}
+{"time": "2026-12-20T17:52:25+08:00", "job": "autonomous", "action": "verified 288 rows and 3186 service receipts", "arguments": []}
+{"time": "2026-12-20T17:52:25+08:00", "job": "short1797760345313119300", "action": "started", "arguments": ["-m", "dual_run.experiment3", "Q:\\workspace\\2026Spring2Winter\\MasterGraduationProject\\.tmp\\dual\\m201553\\exp3_policy_20261220_113144\\normal", "short", "--formal"]}
+{"time": "2026-12-20T18:18:08+08:00", "job": "short1797760345313119300", "action": "exited 0", "arguments": []}
+{"time": "2026-12-20T18:18:09+08:00", "job": "short", "action": "verified 64 rows and 1265 service receipts", "arguments": []}
+{"time": "2026-12-20T18:18:09+08:00", "job": "formal", "action": "all three phases signed", "arguments": []}
+{"time": "2026-12-20T18:18:11+08:00", "job": "inference1797754807318095800", "action": "exited 0", "arguments": []}
+{"time": "2026-12-20T18:18:22+08:00", "job": "tools01", "action": "exited 0", "arguments": ["-m", "dual_run.isolated", "Q:\\workspace\\2026Spring2Winter\\MasterGraduationProject\\.tmp\\dual\\m201553\\exp3_policy_20261220_113144\\normal"]}

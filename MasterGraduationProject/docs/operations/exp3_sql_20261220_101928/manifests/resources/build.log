@@ -1,0 +1,47 @@
+10:33:54 20 fact_invoices 3200000 6 23.5
+10:33:59 20 fact_returns 800000 6 5.1
+10:34:06 20 fact_shipments 1000000 6 7.0
+10:34:09 20 fact_supplier_orders 400000 6 2.8
+10:34:18 20 fact_inventory_snapshot 1200000 6 8.4
+10:34:31 base 4085854208
+10:34:48 snapshot E02
+10:35:08 snapshot E03
+10:35:28 snapshot E07
+10:35:46 snapshot E08
+10:36:04 snapshot E09
+10:36:22 snapshot E10
+10:36:45 snapshot E11
+10:37:06 snapshot E16
+10:37:55 verified E07.sqlite
+10:37:55 verified E03.sqlite
+10:37:55 verified E02.sqlite
+10:37:55 verified base_v0.sqlite
+10:38:46 verified E09.sqlite
+10:38:46 verified E08.sqlite
+10:38:46 verified E10.sqlite
+10:38:46 verified E11.sqlite
+10:39:36 verified E16.sqlite
+SNAPSHOTS VERIFIED
+10:39:44 db/events/E03.sqlite 3 checked
+10:39:44 db/events/E02.sqlite 3 checked
+Traceback (most recent call last):
+  File "/data1/jgd/workplace/exp3_sql_20261220_101928/window_oracle.py", line 156, in <module>
+    oracle(HERE/sys.argv[1])
+    ~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/data1/jgd/workplace/exp3_sql_20261220_101928/window_oracle.py", line 150, in oracle
+    results=dict(pool.map(examine,[(folder,k,q,manifest['snapshots'][k]['sha256']) for k,q in jobs.items()]))
+  File "/data1/jgd/software/miniconda3/lib/python3.13/concurrent/futures/process.py", line 617, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "/data1/jgd/software/miniconda3/lib/python3.13/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/data1/jgd/software/miniconda3/lib/python3.13/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/data1/jgd/software/miniconda3/lib/python3.13/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/data1/jgd/software/miniconda3/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.

@@ -44,9 +44,14 @@ def read_service_log(folder, count=10000):
 class RemoteTools:
     matches_filter = staticmethod(eng.MetadataFilteredRetriever.matches_filter)
 
-    def __init__(self, output: Path, *, scale=False, shared=None):
+    def __init__(self, output: Path, *, scale=False, shared=None, isolated=None):
         self.scale = scale
         remote, port_remote = (SCALE, 18765) if scale else (REMOTE, 18764)
+        if isolated is not None:
+            import re
+            remote, port_remote = isolated
+            if not re.fullmatch(r'/data1/jgd/workplace/check_[a-z0-9_]+',remote) or not 1024 <= port_remote <= 65535:
+                raise ValueError("Invalid isolated endpoint")
         self.trace = output / ("gpu04_scale_calls.jsonl" if scale else "gpu04_calls.jsonl")
         output.mkdir(exist_ok=True, parents=True)
         self.calls = []
@@ -109,6 +114,9 @@ class RemoteTools:
         obj = json.loads(data)
         elapsed = round((time.perf_counter() - start) * 1000, 4)
         entry = dict(tool=name, id=obj["id"], client_ms=elapsed, service_ms=obj["service_ms"])
+        if name == "sql":
+            # The executor timer excludes transport. Keep it out of the cached payload.
+            entry["database_ms"] = obj["result"]["elapsed_ms"]
         if self.scale and name == "rag":
             entry.update(obj["result"]["candidates"])
             entry["rerank_ms"] = obj["result"]["timings_ms"]["rerank"]

@@ -1,0 +1,315 @@
+{
+  "purpose": "check",
+  "formal_runs": 0,
+  "delivery_plan": {
+    "controlled": 288,
+    "autonomous": 288,
+    "short": 64
+  },
+  "rotations_verified": true,
+  "services_released": true,
+  "model": {
+    "chat_checked": true,
+    "completion_nonempty": true,
+    "configured_output_limit": 16384,
+    "health": 200,
+    "model": {
+      "cards": [
+        1,
+        2
+      ],
+      "context": 32768,
+      "model": "gemma-4-26b-a4b",
+      "precision": "BF16",
+      "prefix_cache": false,
+      "reasoning_parser": true,
+      "tp": 2
+    },
+    "models_ok": true,
+    "replied": "就绪",
+    "thinking": false
+  },
+  "backend_requests_checked": 57,
+  "all_bounds": [
+    {
+      "check_id": "BC01",
+      "detail": "DARP rag_executed=0",
+      "passed": true
+    },
+    {
+      "check_id": "BC02",
+      "detail": "DARP sql_executed=0",
+      "passed": true
+    },
+    {
+      "check_id": "BC03",
+      "detail": "E03 all sql recomputed=3",
+      "passed": true
+    },
+    {
+      "check_id": "BC04",
+      "detail": "tightened permission reuse blocked",
+      "passed": true
+    },
+    {
+      "check_id": "BC05",
+      "detail": "OR/multi-month query fell back to table-level invalidation",
+      "passed": true
+    },
+    {
+      "check_id": "BC06",
+      "detail": "write op blocked: 只允许 SELECT / WITH 语句，收到 UPDATE",
+      "passed": true
+    }
+  ],
+  "guards": [
+    {
+      "change": "branch_only",
+      "hit": true,
+      "matched_key": true,
+      "pending": false,
+      "step": "sql_t5_inv"
+    },
+    {
+      "change": "permission",
+      "hit": false,
+      "matched_key": false,
+      "pending": false,
+      "step": "sql_t5_inv"
+    },
+    {
+      "change": "pending",
+      "hit": false,
+      "matched_key": true,
+      "pending": true,
+      "step": "sql_t5_inv"
+    },
+    {
+      "change": "time_window",
+      "hit": false,
+      "matched_key": false,
+      "pending": false,
+      "step": "sql_t5_inv"
+    },
+    {
+      "change": "table_version",
+      "hit": false,
+      "matched_key": false,
+      "pending": false,
+      "step": "sql_t5_inv"
+    },
+    {
+      "change": "snapshot",
+      "hit": false,
+      "matched_key": true,
+      "pending": true,
+      "step": "sql_t5_inv"
+    },
+    {
+      "change": "branch_only",
+      "hit": true,
+      "matched_key": true,
+      "pending": false,
+      "step": "rag_t5_ops_overview"
+    },
+    {
+      "change": "permission",
+      "hit": false,
+      "matched_key": false,
+      "pending": false,
+      "step": "rag_t5_ops_overview"
+    },
+    {
+      "change": "pending",
+      "hit": false,
+      "matched_key": true,
+      "pending": true,
+      "step": "rag_t5_ops_overview"
+    },
+    {
+      "change": "document_version",
+      "hit": false,
+      "matched_key": false,
+      "pending": false,
+      "step": "rag_t5_ops_overview"
+    },
+    {
+      "change": "query",
+      "hit": false,
+      "matched_key": false,
+      "pending": false,
+      "step": "rag_t5_ops_overview"
+    },
+    {
+      "change": "scope",
+      "hit": false,
+      "matched_key": false,
+      "pending": false,
+      "step": "rag_t5_ops_overview"
+    },
+    {
+      "change": "index_revision",
+      "hit": false,
+      "matched_key": false,
+      "pending": false,
+      "step": "rag_t5_ops_overview"
+    }
+  ],
+  "evidence_hashes": {
+    "sql_t5_inv": "9fc522122ad421cdabf9a074f6d5a89c640ca2ef3b188cc22bec6f092e11df0e",
+    "rag_t5_ops_overview": "2282dc29c6c50d991537073e10c6a728b29c69700476d73a3ca396575c295762"
+  },
+  "rows": [
+    {
+      "path": "controlled",
+      "method": "Full-Reexec",
+      "sql": 3,
+      "rag": 4,
+      "new_policy_reads": 1,
+      "cross_branch": [],
+      "checks": {
+        "matched": true,
+        "steps": true,
+        "flags": [],
+        "verified": 0,
+        "unverified": 0,
+        "unsafe": 0,
+        "historical": 0,
+        "within_request": 0
+      }
+    },
+    {
+      "path": "controlled",
+      "method": "DepGraph-Base",
+      "sql": 1,
+      "rag": 2,
+      "new_policy_reads": 1,
+      "cross_branch": [],
+      "checks": {
+        "matched": true,
+        "steps": true,
+        "flags": [],
+        "verified": 4,
+        "unverified": 0,
+        "unsafe": 0,
+        "historical": 3,
+        "within_request": 1
+      }
+    },
+    {
+      "path": "controlled",
+      "method": "DepGraph-Strong",
+      "sql": 0,
+      "rag": 1,
+      "new_policy_reads": 1,
+      "cross_branch": [
+        "sql_t5_inv",
+        "rag_t5_ops_overview"
+      ],
+      "checks": {
+        "matched": true,
+        "steps": true,
+        "flags": [],
+        "verified": 5,
+        "unverified": 0,
+        "unsafe": 0,
+        "historical": 5,
+        "within_request": 0
+      }
+    },
+    {
+      "path": "controlled",
+      "method": "DARP",
+      "sql": 0,
+      "rag": 1,
+      "new_policy_reads": 1,
+      "cross_branch": [
+        "sql_t5_inv",
+        "rag_t5_ops_overview"
+      ],
+      "checks": {
+        "matched": true,
+        "steps": true,
+        "flags": [],
+        "verified": 5,
+        "unverified": 0,
+        "unsafe": 0,
+        "historical": 5,
+        "within_request": 0
+      }
+    },
+    {
+      "path": "autonomous_archive",
+      "method": "Full-Reexec",
+      "sql": 3,
+      "rag": 3,
+      "new_policy_reads": 1,
+      "cross_branch": [],
+      "checks": {
+        "matched": true,
+        "steps": true,
+        "flags": [],
+        "verified": 0,
+        "unverified": 0,
+        "unsafe": 0,
+        "historical": 0,
+        "within_request": 0
+      }
+    },
+    {
+      "path": "autonomous_archive",
+      "method": "DepGraph-Base",
+      "sql": 0,
+      "rag": 1,
+      "new_policy_reads": 1,
+      "cross_branch": [],
+      "checks": {
+        "matched": true,
+        "steps": true,
+        "flags": [],
+        "verified": 6,
+        "unverified": 0,
+        "unsafe": 0,
+        "historical": 5,
+        "within_request": 1
+      }
+    },
+    {
+      "path": "autonomous_archive",
+      "method": "DepGraph-Strong",
+      "sql": 0,
+      "rag": 1,
+      "new_policy_reads": 1,
+      "cross_branch": [],
+      "checks": {
+        "matched": true,
+        "steps": true,
+        "flags": [],
+        "verified": 5,
+        "unverified": 0,
+        "unsafe": 0,
+        "historical": 5,
+        "within_request": 0
+      }
+    },
+    {
+      "path": "autonomous_archive",
+      "method": "DARP",
+      "sql": 0,
+      "rag": 1,
+      "new_policy_reads": 1,
+      "cross_branch": [],
+      "checks": {
+        "matched": true,
+        "steps": true,
+        "flags": [],
+        "verified": 5,
+        "unverified": 0,
+        "unsafe": 0,
+        "historical": 5,
+        "within_request": 0
+      }
+    }
+  ],
+  "archive_sha256": "d0da3087aa1489b80c75077e7937588c621af8134a12bfc3e6e36b421a2a576c"
+}

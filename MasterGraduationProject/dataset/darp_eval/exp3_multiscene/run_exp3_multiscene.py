@@ -318,7 +318,7 @@ def run_live_or_smoke(
     if not base_url or not api_key:
         raise RuntimeError(f"Missing LLM_BASE_URL or LLM_API_KEY in env / {env_file}")
 
-    client = eng.OpenAICompatClient(base_url=base_url, api_key=api_key, model=model, timeout_s=120.0)
+    client = eng.OpenAICompatClient(base_url=base_url, api_key=api_key, model=model)
     exec_obj = _make_executor(contract, docs_v0, docs_by_eid, use_onnx, gpu04, out_dir, client)
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -477,7 +477,7 @@ def run_short_streams_mode(
     if not base_url or not api_key:
         raise RuntimeError(f"Missing LLM_BASE_URL or LLM_API_KEY in env / {env_file}")
 
-    client = eng.OpenAICompatClient(base_url=base_url, api_key=api_key, model=model, timeout_s=120.0)
+    client = eng.OpenAICompatClient(base_url=base_url, api_key=api_key, model=model)
     exec_obj = _make_executor(contract, docs_v0, docs_by_eid, use_onnx, gpu04, out_dir, client)
     if gpu04 == "scale":
         v0_doc_ids.update(exec_obj.retriever.request("references"))

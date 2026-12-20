@@ -1,0 +1,11 @@
+{
+ "fact_refunds": [
+  {
+   "args": [
+    1006000030
+   ],
+   "rows": 1,
+   "statement": "UPDATE fact_refunds SET net_amount=round(net_amount*.95,2),updated_at='2024-05-15T06:00:00Z',etl_batch_id='window_E02' WHERE refunds_id=?"
+  }
+ ]
+}

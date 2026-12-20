@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方向 C · 深灰工程蓝图 — 问题背景与分析</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #020617; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .viewport { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .stage {
+    width: 1920px; height: 1080px; position: relative; overflow: hidden;
+    background: #0f172a; color: #f1f5f9; transform-origin: center center;
+    background-image: radial-gradient(rgba(148,163,184,0.16) 1px, transparent 1px);
+    background-size: 28px 28px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.65);
+  }
+  .slide { position: absolute; inset: 0; padding: 80px 96px 72px; display: none; flex-direction: column; justify-content: space-between; }
+  .slide.active { display: flex; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 22px; }
+  .tag-sys { font-family: ui-monospace, Consolas, monospace; font-size: 19px; color: #38bdf8; letter-spacing: 0.04em; }
+  .badge-scope { font-family: ui-monospace, Consolas, monospace; font-size: 18px; color: #cbd5e1; background: #1e293b; border: 1px solid #334155; padding: 8px 16px; border-radius: 4px; }
+
+  h1 { font-size: 64px; font-weight: 800; line-height: 1.15; color: #f8fafc; margin-top: 26px; }
+  h2 { font-size: 52px; font-weight: 800; line-height: 1.18; color: #f8fafc; margin-top: 20px; }
+
+  .split-main { display: grid; grid-template-columns: 0.92fr 1.18fr; gap: 56px; flex: 1; margin-top: 38px; align-items: stretch; }
+  .hero-metric { background: #1e293b; border: 1px solid #334155; padding: 36px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 8px; }
+  .metric-big { font-size: 88px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; color: #38bdf8; line-height: 1; }
+  .metric-sub { font-size: 26px; font-weight: 700; color: #f8fafc; margin: 14px 0 12px; }
+  .metric-desc { font-size: 21px; line-height: 1.55; color: #cbd5e1; }
+
+  .bench-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+  .bench-box { background: #0f172a; border: 1px solid #334155; padding: 20px 22px; border-radius: 6px; }
+  .bench-num { font-size: 38px; font-weight: 800; font-family: ui-monospace, Consolas, monospace; color: #f59e0b; }
+  .bench-txt { font-size: 18px; color: #cbd5e1; margin-top: 6px; line-height: 1.4; }
+
+  .pipeline-panel { background: #1e293b; border: 1px solid #334155; padding: 36px; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; }
+  .panel-h { font-size: 24px; font-weight: 700; color: #f8fafc; margin-bottom: 16px; }
+
+  /* Slide 2 */
+  .three-tensions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 28px; }
+  .tension-card { background: #1e293b; border: 1px solid #334155; padding: 28px 30px; border-radius: 8px; }
+  .tension-num { font-family: ui-monospace, Consolas, monospace; font-size: 46px; font-weight: 800; margin-bottom: 8px; }
+  .tension-title { font-size: 24px; font-weight: 700; color: #f8fafc; margin-bottom: 10px; }
+  .tension-body { font-size: 20px; line-height: 1.48; color: #cbd5e1; }
+
+  .loop-panel { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 26px 34px; margin-top: 26px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+
+  .foot { border-top: 1px solid #334155; padding-top: 16px; font-size: 18px; color: #94a3b8; display: flex; justify-content: space-between; }
+
+  .shell-nav {
+    position: fixed; bottom: 18px; right: 24px; z-index: 50;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(30,41,59,0.92); color: #f8fafc; padding: 8px 14px; border-radius: 6px; font-size: 15px; border: 1px solid #475569;
+  }
+  .shell-nav button { background: #334155; color: #f8fafc; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  .shell-nav button:hover { background: #0284c7; }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage" id="stage">
+    <!-- Slide 1 -->
+    <section class="slide active">
+      <div>
+        <div class="top-bar">
+          <span class="tag-sys">方向 C · 深灰工程蓝图风格 // STREAMING AGENT CACHING</span>
+          <span class="badge-scope">Gemma-4-26B-A4B 分阶段标定 · 公开 SQL 基准</span>
+        </div>
+        <h1>流式智能体链路里，四成耗时落在可跨请求复用的中间阶段</h1>
+      </div>
+
+      <div class="split-main">
+        <div class="hero-metric">
+          <div>
+            <div class="metric-big">40.08%</div>
+            <div class="metric-sub">检索与只读工具调用占单次请求总耗时</div>
+            <p class="metric-desc">
+              单次请求阶段均值之和为 12,426.18 ms。即便最终回答因条件或问题不同必须重新生成，复用中间层的计划模板、检索证据与工具结果仍能直接削减非推理瓶颈。
+            </p>
+          </div>
+          <div class="bench-row">
+            <div class="bench-box">
+              <div class="bench-num">46.7%</div>
+              <div class="bench-txt">Spider 开发集（483/1,034）同库规范化 SQL 完全重复</div>
+            </div>
+            <div class="bench-box">
+              <div class="bench-num">28.4%</div>
+              <div class="bench-txt">BIRD Mini-Dev（142/500）复用同库既有算子组合</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pipeline-panel">
+          <div>
+            <div class="panel-h">单次请求耗时结构拆解（总均值 12,426.18 ms）</div>
+            <svg viewBox="0 0 880 340" width="100%" height="310" xmlns="http://www.w3.org/2000/svg">
+              <!-- Stacked time bar -->
+              <rect x="10" y="24" width="129" height="84" rx="4" fill="#38bdf8"/>
+              <text x="74" y="62" fill="#0f172a" font-size="20" font-weight="800" text-anchor="middle">检索 rag</text>
+              <text x="74" y="90" fill="#0f172a" font-size="18" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">1,862.6 ms</text>
+
+              <rect x="145" y="24" width="216" height="84" rx="4" fill="#f59e0b"/>
+              <text x="253" y="62" fill="#0f172a" font-size="20" font-weight="800" text-anchor="middle">只读工具网关 act</text>
+              <text x="253" y="90" fill="#0f172a" font-size="18" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">3,118.0 ms</text>
+
+              <rect x="367" y="24" width="503" height="84" rx="4" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+              <text x="618" y="62" fill="#f8fafc" font-size="22" font-weight="700" text-anchor="middle">模型规划与回答生成（plan + resp）</text>
+              <text x="618" y="90" fill="#cbd5e1" font-size="18" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">约 7,445.6 ms（59.92%）</text>
+
+              <!-- Bracket for 40.08% -->
+              <path d="M 10 124 L 10 142 L 361 142 L 361 124" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+              <text x="185" y="174" fill="#38bdf8" font-size="21" font-weight="700" text-anchor="middle">非推理外部阶段合计 4,980.6 ms（40.08%）</text>
+
+              <!-- Capacity reuse comparison -->
+              <text x="10" y="226" fill="#f8fafc" font-size="21" font-weight="700">25% 工作集容量下各层受控回放命中率（不可简单相加）</text>
+
+              <rect x="10" y="246" width="200" height="78" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="28" y="278" fill="#94a3b8" font-size="17">检索证据 rag</text>
+              <text x="28" y="310" fill="#38bdf8" font-size="28" font-weight="800" font-family="ui-monospace,Consolas,monospace">52.2%</text>
+
+              <rect x="230" y="246" width="200" height="78" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="248" y="278" fill="#94a3b8" font-size="17">计划模板 plan</text>
+              <text x="248" y="310" fill="#38bdf8" font-size="28" font-weight="800" font-family="ui-monospace,Consolas,monospace">50.6%</text>
+
+              <rect x="450" y="246" width="200" height="78" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="468" y="278" fill="#94a3b8" font-size="17">工具结果 act</text>
+              <text x="468" y="310" fill="#f59e0b" font-size="28" font-weight="800" font-family="ui-monospace,Consolas,monospace">33.0%</text>
+
+              <rect x="670" y="246" width="200" height="78" rx="6" fill="#0f172a" stroke="#fb7185" stroke-width="1.5"/>
+              <text x="688" y="278" fill="#94a3b8" font-size="17">精确回答 resp</text>
+              <text x="688" y="310" fill="#fb7185" font-size="28" font-weight="800" font-family="ui-monospace,Consolas,monospace">18.7%</text>
+            </svg>
+          </div>
+          <div style="font-size:19px; color:#cbd5e1; border-top:1px solid #334155; padding-top:16px;">
+            注：带重排检索与并发 8 只读工具网关各实测 300 次；算子组合重复率统计不含参数绑定校验。
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>依据：m1_stage_costs_profiles.csv · m0_real_benchmark_reuse.csv · m1_capacity_reuse_5seeds.csv</span>
+        <span>定位：应用层四类异质缓存（resp / plan / rag / act）</span>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <div>
+        <div class="top-bar">
+          <span class="tag-sys">方向 C · 深灰工程蓝图风格 // THREE CORE TENSIONS</span>
+          <span class="badge-scope">从动机矛盾收敛到系统闭环（图 1-2）</span>
+        </div>
+        <h2>三大核心矛盾决定必须协同设计放行、留存与局部修复</h2>
+      </div>
+
+      <div class="three-tensions">
+        <div class="tension-card">
+          <div class="tension-num" style="color:#fb7185;">47.82%</div>
+          <div class="tension-title">矛盾一：纯语义高命中高误用</div>
+          <div class="tension-body">纯语义策略总命中 75.55%，但近半数存在实体/权限/时间窗错配，另有 2.15% 版本过期。</div>
+        </div>
+        <div class="tension-card">
+          <div class="tension-num" style="color:#38bdf8;">33.35%</div>
+          <div class="tension-title">矛盾二：有限容量下留存失配</div>
+          <div class="tension-body">版本感知虽零误用，仍有三分之一带安全候选的请求被重算；且上层命中会遮蔽下层收益。</div>
+        </div>
+        <div class="tension-card">
+          <div class="tension-num" style="color:#f59e0b;">60.5%</div>
+          <div class="tension-title">矛盾三：文档级失效过度波及</div>
+          <div class="tension-body">40 次受控更新中六成关联对证据未变；直接改写旧回答校验不稳且耗时反增（+215～538 ms）。</div>
+        </div>
+      </div>
+
+      <div class="loop-panel">
+        <div class="panel-h" style="margin-bottom:8px;">研究问题闭环：统一容量留存与外部更新后的按需复用</div>
+        <svg viewBox="0 0 1660 280" width="100%" height="260" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+            </marker>
+          </defs>
+          <rect x="16" y="76" width="270" height="118" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+          <text x="151" y="122" fill="#f59e0b" font-size="24" font-weight="700" text-anchor="middle">外部更新事件</text>
+          <text x="151" y="158" fill="#cbd5e1" font-size="19" text-anchor="middle">文档 / 快照 / 规则变更</text>
+
+          <line x1="286" y1="135" x2="366" y2="135" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrW)"/>
+
+          <rect x="374" y="76" width="330" height="118" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="539" y="122" fill="#38bdf8" font-size="24" font-weight="700" text-anchor="middle">读取作用域筛查</text>
+          <text x="539" y="158" fill="#cbd5e1" font-size="19" text-anchor="middle">仅标记可能受影响的读取步骤</text>
+
+          <line x1="704" y1="135" x2="784" y2="135" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrC)"/>
+
+          <rect x="792" y="28" width="420" height="214" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="1002" y="70" fill="#f8fafc" font-size="24" font-weight="700" text-anchor="middle">后续请求到达 · 按步骤执行</text>
+          <rect x="820" y="92" width="364" height="40" rx="4" fill="#1e293b"/>
+          <text x="1002" y="119" fill="#38bdf8" font-size="19" font-weight="700" text-anchor="middle">未变分支 → 直接复用驻留中间结果</text>
+          <rect x="820" y="142" width="364" height="40" rx="4" fill="#1e293b"/>
+          <text x="1002" y="169" fill="#f59e0b" font-size="19" font-weight="700" text-anchor="middle">变更/新增读取 → 仅重算缺失步骤</text>
+          <rect x="820" y="192" width="364" height="36" rx="4" fill="#1e293b"/>
+          <text x="1002" y="217" fill="#fb7185" font-size="18" text-anchor="middle">关键依赖被淘汰或校验失败 → 安全回退</text>
+
+          <line x1="1212" y1="135" x2="1292" y2="135" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrC)"/>
+
+          <rect x="1300" y="76" width="340" height="118" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="1470" y="122" fill="#f8fafc" font-size="24" font-weight="700" text-anchor="middle">统一字节预算留存</text>
+          <text x="1470" y="158" fill="#cbd5e1" font-size="19" text-anchor="middle">决定哪些中间结果留在池中</text>
+        </svg>
+      </div>
+
+      <div class="foot">
+        <span>依据：第五版第一章第 1.1 节图 1-1、图 1-2 与动机实验全量核验数据</span>
+        <span>下一部分：1.2–1.3 方案设计（三项机制闭环）</span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="shell-nav">
+  <button onclick="go(-1)">← 上一页</button>
+  <span id="counter">1 / 2</span>
+  <button onclick="go(1)">下一页 →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let idx = 0;
+  function show(i) {
+    idx = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+    document.getElementById('counter').textContent = `${idx + 1} / ${slides.length}`;
+  }
+  function go(d) { show(idx + d); }
+  function fit() {
+    const stage = document.getElementById('stage');
+    stage.style.transform = `scale(${Math.min(window.innerWidth / 1920, window.innerHeight / 1080)})`;
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+  fit();
+</script>
+</body>
+</html>
