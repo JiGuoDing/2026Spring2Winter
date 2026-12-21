@@ -1,0 +1,185 @@
+{
+  "lock": {
+    "old": "86febbffb13578338514e2dda0b42340f49a16f0a40c9a27af33c335166fe72a",
+    "review": "1607c0c2f405127adedb61bbd7fb0f6a101ca8557d8185b387985c9a42be1421",
+    "source": "a362dd16ca292264c767652c60fbc3dd8ff16b0eb02db74581ebe2af2f6882de",
+    "profile": "8a7f1f0f75e38b3ca9042b337071faa8ae96ececfec4a48a5b2ce3489ece5845",
+    "gate": {
+      "subject": true,
+      "ttl_minutes": null,
+      "budget": 2,
+      "daily_counts": [
+        [
+          "finance",
+          11
+        ],
+        [
+          "meta",
+          2
+        ],
+        [
+          "ops",
+          14
+        ],
+        [
+          "sales",
+          62
+        ],
+        [
+          "supply",
+          23
+        ]
+      ]
+    },
+    "capacity": 1036217,
+    "validation": "656022e938c516e98b2d12d89b829365937eed4892eb7f3260081a6afbbfdfab",
+    "trial": "acb86bb70dda167e1acf192b078d8014e436daa12fe380b03e2e8cc14b9207f0",
+    "prior": "fd0cc91c9ec6f04f53ab26ee7a3ad43275645c259bd7d1e2f70e48c822331b0f",
+    "audit": "0bd8e3e1c7b9e6ab49baf565a85528b34548a2c8940c4a7cedc46117eba5f377"
+  },
+  "start": "2026-12-21T11:47:30.390893+00:00",
+  "jobs": [
+    [
+      "v1_test_4",
+      "normal",
+      "main",
+      "risk_guard"
+    ],
+    [
+      "v1_test_4",
+      "heavy",
+      "main",
+      "risk_guard"
+    ],
+    [
+      "v1_test_5",
+      "normal",
+      "main",
+      "risk_guard"
+    ],
+    [
+      "v1_test_5",
+      "heavy",
+      "main",
+      "risk_guard"
+    ],
+    [
+      "v1_test_6",
+      "normal",
+      "main",
+      "risk_guard"
+    ],
+    [
+      "v1_test_6",
+      "heavy",
+      "main",
+      "risk_guard"
+    ],
+    [
+      "v1_test_4",
+      "normal",
+      "main",
+      "admission_only"
+    ],
+    [
+      "v1_test_4",
+      "heavy",
+      "main",
+      "admission_only"
+    ],
+    [
+      "v1_test_5",
+      "normal",
+      "main",
+      "admission_only"
+    ],
+    [
+      "v1_test_5",
+      "heavy",
+      "main",
+      "admission_only"
+    ],
+    [
+      "v1_test_6",
+      "normal",
+      "main",
+      "admission_only"
+    ],
+    [
+      "v1_test_6",
+      "heavy",
+      "main",
+      "admission_only"
+    ],
+    [
+      "v1_test_4",
+      "normal",
+      "main",
+      "risk_only"
+    ],
+    [
+      "v1_test_4",
+      "heavy",
+      "main",
+      "risk_only"
+    ],
+    [
+      "v1_test_5",
+      "normal",
+      "main",
+      "risk_only"
+    ],
+    [
+      "v1_test_5",
+      "heavy",
+      "main",
+      "risk_only"
+    ],
+    [
+      "v1_test_6",
+      "normal",
+      "main",
+      "risk_only"
+    ],
+    [
+      "v1_test_6",
+      "heavy",
+      "main",
+      "risk_only"
+    ]
+  ],
+  "base": [
+    "unified_lru_v5",
+    "unified_gdsf_avoided",
+    "shared",
+    "combined"
+  ],
+  "primary": "risk_guard",
+  "exposure_min": 1,
+  "exposure_max": 2,
+  "seed": 42,
+  "rule": "Keep original GDSF rejection. If any ordinary victim is eligible with exposure >= B/2, commit the entire unaltered victim set. Otherwise retain previous combined priority.",
+  "diagnostics": "admission_only restores GDSF rejection without risk veto. risk_only uses veto for ordinary accepted replacements but keeps combined admission on ordinary rejection. Not alternative selections.",
+  "limits": {
+    "unsafe": [
+      872,
+      865
+    ],
+    "vs_lru_reduction_pct": [
+      7,
+      6
+    ],
+    "p95": "at most LRU",
+    "mean": "beat both LRU and original full on every stream",
+    "known_stale": 0
+  },
+  "confidence": {
+    "lengths": [
+      500,
+      50,
+      1500
+    ],
+    "draws": 10000,
+    "seed": 42
+  }
+}

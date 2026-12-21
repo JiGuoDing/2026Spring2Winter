@@ -1,0 +1,171 @@
+{
+  "start": "2026-12-21T13:39:48.676409+00:00",
+  "end": "2026-12-21T13:40:11.451287+00:00",
+  "job": [
+    "v1_test_6",
+    "normal",
+    "wide",
+    "unified_lru_v5"
+  ],
+  "row": {
+    "stream": "v1_test_6",
+    "env": "normal",
+    "case": "wide",
+    "method": "unified_lru_v5",
+    "n": 15000,
+    "safe": 9768,
+    "unsafe_reuses": 294,
+    "stale": 294,
+    "mean_ms": 1694.4160501183194,
+    "p95_ms": 6519.489656435326,
+    "correct": 14091,
+    "original_pass": 13541,
+    "profile_slo": 11360.69,
+    "profile_pass": 14082,
+    "plan": 74,
+    "rag": 1076,
+    "sql": 806,
+    "resp": 4938,
+    "long_sql": 0
+  },
+  "gate": {
+    "subject": true,
+    "ttl_minutes": null,
+    "budget": 2,
+    "daily_counts": [
+      [
+        "finance",
+        11
+      ],
+      [
+        "meta",
+        2
+      ],
+      [
+        "ops",
+        14
+      ],
+      [
+        "sales",
+        62
+      ],
+      [
+        "supply",
+        23
+      ]
+    ]
+  },
+  "config": null,
+  "diagnostics": {
+    "calls": {
+      "rag": 1076,
+      "sql": 806
+    },
+    "source": {
+      "domain_permission": 1076,
+      "normal": 782,
+      "normal_fallback_table": 24
+    },
+    "end_dedup": {
+      "end_bytes": {
+        "resp": 1329836,
+        "plan": 15409,
+        "act": 162662,
+        "rag": 652324
+      },
+      "distinct": 581,
+      "references": 2261,
+      "shared_savings": 1419548
+    },
+    "fallback_sql": {
+      "q178": 8,
+      "q125": 10,
+      "q161": 6
+    },
+    "long_sql": 0,
+    "total_ms": {
+      "rag": 2441950.888,
+      "sql": 151142.419
+    },
+    "wait_ms": 0.0,
+    "age_victims": 0,
+    "residency": {
+      "resp": 1127548.441683944,
+      "plan": 18589.77042097787,
+      "act": 145136.5588034513,
+      "rag": 377809.6640135442,
+      "expired": 499562.6374105265,
+      "suspended": 5585.613093905029,
+      "used": 1669084.4349219175,
+      "non_expired_fraction": 0.6973500921012045
+    }
+  },
+  "simulator": {
+    "stream": "v1_test_6",
+    "policy": "unified_lru_v5",
+    "budget_bytes": 2163074,
+    "peak_total_bytes": 2163071,
+    "peak_pool_bytes": {
+      "resp": 1650046,
+      "plan": 21055,
+      "act": 234677,
+      "rag": 674512
+    },
+    "final_total_bytes": 2160231,
+    "final_pool_bytes": {
+      "resp": 1329836,
+      "plan": 15409,
+      "act": 162662,
+      "rag": 652324
+    },
+    "n_requests": 15000,
+    "obs_window_s": 172796.0,
+    "fg_mean_ms": 1694.42,
+    "fg_p50_ms": 1.41,
+    "fg_p95_ms": 6519.49,
+    "act_queue_wait_mean_ms": 0.0,
+    "llm_queue_wait_mean_ms": 0.0,
+    "accuracy_pct": 93.94,
+    "delta_acc_ucb_pct": 2.556,
+    "known_stale_hit_rate_pct": 0.0,
+    "silent_stale_hit_rate_pct": 1.96,
+    "unsafe_reuse_rate_pct": 1.96,
+    "resp_exact_hit_rate_pct": 15.333,
+    "resp_sem_hit_rate_pct": 51.747,
+    "plan_hit_rate_pct": 95.718,
+    "rag_bundle_hit_rate_pct": 78.21,
+    "act_hit_rate_pct": 76.919,
+    "rag_partial_block_fail_rate_pct": 21.628,
+    "token_saving_pct": 74.147,
+    "calls": {
+      "plan_llm_calls": 74,
+      "rag_calls": 1076,
+      "act_calls": 806,
+      "resp_llm_calls": 4938
+    },
+    "scheduler_mgmt": {
+      "trial_admissions": 6891,
+      "trial_rollbacks": 0,
+      "eviction_steps": 2290,
+      "committed_eviction_steps": 2290,
+      "reval_req_total": 0,
+      "mgmt_overhead_ms_total": 2065.29,
+      "shadow_audit_overhead_ms_total": 0.0,
+      "stale_rag_removed_total": 561,
+      "pclean_observed_coverage_pct": 0.0
+    },
+    "shadow_audit": {
+      "resp_vs_intermediate_opportunities": 0,
+      "resp_vs_intermediate_diff": 0,
+      "shared_chunk_opportunities": 0,
+      "shared_chunk_diff": 0,
+      "high_mu_opportunities": 0,
+      "high_mu_reordered": 0,
+      "committed_eviction_steps": 0,
+      "committed_resp_vs_intermediate_opportunities": 0,
+      "committed_resp_vs_intermediate_diff": 0,
+      "committed_high_mu_opportunities": 0,
+      "committed_high_mu_reordered": 0
+    }
+  }
+}

@@ -1,0 +1,982 @@
+{
+  "ad4779ed1d490ad79b9cbbb0dc503c83230bbb3b26b298b6e7824784facca91c": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_promotion_apply f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY c.region_code\nORDER BY gross_amount_total DESC",
+    []
+  ],
+  "59c8bd4c03e7bf511c07cc5ab176ef10d0b69d5ed49490c85e3c2781b4b293ea": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_promotion_apply f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'completed'\nGROUP BY s.region_code\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "cdacf002bf58e8c87feb7375bf3fc6ab7635e6835ef00fb593a8611043146b21": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ch.channel_code AS channel_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_promotion_apply f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'created'\nGROUP BY ch.channel_code\nORDER BY cost_amount_total DESC",
+    []
+  ],
+  "e1411ad2a1ceb276b7b1afe0c61eaaa6039cf45777628abc4119da2efe409ee1": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT p.status AS status,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_promotion_apply f\nJOIN dim_product p ON f.product_key = p.product_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'paid'\nGROUP BY p.status\nORDER BY gross_amount_total DESC",
+    []
+  ],
+  "cd90d4da72f5674ca58666561affff5d68e6dcc68df86cd694a5ca7c29b36b48": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_targets f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY c.region_code\nORDER BY gross_amount_total DESC",
+    []
+  ],
+  "b494d1bb33fc22ca9dbb2992a3be66f8f55b97ae85ef3a6d117575bf10d2f524": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_targets f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'draft'\nGROUP BY s.region_code\nORDER BY quantity_total DESC",
+    []
+  ],
+  "d92143971de4b01c3fb86b0b90a945275dea713bbca02c84df3dc3bfa100381a": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ch.channel_code AS channel_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\nFROM fact_targets f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY ch.channel_code\nORDER BY discount_amount_total DESC",
+    []
+  ],
+  "2d9efb06dcfd78e813450fed572884cead4f978e80d6aeb3e6d8e1f50e8261f0": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT p.status AS status,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.net_amount), 2) AS net_amount_total\nFROM fact_targets f\nJOIN dim_product p ON f.product_key = p.product_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY p.status\nORDER BY net_amount_total DESC",
+    []
+  ],
+  "07a544bbdaf07d84dacba1f7eebbe287f21bd9cf4e77eaabc80bc29a196880ce": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_invoices f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'paid'\nGROUP BY c.region_code\nORDER BY quantity_total DESC",
+    []
+  ],
+  "8d68a83da9ad70ad14e3f41bef8a3c711afa847549c882172883b964fb8dfe36": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\nFROM fact_invoices f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY s.region_code\nORDER BY discount_amount_total DESC",
+    []
+  ],
+  "6127ff29f15095bf9c8bf09c790c2fdcee3cb8926ca2e75189732b308c983ac1": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ch.channel_code AS channel_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_invoices f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY ch.channel_code\nORDER BY quantity_total DESC",
+    []
+  ],
+  "5a5498505554a58e0cec606348f6249f9c20b64193e0967801edbe5e8236d4de": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT p.status AS status,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\nFROM fact_invoices f\nJOIN dim_product p ON f.product_key = p.product_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY p.status\nORDER BY discount_amount_total DESC",
+    []
+  ],
+  "ca5ce117f995d6f0d3df72c5049e6820de571f95ff1c91f5492079cc4ce4e0b2": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_subscriptions f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY c.region_code\nORDER BY quantity_total DESC",
+    []
+  ],
+  "de971d4bf98e6c1e3808325b008443eae7f380366d17f7c065be7196c8a4b364": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_subscriptions f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'expired'\nGROUP BY s.region_code\nORDER BY cost_amount_total DESC",
+    []
+  ],
+  "a03a6446b0e2e6a0c15eb8c7886077a20f3e8a5f969c1d8f59141e37a8499360": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ch.channel_code AS channel_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_subscriptions f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'pending'\nGROUP BY ch.channel_code\nORDER BY quantity_total DESC",
+    []
+  ],
+  "fdbc3864b652c68db77deaab5a7b269126954359b811f18638bbed2c7a9058c5": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT p.status AS status,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_subscriptions f\nJOIN dim_product p ON f.product_key = p.product_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'terminated'\nGROUP BY p.status\nORDER BY cost_amount_total DESC",
+    []
+  ],
+  "66cae616ac6b8fd81de1cbe1f556f20b60432e800652a4f44abe3b49f3dbc404": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_costs f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY c.region_code\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "b2059a46acdaeae658598f2f6083a88de2522b2d72b5d3520ffada0e95abefef": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.net_amount), 2) AS net_amount_total\nFROM fact_costs f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.status_code = 'draft'\nGROUP BY s.region_code\nORDER BY net_amount_total DESC",
+    []
+  ],
+  "bda690cada9816bcc2f4199542f7161abef7c1dda3b7f8641928e8aba33b538a": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ch.channel_code AS channel_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_costs f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'posted'\nGROUP BY ch.channel_code\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "d15007532f1889ff4a9a970f0d33f77a7ec37f766b7c0b6847b763f4ea1f8989": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT p.status AS status,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.net_amount), 2) AS net_amount_total\nFROM fact_costs f\nJOIN dim_product p ON f.product_key = p.product_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'void'\nGROUP BY p.status\nORDER BY net_amount_total DESC",
+    []
+  ],
+  "b81d3d74f287d1efed49ac73ef42d7efb3d96687cc31109619b0d3ca9857a8ea": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_returns f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0\nGROUP BY c.region_code\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "7efd7a44115435fd03fd88037dd9ff0020eb282cadc1970bf7b8b25127f00d49": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_returns f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY s.region_code\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "7c2d2285c59c699f2d8450a38fa75a71666581bbb58fa26c429795faea855762": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ch.channel_code AS channel_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_returns f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY ch.channel_code\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "691d5d6acee0d50cd5b0e3b611d058003bf8a57ffa6220896bcb897aa748f91c": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT p.status AS status,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_returns f\nJOIN dim_product p ON f.product_key = p.product_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.status_code = 'restocked'\nGROUP BY p.status\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "84a547155c88db928d176625ab0609e42b1d5372d3fbdf8259c94c06346d8520": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       c.region_code AS region_code,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_returns f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY substr(d.name, 1, 7), c.region_code\nORDER BY month_label, tax_amount_total DESC",
+    []
+  ],
+  "904d6af6a788e01dfa057dc3309775301f98ac235d63af640fda6ab8600261b9": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       s.region_code AS region_code,\n       ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\nFROM fact_churn f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240201 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'expired'\nGROUP BY substr(d.name, 1, 7), s.region_code\nORDER BY month_label, discount_amount_total DESC",
+    []
+  ],
+  "3a4a807f36a64c140c6f55003e53942f49ca691206546acb010b65c50487f08c": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       p.status AS status,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_usage f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_product p ON f.product_key = p.product_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'open'\nGROUP BY substr(d.name, 1, 7), p.status\nORDER BY month_label, tax_amount_total DESC",
+    []
+  ],
+  "9409b5f830f67018e338bbf03101ce0cfe3c22a30b0d7fb6b4a05bc12d603f90": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       p.status AS status,\n       ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\nFROM fact_clicks f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_product p ON f.product_key = p.product_id\nWHERE f.date_key BETWEEN 20240201 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'qualified'\nGROUP BY substr(d.name, 1, 7), p.status\nORDER BY month_label, discount_amount_total DESC",
+    []
+  ],
+  "adb8110e444699d484a374fc889a7682e8ef1b47a5a07e91b5589cf783e81739": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       c.status AS status,\n       ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\nFROM fact_sessions f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY substr(d.name, 1, 7), c.status\nORDER BY month_label, discount_amount_total DESC",
+    []
+  ],
+  "b8146d506f813a00d5ef28e6a4f5c28de29448d786f7e52b8ff9a121d21698a2": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC",
+    []
+  ],
+  "59ebfcf39b962869471d195d6e506cf520e05c1dc7a08808b7f4a253590496fb": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       ch.status AS status,\n       ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\nFROM fact_orders f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240201 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY substr(d.name, 1, 7), ch.status\nORDER BY month_label, discount_amount_total DESC",
+    []
+  ],
+  "dad222f4ad03c7f281db081818a0ece4022e83599041c1a31addda3690fb0975": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_inventory f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'reserved'\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, gross_amount_total DESC",
+    []
+  ],
+  "48450b337743f0e3f544d9a1981ca0f3ef00398a3bf62cb8d67e2089b641edcb": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       d.category AS category,\n       ROUND(SUM(f.net_amount), 2) AS net_amount_total\nFROM fact_order_item f\nJOIN dim_date d ON f.date_key = d.date_key\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'paid'\nGROUP BY substr(d.name, 1, 7), d.category\nORDER BY month_label, net_amount_total DESC",
+    []
+  ],
+  "dd3679f034c2bb39bbdd91eaea117d757b820b90e2b97bda9644591fd08c13f5": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       d.category AS category,\n       ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_leads f\nJOIN dim_date d ON f.date_key = d.date_key\nWHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY substr(d.name, 1, 7), d.category\nORDER BY month_label, quantity_total DESC",
+    []
+  ],
+  "806098c544f65b6a203cd133367be3be654800adab4d6faffcb88c8dfe0fe7cb": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_invoices f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0\n  AND c.region_code = 'RG01'",
+    []
+  ],
+  "099c0fefae13dc20a1b88f83d38fd4af6243e4669f464221fc930e0ff39a28bd": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\nFROM fact_collections f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND c.region_code = 'RG02'",
+    []
+  ],
+  "fa17dda3e16d696a0784d7608b4958880ed7e5328e403aa5a6d216a0ce55f72e": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_shipments f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND c.region_code = 'RG03'",
+    []
+  ],
+  "1a2a63e4a28bcde5dcc8453a76ebe1b1624c24a35d1c6e7acb6e88bc1dafa04b": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\nFROM fact_clicks f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND c.region_code = 'RG04'",
+    []
+  ],
+  "5e772cd46eebff607f7ff7ee6e7ea6212d22dbb42886dd202cbfbcba9dcc844e": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\nFROM fact_refunds f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND c.region_code = 'RG05'",
+    []
+  ],
+  "87c21319a50dc89c5ed5b71c3afca4f4c9dcdf5d307a9565a0556ff8ec35d7f9": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_sla_events f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND ch.channel_code = 'CH01'",
+    []
+  ],
+  "7f658ca808369526c513968797396d7a0d73d52b60bb14837ff0971a43a67920": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_inventory f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND ch.channel_code = 'CH02'",
+    []
+  ],
+  "f13a1fb65220896979acacf94e866d41ad8d149700adfa0968131a450506c41f": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_quotes f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0\n  AND ch.channel_code = 'CH03'",
+    []
+  ],
+  "69ef4e1d5f7dfaf9949df59bda110c24909a3b76daed85bdd2b39d360c6c0fff": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_promotion_apply f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND ch.channel_code = 'CH04'",
+    []
+  ],
+  "66bf404e2bc8f10e0fd868990a0da401a0f9506ea479b579dc20ba30a8f95881": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_costs f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND s.region_code = 'RG01'",
+    []
+  ],
+  "0f332cc244f4bd35ebb873db719c691dc72d7ca6ce1f9bb798c369d3ce479773": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_churn f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND s.region_code = 'RG02'",
+    []
+  ],
+  "a066b0186c74a71a9ffe2372e65894f5060f2d174bdd0f45b69a37e54422b4bd": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\nFROM fact_tickets f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND s.region_code = 'RG03'",
+    []
+  ],
+  "a86bb663a798aadb33ee04cd95a6875d76bef1937c087dfad0ca66a3468c5fca": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       ROUND(SUM(a.metric_value * a.sample_size) / NULLIF(SUM(a.sample_size), 0), 4) AS metric_value_weighted,\n       ROUND(SUM(a.sample_size), 2) AS sample_size_total\nFROM agg_cohort_retention a\nJOIN dim_date d ON a.date_key = d.date_key\nWHERE a.date_key BETWEEN 20240101 AND 20240331\nGROUP BY substr(d.name, 1, 7)\nORDER BY month_label",
+    []
+  ],
+  "863cdd938006608eba257be8979ca4c5837e05db987b84db640d77d02d055d2d": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       ROUND(SUM(a.metric_value), 2) AS metric_value_total,\n       ROUND(SUM(a.sample_size), 2) AS sample_size_total\nFROM agg_customer_ltv a\nJOIN dim_date d ON a.date_key = d.date_key\nWHERE a.date_key BETWEEN 20240201 AND 20240430\nGROUP BY substr(d.name, 1, 7)\nORDER BY month_label",
+    []
+  ],
+  "16d069d16648747a6d08de3e40ecc32121b1148ebb8579c8ed996f027cfea748": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       ROUND(SUM(a.metric_delta), 4) AS metric_delta_total,\n       ROUND(SUM(a.sample_size), 2) AS sample_size_total\nFROM agg_region_share a\nJOIN dim_date d ON a.date_key = d.date_key\nWHERE a.date_key BETWEEN 20240101 AND 20240430\nGROUP BY substr(d.name, 1, 7)\nORDER BY month_label",
+    []
+  ],
+  "9b97f5ebe556f98c784fbaac747113d94368f18d7b5b519986741cb1b575c763": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       ROUND(SUM(a.metric_delta), 2) AS metric_delta_total,\n       ROUND(SUM(a.sample_size), 2) AS sample_size_total\nFROM agg_cost_breakdown a\nJOIN dim_date d ON a.date_key = d.date_key\nWHERE a.date_key BETWEEN 20240101 AND 20240331\nGROUP BY substr(d.name, 1, 7)\nORDER BY month_label",
+    []
+  ],
+  "c6d199a948cce6aeaf928b3349ed354eb93c7da76b0e6e3e04dd549811dac595": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       ROUND(SUM(a.metric_value * a.sample_size) / NULLIF(SUM(a.sample_size), 0), 4) AS metric_value_weighted,\n       ROUND(SUM(a.sample_size), 2) AS sample_size_total\nFROM agg_inventory_turnover a\nJOIN dim_date d ON a.date_key = d.date_key\nWHERE a.date_key BETWEEN 20240201 AND 20240430\nGROUP BY substr(d.name, 1, 7)\nORDER BY month_label",
+    []
+  ],
+  "5e0f50ac262b91358b3cd152a306f6c02f4fca1051babfb7066115c90f8a4b10": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       ROUND(SUM(a.metric_delta), 2) AS metric_delta_total,\n       ROUND(SUM(a.sample_size), 2) AS sample_size_total\nFROM agg_daily_sales a\nJOIN dim_date d ON a.date_key = d.date_key\nWHERE a.date_key BETWEEN 20240101 AND 20240430\nGROUP BY substr(d.name, 1, 7)\nORDER BY month_label",
+    []
+  ],
+  "e41ce8e334f9acc7e5680672acb4506e80542133fb5d90f4d9aa2bcd555364a3": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       ROUND(SUM(a.metric_value * a.sample_size) / NULLIF(SUM(a.sample_size), 0), 4) AS metric_value_weighted,\n       ROUND(SUM(a.sample_size), 2) AS sample_size_total\nFROM agg_sla_summary a\nJOIN dim_date d ON a.date_key = d.date_key\nWHERE a.date_key BETWEEN 20240101 AND 20240331\nGROUP BY substr(d.name, 1, 7)\nORDER BY month_label",
+    []
+  ],
+  "d89557e3005adfe0873e1cbaaf76a5ca6e9ec9318e2481b97b007fcd2641cceb": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT substr(d.name, 1, 7) AS month_label,\n       ROUND(SUM(a.metric_value * a.sample_size) / NULLIF(SUM(a.sample_size), 0), 4) AS metric_value_weighted,\n       ROUND(SUM(a.sample_size), 2) AS sample_size_total\nFROM agg_forecast_error a\nJOIN dim_date d ON a.date_key = d.date_key\nWHERE a.date_key BETWEEN 20240201 AND 20240430\nGROUP BY substr(d.name, 1, 7)\nORDER BY month_label",
+    []
+  ],
+  "920b5333ef721807f7c06be5fef810ba8a2fe63ae9b856fb4cea68512ae51463": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.discount_amount), 2) AS discount_amount_total,\n       ROUND(AVG(f.quantity), 2) AS quantity_avg\nFROM fact_targets f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY c.region_code\nORDER BY discount_amount_total DESC",
+    []
+  ],
+  "5adc06c56bf2f672d52e71d14531b77884cd5aa04b3cbee2b4e4a86d4ac5c846": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total,\n       ROUND(AVG(f.quantity), 2) AS quantity_avg\nFROM fact_costs f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'draft'\nGROUP BY s.region_code\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "90bd10dc45702bebdefe29e92504d4732572b19751c77500ddf5e9586f88249b": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.gross_amount), 2) AS gross_amount_total,\n       ROUND(AVG(f.quantity), 2) AS quantity_avg\nFROM fact_supplier_orders f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'received'\nGROUP BY c.region_code\nORDER BY gross_amount_total DESC",
+    []
+  ],
+  "e857091cded8b3d12c5a207e14f2562c2bcb4aaac049c8adbbf5395c8ccdec3b": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total,\n       ROUND(AVG(f.quantity), 2) AS quantity_avg\nFROM fact_shipments f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0\nGROUP BY s.region_code\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "afbd1e9a0a9578a5ba2b0a1d7aebe8ecc074bbf86fc2952449af46ab6c57bd5e": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total,\n       ROUND(AVG(f.quantity), 2) AS quantity_avg\nFROM fact_quality_checks f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY c.region_code\nORDER BY cost_amount_total DESC",
+    []
+  ],
+  "bae5f9dbb87224d2f21a13717fa7a3f9bf297f059713c600168465304bdd60ba": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.quantity), 2) AS quantity_total,\n       ROUND(AVG(f.quantity), 2) AS quantity_avg\nFROM fact_renewals f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY s.region_code\nORDER BY quantity_total DESC",
+    []
+  ],
+  "93fc010bab6e5f6ec73c0c367da3e6de69a12513e18c24746f5a8cde406ce393": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.quantity), 2) AS quantity_total,\n       ROUND(AVG(f.quantity), 2) AS quantity_avg\nFROM fact_sales_daily f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0\nGROUP BY c.region_code\nORDER BY quantity_total DESC",
+    []
+  ],
+  "ceaba458aaa1a0294d1c0d8e7d2c8ef5f1f7468df4ec192efa36c2251ec315ae": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total,\n       ROUND(AVG(f.quantity), 2) AS quantity_avg\nFROM fact_sla_events f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\nGROUP BY s.region_code\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "0137767aafb2e044cbd0bc808a625d592373978fe7625e3a25b06b88b97e876f": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT c.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.quantity), 2) AS quantity_total,\n       ROUND(AVG(f.quantity), 2) AS quantity_avg\nFROM fact_campaign_touch f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'paid'\nGROUP BY c.region_code\nORDER BY quantity_total DESC",
+    []
+  ],
+  "10fefd3c0ab1b53dc1f2b649854ba5c98929d7b94addb1c57421d8f83e4ca60e": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT s.region_code AS region_code,\n       COUNT(*) AS row_count,\n       ROUND(SUM(f.tax_amount), 2) AS tax_amount_total,\n       ROUND(AVG(f.quantity), 2) AS quantity_avg\nFROM fact_payments f\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.status_code = 'shipped'\nGROUP BY s.region_code\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "1d0c0d0bc7080723c3c9557a8c2342a66c51f288ad553101d5c6de81e55e207d": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(CASE WHEN c.region_code = 'RG01' THEN f.discount_amount ELSE 0 END)\n             / NULLIF(SUM(f.discount_amount), 0), 4) AS share_ratio\nFROM fact_invoices f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.status_code = 'cancelled'",
+    []
+  ],
+  "64fde8aee57d05678aac9acff32ec97c8fed8e22aa68d13a6c7822fecfcfeb03": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(CASE WHEN ch.channel_code = 'CH04' THEN f.net_amount ELSE 0 END)\n             / NULLIF(SUM(f.net_amount), 0), 4) AS share_ratio\nFROM fact_supplier_orders f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'",
+    []
+  ],
+  "8fc1e008b5b50c02c062ecc2509b6d6cb755705d8a74e2351d3d690bcdab4e07": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(CASE WHEN c.region_code = 'RG07' THEN f.tax_amount ELSE 0 END)\n             / NULLIF(SUM(f.tax_amount), 0), 4) AS share_ratio\nFROM fact_tickets f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'open'",
+    []
+  ],
+  "67c9ff7c3b969becfa9919abf00f8db47d5b5583f9169f58274cefa1e3240c0d": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(CASE WHEN ch.channel_code = 'CH10' THEN f.amount ELSE 0 END)\n             / NULLIF(SUM(f.amount), 0), 4) AS share_ratio\nFROM fact_sessions f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'",
+    []
+  ],
+  "5dcf99afb2d6aaaf2c2325b17aab4d0ef7fd5eac40923142c7eca2e267ca6faf": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(CASE WHEN c.region_code = 'RG05' THEN f.net_amount ELSE 0 END)\n             / NULLIF(SUM(f.net_amount), 0), 4) AS share_ratio\nFROM fact_sla_events f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'closed'",
+    []
+  ],
+  "ca571852c61932a2caf3af162ff3200555ead7d9add7a902a14a3b7d2c605c60": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(CASE WHEN ch.channel_code = 'CH16' THEN f.gross_amount ELSE 0 END)\n             / NULLIF(SUM(f.gross_amount), 0), 4) AS share_ratio\nFROM fact_budget f\nJOIN dim_channel ch ON f.channel_key = ch.channel_id\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'",
+    []
+  ],
+  "fa512f78840c316f6e0c59c74a5568a1f32a1f238527d8cbb88d74dacf20843f": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\n    FROM fact_promotion_apply f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY c.region_code\n), ranked AS (\n    SELECT region_code, cost_amount_total,\n           ROW_NUMBER() OVER (ORDER BY cost_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT region_code, cost_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 3\nORDER BY rank_no",
+    []
+  ],
+  "3cbe505c2f006774825f9922981db1504d3c18e92992ae62901a7cb716df5171": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT ch.channel_code AS channel_code,\n           ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\n    FROM fact_invoices f\n    JOIN dim_channel ch ON f.channel_key = ch.channel_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY ch.channel_code\n), ranked AS (\n    SELECT channel_code, discount_amount_total,\n           ROW_NUMBER() OVER (ORDER BY discount_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT channel_code, discount_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 5\nORDER BY rank_no",
+    []
+  ],
+  "9181c640b9eae78e2df0d1217ff61d34a728de8043d48481520fe2fbe9f409fe": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT s.region_code AS region_code,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_costs f\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'posted'\n    GROUP BY s.region_code\n), ranked AS (\n    SELECT region_code, net_amount_total,\n           ROW_NUMBER() OVER (ORDER BY net_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT region_code, net_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 2\nORDER BY rank_no",
+    []
+  ],
+  "4f0841c5de0d676c7f0fc2da185ff96bd9eb18e4277c9d17c0ef08fd227124e8": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\n    FROM fact_collections f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'void'\n    GROUP BY c.region_code\n), ranked AS (\n    SELECT region_code, cost_amount_total,\n           ROW_NUMBER() OVER (ORDER BY cost_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT region_code, cost_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 3\nORDER BY rank_no",
+    []
+  ],
+  "7ddf1b410ad405f4ae343b81620aeca678ae3d3932f8f6f231087d42ffc18510": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT ch.channel_code AS channel_code,\n           ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\n    FROM fact_churn f\n    JOIN dim_channel ch ON f.channel_key = ch.channel_id\n    WHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'active'\n    GROUP BY ch.channel_code\n), ranked AS (\n    SELECT channel_code, gross_amount_total,\n           ROW_NUMBER() OVER (ORDER BY gross_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT channel_code, gross_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 5\nORDER BY rank_no",
+    []
+  ],
+  "d4e97d3857a5b132b95d14cd7cb14005cb07b07dbc0ae51a8d176510185739ce": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT s.region_code AS region_code,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_shipments f\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.status_code = 'cancelled'\n    GROUP BY s.region_code\n), ranked AS (\n    SELECT region_code, net_amount_total,\n           ROW_NUMBER() OVER (ORDER BY net_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT region_code, net_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 2\nORDER BY rank_no",
+    []
+  ],
+  "159f8bded4b16fc0950793cd7a0fe4cb95925bfaa3dff2a18bbdebe5d2cb8c9b": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\n    FROM fact_tickets f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY c.region_code\n), ranked AS (\n    SELECT region_code, tax_amount_total,\n           ROW_NUMBER() OVER (ORDER BY tax_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT region_code, tax_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 3\nORDER BY rank_no",
+    []
+  ],
+  "37296e38a481eaa928997cc6992012985a081d126c4d167bdbf11f7955865342": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT ch.channel_code AS channel_code,\n           ROUND(SUM(f.quantity), 2) AS quantity_total\n    FROM fact_clicks f\n    JOIN dim_channel ch ON f.channel_key = ch.channel_id\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'qualified'\n    GROUP BY ch.channel_code\n), ranked AS (\n    SELECT channel_code, quantity_total,\n           ROW_NUMBER() OVER (ORDER BY quantity_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT channel_code, quantity_total, rank_no\nFROM ranked\nWHERE rank_no <= 5\nORDER BY rank_no",
+    []
+  ],
+  "302be3a6153ec5bfa83f9288b0d4c4c29cf0e1f9887f9cc0f76e6be77a9f5240": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT s.region_code AS region_code,\n           ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\n    FROM fact_renewals f\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'active'\n    GROUP BY s.region_code\n), ranked AS (\n    SELECT region_code, gross_amount_total,\n           ROW_NUMBER() OVER (ORDER BY gross_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT region_code, gross_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 2\nORDER BY rank_no",
+    []
+  ],
+  "0b01cec7c2fc93c7443195553f142c7f9cb081c25406cdad1be9241e8cee64b4": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\n    FROM fact_refunds f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'received'\n    GROUP BY c.region_code\n), ranked AS (\n    SELECT region_code, discount_amount_total,\n           ROW_NUMBER() OVER (ORDER BY discount_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT region_code, discount_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 3\nORDER BY rank_no",
+    []
+  ],
+  "56a4e64fd368b77a564d9289a5cf60a5e79495fb6c874249c4d8acc92274bdaa": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT ch.channel_code AS channel_code,\n           ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\n    FROM fact_deliveries f\n    JOIN dim_channel ch ON f.channel_key = ch.channel_id\n    WHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY ch.channel_code\n), ranked AS (\n    SELECT channel_code, cost_amount_total,\n           ROW_NUMBER() OVER (ORDER BY cost_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT channel_code, cost_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 5\nORDER BY rank_no",
+    []
+  ],
+  "dd0703216deb2ca5fc19b1f2bfdb2b2e0b4f45ff9db517e934ab013f04c79781": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT s.region_code AS region_code,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_sla_events f\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'resolved'\n    GROUP BY s.region_code\n), ranked AS (\n    SELECT region_code, net_amount_total,\n           ROW_NUMBER() OVER (ORDER BY net_amount_total DESC) AS rank_no\n    FROM group_totals\n)\nSELECT region_code, net_amount_total, rank_no\nFROM ranked\nWHERE rank_no <= 2\nORDER BY rank_no",
+    []
+  ],
+  "2772f67148dbec834656a737ad801e430a0eba907dd3cbb6a4d2203821e83c89": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           c.region_code AS region_code,\n           ROUND(SUM(f.amount), 2) AS amount_total\n    FROM fact_invoices f\n    JOIN dim_date d ON f.date_key = d.date_key\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY substr(d.name, 1, 7), c.region_code\n), ranked AS (\n    SELECT month_label, region_code, amount_total,\n           RANK() OVER (PARTITION BY month_label ORDER BY amount_total DESC) AS rank_no\n    FROM monthly\n)\nSELECT month_label, region_code, amount_total, rank_no\nFROM ranked\nWHERE rank_no = 1\nORDER BY month_label",
+    []
+  ],
+  "bf5f4c244d5a56a9b45ba9bab5cd6e938c4604fc61aff4881da2c2df488e6d0b": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           s.region_code AS region_code,\n           ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\n    FROM fact_returns f\n    JOIN dim_date d ON f.date_key = d.date_key\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'received'\n    GROUP BY substr(d.name, 1, 7), s.region_code\n), ranked AS (\n    SELECT month_label, region_code, tax_amount_total,\n           RANK() OVER (PARTITION BY month_label ORDER BY tax_amount_total DESC) AS rank_no\n    FROM monthly\n)\nSELECT month_label, region_code, tax_amount_total, rank_no\nFROM ranked\nWHERE rank_no = 1\nORDER BY month_label",
+    []
+  ],
+  "6818a83b1db20b21a60dd8d3b20d466034f42763f3e41349892fa15e51967c80": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           c.region_code AS region_code,\n           ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\n    FROM fact_churn f\n    JOIN dim_date d ON f.date_key = d.date_key\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'pending'\n    GROUP BY substr(d.name, 1, 7), c.region_code\n), ranked AS (\n    SELECT month_label, region_code, cost_amount_total,\n           RANK() OVER (PARTITION BY month_label ORDER BY cost_amount_total DESC) AS rank_no\n    FROM monthly\n)\nSELECT month_label, region_code, cost_amount_total, rank_no\nFROM ranked\nWHERE rank_no = 1\nORDER BY month_label",
+    []
+  ],
+  "b7cc0e7f830fe8b4b45644defb90c2ff4af4489535136069ac60d62ec288fcec": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           s.region_code AS region_code,\n           ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\n    FROM fact_usage f\n    JOIN dim_date d ON f.date_key = d.date_key\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'resolved'\n    GROUP BY substr(d.name, 1, 7), s.region_code\n), ranked AS (\n    SELECT month_label, region_code, discount_amount_total,\n           RANK() OVER (PARTITION BY month_label ORDER BY discount_amount_total DESC) AS rank_no\n    FROM monthly\n)\nSELECT month_label, region_code, discount_amount_total, rank_no\nFROM ranked\nWHERE rank_no = 1\nORDER BY month_label",
+    []
+  ],
+  "91245be66022c4b421ac56ceff77253d13869a2e2225da454b0ee7d72dc2fa0d": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           c.region_code AS region_code,\n           ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\n    FROM fact_clicks f\n    JOIN dim_date d ON f.date_key = d.date_key\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240430 AND f.is_deleted = 0\n    GROUP BY substr(d.name, 1, 7), c.region_code\n), ranked AS (\n    SELECT month_label, region_code, discount_amount_total,\n           RANK() OVER (PARTITION BY month_label ORDER BY discount_amount_total DESC) AS rank_no\n    FROM monthly\n)\nSELECT month_label, region_code, discount_amount_total, rank_no\nFROM ranked\nWHERE rank_no = 1\nORDER BY month_label",
+    []
+  ],
+  "4d91a178e708a9f3aec90e9f3a7662f95b5bfdaa0685a45317577a1a834bae9b": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           s.region_code AS region_code,\n           ROUND(SUM(f.quantity), 2) AS quantity_total\n    FROM fact_sessions f\n    JOIN dim_date d ON f.date_key = d.date_key\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY substr(d.name, 1, 7), s.region_code\n), ranked AS (\n    SELECT month_label, region_code, quantity_total,\n           RANK() OVER (PARTITION BY month_label ORDER BY quantity_total DESC) AS rank_no\n    FROM monthly\n)\nSELECT month_label, region_code, quantity_total, rank_no\nFROM ranked\nWHERE rank_no = 1\nORDER BY month_label",
+    []
+  ],
+  "6e8c4550e2f8042d702794ed47d70ea077ddad865679b7c38084f5a8ba4bb2db": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           c.region_code AS region_code,\n           ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\n    FROM fact_deliveries f\n    JOIN dim_date d ON f.date_key = d.date_key\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'completed'\n    GROUP BY substr(d.name, 1, 7), c.region_code\n), ranked AS (\n    SELECT month_label, region_code, gross_amount_total,\n           RANK() OVER (PARTITION BY month_label ORDER BY gross_amount_total DESC) AS rank_no\n    FROM monthly\n)\nSELECT month_label, region_code, gross_amount_total, rank_no\nFROM ranked\nWHERE rank_no = 1\nORDER BY month_label",
+    []
+  ],
+  "b73a68431e5146496a6357fa529640dae6100b632b9dae1c2dee9e6f1e0bf17d": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           s.region_code AS region_code,\n           ROUND(SUM(f.amount), 2) AS amount_total\n    FROM fact_orders f\n    JOIN dim_date d ON f.date_key = d.date_key\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240430 AND f.is_deleted = 0 AND f.status_code = 'created'\n    GROUP BY substr(d.name, 1, 7), s.region_code\n), ranked AS (\n    SELECT month_label, region_code, amount_total,\n           RANK() OVER (PARTITION BY month_label ORDER BY amount_total DESC) AS rank_no\n    FROM monthly\n)\nSELECT month_label, region_code, amount_total, rank_no\nFROM ranked\nWHERE rank_no = 1\nORDER BY month_label",
+    []
+  ],
+  "cfac4a181d1bfc3c03bcf99ac1fa5fea86b99c6e6808339e3682aba6aa2c8956": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\n    FROM fact_subscriptions f\n    JOIN dim_date d ON f.date_key = d.date_key\n    WHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'active'\n    GROUP BY substr(d.name, 1, 7)\n), series AS (\n    SELECT month_label, gross_amount_total,\n           LAG(gross_amount_total) OVER (ORDER BY month_label) AS prev_total,\n           ROUND(gross_amount_total - LAG(gross_amount_total) OVER (ORDER BY month_label), 2) AS mom_diff\n    FROM monthly\n)\nSELECT month_label, gross_amount_total, prev_total, mom_diff\nFROM series\nWHERE prev_total IS NOT NULL\nORDER BY month_label",
+    []
+  ],
+  "81f8c85ce3893298c170e7318ac8829eb72024fce111bc8719f3971dbd1f605c": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\n    FROM fact_supplier_orders f\n    JOIN dim_date d ON f.date_key = d.date_key\n    WHERE f.date_key BETWEEN 20240201 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY substr(d.name, 1, 7)\n), series AS (\n    SELECT month_label, tax_amount_total,\n           LAG(tax_amount_total) OVER (ORDER BY month_label) AS prev_total,\n           ROUND(tax_amount_total - LAG(tax_amount_total) OVER (ORDER BY month_label), 2) AS mom_diff\n    FROM monthly\n)\nSELECT month_label, tax_amount_total, prev_total, mom_diff\nFROM series\nWHERE prev_total IS NOT NULL\nORDER BY month_label",
+    []
+  ],
+  "6647db957de48f98c59c168c30073abff76668dc518dac7dbe2ef86c790629f8": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\n    FROM fact_usage f\n    JOIN dim_date d ON f.date_key = d.date_key\n    WHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'open'\n    GROUP BY substr(d.name, 1, 7)\n), series AS (\n    SELECT month_label, cost_amount_total,\n           LAG(cost_amount_total) OVER (ORDER BY month_label) AS prev_total,\n           ROUND(cost_amount_total - LAG(cost_amount_total) OVER (ORDER BY month_label), 2) AS mom_diff\n    FROM monthly\n)\nSELECT month_label, cost_amount_total, prev_total, mom_diff\nFROM series\nWHERE prev_total IS NOT NULL\nORDER BY month_label",
+    []
+  ],
+  "bcce8099b8299d224b761e5bb65d1b99577e878af35db105d3ff810f1acecfb0": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\n    FROM fact_stock_move f\n    JOIN dim_date d ON f.date_key = d.date_key\n    WHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY substr(d.name, 1, 7)\n), series AS (\n    SELECT month_label, tax_amount_total,\n           LAG(tax_amount_total) OVER (ORDER BY month_label) AS prev_total,\n           ROUND(tax_amount_total - LAG(tax_amount_total) OVER (ORDER BY month_label), 2) AS mom_diff\n    FROM monthly\n)\nSELECT month_label, tax_amount_total, prev_total, mom_diff\nFROM series\nWHERE prev_total IS NOT NULL\nORDER BY month_label",
+    []
+  ],
+  "f59afe3f953fff10af22d6c5c404bfd5d67f5521898441292251963207e380b2": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_sales_daily f\n    JOIN dim_date d ON f.date_key = d.date_key\n    WHERE f.date_key BETWEEN 20240201 AND 20240430 AND f.is_deleted = 0 AND f.status_code = 'shipped'\n    GROUP BY substr(d.name, 1, 7)\n), series AS (\n    SELECT month_label, net_amount_total,\n           LAG(net_amount_total) OVER (ORDER BY month_label) AS prev_total,\n           ROUND(net_amount_total - LAG(net_amount_total) OVER (ORDER BY month_label), 2) AS mom_diff\n    FROM monthly\n)\nSELECT month_label, net_amount_total, prev_total, mom_diff\nFROM series\nWHERE prev_total IS NOT NULL\nORDER BY month_label",
+    []
+  ],
+  "d7c7545b2922ba16f46883780ad733dc075f08cb29d4da2fa722cc64c8630dea": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\n    FROM fact_orders f\n    JOIN dim_date d ON f.date_key = d.date_key\n    WHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'cancelled'\n    GROUP BY substr(d.name, 1, 7)\n), series AS (\n    SELECT month_label, gross_amount_total,\n           LAG(gross_amount_total) OVER (ORDER BY month_label) AS prev_total,\n           ROUND(gross_amount_total - LAG(gross_amount_total) OVER (ORDER BY month_label), 2) AS mom_diff\n    FROM monthly\n)\nSELECT month_label, gross_amount_total, prev_total, mom_diff\nFROM series\nWHERE prev_total IS NOT NULL\nORDER BY month_label",
+    []
+  ],
+  "a27f79d840a6c695f30b8dd4dc36fbdcb60972101b9b7374989260a9b296e47f": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\n    FROM fact_budget f\n    JOIN dim_date d ON f.date_key = d.date_key\n    WHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'posted'\n    GROUP BY substr(d.name, 1, 7)\n), series AS (\n    SELECT month_label, gross_amount_total,\n           LAG(gross_amount_total) OVER (ORDER BY month_label) AS prev_total,\n           ROUND(gross_amount_total - LAG(gross_amount_total) OVER (ORDER BY month_label), 2) AS mom_diff\n    FROM monthly\n)\nSELECT month_label, gross_amount_total, prev_total, mom_diff\nFROM series\nWHERE prev_total IS NOT NULL\nORDER BY month_label",
+    []
+  ],
+  "26f5362585da9c64425a9f01548e84d1c03862bdb9fcbf7d297cfbc08bd53412": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\n    FROM fact_contracts f\n    JOIN dim_date d ON f.date_key = d.date_key\n    WHERE f.date_key BETWEEN 20240201 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'terminated'\n    GROUP BY substr(d.name, 1, 7)\n), series AS (\n    SELECT month_label, cost_amount_total,\n           LAG(cost_amount_total) OVER (ORDER BY month_label) AS prev_total,\n           ROUND(cost_amount_total - LAG(cost_amount_total) OVER (ORDER BY month_label), 2) AS mom_diff\n    FROM monthly\n)\nSELECT month_label, cost_amount_total, prev_total, mom_diff\nFROM series\nWHERE prev_total IS NOT NULL\nORDER BY month_label",
+    []
+  ],
+  "0fc8053f9b63157218ff0223ef21c92d71566cc89070b25fe6aeb59f379c87bb": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT f.order_no AS order_no,\n       ROUND(f.quantity, 2) AS line_quantity\nFROM fact_targets f\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'approved'\n  AND f.quantity > (\n      SELECT AVG(f2.quantity)\n      FROM fact_targets f2\n      WHERE f2.store_key = f.store_key\n        AND f2.is_deleted = 0\n        AND f2.date_key BETWEEN 20240101 AND 20240131\n  )\nORDER BY line_quantity DESC\nLIMIT 20",
+    []
+  ],
+  "3a3af97725933c40aa3b55a982c5b78c27627da393e991c3b55b4de629b0b34e": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT f.order_no AS order_no,\n       ROUND(f.cost_amount, 2) AS line_cost_amount\nFROM fact_subscriptions f\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND f.cost_amount > (\n      SELECT AVG(f2.cost_amount)\n      FROM fact_subscriptions f2\n      WHERE f2.store_key = f.store_key\n        AND f2.is_deleted = 0\n        AND f2.date_key BETWEEN 20240301 AND 20240331\n  )\nORDER BY line_cost_amount DESC\nLIMIT 20",
+    []
+  ],
+  "21d20d255298d751ae6a0eb6cd3949b770830648889550469158249d26a09a84": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT f.order_no AS order_no,\n       ROUND(f.tax_amount, 2) AS line_tax_amount\nFROM fact_returns f\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0\n  AND f.tax_amount > (\n      SELECT AVG(f2.tax_amount)\n      FROM fact_returns f2\n      WHERE f2.store_key = f.store_key\n        AND f2.is_deleted = 0\n        AND f2.date_key BETWEEN 20240101 AND 20240131\n  )\nORDER BY line_tax_amount DESC\nLIMIT 20",
+    []
+  ],
+  "49451d1a1ab5392dbb6a394821b4e17d705a03cddebd171f6613ae57759625ac": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT f.order_no AS order_no,\n       ROUND(f.gross_amount, 2) AS line_gross_amount\nFROM fact_supplier_orders f\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND f.gross_amount > (\n      SELECT AVG(f2.gross_amount)\n      FROM fact_supplier_orders f2\n      WHERE f2.store_key = f.store_key\n        AND f2.is_deleted = 0\n        AND f2.date_key BETWEEN 20240301 AND 20240331\n  )\nORDER BY line_gross_amount DESC\nLIMIT 20",
+    []
+  ],
+  "67bd760dcfb4cedb6894872a10fa59cdb63fcbfb3c590a5bf9ff84be8671cbe1": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT f.order_no AS order_no,\n       ROUND(f.quantity, 2) AS line_quantity\nFROM fact_price_change f\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'damaged'\n  AND f.quantity > (\n      SELECT AVG(f2.quantity)\n      FROM fact_price_change f2\n      WHERE f2.store_key = f.store_key\n        AND f2.is_deleted = 0\n        AND f2.date_key BETWEEN 20240101 AND 20240131\n  )\nORDER BY line_quantity DESC\nLIMIT 20",
+    []
+  ],
+  "70f5d228435f09d513a171991bffd232b6bc7433c361883df5047a10c463bae1": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT f.order_no AS order_no,\n       ROUND(f.net_amount, 2) AS line_net_amount\nFROM fact_usage f\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND f.net_amount > (\n      SELECT AVG(f2.net_amount)\n      FROM fact_usage f2\n      WHERE f2.store_key = f.store_key\n        AND f2.is_deleted = 0\n        AND f2.date_key BETWEEN 20240301 AND 20240331\n  )\nORDER BY line_net_amount DESC\nLIMIT 20",
+    []
+  ],
+  "9c5033cd226a8b6522574062324318cae9c5e1faaea9e69dc58767fb45d89dd2": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT f.order_no AS order_no,\n       ROUND(f.tax_amount, 2) AS line_tax_amount\nFROM fact_quality_checks f\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND f.tax_amount > (\n      SELECT AVG(f2.tax_amount)\n      FROM fact_quality_checks f2\n      WHERE f2.store_key = f.store_key\n        AND f2.is_deleted = 0\n        AND f2.date_key BETWEEN 20240101 AND 20240131\n  )\nORDER BY line_tax_amount DESC\nLIMIT 20",
+    []
+  ],
+  "24d8da11ab9ace6d0e0ce06c74977144d186db804dc7d0658000ee781012905f": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT f.order_no AS order_no,\n       ROUND(f.amount, 2) AS line_amount\nFROM fact_stock_move f\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'reserved'\n  AND f.amount > (\n      SELECT AVG(f2.amount)\n      FROM fact_stock_move f2\n      WHERE f2.store_key = f.store_key\n        AND f2.is_deleted = 0\n        AND f2.date_key BETWEEN 20240301 AND 20240331\n  )\nORDER BY line_amount DESC\nLIMIT 20",
+    []
+  ],
+  "cd915c6bc9cc131871b1d69cece4eb17b97c9e94169b9aed312e0269a28619ba": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT f.order_no AS order_no,\n       ROUND(f.quantity, 2) AS line_quantity\nFROM fact_sessions f\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0\n  AND f.quantity > (\n      SELECT AVG(f2.quantity)\n      FROM fact_sessions f2\n      WHERE f2.store_key = f.store_key\n        AND f2.is_deleted = 0\n        AND f2.date_key BETWEEN 20240101 AND 20240131\n  )\nORDER BY line_quantity DESC\nLIMIT 20",
+    []
+  ],
+  "6a8357b912a9d9d80122919e53682eb86692f5636bed6e2243da6a9d7c2b2d56": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT f.order_no AS order_no,\n       ROUND(f.gross_amount, 2) AS line_gross_amount\nFROM fact_sales_daily f\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'shipped'\n  AND f.gross_amount > (\n      SELECT AVG(f2.gross_amount)\n      FROM fact_sales_daily f2\n      WHERE f2.store_key = f.store_key\n        AND f2.is_deleted = 0\n        AND f2.date_key BETWEEN 20240301 AND 20240331\n  )\nORDER BY line_gross_amount DESC\nLIMIT 20",
+    []
+  ],
+  "62d2d7116c610c6c66456b821c97fae7f01b6b20ebccc0a59efb673313d9d13a": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.net_amount), 2) AS net_amount_total\nFROM fact_costs f\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND EXISTS (\n      SELECT 1\n      FROM dim_customer c\n      WHERE c.customer_id = f.customer_key\n        AND c.region_code = 'RG02'\n  )",
+    []
+  ],
+  "3eef8d0fc84d62c1655bf69ea2266f220326ff38c7a39e6f6e32f5957db530ca": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_supplier_orders f\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND EXISTS (\n      SELECT 1\n      FROM dim_store s\n      WHERE s.store_id = f.store_key\n        AND s.region_code = 'RG05'\n  )",
+    []
+  ],
+  "0c164cbdc3121d3fd53f335ff89d5a123d7beee4f9bb98362f353125640a4e9d": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_shipments f\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND EXISTS (\n      SELECT 1\n      FROM dim_customer c\n      WHERE c.customer_id = f.customer_key\n        AND c.region_code = 'RG08'\n  )",
+    []
+  ],
+  "768e3d6a1ece32505e0c76334d0ad78b089dcb9f7f00c62385dd934d60e46c70": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_quality_checks f\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND EXISTS (\n      SELECT 1\n      FROM dim_store s\n      WHERE s.store_id = f.store_key\n        AND s.region_code = 'RG03'\n  )",
+    []
+  ],
+  "d3531398b584e13bb95396c521891e772d4e9809b59c7a292ea684a14185c0b9": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_renewals f\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND EXISTS (\n      SELECT 1\n      FROM dim_customer c\n      WHERE c.customer_id = f.customer_key\n        AND c.region_code = 'RG06'\n  )",
+    []
+  ],
+  "db26b26656692fdf2a044f07dbc9c2179b2ffb141c2c1af5e5064027e59d3a64": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.net_amount), 2) AS net_amount_total\nFROM fact_sales_daily f\nWHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND EXISTS (\n      SELECT 1\n      FROM dim_store s\n      WHERE s.store_id = f.store_key\n        AND s.region_code = 'RG01'\n  )",
+    []
+  ],
+  "efb049f3ccc6816317aadaf55636894227f3124102861bb3e9a426019bff1509": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.net_amount), 2) AS net_amount_total\nFROM fact_sla_events f\nWHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND EXISTS (\n      SELECT 1\n      FROM dim_customer c\n      WHERE c.customer_id = f.customer_key\n        AND c.region_code = 'RG04'\n  )",
+    []
+  ],
+  "35bd5c87758b5a5e7fc90c1e648e2acb912dfb0a15bad8c89c74251c81623a88": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "SELECT ROUND(SUM(f.quantity), 2) AS quantity_total\nFROM fact_campaign_touch f\nWHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n  AND EXISTS (\n      SELECT 1\n      FROM dim_store s\n      WHERE s.store_id = f.store_key\n        AND s.region_code = 'RG07'\n  )",
+    []
+  ],
+  "d0e7759f53ff55549d2789cb89eaa74ae88f07674311b31a8394a0c2c5a3af7e": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.amount), 2) AS amount_total\n    FROM fact_promotion_apply f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY c.region_code\n)\nSELECT region_code, amount_total\nFROM group_totals\nWHERE amount_total > (SELECT AVG(amount_total) FROM group_totals)\nORDER BY amount_total DESC",
+    []
+  ],
+  "69540cd6b85438e4f8bb6e43aa901ed5f297f1aad1427e6bade2f9ddbbcf83d2": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT ch.channel_code AS channel_code,\n           ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\n    FROM fact_invoices f\n    JOIN dim_channel ch ON f.channel_key = ch.channel_id\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY ch.channel_code\n)\nSELECT channel_code, discount_amount_total\nFROM group_totals\nWHERE discount_amount_total > (SELECT AVG(discount_amount_total) FROM group_totals)\nORDER BY discount_amount_total DESC",
+    []
+  ],
+  "0093136e1ba2d342819c48b8bf4b8c43d12772ca2e7d586eea90ef0f6fd67154": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT s.region_code AS region_code,\n           ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\n    FROM fact_costs f\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.status_code = 'posted'\n    GROUP BY s.region_code\n)\nSELECT region_code, gross_amount_total\nFROM group_totals\nWHERE gross_amount_total > (SELECT AVG(gross_amount_total) FROM group_totals)\nORDER BY gross_amount_total DESC",
+    []
+  ],
+  "11cb2012a5b0551aadd86ef55f445077f947090f44e8455ef41ef300ec21b2c8": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\n    FROM fact_collections f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY c.region_code\n)\nSELECT region_code, gross_amount_total\nFROM group_totals\nWHERE gross_amount_total > (SELECT AVG(gross_amount_total) FROM group_totals)\nORDER BY gross_amount_total DESC",
+    []
+  ],
+  "563dc7ca4735b4b328d749001e532a82340a323b6b15013752f51d58ad923658": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT ch.channel_code AS channel_code,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_churn f\n    JOIN dim_channel ch ON f.channel_key = ch.channel_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'active'\n    GROUP BY ch.channel_code\n)\nSELECT channel_code, net_amount_total\nFROM group_totals\nWHERE net_amount_total > (SELECT AVG(net_amount_total) FROM group_totals)\nORDER BY net_amount_total DESC",
+    []
+  ],
+  "6d153320444aae3db198264c16847ca2b29a2c5b7fc130568b2f704d7e0fcd34": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT s.region_code AS region_code,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_shipments f\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY s.region_code\n)\nSELECT region_code, net_amount_total\nFROM group_totals\nWHERE net_amount_total > (SELECT AVG(net_amount_total) FROM group_totals)\nORDER BY net_amount_total DESC",
+    []
+  ],
+  "bfa6a947a7a68c5d85b458d0d2fdd44a657ea8096f8298a7da1d5aeba4278136": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\n    FROM fact_tickets f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'open'\n    GROUP BY c.region_code\n)\nSELECT region_code, tax_amount_total\nFROM group_totals\nWHERE tax_amount_total > (SELECT AVG(tax_amount_total) FROM group_totals)\nORDER BY tax_amount_total DESC",
+    []
+  ],
+  "f906abe1ecf58262ccc11b8c2597cb3ca00d511b17c744aa2cd601dfb7ed31bf": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT ch.channel_code AS channel_code,\n           ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\n    FROM fact_clicks f\n    JOIN dim_channel ch ON f.channel_key = ch.channel_id\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY ch.channel_code\n)\nSELECT channel_code, cost_amount_total\nFROM group_totals\nWHERE cost_amount_total > (SELECT AVG(cost_amount_total) FROM group_totals)\nORDER BY cost_amount_total DESC",
+    []
+  ],
+  "efc75b091885d96f59d0ef17b84e91ca73ccc12f9ddd0448f7c89d231bcf8584": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT s.region_code AS region_code,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_renewals f\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY s.region_code\n)\nSELECT region_code, net_amount_total\nFROM group_totals\nWHERE net_amount_total > (SELECT AVG(net_amount_total) FROM group_totals)\nORDER BY net_amount_total DESC",
+    []
+  ],
+  "69b100276c7d5987dbc88fcd4d445d56f0f21c9e8b240733d35f83ec082ca471": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\n    FROM fact_refunds f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'received'\n    GROUP BY c.region_code\n)\nSELECT region_code, cost_amount_total\nFROM group_totals\nWHERE cost_amount_total > (SELECT AVG(cost_amount_total) FROM group_totals)\nORDER BY cost_amount_total DESC",
+    []
+  ],
+  "f32831b0cd3d3bb8318b192cb2fb6bd16314066648366578e3a35d63a8f37db5": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH per_customer AS (\n    SELECT f.customer_key AS customer_key,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_targets f\n    WHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'approved'\n    GROUP BY f.customer_key\n)\nSELECT COUNT(*) AS customer_cnt,\n       ROUND(AVG(net_amount_total), 2) AS avg_net_amount_total,\n       ROUND(MAX(net_amount_total), 2) AS max_net_amount_total\nFROM per_customer",
+    []
+  ],
+  "60e76a6232ff1387064bece34d8a46317d394238f346e5e4aff7e6ac2b2a03a5": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH per_customer AS (\n    SELECT f.customer_key AS customer_key,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_costs f\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0\n    GROUP BY f.customer_key\n)\nSELECT COUNT(*) AS customer_cnt,\n       ROUND(AVG(net_amount_total), 2) AS avg_net_amount_total,\n       ROUND(MAX(net_amount_total), 2) AS max_net_amount_total\nFROM per_customer",
+    []
+  ],
+  "bb9ce3a2efd79f317d37cecf249c97663d5da3558e22665aec25b9158ebc9f8a": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH per_customer AS (\n    SELECT f.customer_key AS customer_key,\n           ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\n    FROM fact_supplier_orders f\n    WHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY f.customer_key\n)\nSELECT COUNT(*) AS customer_cnt,\n       ROUND(AVG(tax_amount_total), 2) AS avg_tax_amount_total,\n       ROUND(MAX(tax_amount_total), 2) AS max_tax_amount_total\nFROM per_customer",
+    []
+  ],
+  "a6c4c87abc2155410dc7824d7656ca5fc5c862c842d4c152aa47711468d303b5": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH per_customer AS (\n    SELECT f.customer_key AS customer_key,\n           ROUND(SUM(f.quantity), 2) AS quantity_total\n    FROM fact_shipments f\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY f.customer_key\n)\nSELECT COUNT(*) AS customer_cnt,\n       ROUND(AVG(quantity_total), 2) AS avg_quantity_total,\n       ROUND(MAX(quantity_total), 2) AS max_quantity_total\nFROM per_customer",
+    []
+  ],
+  "2101993543e2e787bde142b815ad3c5442edc0c091a675edcd78603e0bf678e8": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH per_customer AS (\n    SELECT f.customer_key AS customer_key,\n           ROUND(SUM(f.tax_amount), 2) AS tax_amount_total\n    FROM fact_quality_checks f\n    WHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'inspected'\n    GROUP BY f.customer_key\n)\nSELECT COUNT(*) AS customer_cnt,\n       ROUND(AVG(tax_amount_total), 2) AS avg_tax_amount_total,\n       ROUND(MAX(tax_amount_total), 2) AS max_tax_amount_total\nFROM per_customer",
+    []
+  ],
+  "aaaeb51021f9eb86c2f79d4f08a045def9238000150181778ef21edfe6338864": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH per_customer AS (\n    SELECT f.customer_key AS customer_key,\n           ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\n    FROM fact_renewals f\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'expired'\n    GROUP BY f.customer_key\n)\nSELECT COUNT(*) AS customer_cnt,\n       ROUND(AVG(gross_amount_total), 2) AS avg_gross_amount_total,\n       ROUND(MAX(gross_amount_total), 2) AS max_gross_amount_total\nFROM per_customer",
+    []
+  ],
+  "4d0e246ce56cdf0266529ebe8fa71813af7e3e4b9e90573d743c87691ddb611d": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH per_customer AS (\n    SELECT f.customer_key AS customer_key,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_sales_daily f\n    WHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY f.customer_key\n)\nSELECT COUNT(*) AS customer_cnt,\n       ROUND(AVG(net_amount_total), 2) AS avg_net_amount_total,\n       ROUND(MAX(net_amount_total), 2) AS max_net_amount_total\nFROM per_customer",
+    []
+  ],
+  "fa3d6304c3d60101203e068affc1685ce97dbc452f82df060f3cc6897978c4ae": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH per_customer AS (\n    SELECT f.customer_key AS customer_key,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_sla_events f\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'resolved'\n    GROUP BY f.customer_key\n)\nSELECT COUNT(*) AS customer_cnt,\n       ROUND(AVG(net_amount_total), 2) AS avg_net_amount_total,\n       ROUND(MAX(net_amount_total), 2) AS max_net_amount_total\nFROM per_customer",
+    []
+  ],
+  "62d4627991da703189004de318b04776038a70c58591260fe4ac633f46f126c3": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.quantity), 2) AS quantity_total\n    FROM fact_invoices f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'cancelled'\n    GROUP BY c.region_code\n)\nSELECT region_code, quantity_total,\n       ROUND(quantity_total / (SELECT SUM(quantity_total) FROM group_totals), 4) AS share_ratio\nFROM group_totals\nORDER BY share_ratio DESC",
+    []
+  ],
+  "70821b36eb6f71a14e2626f8a46d1153840c1d6b5c7a8d0c55643f6ce3cfaaa5": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT ch.channel_code AS channel_code,\n           ROUND(SUM(f.amount), 2) AS amount_total\n    FROM fact_collections f\n    JOIN dim_channel ch ON f.channel_key = ch.channel_id\n    WHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY ch.channel_code\n)\nSELECT channel_code, amount_total,\n       ROUND(amount_total / (SELECT SUM(amount_total) FROM group_totals), 4) AS share_ratio\nFROM group_totals\nORDER BY share_ratio DESC",
+    []
+  ],
+  "6a7c80bc2d27c57f469fb2a2ef31780ca7130847e759610565788fe9dbd45db9": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.quantity), 2) AS quantity_total\n    FROM fact_shipments f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY c.region_code\n)\nSELECT region_code, quantity_total,\n       ROUND(quantity_total / (SELECT SUM(quantity_total) FROM group_totals), 4) AS share_ratio\nFROM group_totals\nORDER BY share_ratio DESC",
+    []
+  ],
+  "2a01c7e45fe6d35962919f065c4cac0c019c7d09df74274e82e81f0891b1d277": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT ch.channel_code AS channel_code,\n           ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\n    FROM fact_clicks f\n    JOIN dim_channel ch ON f.channel_key = ch.channel_id\n    WHERE f.date_key BETWEEN 20240301 AND 20240331 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY ch.channel_code\n)\nSELECT channel_code, cost_amount_total,\n       ROUND(cost_amount_total / (SELECT SUM(cost_amount_total) FROM group_totals), 4) AS share_ratio\nFROM group_totals\nORDER BY share_ratio DESC",
+    []
+  ],
+  "7807f678726bbc5da5c4a99ccf6c8cb537b7ed237c85280773094e5d03e1ad09": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT c.region_code AS region_code,\n           ROUND(SUM(f.quantity), 2) AS quantity_total\n    FROM fact_refunds f\n    JOIN dim_customer c ON f.customer_key = c.customer_id\n    WHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY c.region_code\n)\nSELECT region_code, quantity_total,\n       ROUND(quantity_total / (SELECT SUM(quantity_total) FROM group_totals), 4) AS share_ratio\nFROM group_totals\nORDER BY share_ratio DESC",
+    []
+  ],
+  "2498ccbc7e84691944d9f04946ebd7240bb52f49cfd60b0b06fd5775411d0d6c": [
+    "result/v2",
+    "sql.read/1",
+    "business/v12",
+    "WITH group_totals AS (\n    SELECT ch.channel_code AS channel_code,\n           ROUND(SUM(f.discount_amount), 2) AS discount_amount_total\n    FROM fact_sla_events f\n    JOIN dim_channel ch ON f.channel_key = ch.channel_id\n    WHERE f.date_key BETWEEN 20240101 AND 20240131 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY ch.channel_code\n)\nSELECT channel_code, discount_amount_total,\n       ROUND(discount_amount_total / (SELECT SUM(discount_amount_total) FROM group_totals), 4) AS share_ratio\nFROM group_totals\nORDER BY share_ratio DESC",
+    []
+  ]
+}

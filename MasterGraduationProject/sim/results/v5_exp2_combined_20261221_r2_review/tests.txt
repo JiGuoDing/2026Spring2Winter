@@ -1,0 +1,29 @@
+python -B -m unittest -v sim.tests.test_combined_gdsf sim.tests.test_v5_gdsf.TestGDSF sim.tests.test_adaptive_gdsf sim.tests.test_safe_reuse
+
+test_ablation_no_share (sim.tests.test_combined_gdsf.TestCombined.test_ablation_no_share) ... ok
+test_exact_boundary_then_priority (sim.tests.test_combined_gdsf.TestCombined.test_exact_boundary_then_priority) ... ok
+test_meter_scope (sim.tests.test_combined_gdsf.TestCombined.test_meter_scope) ... ok
+test_multi_victim_rollback (sim.tests.test_combined_gdsf.TestCombined.test_multi_victim_rollback) ... ok
+test_no_cross_partition (sim.tests.test_combined_gdsf.TestCombined.test_no_cross_partition) ... ok
+test_response_never_triggers_priority (sim.tests.test_combined_gdsf.TestCombined.test_response_never_triggers_priority) ... ok
+test_share_charges_new_and_present_only_once (sim.tests.test_combined_gdsf.TestCombined.test_share_charges_new_and_present_only_once) ... ok
+test_stale_heap_entry_after_refresh (sim.tests.test_combined_gdsf.TestCombined.test_stale_heap_entry_after_refresh) ... ok
+test_suspended_before_expired (sim.tests.test_combined_gdsf.TestCombined.test_suspended_before_expired) ... ok
+test_fixed_isolation_ties_and_aging (sim.tests.test_v5_gdsf.TestGDSF.test_fixed_isolation_ties_and_aging) ... ok
+test_oversize_shared_candidate_preserves_residents (sim.tests.test_v5_gdsf.TestGDSF.test_oversize_shared_candidate_preserves_residents) ... ok
+test_residual_cost_and_fallback (sim.tests.test_v5_gdsf.TestGDSF.test_residual_cost_and_fallback) ... ok
+test_rollback_when_second_victim_too_expensive (sim.tests.test_v5_gdsf.TestGDSF.test_rollback_when_second_victim_too_expensive) ... ok
+test_shared_bytes_and_cover_frequency (sim.tests.test_v5_gdsf.TestGDSF.test_shared_bytes_and_cover_frequency) ... ok
+test_expiration_filters_exact_and_semantic_and_does_not_renew (sim.tests.test_adaptive_gdsf.AdaptiveByteTests.test_expiration_filters_exact_and_semantic_and_does_not_renew) ... ok
+test_lock_drift_fails_closed (sim.tests.test_adaptive_gdsf.AdaptiveByteTests.test_lock_drift_fails_closed) ... ok
+test_prior_and_subject_veto_all_schedulers (sim.tests.test_adaptive_gdsf.AdaptiveByteTests.test_prior_and_subject_veto_all_schedulers) ... ok
+test_boundary_and_notifications (sim.tests.test_safe_reuse.SafeReuseTests.test_boundary_and_notifications) ... ok
+test_no_ttl_renewal_or_semantic_bypass (sim.tests.test_safe_reuse.SafeReuseTests.test_no_ttl_renewal_or_semantic_bypass) ... ok
+test_notification_during_generation_and_domain_isolation (sim.tests.test_safe_reuse.SafeReuseTests.test_notification_during_generation_and_domain_isolation) ... ok
+test_subject_prior_preserves_floors_and_conflict_veto (sim.tests.test_safe_reuse.SafeReuseTests.test_subject_prior_preserves_floors_and_conflict_veto) ... ok
+test_validation_constraint_and_ties (sim.tests.test_safe_reuse.SafeReuseTests.test_validation_constraint_and_ties) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 1.258s
+
+OK

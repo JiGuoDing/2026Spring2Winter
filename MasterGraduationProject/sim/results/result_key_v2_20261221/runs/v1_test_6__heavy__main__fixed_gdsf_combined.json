@@ -1,0 +1,198 @@
+{
+  "start": "2026-12-21T13:38:58.587947+00:00",
+  "end": "2026-12-21T13:39:15.221489+00:00",
+  "job": [
+    "v1_test_6",
+    "heavy",
+    "main",
+    "fixed_gdsf_combined"
+  ],
+  "row": {
+    "stream": "v1_test_6",
+    "env": "heavy",
+    "case": "main",
+    "method": "fixed_gdsf_combined",
+    "n": 15000,
+    "safe": 9004,
+    "unsafe_reuses": 280,
+    "stale": 280,
+    "mean_ms": 2519.56469649618,
+    "p95_ms": 9301.13391566556,
+    "correct": 14104,
+    "original_pass": 12117,
+    "profile_slo": 11360.69,
+    "profile_pass": 13889,
+    "plan": 998,
+    "rag": 2549,
+    "sql": 2372,
+    "resp": 5716,
+    "long_sql": 16
+  },
+  "gate": {
+    "subject": true,
+    "ttl_minutes": null,
+    "budget": 2,
+    "daily_counts": [
+      [
+        "finance",
+        11
+      ],
+      [
+        "meta",
+        2
+      ],
+      [
+        "ops",
+        14
+      ],
+      [
+        "sales",
+        62
+      ],
+      [
+        "supply",
+        23
+      ]
+    ]
+  },
+  "config": null,
+  "diagnostics": {
+    "calls": {
+      "rag": 2549,
+      "sql": 2372
+    },
+    "source": {
+      "domain_permission": 2549,
+      "normal": 2184,
+      "window": 151,
+      "window_fallback_table": 25,
+      "normal_fallback_table": 12
+    },
+    "end_dedup": {
+      "end_bytes": {
+        "resp": 803092,
+        "plan": 4917,
+        "act": 67988,
+        "rag": 201072
+      },
+      "distinct": 197,
+      "references": 483,
+      "shared_savings": 241568
+    },
+    "fallback_sql": {
+      "q178": 10,
+      "q125": 15,
+      "q161": 12
+    },
+    "long_sql": 16,
+    "total_ms": {
+      "rag": 5838283.4045,
+      "sql": 983228.3963
+    },
+    "wait_ms": 1181.3651503771544,
+    "age_victims": 0,
+    "residency": {
+      "resp": 689739.8475514619,
+      "plan": 4910.212533449099,
+      "act": 65335.65045985048,
+      "rag": 194664.97537341746,
+      "expired": 262101.57238293666,
+      "suspended": 1429.85288177369,
+      "used": 954650.6859181789,
+      "non_expired_fraction": 0.7239498916703265
+    }
+  },
+  "simulator": {
+    "stream": "v1_test_6",
+    "policy": "fixed_gdsf_combined",
+    "gdsf_checks": {
+      "shared_new": 2536,
+      "hits_resp": 9284,
+      "hits_plan": 985,
+      "shared_rescore": 5346,
+      "hits_rag": 5334,
+      "hits_act": 1675,
+      "refreshes": 487,
+      "cost_fallback": 76,
+      "suspended_evictions": 62,
+      "reject_after_selection": 0,
+      "clocks": {
+        "resp": 63.622780847707965,
+        "plan": 262.77366391589356,
+        "act": 31.500948235700154,
+        "rag": 95.08503190910179
+      },
+      "hit_extra_ms": 494.91600051987916,
+      "age_evicted": 0,
+      "selective_enabled": false,
+      "shared_enabled": true,
+      "fixed_partition": true,
+      "notifications": 200,
+      "end_apportioned_rag_bytes": 201072.0
+    },
+    "budget_bytes": 1081537,
+    "peak_total_bytes": 1080856,
+    "peak_pool_bytes": {
+      "resp": 806436,
+      "plan": 4931,
+      "act": 68012,
+      "rag": 201624
+    },
+    "final_total_bytes": 1077069,
+    "final_pool_bytes": {
+      "resp": 803092,
+      "plan": 4917,
+      "act": 67988,
+      "rag": 201072
+    },
+    "n_requests": 15000,
+    "obs_window_s": 172796.0,
+    "fg_mean_ms": 2519.56,
+    "fg_p50_ms": 1.41,
+    "fg_p95_ms": 9301.13,
+    "act_queue_wait_mean_ms": 0.0,
+    "llm_queue_wait_mean_ms": 0.0,
+    "accuracy_pct": 94.027,
+    "delta_acc_ucb_pct": 2.441,
+    "known_stale_hit_rate_pct": 0.0,
+    "silent_stale_hit_rate_pct": 1.8667,
+    "unsafe_reuse_rate_pct": 1.8667,
+    "resp_exact_hit_rate_pct": 12.347,
+    "resp_sem_hit_rate_pct": 49.547,
+    "plan_hit_rate_pct": 49.672,
+    "rag_bundle_hit_rate_pct": 55.406,
+    "act_hit_rate_pct": 41.389,
+    "rag_partial_block_fail_rate_pct": 44.332,
+    "token_saving_pct": 66.533,
+    "calls": {
+      "plan_llm_calls": 998,
+      "rag_calls": 2549,
+      "act_calls": 2372,
+      "resp_llm_calls": 5716
+    },
+    "scheduler_mgmt": {
+      "trial_admissions": 11631,
+      "trial_rollbacks": 742,
+      "eviction_steps": 8392,
+      "committed_eviction_steps": 8392,
+      "reval_req_total": 0,
+      "mgmt_overhead_ms_total": 1031.84,
+      "shadow_audit_overhead_ms_total": 0.0,
+      "stale_rag_removed_total": 344,
+      "pclean_observed_coverage_pct": 0.0
+    },
+    "shadow_audit": {
+      "resp_vs_intermediate_opportunities": 0,
+      "resp_vs_intermediate_diff": 0,
+      "shared_chunk_opportunities": 0,
+      "shared_chunk_diff": 0,
+      "high_mu_opportunities": 0,
+      "high_mu_reordered": 0,
+      "committed_eviction_steps": 0,
+      "committed_resp_vs_intermediate_opportunities": 0,
+      "committed_resp_vs_intermediate_diff": 0,
+      "committed_high_mu_opportunities": 0,
+      "committed_high_mu_reordered": 0
+    }
+  }
+}

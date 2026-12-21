@@ -1,0 +1,108 @@
+{
+  "key": [
+    "act_join_t01_t33",
+    "restricted",
+    "s0"
+  ],
+  "query": "q092",
+  "sql": "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_inventory f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'reserved'\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, gross_amount_total DESC",
+  "label": "future_only",
+  "candidates": [
+    [
+      "r000001",
+      "q090",
+      "2024-05-15T00:00:00Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r000856",
+      "q090",
+      "2024-05-15T06:00:12Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r001330",
+      "q090",
+      "2024-05-15T08:28:07Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r002057",
+      "q092",
+      "2024-05-15T09:20:41Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_inventory f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'reserved'\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, gross_amount_total DESC"
+    ],
+    [
+      "r002940",
+      "q127",
+      "2024-05-15T10:26:11Z",
+      "SELECT ROUND(SUM(CASE WHEN c.region_code = 'RG07' THEN f.tax_amount ELSE 0 END)\n             / NULLIF(SUM(f.tax_amount), 0), 4) AS share_ratio\nFROM fact_tickets f\nJOIN dim_customer c ON f.customer_key = c.customer_id\nWHERE f.date_key BETWEEN 20240201 AND 20240229 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'open'"
+    ],
+    [
+      "r003089",
+      "q090",
+      "2024-05-15T10:44:12Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r003645",
+      "q092",
+      "2024-05-15T11:41:08Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_inventory f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'reserved'\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, gross_amount_total DESC"
+    ],
+    [
+      "r004313",
+      "q090",
+      "2024-05-15T13:22:54Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r004958",
+      "q090",
+      "2024-05-15T14:10:15Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r005319",
+      "q090",
+      "2024-05-15T14:58:17Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r005955",
+      "q090",
+      "2024-05-15T15:15:53Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r006266",
+      "q090",
+      "2024-05-15T16:11:03Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r006388",
+      "q090",
+      "2024-05-15T16:13:15Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r007212",
+      "q092",
+      "2024-05-15T18:27:47Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.gross_amount), 2) AS gross_amount_total\nFROM fact_inventory f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY' AND f.status_code = 'reserved'\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, gross_amount_total DESC"
+    ],
+    [
+      "r007496",
+      "q090",
+      "2024-05-15T20:30:01Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ],
+    [
+      "r007625",
+      "q090",
+      "2024-05-15T21:39:36Z",
+      "SELECT substr(d.name, 1, 7) AS month_label,\n       s.status AS status,\n       ROUND(SUM(f.cost_amount), 2) AS cost_amount_total\nFROM fact_deliveries f\nJOIN dim_date d ON f.date_key = d.date_key\nJOIN dim_store s ON f.store_key = s.store_id\nWHERE f.date_key BETWEEN 20240101 AND 20240331 AND f.is_deleted = 0\nGROUP BY substr(d.name, 1, 7), s.status\nORDER BY month_label, cost_amount_total DESC"
+    ]
+  ]
+}

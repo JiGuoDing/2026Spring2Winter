@@ -1,0 +1,171 @@
+{
+  "start": "2026-12-21T13:43:17.832656+00:00",
+  "end": "2026-12-21T13:43:42.232579+00:00",
+  "job": [
+    "v1_test_7",
+    "normal",
+    "wide",
+    "unified_lru_v5"
+  ],
+  "row": {
+    "stream": "v1_test_7",
+    "env": "normal",
+    "case": "wide",
+    "method": "unified_lru_v5",
+    "n": 15000,
+    "safe": 8121,
+    "unsafe_reuses": 335,
+    "stale": 335,
+    "mean_ms": 3032.5694226446767,
+    "p95_ms": 10304.080532652733,
+    "correct": 13947,
+    "original_pass": 10720,
+    "profile_slo": 11360.69,
+    "profile_pass": 13477,
+    "plan": 2498,
+    "rag": 1267,
+    "sql": 1076,
+    "resp": 6544,
+    "long_sql": 0
+  },
+  "gate": {
+    "subject": true,
+    "ttl_minutes": null,
+    "budget": 2,
+    "daily_counts": [
+      [
+        "finance",
+        11
+      ],
+      [
+        "meta",
+        2
+      ],
+      [
+        "ops",
+        14
+      ],
+      [
+        "sales",
+        62
+      ],
+      [
+        "supply",
+        23
+      ]
+    ]
+  },
+  "config": null,
+  "diagnostics": {
+    "calls": {
+      "rag": 1267,
+      "sql": 1076
+    },
+    "source": {
+      "domain_permission": 1267,
+      "normal": 1051,
+      "normal_fallback_table": 25
+    },
+    "end_dedup": {
+      "end_bytes": {
+        "resp": 1467049,
+        "plan": 16832,
+        "act": 169340,
+        "rag": 508704
+      },
+      "distinct": 469,
+      "references": 1575,
+      "shared_savings": 934320
+    },
+    "fallback_sql": {
+      "q125": 8,
+      "q178": 8,
+      "q161": 9
+    },
+    "long_sql": 0,
+    "total_ms": {
+      "rag": 2897180.7427,
+      "sql": 211670.3331
+    },
+    "wait_ms": 0.0,
+    "age_victims": 0,
+    "residency": {
+      "resp": 1179589.804993162,
+      "plan": 17334.837551255376,
+      "act": 145123.08429408047,
+      "rag": 405804.475042415,
+      "expired": 419874.19405619137,
+      "suspended": 12921.784150116673,
+      "used": 1747852.2018809128,
+      "non_expired_fraction": 0.7523841102007571
+    }
+  },
+  "simulator": {
+    "stream": "v1_test_7",
+    "policy": "unified_lru_v5",
+    "budget_bytes": 2163074,
+    "peak_total_bytes": 2163074,
+    "peak_pool_bytes": {
+      "resp": 1643446,
+      "plan": 21750,
+      "act": 229346,
+      "rag": 698608
+    },
+    "final_total_bytes": 2161925,
+    "final_pool_bytes": {
+      "resp": 1467049,
+      "plan": 16832,
+      "act": 169340,
+      "rag": 508704
+    },
+    "n_requests": 15000,
+    "obs_window_s": 172583.001,
+    "fg_mean_ms": 3032.57,
+    "fg_p50_ms": 1.41,
+    "fg_p95_ms": 10304.08,
+    "act_queue_wait_mean_ms": 0.0,
+    "llm_queue_wait_mean_ms": 0.0,
+    "accuracy_pct": 92.98,
+    "delta_acc_ucb_pct": 2.668,
+    "known_stale_hit_rate_pct": 0.0,
+    "silent_stale_hit_rate_pct": 2.2333,
+    "unsafe_reuse_rate_pct": 2.2333,
+    "resp_exact_hit_rate_pct": 20.98,
+    "resp_sem_hit_rate_pct": 35.393,
+    "plan_hit_rate_pct": 0.0,
+    "rag_bundle_hit_rate_pct": 80.639,
+    "act_hit_rate_pct": 77.759,
+    "rag_partial_block_fail_rate_pct": 19.224,
+    "token_saving_pct": 55.699,
+    "calls": {
+      "plan_llm_calls": 2498,
+      "rag_calls": 1267,
+      "act_calls": 1076,
+      "resp_llm_calls": 6544
+    },
+    "scheduler_mgmt": {
+      "trial_admissions": 11374,
+      "trial_rollbacks": 0,
+      "eviction_steps": 3725,
+      "committed_eviction_steps": 3725,
+      "reval_req_total": 0,
+      "mgmt_overhead_ms_total": 3285.15,
+      "shadow_audit_overhead_ms_total": 0.0,
+      "stale_rag_removed_total": 716,
+      "pclean_observed_coverage_pct": 0.0
+    },
+    "shadow_audit": {
+      "resp_vs_intermediate_opportunities": 0,
+      "resp_vs_intermediate_diff": 0,
+      "shared_chunk_opportunities": 0,
+      "shared_chunk_diff": 0,
+      "high_mu_opportunities": 0,
+      "high_mu_reordered": 0,
+      "committed_eviction_steps": 0,
+      "committed_resp_vs_intermediate_opportunities": 0,
+      "committed_resp_vs_intermediate_diff": 0,
+      "committed_high_mu_opportunities": 0,
+      "committed_high_mu_reordered": 0
+    }
+  }
+}

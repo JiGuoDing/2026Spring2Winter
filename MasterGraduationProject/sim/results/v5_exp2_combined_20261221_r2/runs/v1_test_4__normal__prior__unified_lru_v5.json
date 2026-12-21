@@ -1,0 +1,171 @@
+{
+  "start": "2026-12-21T11:57:39.448332+00:00",
+  "end": "2026-12-21T11:57:50.161110+00:00",
+  "job": [
+    "v1_test_4",
+    "normal",
+    "prior",
+    "unified_lru_v5"
+  ],
+  "row": {
+    "stream": "v1_test_4",
+    "env": "normal",
+    "case": "prior",
+    "method": "unified_lru_v5",
+    "n": 15000,
+    "safe": 9009,
+    "unsafe_reuses": 249,
+    "stale": 249,
+    "mean_ms": 2053.1239185644936,
+    "p95_ms": 7043.96809998434,
+    "correct": 13868,
+    "original_pass": 12938,
+    "profile_slo": 11360.69,
+    "profile_pass": 13827,
+    "plan": 331,
+    "rag": 1138,
+    "sql": 990,
+    "resp": 5742,
+    "long_sql": 0
+  },
+  "gate": {
+    "subject": true,
+    "ttl_minutes": null,
+    "budget": 2,
+    "daily_counts": [
+      [
+        "finance",
+        11
+      ],
+      [
+        "meta",
+        2
+      ],
+      [
+        "ops",
+        14
+      ],
+      [
+        "sales",
+        62
+      ],
+      [
+        "supply",
+        23
+      ]
+    ]
+  },
+  "config": null,
+  "diagnostics": {
+    "calls": {
+      "rag": 1138,
+      "sql": 990
+    },
+    "source": {
+      "domain_permission": 1138,
+      "normal": 965,
+      "normal_fallback_table": 25
+    },
+    "end_dedup": {
+      "end_bytes": {
+        "resp": 709092,
+        "plan": 14734,
+        "act": 59285,
+        "rag": 299640
+      },
+      "distinct": 270,
+      "references": 1001,
+      "shared_savings": 617664
+    },
+    "fallback_sql": {
+      "q125": 7,
+      "q161": 9,
+      "q178": 9
+    },
+    "long_sql": 0,
+    "total_ms": {
+      "rag": 2595251.8844,
+      "sql": 156989.5169
+    },
+    "wait_ms": 0.0,
+    "age_victims": 0,
+    "residency": {
+      "resp": 605098.572895545,
+      "plan": 13873.563409092647,
+      "act": 61150.29733069168,
+      "rag": 315698.40347858495,
+      "expired": 153143.61152677736,
+      "suspended": 1567.0815027692656,
+      "used": 995820.8371139143,
+      "non_expired_fraction": 0.8446400323597075
+    }
+  },
+  "simulator": {
+    "stream": "v1_test_4",
+    "policy": "unified_lru_v5",
+    "budget_bytes": 1082860,
+    "peak_total_bytes": 1082860,
+    "peak_pool_bytes": {
+      "resp": 780015,
+      "plan": 18947,
+      "act": 87640,
+      "rag": 579084
+    },
+    "final_total_bytes": 1082751,
+    "final_pool_bytes": {
+      "resp": 709092,
+      "plan": 14734,
+      "act": 59285,
+      "rag": 299640
+    },
+    "n_requests": 15000,
+    "obs_window_s": 172780.967,
+    "fg_mean_ms": 2053.12,
+    "fg_p50_ms": 1.41,
+    "fg_p95_ms": 7043.97,
+    "act_queue_wait_mean_ms": 0.0,
+    "llm_queue_wait_mean_ms": 0.0,
+    "accuracy_pct": 92.453,
+    "delta_acc_ucb_pct": 1.72,
+    "known_stale_hit_rate_pct": 0.0,
+    "silent_stale_hit_rate_pct": 1.66,
+    "unsafe_reuse_rate_pct": 1.66,
+    "resp_exact_hit_rate_pct": 11.167,
+    "resp_sem_hit_rate_pct": 50.553,
+    "plan_hit_rate_pct": 82.166,
+    "rag_bundle_hit_rate_pct": 80.181,
+    "act_hit_rate_pct": 75.812,
+    "rag_partial_block_fail_rate_pct": 19.662,
+    "token_saving_pct": 67.744,
+    "calls": {
+      "plan_llm_calls": 331,
+      "rag_calls": 1138,
+      "act_calls": 990,
+      "resp_llm_calls": 5742
+    },
+    "scheduler_mgmt": {
+      "trial_admissions": 8198,
+      "trial_rollbacks": 0,
+      "eviction_steps": 5637,
+      "committed_eviction_steps": 5637,
+      "reval_req_total": 0,
+      "mgmt_overhead_ms_total": 1993.11,
+      "shadow_audit_overhead_ms_total": 0.0,
+      "stale_rag_removed_total": 633,
+      "pclean_observed_coverage_pct": 0.0
+    },
+    "shadow_audit": {
+      "resp_vs_intermediate_opportunities": 0,
+      "resp_vs_intermediate_diff": 0,
+      "shared_chunk_opportunities": 0,
+      "shared_chunk_diff": 0,
+      "high_mu_opportunities": 0,
+      "high_mu_reordered": 0,
+      "committed_eviction_steps": 0,
+      "committed_resp_vs_intermediate_opportunities": 0,
+      "committed_resp_vs_intermediate_diff": 0,
+      "committed_high_mu_opportunities": 0,
+      "committed_high_mu_reordered": 0
+    }
+  }
+}

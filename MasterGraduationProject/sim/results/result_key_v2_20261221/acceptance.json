@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "time": "2026-12-21T13:52:25.986397+00:00",
+  "matrix": {
+    "original": {
+      "gates": 63,
+      "scheduler": 288,
+      "requests": 5265000,
+      "sql": 1106690,
+      "rag": 1156198,
+      "hit": 367455,
+      "miss": 1106690,
+      "write": 1077326,
+      "refresh": 11197,
+      "reject": 17698,
+      "invalidated": 469,
+      "drop": 1063342,
+      "snapshot": 20873,
+      "capacity": 1042469,
+      "cross_wording": 333276
+    },
+    "independent": {
+      "gates": 63,
+      "scheduler": 288,
+      "requests": 5265000,
+      "sql": 1388191,
+      "rag": 1515553,
+      "hit": 553073,
+      "miss": 1388191,
+      "write": 1346110,
+      "refresh": 18369,
+      "reject": 22967,
+      "invalidated": 745,
+      "drop": 1334573,
+      "snapshot": 20759,
+      "capacity": 1313814,
+      "cross_wording": 505305
+    }
+  },
+  "repeat": 16,
+  "grid": 30,
+  "smoke": 8,
+  "historical": 279,
+  "safety": "checked on every SQL hit using raw SQL, permission, snapshot, live generation, write completion, tool billing and offline result values",
+  "sources": {
+    "sim/rekey/base.py": "b819d67a3adde95e2fb873b97c3ef5277aafcb5fa076e10411fc1df0c3384fad",
+    "sim/rekey/calibrate.py": "66698373691f3cd0b363ae5b7d59b545cf98efa8ae1ba37d7b564ecbb37ca7b3",
+    "sim/rekey/check.py": "3f3d6dc2510d822d460574400549e3f6c90a243d300611a5bffb86fefed49f8c",
+    "sim/rekey/history.py": "23cc75fb91797ee18856bf71fef690c359a1ac511cf1f488cb37e6bac3bbc0fe",
+    "sim/rekey/holdout.py": "b8ad0974f89d8f5eb1038427c17019d999677ca78a88b3cc92cd8188acc2fe51",
+    "sim/rekey/preflight.py": "2d18a6a8ce170903fb66af704179e679657100821ffa575cb6adaa71dd5cde02",
+    "sim/rekey/README.md": "f38519581807124042ff1b1ad87413ee601e895e559956cb7f0bdd44669bdc91",
+    "sim/rekey/review/collect.py": "284fe9530dc7489f5c86ac1a46e97563565fa28e6391a0142dcd3e9db4f14df8",
+    "sim/rekey/review/explain.py": "bbc8fd1594af5f7c44f7544534d6f51bfe1098928d95cc3dc937ed03d40b7fcf",
+    "sim/rekey/review/fixtures.py": "2d9d9098f08fb85988f1f7962b95ccb9a406dfbd8f4dd82ae2c9ff6fa93f52dd",
+    "sim/rekey/review/pairs.py": "b0841cd4f386a2df24c5fd2c0c21e413be60af8ea8750e43e729f19da56baa0e",
+    "sim/rekey/review/seal.py": "7ca201991c39e1f52ed6420f90749e8d2fefda6f79a2f92d82a34ad33b54adbf",
+    "sim/rekey/review/semantics.py": "70c8b9c2cfc85d029749600c5c24e8c92bd055700f5b9ab92c004863f277e2bc",
+    "sim/rekey/review/tables.py": "5fb826ec87d084813eff6f697a6235e0e0e7dccffe0c2e333b101fd096280741",
+    "sim/rekey/run.py": "fef6a2c1bd93cd9866addf5bea12c0127a68576a496355bef7dd8784a03e8fd2",
+    "sim/rekey/runtime.py": "9cb873fcc09d5e57bdf59b226033b099e71a26f8969567d9d8cc9cb437b1f666"
+  }
+}

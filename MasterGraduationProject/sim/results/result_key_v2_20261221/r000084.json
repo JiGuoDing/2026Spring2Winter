@@ -1,0 +1,18 @@
+{
+  "key": [
+    "act_query_agg_cohort_retention",
+    "staff",
+    "s0"
+  ],
+  "query": "q155",
+  "sql": "WITH monthly AS (\n    SELECT substr(d.name, 1, 7) AS month_label,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_sales_daily f\n    JOIN dim_date d ON f.date_key = d.date_key\n    WHERE f.date_key BETWEEN 20240201 AND 20240430 AND f.is_deleted = 0 AND f.status_code = 'shipped'\n    GROUP BY substr(d.name, 1, 7)\n), series AS (\n    SELECT month_label, net_amount_total,\n           LAG(net_amount_total) OVER (ORDER BY month_label) AS prev_total,\n           ROUND(net_amount_total - LAG(net_amount_total) OVER (ORDER BY month_label), 2) AS mom_diff\n    FROM monthly\n)\nSELECT month_label, net_amount_total, prev_total, mom_diff\nFROM series\nWHERE prev_total IS NOT NULL\nORDER BY month_label",
+  "label": "whole",
+  "candidates": [
+    [
+      "r000083",
+      "q182",
+      "2024-05-15T00:34:58Z",
+      "WITH group_totals AS (\n    SELECT s.region_code AS region_code,\n           ROUND(SUM(f.net_amount), 2) AS net_amount_total\n    FROM fact_shipments f\n    JOIN dim_store s ON f.store_key = s.store_id\n    WHERE f.date_key BETWEEN 20240401 AND 20240430 AND f.is_deleted = 0 AND f.currency_code = 'CNY'\n    GROUP BY s.region_code\n)\nSELECT region_code, net_amount_total\nFROM group_totals\nWHERE net_amount_total > (SELECT AVG(net_amount_total) FROM group_totals)\nORDER BY net_amount_total DESC"
+    ]
+  ]
+}

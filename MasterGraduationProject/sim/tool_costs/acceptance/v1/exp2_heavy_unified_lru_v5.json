@@ -1,0 +1,120 @@
+{
+  "row": {
+    "environment": "heavy",
+    "section": "exp2",
+    "strategy": "unified_lru_v5",
+    "budget": 2,
+    "n": 15000,
+    "safe": 9081,
+    "unsafe_reuses": 163,
+    "stale": 163,
+    "mean_ms": 2129.0363316150656,
+    "p95_ms": 7266.074209968792,
+    "correct": 13760,
+    "original_pass": 12629,
+    "profile_slo": 11360.69,
+    "profile_pass": 13693,
+    "sql": 1050,
+    "rag": 1180,
+    "long_sql": 2
+  },
+  "policy": {
+    "subject": true,
+    "ttl_minutes": null,
+    "budget": 2,
+    "daily_counts": [
+      [
+        "finance",
+        11
+      ],
+      [
+        "meta",
+        2
+      ],
+      [
+        "ops",
+        14
+      ],
+      [
+        "sales",
+        62
+      ],
+      [
+        "supply",
+        23
+      ]
+    ]
+  },
+  "diagnostics": {
+    "calls": {
+      "rag": 1180,
+      "sql": 1050
+    },
+    "source": {
+      "domain_permission": 1180,
+      "normal": 963,
+      "window": 69,
+      "window_fallback_table": 14,
+      "normal_fallback_table": 4
+    },
+    "end_dedup": {
+      "end_bytes": {
+        "resp": 663403,
+        "plan": 14028,
+        "act": 52876,
+        "rag": 305156
+      },
+      "distinct": 273,
+      "references": 1043,
+      "shared_savings": 650640
+    },
+    "fallback_sql": {
+      "q125": 7,
+      "q178": 7,
+      "q161": 4
+    },
+    "long_sql": 2,
+    "total_ms": {
+      "rag": 2695622.3194,
+      "sql": 374890.2342
+    },
+    "wait_ms": 509.466099999845,
+    "age_victims": 0,
+    "residency": {
+      "resp": 567793.4561306109,
+      "plan": 14269.75956744016,
+      "act": 57161.48429790884,
+      "rag": 318931.8035034427,
+      "expired": 142814.61811026325,
+      "suspended": 506.72323605850863,
+      "used": 958156.5034994025,
+      "non_expired_fraction": 0.8504196957147605
+    }
+  },
+  "simulator": {
+    "peak_total_bytes": 1036217,
+    "peak_pool_bytes": {
+      "resp": 745379,
+      "plan": 18944,
+      "act": 86308,
+      "rag": 604264
+    },
+    "calls": {
+      "plan_llm_calls": 389,
+      "rag_calls": 1180,
+      "act_calls": 1050,
+      "resp_llm_calls": 5756
+    },
+    "scheduler_mgmt": {
+      "trial_admissions": 8372,
+      "trial_rollbacks": 0,
+      "eviction_steps": 5826,
+      "committed_eviction_steps": 5826,
+      "reval_req_total": 0,
+      "mgmt_overhead_ms_total": 1910.7,
+      "shadow_audit_overhead_ms_total": 0.0,
+      "stale_rag_removed_total": 649,
+      "pclean_observed_coverage_pct": 0.0
+    }
+  }
+}

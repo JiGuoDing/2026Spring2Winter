@@ -64,6 +64,8 @@ class RespCacheEntry:
     last_access_step: int = 0
     last_access_ts_s: float = 0.0
     freq: int = 1
+    # Immutable origin for experiment-one eligibility, independent of recency.
+    reuse_stamp: float = 0.0
 
 
 @dataclass

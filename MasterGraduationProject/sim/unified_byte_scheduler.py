@@ -62,6 +62,7 @@ from .online_cluster import (
     verify_lightweight_subject_consistency,
 )
 from .set_scheduler import RespCacheEntry
+from .safe_reuse import ReusePolicy
 
 GDSF_POLICIES = ("unified_gdsf_cover", "unified_gdsf_global", "unified_gdsf_group",
                  "unified_gdsf_residual", "unified_gdsf_avoided", "fixed_gdsf_avoided")
@@ -1020,6 +1021,8 @@ def calibrate_v5_byte_budget(
     rag_mode: str = "gpu_100k",
     act_mode: str = "prod_c1",
     d_slo_ms: float | None = 6738.67,
+    reuse_policy: ReusePolicy | None = None,
+    calibration_trace: list[tuple] | None = None,
 ) -> dict[str, Any]:
     """Calibrate B_max as `budget_fraction` of peak live resident working-set bytes on `v1_val_2`."""
     raws = bundle.get_stream(val_stream_name)
@@ -1103,6 +1106,8 @@ def calibrate_v5_byte_budget(
         act_mode=act_mode,
         seed=42,
         d_slo_ms=d_slo_ms,
+        reuse_policy=reuse_policy,
+        outcomes=calibration_trace,
     )
     peak_live_total_bytes = int(val_unbounded["peak_total_bytes"])
     peak_live_pool_bytes = {k: int(v) for k, v in val_unbounded["peak_pool_bytes"].items()}
@@ -1152,8 +1157,11 @@ def run_v5_byte_simulation(
     d_slo_ms: float | None = 6738.67,
     enable_shadow_audit: bool = True,
     observations: dict | None = None,
+    reuse_policy: ReusePolicy | None = None,
+    outcomes: list[tuple] | None = None,
+    call_trace: dict | None = None,
 ) -> dict[str, Any]:
-    """Run one complete Exp 2 unified byte-budget simulation using Fifth-Draft `lightweight_feedback_v5`."""
+    """Byte-budget replay. Omitting reuse_policy preserves the historical gate."""
     if policy not in VALID_EXP2_POLICIES:
         raise ValueError(f"Unsupported Exp 2 policy: {policy!r}")
 
@@ -1211,6 +1219,8 @@ def run_v5_byte_simulation(
         d_slo_ms=eff_d_slo_ms,
         updates_for_truth=updates_list,
     )
+    evaluator.outcomes = outcomes
+    notices: dict[str, int] = defaultdict(int)
 
     eq = DeterministicEventQueue()
     for idx, r in enumerate(raws):
@@ -1301,6 +1311,7 @@ def run_v5_byte_simulation(
             plan_id=req_onl_data["plan_id"],
             act_key=req_onl_data["act_key"],
             store_seq=store_seq_counter,
+            reuse_stamp=req_onl_data["reuse_stamp"],
             last_access_ts_s=finish_ts_s,
         )
         r_item = ByteCacheItem(
@@ -1327,6 +1338,8 @@ def run_v5_byte_simulation(
         if kind == "FG_STAGE":
             _, st_name, rctx = payload
             objs_s = rctx["objs"]
+            if call_trace is not None and st_name in ("rag", "act", "resp"):
+                rctx[st_name + "_start"] = ev_t_s
             if st_name == "plan":
                 if "plan" in objs_s:
                     plan_eligible += 1
@@ -1412,8 +1425,20 @@ def run_v5_byte_simulation(
             fg_ms_fin = max(0.0, (finish_sim_t_s - rctx["start_sim_t_s"]) * 1000.0)
             req_o = rctx["req_onl"]
             raw_ts_fin = rctx["raw_ts_s"]
+            if call_trace is not None:
+                call_trace[req_o["req_id"]] = (
+                    int(rctx["plan_admit_req"] is not None),
+                    int(rctx["rag_admit_info"] is not None),
+                    int(rctx["act_admit_info"] is not None),
+                    rctx["llm_wait_ms"], rctx["act_wait_ms"],
+                    (rctx["rag_start"] - rctx["start_sim_t_s"]) * 1000,
+                    (rctx["act_start"] - rctx["rag_start"]) * 1000,
+                    (rctx["resp_start"] - rctx["act_start"]) * 1000,
+                    (finish_sim_t_s - rctx["resp_start"]) * 1000,
+                )
             wb_payload = {
                 "req_onl_data": {
+                    "reuse_stamp": rctx["reuse_stamp"],
                     "resp_key": rctx["resp_key"],
                     "plan_key": rctx["plan_key"],
                     "req_id": req_o["req_id"],
@@ -1449,6 +1474,8 @@ def run_v5_byte_simulation(
         if kind == "UPD":
             u_raw = payload[1]
             u_online = OnlineViewGuard("update_events", u_raw, wl_upd)
+            if reuse_policy and reuse_policy.budget is not None:
+                notices[u_online["domain"]] += 1
             sys_epoch += 1
             doc_id = u_online["doc_id"]
             doc_sys_ver[doc_id] = max(doc_sys_ver[doc_id] + 1, int(u_online["new_ver"]))
@@ -1500,8 +1527,12 @@ def run_v5_byte_simulation(
         served_entry: RespCacheEntry | None = None
         hit_resp = False
 
+        stamp, earliest = 0.0, -math.inf
+        if reuse_policy:
+            domain = req_onl["domain"]
+            stamp, earliest = reuse_policy.window(domain, raw_ts_s, notices[domain])
         exact_entry = cache.resp_pool.get(resp_key)
-        if exact_entry is not None and c1.hard_valid(
+        if exact_entry is not None and exact_entry.reuse_stamp >= earliest and c1.hard_valid(
             req_onl["permission"], exact_entry.permission, snap, exact_entry.snapshot,
             exact_entry.known_stale, exact_entry.suspended,
         ):
@@ -1524,6 +1555,8 @@ def run_v5_byte_simulation(
             for cand in cache.resp_pool.values():
                 if cand.domain != req_onl["domain"] or cand.snapshot != snap or cand.known_stale or cand.suspended:
                     continue
+                if cand.reuse_stamp < earliest:
+                    continue
                 if PERM_RANK.get(req_onl["permission"], 1) < PERM_RANK.get(cand.permission, 1):
                     continue
                 sim = float(np.dot(q_vec, cand.query_emb))
@@ -1533,9 +1566,15 @@ def run_v5_byte_simulation(
 
             if best_entry is not None and best_sim >= 0.88:
                 gain_est = cost.full_nocache_ms(objs, diff) - cost.resp_sem_hit_ms
+                subject_match = None
+                if reuse_policy and reuse_policy.subject:
+                    subject_match = verify_lightweight_subject_consistency(
+                        req_onl, best_entry.query_text, best_entry.domain
+                    )
                 allowed, _ = c1.allow_semantic_reuse(
                     req_onl, online_cid, best_sim, sys_epoch, gain_est,
                     candidate_query_text=best_entry.query_text, candidate_domain=best_entry.domain,
+                    subject_match=subject_match,
                 )
                 if allowed:
                     inv.check_known_stale(best_entry.known_stale)
@@ -1545,7 +1584,9 @@ def run_v5_byte_simulation(
                     resp_sem_hits += 1
                     fg_ms += cost.resp_sem_hit_ms
                     cache.record_access_hit(("resp", best_entry.key), ev_t_s)
-                    lw_ok = verify_lightweight_subject_consistency(req_onl, best_entry.query_text, best_entry.domain)
+                    lw_ok = subject_match if reuse_policy and reuse_policy.subject else verify_lightweight_subject_consistency(
+                        req_onl, best_entry.query_text, best_entry.domain
+                    )
                     fb_payload = (req_onl["domain"], online_cid, sys_epoch, lw_ok)
                 else:
                     fg_ms += cost.resp_sem_fallback_ms
@@ -1581,6 +1622,7 @@ def run_v5_byte_simulation(
         if not hit_resp:
             rctx = {
                 "rid": rid, "r_raw": r_raw, "req_onl": req_onl, "raw_ts_s": raw_ts_s,
+                "reuse_stamp": stamp,
                 "start_sim_t_s": ev_t_s, "diff": diff, "objs": objs,
                 "resp_key": resp_key, "plan_key": plan_key, "act_key": act_key,
                 "snap": snap, "online_cid": online_cid,

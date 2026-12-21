@@ -1,0 +1,124 @@
+--- run_simulation
++++ run_simulation.v2
+@@ -225,7 +225,8 @@
+         if rag_admit_info is not None:
+             cache.admit_rag(*rag_admit_info)
+         if act_admit_info is not None:
+-            cache.admit_act(*act_admit_info)
++            accepted = cache.admit_act(*act_admit_info)
++            bundle.ledger.write(req_onl_data["req_id"], finish_ts_s, act_admit_info[0], accepted)
+         store_seq_counter += 1
+         new_entry = RespCacheEntry(
+             key=req_onl_data["resp_key"],
+@@ -345,6 +346,7 @@
+                 if "act" in objs_s:
+                     act_eligible += 1
+                     a_key = rctx["act_key"]
++                    bundle.ledger.lookup(rctx["req_onl"]["req_id"], ev_t_s, a_key, a_key in cache.act_pool)
+                     if a_key in cache.act_pool:
+                         act_hits += 1
+                         cache.act_pool.move_to_end(a_key)
+@@ -356,7 +358,7 @@
+                             ("FG_STAGE", "resp", rctx),
+                         )
+                     else:
+-                        rctx["act_admit_info"] = (a_key, rctx["snap"], rctx["diff"])
++                        rctx["act_admit_info"] = None if a_key is None else (a_key, rctx["snap"], rctx["diff"])
+                         eq.push(
+                             ev_t_s + cost.act_stale_fallback_ms / 1000.0,
+                             PRIO_FG_ACQUIRE,
+@@ -642,6 +644,7 @@
+             demand_est.record_completion(fg_ms=fin_fg_ms, act_wait_ms=fin_act_w, llm_wait_ms=fin_llm_w)
+             if wb_payload is not None:
+                 _commit_fg_response(**wb_payload)
++                bundle.ledger.finish(cache, ev_t_s, wb_payload)
+             if fin_fb_payload is not None:
+                 if len(fin_fb_payload) == 5:
+                     fb_dom, fb_cid, fb_epoch, fb_ok, fb_req_id = fin_fb_payload
+@@ -740,6 +743,7 @@
+         snap = req_onl["snapshot"]["index"]
+         if purge_old_snaps and current_active_snap is not None and snap != current_active_snap:
+             cache.purge_superseded_snapshot(snap)
++            bundle.ledger.sync(cache, ev_t_s, "snapshot")
+             # Also drop any stale-snapshot in-flight repairs so they cannot commit after rotation
+             old_pend = [pk for pk, pe in pending_repairs.items() if pe.snapshot != snap]
+             for pk in old_pend:
+@@ -755,7 +759,7 @@
+         # Online-only canonical keys
+         resp_key = (req_onl["query_text"], req_onl["permission"], snap)
+         plan_key = plan_enabler.canonical_plan_key(req_onl) if "plan" in objs else (req_onl["domain"], "none")
+-        act_key = (req_onl["act_key"], req_onl["permission"], snap)
++        act_key = bundle.result_key(req_onl, snap)
+ 
+         # Online-only RAG retrieval observation (ZERO gold_doc_ids / gold_fact_spans!)
+         rag_chunks, obs_doc_ids, obs_chunk_ids = bundle.online_retriever.observe_for_request(
+--- run_v5_byte_simulation
++++ run_v5_byte_simulation.v2
+@@ -147,7 +147,8 @@
+                 uid=("act", ak), obj_type="act", key=ak,
+                 size_bytes=estimate_act_bytes(ak), snapshot=asnap,
+             )
+-            cache.admit_or_replace(a_item, finish_ts_s)
++            accepted = cache.admit_or_replace(a_item, finish_ts_s)
++            bundle.ledger.write(req_onl_data["req_id"], finish_ts_s, act_admit_info[0], accepted)
+ 
+         store_seq_counter += 1
+         entry = RespCacheEntry(
+@@ -245,12 +246,13 @@
+                 if "act" in objs_s:
+                     act_eligible += 1
+                     a_key = rctx["act_key"]
++                    bundle.ledger.lookup(rctx["req_onl"]["req_id"], ev_t_s, a_key, a_key in cache.act_keys)
+                     if a_key in cache.act_keys:
+                         act_hits += 1
+                         cache.record_access_hit(("act", a_key), ev_t_s)
+                         eq.push(ev_t_s + cost.act_reuse_hit_ms / 1000.0, PRIO_FG_ACQUIRE, rid, f"fg_resp_{rid}", ("FG_STAGE", "resp", rctx))
+                     else:
+-                        rctx["act_admit_info"] = (a_key, rctx["snap"])
++                        rctx["act_admit_info"] = None if a_key is None else (a_key, rctx["snap"])
+                         eq.push(ev_t_s + cost.act_stale_fallback_ms / 1000.0, PRIO_FG_ACQUIRE, rid, f"fg_aex_{rid}", ("FG_STAGE", "act_exec", rctx))
+                 else:
+                     eq.push(ev_t_s, PRIO_FG_ACQUIRE, rid, f"fg_resp_{rid}", ("FG_STAGE", "resp", rctx))
+@@ -335,12 +337,14 @@
+             doc_sys_ver[doc_id] = max(doc_sys_ver[doc_id] + 1, int(u_online["new_ver"]))
+             changed_chunks = set(u_online["changed_chunk_ids"])
+             cache.on_update_event(u_online["event_id"], doc_id, changed_chunks, ev_t_s)
++            bundle.ledger.sync(cache, ev_t_s, "update")
+             continue
+ 
+         if kind == "REQ_FINISH":
+             _, _, wb_payload, fb_payload = payload
+             if wb_payload is not None:
+                 _commit_fg_wb(**wb_payload)
++                bundle.ledger.finish(cache, ev_t_s, wb_payload)
+             if fb_payload is not None:
+                 fb_dom, fb_cid, fb_epoch, fb_ok = fb_payload
+                 if fb_ok is not None:
+@@ -361,6 +365,7 @@
+         snap = req_onl["snapshot"]["index"]
+         if current_active_snap is not None and snap != current_active_snap:
+             cache.purge_superseded_snapshot(f"snap_{snap}", snap, ev_t_s)
++            bundle.ledger.sync(cache, ev_t_s, "snapshot")
+         current_active_snap = snap
+ 
+         objs = frozenset(req_onl["obj_types"])
+@@ -368,7 +373,7 @@
+         online_cid = c1.assign_cluster(req_onl)
+         resp_key = (req_onl["query_text"], req_onl["permission"], snap)
+         plan_key = plan_enabler.canonical_plan_key(req_onl) if "plan" in objs else (req_onl["domain"], "none")
+-        act_key = (req_onl["act_key"], req_onl["permission"], snap)
++        act_key = bundle.result_key(req_onl, snap)
+ 
+         rag_chunks, obs_doc_ids, obs_chunk_ids = bundle.online_retriever.observe_for_request(
+             req_onl, snap, doc_sys_ver=doc_sys_ver
+--- calibrate_v5_byte_budget
++++ calibrate_v5_byte_budget.v2
+@@ -57,7 +57,7 @@
+                 seen_plan[pk] = estimate_plan_bytes(pk)
+ 
+         if "act" in objs:
+-            ak = (req_onl["act_key"], req_onl["permission"], snap)
++            ak = bundle.result_key(req_onl, snap)
+             if ak not in seen_act:
+                 seen_act[ak] = estimate_act_bytes(ak)
+ 

@@ -1,0 +1,5542 @@
+{
+  "path": "/data1/jgd/workplace/check_yax7_iyv",
+  "port": 23397,
+  "catalog": "a44fa873afc87290",
+  "pid": 1304367,
+  "source": {
+    "scaled_retrieval.py": "afe0c79adcd1189578eedcc62aa2969d2cb704d225a46064685b2e60ef2aa254",
+    "gpu04_service.py": "5d2a2955a25e16b59ab274f920a61aef9f1e4389a5b70218666187ee4cb5438b",
+    "executor.py": "9e320618c177b7305fdce6111b165f9bd193304c8f367062385178114ce4982c",
+    "exp3_engine.py": "61fbf3586889cb312afe855bb729aa13431d9efd31309df7b0d0c03de1c21767"
+  },
+  "plans": {
+    "normal": {
+      "q061": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_promotion_apply_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q062": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_promotion_apply_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q063": [
+        [
+          9,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_promotion_apply_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q064": [
+        [
+          9,
+          0,
+          0,
+          "SCAN p"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_promotion_apply_product_key_date (product_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q065": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_targets_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q066": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_targets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q067": [
+        [
+          9,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_targets_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q068": [
+        [
+          9,
+          0,
+          0,
+          "SCAN p"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_targets_product_key_date (product_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q069": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q070": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q071": [
+        [
+          9,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q072": [
+        [
+          9,
+          0,
+          0,
+          "SCAN p"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_product_key_date (product_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q073": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_subscriptions_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q074": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_subscriptions_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q075": [
+        [
+          9,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_subscriptions_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q076": [
+        [
+          9,
+          0,
+          0,
+          "SCAN p"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_subscriptions_product_key_date (product_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q077": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_costs_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q078": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_costs_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q079": [
+        [
+          9,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_costs_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q080": [
+        [
+          9,
+          0,
+          0,
+          "SCAN p"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_costs_product_key_date (product_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q081": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_returns_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          20,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          64,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q082": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_returns_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q083": [
+        [
+          9,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_returns_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q084": [
+        [
+          9,
+          0,
+          0,
+          "SCAN p"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_returns_product_key_date (product_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q085": [
+        [
+          10,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          12,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_returns_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          0,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          35,
+          0,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          41,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          90,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q086": [
+        [
+          10,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_churn_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          27,
+          0,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          43,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          91,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q087": [
+        [
+          10,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_usage_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "SEARCH p USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          27,
+          0,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          43,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          91,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q088": [
+        [
+          10,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_clicks_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "SEARCH p USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          27,
+          0,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          43,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          91,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q089": [
+        [
+          10,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_sessions_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          20,
+          0,
+          0,
+          "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          25,
+          0,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          35,
+          0,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          41,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          89,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q090": [
+        [
+          10,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_deliveries_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          18,
+          0,
+          0,
+          "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          23,
+          0,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          33,
+          0,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          39,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          87,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q091": [
+        [
+          10,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_orders_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          20,
+          0,
+          0,
+          "SEARCH ch USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          25,
+          0,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          35,
+          0,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          41,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          89,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q092": [
+        [
+          10,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_inventory_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          27,
+          0,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          43,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          91,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q093": [
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_order_item_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          23,
+          0,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          34,
+          0,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          40,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          88,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q094": [
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_leads_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          21,
+          0,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          32,
+          0,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          38,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          86,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q095": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q096": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_collections_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q097": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_shipments_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q098": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_clicks_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q099": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_refunds_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q100": [
+        [
+          5,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_sla_events_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q101": [
+        [
+          5,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_inventory_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q102": [
+        [
+          5,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_quotes_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q103": [
+        [
+          5,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_promotion_apply_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q104": [
+        [
+          5,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_costs_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q105": [
+        [
+          5,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_churn_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q106": [
+        [
+          5,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_tickets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q107": [
+        [
+          8,
+          0,
+          0,
+          "SCAN d"
+        ],
+        [
+          12,
+          0,
+          0,
+          "BLOOM FILTER ON a (date_key=?)"
+        ],
+        [
+          28,
+          0,
+          0,
+          "SEARCH a USING AUTOMATIC PARTIAL COVERING INDEX (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ]
+      ],
+      "q108": [
+        [
+          8,
+          0,
+          0,
+          "SCAN d"
+        ],
+        [
+          12,
+          0,
+          0,
+          "BLOOM FILTER ON a (date_key=?)"
+        ],
+        [
+          28,
+          0,
+          0,
+          "SEARCH a USING AUTOMATIC PARTIAL COVERING INDEX (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ]
+      ],
+      "q109": [
+        [
+          8,
+          0,
+          0,
+          "SCAN d"
+        ],
+        [
+          12,
+          0,
+          0,
+          "BLOOM FILTER ON a (date_key=?)"
+        ],
+        [
+          28,
+          0,
+          0,
+          "SEARCH a USING AUTOMATIC PARTIAL COVERING INDEX (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ]
+      ],
+      "q110": [
+        [
+          8,
+          0,
+          0,
+          "SCAN d"
+        ],
+        [
+          12,
+          0,
+          0,
+          "BLOOM FILTER ON a (date_key=?)"
+        ],
+        [
+          28,
+          0,
+          0,
+          "SEARCH a USING AUTOMATIC PARTIAL COVERING INDEX (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ]
+      ],
+      "q111": [
+        [
+          8,
+          0,
+          0,
+          "SCAN d"
+        ],
+        [
+          12,
+          0,
+          0,
+          "BLOOM FILTER ON a (date_key=?)"
+        ],
+        [
+          28,
+          0,
+          0,
+          "SEARCH a USING AUTOMATIC PARTIAL COVERING INDEX (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ]
+      ],
+      "q112": [
+        [
+          8,
+          0,
+          0,
+          "SCAN d"
+        ],
+        [
+          12,
+          0,
+          0,
+          "BLOOM FILTER ON a (date_key=?)"
+        ],
+        [
+          28,
+          0,
+          0,
+          "SEARCH a USING AUTOMATIC PARTIAL COVERING INDEX (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ]
+      ],
+      "q113": [
+        [
+          8,
+          0,
+          0,
+          "SCAN d"
+        ],
+        [
+          12,
+          0,
+          0,
+          "BLOOM FILTER ON a (date_key=?)"
+        ],
+        [
+          28,
+          0,
+          0,
+          "SEARCH a USING AUTOMATIC PARTIAL COVERING INDEX (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ]
+      ],
+      "q114": [
+        [
+          8,
+          0,
+          0,
+          "SCAN d"
+        ],
+        [
+          12,
+          0,
+          0,
+          "BLOOM FILTER ON a (date_key=?)"
+        ],
+        [
+          28,
+          0,
+          0,
+          "SEARCH a USING AUTOMATIC PARTIAL COVERING INDEX (date_key=?)"
+        ],
+        [
+          37,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ]
+      ],
+      "q115": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_targets_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          74,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q116": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_costs_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          76,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q117": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_supplier_orders_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          76,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q118": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          20,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          72,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q119": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_quality_checks_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          74,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q120": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_renewals_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          72,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q121": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_sales_daily_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          20,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          70,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q122": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_sla_events_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          74,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q123": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_campaign_touch_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          74,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q124": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_payments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          74,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q125": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          7,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q126": [
+        [
+          5,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          7,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_supplier_orders_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q127": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          7,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_tickets_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q128": [
+        [
+          5,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          7,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_sessions_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q129": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          7,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_sla_events_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q130": [
+        [
+          5,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          7,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_budget_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q131": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN c"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_promotion_apply_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          70,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          79,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          94,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          133,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          144,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q132": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN ch"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          70,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          79,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          94,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          133,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          144,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q133": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN s"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_costs_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          72,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          81,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          96,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          135,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          146,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q134": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN c"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_collections_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          72,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          81,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          96,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          135,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          146,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q135": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN ch"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_churn_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          72,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          81,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          96,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          135,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          146,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q136": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN s"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          70,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          79,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          94,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          133,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          144,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q137": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN c"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_tickets_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          70,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          79,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          94,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          133,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          144,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q138": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN ch"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_clicks_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          72,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          81,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          96,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          135,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          146,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q139": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN s"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_renewals_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          72,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          81,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          96,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          135,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          146,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q140": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN c"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_refunds_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          72,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          81,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          96,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          135,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          146,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q141": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN ch"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_deliveries_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          70,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          79,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          94,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          133,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          144,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q142": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN s"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_sla_events_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          72,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          81,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          96,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          135,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          146,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q143": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SCAN c"
+        ],
+        [
+          18,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          31,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          41,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          47,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          97,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          108,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          126,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          200,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          212,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q144": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SCAN s"
+        ],
+        [
+          18,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_returns_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          33,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          43,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          49,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          99,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          110,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          128,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          202,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          214,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q145": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_churn_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          7,
+          0,
+          "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          33,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          43,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          49,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          98,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          109,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          127,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          201,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          213,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q146": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_usage_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          7,
+          0,
+          "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          33,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          43,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          49,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          98,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          109,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          127,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          201,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          213,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q147": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_clicks_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          7,
+          0,
+          "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          29,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          39,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          45,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          94,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          105,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          123,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          197,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          209,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q148": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_sessions_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          26,
+          7,
+          0,
+          "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          31,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          41,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          47,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          96,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          107,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          125,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          199,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          211,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q149": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_deliveries_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          7,
+          0,
+          "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          33,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          43,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          49,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          98,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          109,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          127,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          201,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          213,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q150": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_orders_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          26,
+          7,
+          0,
+          "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+        ],
+        [
+          31,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          41,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          47,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          96,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          107,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          125,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          199,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          211,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q151": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE series"
+        ],
+        [
+          6,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          8,
+          6,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          8,
+          0,
+          "SEARCH f USING INDEX idx_fact_subscriptions_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          8,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          40,
+          8,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          46,
+          8,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          91,
+          6,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          102,
+          6,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          121,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          188,
+          0,
+          0,
+          "SCAN series"
+        ],
+        [
+          200,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q152": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE series"
+        ],
+        [
+          6,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          8,
+          6,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          8,
+          0,
+          "SEARCH f USING INDEX idx_fact_supplier_orders_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          8,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          38,
+          8,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          44,
+          8,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          89,
+          6,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          100,
+          6,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          119,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          186,
+          0,
+          0,
+          "SCAN series"
+        ],
+        [
+          198,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q153": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE series"
+        ],
+        [
+          6,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          8,
+          6,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          8,
+          0,
+          "SEARCH f USING INDEX idx_fact_usage_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          8,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          40,
+          8,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          46,
+          8,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          91,
+          6,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          102,
+          6,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          121,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          188,
+          0,
+          0,
+          "SCAN series"
+        ],
+        [
+          200,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q154": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE series"
+        ],
+        [
+          6,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          8,
+          6,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          8,
+          0,
+          "SEARCH f USING INDEX idx_fact_stock_move_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          8,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          38,
+          8,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          44,
+          8,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          89,
+          6,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          100,
+          6,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          119,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          186,
+          0,
+          0,
+          "SCAN series"
+        ],
+        [
+          198,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q155": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE series"
+        ],
+        [
+          6,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          8,
+          6,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          8,
+          0,
+          "SEARCH f USING INDEX idx_fact_sales_daily_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          8,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          38,
+          8,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          44,
+          8,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          89,
+          6,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          100,
+          6,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          119,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          186,
+          0,
+          0,
+          "SCAN series"
+        ],
+        [
+          198,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q156": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE series"
+        ],
+        [
+          6,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          8,
+          6,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          8,
+          0,
+          "SEARCH f USING INDEX idx_fact_orders_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          8,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          40,
+          8,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          46,
+          8,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          91,
+          6,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          102,
+          6,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          121,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          188,
+          0,
+          0,
+          "SCAN series"
+        ],
+        [
+          200,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q157": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE series"
+        ],
+        [
+          6,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          8,
+          6,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          8,
+          0,
+          "SEARCH f USING INDEX idx_fact_budget_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          8,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          40,
+          8,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          46,
+          8,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          91,
+          6,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          102,
+          6,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          121,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          188,
+          0,
+          0,
+          "SCAN series"
+        ],
+        [
+          200,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q158": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE series"
+        ],
+        [
+          6,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          8,
+          6,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          8,
+          0,
+          "SEARCH f USING INDEX idx_fact_contracts_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          30,
+          8,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          40,
+          8,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          46,
+          8,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          91,
+          6,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          102,
+          6,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          121,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          188,
+          0,
+          0,
+          "SCAN series"
+        ],
+        [
+          200,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q159": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_targets_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          20,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          26,
+          20,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_targets_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          58,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q160": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_subscriptions_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          18,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          24,
+          18,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_subscriptions_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          56,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q161": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_returns_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          16,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          22,
+          16,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_returns_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          54,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q162": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_supplier_orders_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          18,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          24,
+          18,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_supplier_orders_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          56,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q163": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_price_change_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          20,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          26,
+          20,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_price_change_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          58,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q164": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_usage_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          18,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          24,
+          18,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_usage_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          56,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q165": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_quality_checks_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          18,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          24,
+          18,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_quality_checks_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          56,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q166": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_stock_move_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          20,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          26,
+          20,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_stock_move_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          58,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q167": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_sessions_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          16,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          22,
+          16,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_sessions_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          54,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q168": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_sales_daily_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          20,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          26,
+          20,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_sales_daily_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          58,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q169": [
+        [
+          4,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_costs_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          15,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          19,
+          15,
+          0,
+          "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+        ]
+      ],
+      "q170": [
+        [
+          4,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_supplier_orders_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          15,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          19,
+          15,
+          0,
+          "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+        ]
+      ],
+      "q171": [
+        [
+          4,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_shipments_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          15,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          19,
+          15,
+          0,
+          "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+        ]
+      ],
+      "q172": [
+        [
+          4,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_quality_checks_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          15,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          19,
+          15,
+          0,
+          "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+        ]
+      ],
+      "q173": [
+        [
+          4,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_renewals_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          15,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          19,
+          15,
+          0,
+          "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+        ]
+      ],
+      "q174": [
+        [
+          4,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_sales_daily_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          15,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          19,
+          15,
+          0,
+          "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+        ]
+      ],
+      "q175": [
+        [
+          4,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_sla_events_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          15,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          19,
+          15,
+          0,
+          "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+        ]
+      ],
+      "q176": [
+        [
+          4,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_campaign_touch_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          15,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          19,
+          15,
+          0,
+          "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)"
+        ]
+      ],
+      "q177": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN c"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_promotion_apply_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          76,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          82,
+          76,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          97,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q178": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN ch"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          76,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          82,
+          76,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          97,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q179": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN s"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_costs_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          76,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          82,
+          76,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          97,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q180": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN c"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_collections_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          76,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          82,
+          76,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          97,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q181": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN ch"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_churn_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          27,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          73,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          78,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          84,
+          78,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          99,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q182": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN s"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_shipments_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          76,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          82,
+          76,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          97,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q183": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN c"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_tickets_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          27,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          73,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          78,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          84,
+          78,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          99,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q184": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN ch"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_clicks_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          76,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          82,
+          76,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          97,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q185": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN s"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_renewals_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          76,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          82,
+          76,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          97,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q186": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN c"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_refunds_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          27,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          73,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          78,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          84,
+          78,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          99,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q187": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE per_customer"
+        ],
+        [
+          9,
+          2,
+          0,
+          "SEARCH f USING INDEX idx_fact_targets_customer_key_date (ANY(customer_key) AND date_key>? AND date_key<?)"
+        ],
+        [
+          59,
+          0,
+          0,
+          "SCAN per_customer"
+        ]
+      ],
+      "q188": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE per_customer"
+        ],
+        [
+          9,
+          2,
+          0,
+          "SEARCH f USING INDEX idx_fact_costs_customer_key_date (ANY(customer_key) AND date_key>? AND date_key<?)"
+        ],
+        [
+          55,
+          0,
+          0,
+          "SCAN per_customer"
+        ]
+      ],
+      "q189": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE per_customer"
+        ],
+        [
+          9,
+          2,
+          0,
+          "SEARCH f USING INDEX idx_fact_supplier_orders_customer_key_date (ANY(customer_key) AND date_key>? AND date_key<?)"
+        ],
+        [
+          57,
+          0,
+          0,
+          "SCAN per_customer"
+        ]
+      ],
+      "q190": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE per_customer"
+        ],
+        [
+          9,
+          2,
+          0,
+          "SEARCH f USING INDEX idx_fact_shipments_customer_key_date (ANY(customer_key) AND date_key>? AND date_key<?)"
+        ],
+        [
+          57,
+          0,
+          0,
+          "SCAN per_customer"
+        ]
+      ],
+      "q191": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE per_customer"
+        ],
+        [
+          9,
+          2,
+          0,
+          "SEARCH f USING INDEX idx_fact_quality_checks_customer_key_date (ANY(customer_key) AND date_key>? AND date_key<?)"
+        ],
+        [
+          59,
+          0,
+          0,
+          "SCAN per_customer"
+        ]
+      ],
+      "q192": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE per_customer"
+        ],
+        [
+          9,
+          2,
+          0,
+          "SEARCH f USING INDEX idx_fact_renewals_customer_key_date (ANY(customer_key) AND date_key>? AND date_key<?)"
+        ],
+        [
+          59,
+          0,
+          0,
+          "SCAN per_customer"
+        ]
+      ],
+      "q193": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE per_customer"
+        ],
+        [
+          9,
+          2,
+          0,
+          "SEARCH f USING INDEX idx_fact_sales_daily_customer_key_date (ANY(customer_key) AND date_key>? AND date_key<?)"
+        ],
+        [
+          57,
+          0,
+          0,
+          "SCAN per_customer"
+        ]
+      ],
+      "q194": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE per_customer"
+        ],
+        [
+          9,
+          2,
+          0,
+          "SEARCH f USING INDEX idx_fact_sla_events_customer_key_date (ANY(customer_key) AND date_key>? AND date_key<?)"
+        ],
+        [
+          59,
+          0,
+          0,
+          "SCAN per_customer"
+        ]
+      ],
+      "q195": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN c"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          27,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          73,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          80,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          86,
+          80,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          100,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q196": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN ch"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_collections_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          78,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          84,
+          78,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          98,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q197": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN c"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_shipments_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          78,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          84,
+          78,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          98,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q198": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN ch"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_clicks_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          78,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          84,
+          78,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          98,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q199": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN c"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_refunds_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          78,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          84,
+          78,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          98,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q200": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN ch"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_sla_events_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          78,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          84,
+          78,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          98,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ]
+    },
+    "heavy": {
+      "q069": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q070": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q071": [
+        [
+          9,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q072": [
+        [
+          9,
+          0,
+          0,
+          "SCAN p"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_product_key_date (product_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q095": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q125": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          7,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q132": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN ch"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          70,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          79,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          94,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          133,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          144,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q143": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SCAN c"
+        ],
+        [
+          18,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          31,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          41,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          47,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          97,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          108,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          126,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          200,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          212,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q178": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN ch"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          76,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          82,
+          76,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          97,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q195": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN c"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          27,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          73,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          80,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          86,
+          80,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          100,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ]
+    }
+  },
+  "sha": {
+    "normal": "054a0cfa41d8c378a889ca4e9790fd696aab64f9ba0473ad2cd96c23b12ee26b",
+    "heavy": "771d98d306700940e544d027d2bca0942d1c84d0b682e09ad57e77b004b57917"
+  }
+}

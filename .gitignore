@@ -10,3 +10,10 @@ $null
 # 大型本地数据集：仅保留在本地，后续单独同步至 k8s-15，不入库
 # 可通过 dataset/darp_eval/exp3_multiscene/build_exp3_multiscene.py 重新生成
 MasterGraduationProject/dataset/darp_eval/exp3_multiscene/db/
+
+# 大型实验产物（npy/npz/gz 与流式 jsonl）：不入库，单独同步到 gpu04
+# gpu04: /data1/jgd/workplace/agent_trace_dataset/
+MasterGraduationProject/sim/results/**/*.npy
+MasterGraduationProject/sim/results/**/*.npz
+MasterGraduationProject/sim/results/**/*.gz
+MasterGraduationProject/sim/results/**/streams/*.jsonl

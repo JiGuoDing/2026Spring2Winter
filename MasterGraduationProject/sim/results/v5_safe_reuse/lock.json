@@ -1,0 +1,224 @@
+{
+  "inputs": {
+    "sim/results/v1_long_v12_clean/preregistered_lock.json": "4a19d808acb0e021cc2d4d0a03177a4620a87de0e6e358cf8d671e4c52e115ed",
+    "dataset/v1_long_v12/query_embeddings_v1.npz": "d6b975ea43fef0e740d84416e7506ec6ea28c2b8be27d4b5f62b09db773783a7",
+    "dataset/v1_long_v12/streams/v1_val_2.jsonl": "57f6878c8cd55df89f8417d90264f713446d63408ca90ed88d1a641e617d1647",
+    "dataset/v1_long_v12/updates/v1_val_2_updates.jsonl": "3f5b2d4662ab1cebd5ffdce7a9560e28589e466018d8e2beaad731a2c8693ca4",
+    "dataset/v1_long_v12/streams/v1_test_4.jsonl": "546c1b57390584d4046cf558e8702ae4fc19c8006623d4dea56dcd19ad1d7636",
+    "dataset/v1_long_v12/updates/v1_test_4_updates.jsonl": "bd024e2ec38ce40ee3ad6384bbb3a68f2f4131acdc1e9c8a06571c63c0eb803a",
+    "dataset/v1_long_v12/streams/v1_test_5.jsonl": "cbaa0dfde1e0fcadd1f14f03f523fb2465796c3c5a85a429bb99c976f7e06b65",
+    "dataset/v1_long_v12/updates/v1_test_5_updates.jsonl": "69882cb15408db12bfd61c73a0cb1e7a06c5fafbeb9bcf886891b6f96d719b2b",
+    "dataset/v1_long_v12/streams/v1_test_6.jsonl": "a7cdbee6f59167430e74a9c02ad8b9c04692f97f0ea73dbd758d90208dc09214",
+    "dataset/v1_long_v12/updates/v1_test_6_updates.jsonl": "2522d838e2b5bb8c1121de3a4a0e0c291de154249628e3af998085bf10f714de",
+    "sim/contracts.py": "106f7b80a5316451fab1951471bc1a8a93d849856a28b702ebf769625d894143",
+    "sim/online_cluster.py": "79ec36a335b7cb9655907d9b5537a9b685f713cd6921f611b9bc344cb99f8090",
+    "sim/safe_reuse.py": "5da8af46c333b1a44b71616322e37278675fe7169eac922df19b05899726d9d1",
+    "sim/c4_queue_and_runner.py": "b7783b666e30bb8b8cfadd72fd0f9a9a414057bae56cc5c9bac8e30a45d909f2",
+    "sim/set_scheduler.py": "bcc825ab94a58f3476f03dd767deba93753860f22e1a81bed25a146979cf978d",
+    "sim/maintenance.py": "cdc42303634ebf9d5cdc1d6be0292a3460704cac95ce9a9567f92b97d3379b2e",
+    "sim/run_v5_experiments.py": "b8e84c44658f1fd6d3af8788f30cecfd759cca85cba32c3ebefedc0edb85305e",
+    "sim/run_safe_reuse.py": "c78745d66f7ce0836834f3c1e63c49b7298cb5dfcbc554c861c727da3ac7f6b0"
+  },
+  "python": "3.14.10",
+  "numpy": "2.5.4",
+  "daily_counts": {
+    "finance": 11,
+    "meta": 2,
+    "ops": 14,
+    "sales": 62,
+    "supply": 23
+  },
+  "cut": 86400.0,
+  "grid": [
+    0.25,
+    0.5,
+    0.75,
+    1,
+    1.25,
+    1.5,
+    2,
+    2.5,
+    3,
+    4,
+    6,
+    8
+  ],
+  "references": {
+    "adaptive": "v5_lightweight_feedback",
+    "adaptive_60_cap": "fixed60",
+    "adaptive_120_cap": "fixed120"
+  },
+  "selected": {
+    "adaptive": 1.5,
+    "adaptive_60_cap": 1.25,
+    "adaptive_120_cap": 2.5
+  },
+  "settings": {
+    "model_slot": "gemma-4-26b-a4b",
+    "rag_mode": "gpu_100k",
+    "act_mode": "prod_c1",
+    "capacity_tier": 0.25,
+    "c2_policy": "route_y_c2",
+    "c3_policy": "lazy_ondemand",
+    "tau_cls": 0.94,
+    "decay_gamma": 0.95,
+    "bg_queue_mode": "preemptible_idle",
+    "use_queue_c4": true,
+    "arrival_compression": 1.0,
+    "d_slo_ms": 6738.67,
+    "fixed_eval_window_s": 172800.0,
+    "snapshot_boundaries_s": [
+      86400.0,
+      151200.0
+    ],
+    "budget_rate_ms_per_s": 6.140417,
+    "bucket_cap_ms": 31346.06,
+    "seed": 42
+  },
+  "policies": {
+    "v4_exact_only": null,
+    "v4_ungated_semantic": null,
+    "v4_fixed_cosine": null,
+    "v4_route_y_c1": null,
+    "v5_structure_only": null,
+    "v5_lightweight_feedback": null,
+    "subject_only": {
+      "subject": true,
+      "ttl_minutes": null,
+      "budget": null,
+      "daily_counts": []
+    },
+    "age60": {
+      "subject": false,
+      "ttl_minutes": 60,
+      "budget": null,
+      "daily_counts": []
+    },
+    "age120": {
+      "subject": false,
+      "ttl_minutes": 120,
+      "budget": null,
+      "daily_counts": []
+    },
+    "fixed60": {
+      "subject": true,
+      "ttl_minutes": 60,
+      "budget": null,
+      "daily_counts": []
+    },
+    "fixed120": {
+      "subject": true,
+      "ttl_minutes": 120,
+      "budget": null,
+      "daily_counts": []
+    },
+    "adaptive": {
+      "subject": true,
+      "ttl_minutes": null,
+      "budget": 1.5,
+      "daily_counts": [
+        [
+          "finance",
+          11
+        ],
+        [
+          "meta",
+          2
+        ],
+        [
+          "ops",
+          14
+        ],
+        [
+          "sales",
+          62
+        ],
+        [
+          "supply",
+          23
+        ]
+      ]
+    },
+    "adaptive_60_cap": {
+      "subject": true,
+      "ttl_minutes": null,
+      "budget": 1.25,
+      "daily_counts": [
+        [
+          "finance",
+          11
+        ],
+        [
+          "meta",
+          2
+        ],
+        [
+          "ops",
+          14
+        ],
+        [
+          "sales",
+          62
+        ],
+        [
+          "supply",
+          23
+        ]
+      ]
+    },
+    "adaptive_120_cap": {
+      "subject": true,
+      "ttl_minutes": null,
+      "budget": 2.5,
+      "daily_counts": [
+        [
+          "finance",
+          11
+        ],
+        [
+          "meta",
+          2
+        ],
+        [
+          "ops",
+          14
+        ],
+        [
+          "sales",
+          62
+        ],
+        [
+          "supply",
+          23
+        ]
+      ]
+    },
+    "exposure_only": {
+      "subject": false,
+      "ttl_minutes": null,
+      "budget": 1.5,
+      "daily_counts": [
+        [
+          "finance",
+          11
+        ],
+        [
+          "meta",
+          2
+        ],
+        [
+          "ops",
+          14
+        ],
+        [
+          "sales",
+          62
+        ],
+        [
+          "supply",
+          23
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第二部分 · 方案设计 — 面向流式智能体的异质缓存研究</title>
+<style>
+  :root {
+    --paper: #f7f4ee;
+    --card: #fffdf9;
+    --ink: #1c1917;
+    --ink-soft: #44403c;
+    --muted: #57534e;
+    --rule: #d6d3cd;
+    --rule-strong: #1c1917;
+    --teal: #0f5c52;
+    --teal-soft: #eaf3f1;
+    --crimson: #9f2b2b;
+    --crimson-soft: #f8ecec;
+    --amber: #a16207;
+    --amber-soft: #f7f0e2;
+    --serif: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #292524; color: var(--ink); font-family: var(--sans);
+  }
+
+  .app { width: 100vw; height: 100vh; display: flex; flex-direction: column; }
+
+  /* External compact toolbar */
+  .topbar {
+    height: 48px; flex-shrink: 0; background: #1c1917; color: #e7e5e4;
+    border-bottom: 1px solid #44403c; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    font-size: 14px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+  .doc-title { font-weight: 600; color: #f7f4ee; white-space: nowrap; }
+  .pill-nav { display: flex; gap: 6px; overflow-x: auto; }
+  .pill {
+    background: #292524; color: #d6d3d1; border: 1px solid #44403c;
+    padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12.5px; white-space: nowrap;
+  }
+  .pill.active { background: var(--teal); color: #ffffff; border-color: var(--teal); font-weight: 600; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-btn {
+    background: #44403c; color: #f7f4ee; border: none; padding: 5px 12px;
+    border-radius: 4px; cursor: pointer; font-size: 13px;
+  }
+  .nav-btn:hover { background: var(--teal); }
+  .page-ind { font-family: var(--mono); font-size: 13px; color: #d6d3d1; min-width: 48px; text-align: center; }
+
+  /* Viewport wrapper & 1440x810 crisp 16:9 stage */
+  .stage-wrap {
+    flex: 1; width: 100%; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    padding: 12px;
+  }
+  .stage {
+    width: 1440px; height: 810px; position: relative; overflow: hidden;
+    background: var(--paper); color: var(--ink);
+    transform-origin: center center;
+    box-shadow: 0 18px 54px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+  }
+
+  .slide {
+    position: absolute; inset: 0; padding: 34px 54px 26px;
+    display: none; flex-direction: column; justify-content: space-between;
+  }
+  .slide.active { display: flex; }
+
+  /* Editorial Ink Typography */
+  .masthead {
+    border-top: 2.5px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+    padding: 7px 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14.5px; color: var(--muted); letter-spacing: 0.02em;
+  }
+  .masthead strong { color: var(--teal); font-weight: 700; }
+
+  .headline-block { margin-top: 13px; }
+  h1 {
+    font-family: var(--serif); font-size: 35px; font-weight: 700;
+    line-height: 1.22; color: var(--ink); letter-spacing: -0.01em;
+  }
+  .deck-lead {
+    margin-top: 7px; font-size: 17px; line-height: 1.46; color: var(--ink-soft);
+  }
+
+  .body-grid {
+    flex: 1; margin-top: 14px; display: grid; gap: 24px; align-items: stretch;
+    min-height: 0;
+  }
+  .panel {
+    background: var(--card); border: 1px solid var(--rule);
+    padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 0;
+  }
+  .panel-title {
+    font-family: var(--serif); font-size: 19px; font-weight: 700;
+    color: var(--teal); border-bottom: 1px solid #e7e5e0;
+    padding-bottom: 6px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  }
+  .panel-title span.sub { font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--muted); }
+
+  .point-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .point-item {
+    border-left: 3px solid var(--teal); padding-left: 12px;
+    font-size: 15.5px; line-height: 1.45; color: var(--ink-soft);
+  }
+  .point-item.warn { border-left-color: var(--crimson); }
+  .point-item.amber { border-left-color: var(--amber); }
+  .point-item strong { color: var(--ink); font-weight: 700; }
+
+  .cite {
+    font-family: var(--sans); font-size: 13.5px; font-weight: 600;
+    color: var(--teal); letter-spacing: 0.01em;
+  }
+
+  .callout {
+    background: #f2ece1; border-top: 2px solid var(--crimson);
+    padding: 9px 13px; font-size: 14.8px; line-height: 1.44; color: var(--ink);
+  }
+  .callout.teal { background: var(--teal-soft); border-top-color: var(--teal); }
+  .callout.amber { background: var(--amber-soft); border-top-color: var(--amber); }
+
+  /* Editorial academic table */
+  .ed-table {
+    width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4;
+  }
+  .ed-table thead th {
+    text-align: left; font-weight: 700; color: var(--ink);
+    border-top: 2px solid var(--rule-strong); border-bottom: 1.5px solid var(--rule-strong);
+    padding: 6px 8px; background: #f3efe6; font-size: 13.5px;
+  }
+  .ed-table tbody td {
+    padding: 8px 8px; border-bottom: 1px solid #e7e5e0; vertical-align: top; color: var(--ink-soft);
+  }
+  .ed-table tbody tr:last-child td { border-bottom: 1.5px solid var(--rule-strong); }
+
+  /* Formula box for clean math typography */
+  .formula-card {
+    background: #f6f3ec; border: 1px solid #d6d3cd; border-left: 3.5px solid var(--teal);
+    padding: 8px 13px; margin-bottom: 8px;
+  }
+  .formula-card.amber { border-left-color: var(--amber); }
+  .formula-card.crimson { border-left-color: var(--crimson); }
+  .formula-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 3px;
+  }
+  .formula-eq {
+    font-family: Georgia, "Times New Roman", serif; font-size: 16.5px; color: var(--ink);
+    letter-spacing: 0.01em; margin: 2px 0;
+  }
+  .formula-note { font-size: 13px; color: var(--muted); line-height: 1.38; }
+
+  /* Parameter badge row */
+  .param-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+  }
+  .param-box {
+    background: #f5f1e8; border: 1px solid #d6d3cd; padding: 6px 9px;
+  }
+  .param-val { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--teal); }
+  .param-lbl { font-size: 12.2px; color: var(--muted); margin-top: 1px; }
+
+  .obj-badge {
+    display: inline-block; font-family: var(--mono); font-weight: 700; font-size: 12.5px;
+    padding: 1px 6px; border-radius: 2px;
+  }
+  .obj-resp { background: var(--crimson-soft); color: var(--crimson); border: 1px solid #e3bcbc; }
+  .obj-plan { background: var(--teal-soft); color: var(--teal); border: 1px solid #b8d8d2; }
+  .obj-rag  { background: var(--teal-soft); color: var(--teal); border: 1px solid #b8d8d2; }
+  .obj-act  { background: var(--amber-soft); color: var(--amber); border: 1px solid #e2c98d; }
+
+  /* Footer */
+  .footer-block {
+    border-top: 1px solid #a8a29e; padding-top: 8px; margin-top: 10px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .footer-meta {
+    font-size: 13.5px; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .footer-refs {
+    font-size: 12.5px; line-height: 1.42; color: #57534e;
+    display: flex; flex-wrap: wrap; gap: 3px 16px;
+  }
+  .footer-refs strong { color: var(--ink); font-weight: 700; }
+  .ref-tag { color: var(--teal); font-weight: 700; font-family: var(--mono); font-size: 12px; }
+
+  .mono { font-family: var(--mono); }
+  .num-teal { font-family: var(--mono); font-weight: 700; color: var(--teal); }
+  .num-crimson { font-family: var(--mono); font-weight: 700; color: var(--crimson); }
+  .num-amber { font-family: var(--mono); font-weight: 700; color: var(--amber); }
+
+  /* Reading mode fallback */
+  body.scroll-mode { overflow: auto; background: #e7e2d9; }
+  body.scroll-mode .app { height: auto; min-height: 100vh; }
+  body.scroll-mode .stage-wrap {
+    display: block; overflow: visible; padding: 20px; max-width: 1120px; margin: 0 auto;
+  }
+  body.scroll-mode .stage {
+    width: 100%; height: auto; transform: none !important;
+    background: transparent; box-shadow: none; overflow: visible;
+  }
+  body.scroll-mode .slide {
+    position: relative; display: flex !important; background: var(--paper);
+    margin-bottom: 24px; border: 1px solid var(--rule); box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    min-height: 680px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="doc-title">第二部分 · 方案设计</span>
+      <div class="pill-nav">
+        <button class="pill active" onclick="goTo(0)">1. 本质矛盾与总体框架</button>
+        <button class="pill" onclick="goTo(1)">2. 语义与结构解耦复用</button>
+        <button class="pill" onclick="goTo(2)">3. 跨层重算成本估计</button>
+        <button class="pill" onclick="goTo(3)">4. 统一预算与改进GDSF</button>
+        <button class="pill" onclick="goTo(4)">5. 依赖感知按需修复</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="nav-btn" id="modeBtn" onclick="toggleMode()">切换纵向阅读</button>
+      <button class="nav-btn" onclick="step(-1)">← 上一页</button>
+      <span class="page-ind" id="pageInd">1 / 5</span>
+      <button class="nav-btn" onclick="step(1)">下一页 →</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap" id="stageWrap">
+    <div class="stage" id="stage">
+
+      <!-- SLIDE 1: 本质矛盾与总体框架 -->
+      <section class="slide active">
+        <div>
+          <div class="masthead">
+            <span>第一章 面向流式智能体的异质缓存机制与生命周期管理策略</span>
+            <span><strong>方案设计</strong> · 问题本质与总体框架</span>
+          </div>
+          <div class="headline-block">
+            <h1>围绕三类本质矛盾，构建面向四类对象的统一缓存与生命周期框架</h1>
+            <p class="deck-lead">面向流式请求与外部更新持续交错的运行特征，系统在应用层将安全放行、重算成本留存与按需局部修复连成一条完整链路。</p>
+          </div>
+        </div>
+
+        <div class="body-grid" style="grid-template-columns: 1.26fr 0.94fr;">
+          <!-- Left SVG: End-to-End Architecture (aspect-matched 740x496, zero top/bottom gap) -->
+          <div class="panel" style="justify-content:flex-start; gap:10px;">
+            <div class="panel-title" style="margin-bottom:0;">
+              <span>流式智能体异质缓存总体框架</span>
+            </div>
+            <svg viewBox="0 0 740 496" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="aInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1c1917"/>
+                </marker>
+                <marker id="aTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f5c52"/>
+                </marker>
+                <marker id="aRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#9f2b2b"/>
+                </marker>
+                <marker id="aAmb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#a16207"/>
+                </marker>
+              </defs>
+
+              <!-- Row 1: Aligned Inputs (y: 2..58) -->
+              <rect x="4" y="2" width="448" height="56" fill="#1c1917"/>
+              <text x="228" y="26" fill="#f7f4ee" font-size="16.5" font-weight="700" text-anchor="middle">持续到达的用户请求</text>
+              <text x="228" y="46" fill="#d6d3d1" font-size="13" text-anchor="middle">携带业务问题、读取权限与目标数据快照</text>
+
+              <rect x="482" y="2" width="254" height="56" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.8"/>
+              <text x="609" y="26" fill="#9f2b2b" font-size="16" font-weight="700" text-anchor="middle">外部信息更新通知</text>
+              <text x="609" y="46" fill="#57534e" font-size="13" text-anchor="middle">文档修订 · 数据快照 · 业务规则</text>
+
+              <!-- Arrows Row 1 -> Row 2 (y: 58..88) -->
+              <line x1="228" y1="58" x2="228" y2="84" stroke="#1c1917" stroke-width="1.8" marker-end="url(#aInk)"/>
+              <line x1="609" y1="58" x2="609" y2="84" stroke="#9f2b2b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#aRed)"/>
+
+              <!-- Row 2: Mechanism 1 (Left) & Update Marking (Right) (y: 88..208) -->
+              <rect x="4" y="88" width="448" height="120" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.8"/>
+              <text x="20" y="114" fill="#0f5c52" font-size="16.5" font-weight="700">语义与结构解耦的在线安全复用</text>
+              <text x="20" y="142" fill="#1c1917" font-size="14">① 精确匹配（文本 + 权限 + 快照）→ 通过则直接返回</text>
+              <text x="20" y="168" fill="#44403c" font-size="13.8">② 语义召回（≥0.88）+ 7 类硬字段结构校验</text>
+              <text x="20" y="194" fill="#44403c" font-size="13.8">③ 放行下限（≥0.92）+ 在线对象词风险门控（≤0.03）</text>
+
+              <rect x="482" y="88" width="254" height="120" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.6"/>
+              <text x="498" y="114" fill="#9f2b2b" font-size="16" font-weight="700">更新范围标记（不发后台查询）</text>
+              <text x="498" y="142" fill="#44403c" font-size="13.5">合并实际引用反查与读取范围匹配</text>
+              <text x="498" y="168" fill="#44403c" font-size="13.5">默认表级 / 可证单分区 / 整库换版</text>
+              <text x="498" y="194" fill="#9f2b2b" font-size="13.5" font-weight="600">暂停相关回答直用，确认失效移除</text>
+
+              <!-- Horizontal Red Dashed Arrow: Scope Marking -> Mech 1 -->
+              <line x1="482" y1="148" x2="456" y2="148" stroke="#9f2b2b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#aRed)"/>
+
+              <!-- Arrow Row 2 -> Row 3 (Left) (y: 208..240) -->
+              <line x1="228" y1="208" x2="228" y2="236" stroke="#1c1917" stroke-width="1.8" marker-end="url(#aInk)"/>
+              <text x="242" y="227" fill="#57534e" font-size="13.2">未命中或已暂停直接复用</text>
+
+              <!-- Clean Gutter Red Dashed Line: Update Marking -> Unified Pool -->
+              <path d="M 482 192 L 467 192 L 467 388" fill="none" stroke="#9f2b2b" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#aRed)"/>
+
+              <!-- Row 3: Mechanism 3 (Left) & Delivery / Fallback (Right) (y: 240..360) -->
+              <rect x="4" y="240" width="448" height="120" fill="#fffdf9" stroke="#1c1917" stroke-width="1.8"/>
+              <text x="20" y="266" fill="#1c1917" font-size="16.5" font-weight="700">依赖感知按需局部修复</text>
+              <text x="20" y="294" fill="#44403c" font-size="14">① 先核验决定分支的规划输入，未变则提前止步</text>
+              <text x="20" y="320" fill="#44403c" font-size="13.8">② 绑定原模板或重规划，裁掉撤销分支、补入新增读取</text>
+              <text x="20" y="346" fill="#44403c" font-size="13.8">③ 按规范键跨分支复用有效 act/rag，仅重做缺失步骤</text>
+
+              <!-- Horizontal Teal Arrow: Mech 3 -> Delivery -->
+              <line x1="452" y1="300" x2="478" y2="300" stroke="#0f5c52" stroke-width="1.8" marker-end="url(#aTeal)"/>
+
+              <rect x="482" y="240" width="254" height="120" fill="#fffdf9" stroke="#0f5c52" stroke-width="1.6"/>
+              <text x="498" y="266" fill="#0f5c52" font-size="16" font-weight="700">结果交付与安全回退</text>
+              <text x="498" y="294" fill="#44403c" font-size="13.5">直接命中：跳过全链路即时返回</text>
+              <text x="498" y="320" fill="#44403c" font-size="13.5">局部重放：复核权限、版本与代次</text>
+              <text x="498" y="346" fill="#9f2b2b" font-size="13.5" font-weight="600">核验失败隔离重做或回退</text>
+
+              <!-- Arrow Row 3 -> Row 4 (y: 360..392) -->
+              <line x1="228" y1="360" x2="228" y2="388" stroke="#a16207" stroke-width="1.8" marker-end="url(#aAmb)"/>
+              <text x="242" y="379" fill="#a16207" font-size="13.2" font-weight="600">命中计频与有效结果写回</text>
+
+              <!-- Row 4: Mechanism 2 (Full Width Aligned 4..736, y: 392..492) -->
+              <rect x="4" y="392" width="732" height="100" fill="#f7f0e2" stroke="#a16207" stroke-width="1.8"/>
+              <text x="20" y="420" fill="#a16207" font-size="16.5" font-weight="700">底层共享缓存池 · 统一字节预算与重算成本感知 GDSF</text>
+              <text x="20" y="448" fill="#1c1917" font-size="14.2">四类对象（resp / plan / rag / act）共享总预算 B_max，共享证据块按引用计数去重计费</text>
+              <text x="20" y="475" fill="#44403c" font-size="13.8">按工具难度与中间结果驻留状态估计重算成本 C_e，以覆盖包计频与老化时钟 L 同尺排序；待核验条目优先淘汰</text>
+            </svg>
+          </div>
+
+          <!-- Right Panel: Evenly Stretched 3-Card Stack + Bottom Callout -->
+          <div class="panel" style="justify-content:flex-start; gap:10px;">
+            <div class="panel-title" style="margin-bottom:0;">
+              <span>核心设计思路</span>
+            </div>
+
+            <div style="flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;">
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--teal); padding:12px 15px; font-size:14.5px; line-height:1.5; color:var(--ink-soft);">
+                <div style="font-weight:700; color:var(--teal); margin-bottom:5px; font-size:15.2px;">一、语义相近不等于业务等价，静态规则也难穷尽隐含差异</div>
+                把“找候选”和“准不准放行”拆开处理：先用向量相似度缩小范围，再用硬字段与版本号拦住显性错配，最后借放行后的轻量对象词反馈，分域、分阶段压住隐含风险。
+              </div>
+
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--amber); padding:12px 15px; font-size:14.5px; line-height:1.5; color:var(--ink-soft);">
+                <div style="font-weight:700; color:var(--amber); margin-bottom:5px; font-size:15.2px;">二、四类缓存对象共占有限空间，耗时悬殊且彼此牵连</div>
+                以实际省下的重算毫秒数作为共同的衡量标准：工具按难度估算，回答按当前驻留状态扣减已存步骤的耗时，再在共享字节池里按去重大小与覆盖包计频统一排序。
+              </div>
+
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--crimson); padding:12px 15px; font-size:14.5px; line-height:1.5; color:var(--ink-soft);">
+                <div style="font-weight:700; color:var(--crimson); margin-bottom:5px; font-size:15.2px;">三、更新影响取决于实际读取与分支，事前难以预知后续路径</div>
+                将维护拆成“更新时标记、请求时重放”两步：更新到达时不发后台查询，只按读取范围标出待核验项；等请求到来先核对分支依据，未变就直接复用，只重做变化或新增的步骤。
+              </div>
+            </div>
+
+            <div class="callout teal" style="font-size:14px; line-height:1.46;">
+              <strong>适用边界：</strong>全套方案均工作在应用层，不改动模型参数；自动复用仅限只读检索与只读工具结果，涉及外部写入的操作不自动重放。
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-block">
+          <div class="footer-meta">
+            <span>第五版第一章第 1.2–1.3 节</span>
+            <span>口径：三项机制共享同一份驻留缓存状态与读取依赖记录</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: 机制一 · 语义与结构解耦的在线安全复用 -->
+      <section class="slide">
+        <div>
+          <div class="masthead">
+            <span>第一章 面向流式智能体的异质缓存机制与生命周期管理策略</span>
+            <span><strong>方案设计</strong> · 语义与结构解耦的在线安全复用</span>
+          </div>
+          <div class="headline-block">
+            <h1>语义相近不等于业务等价：先召回候选，再以硬字段与在线反馈控风险</h1>
+            <p class="deck-lead">决定旧回答能否复用的条件分两层：日期、实体编码与权限等显性约束可由硬字段直接挡住，文本未明写的隐含对象差异则需靠放行后的轻量在线反馈控制风险。</p>
+          </div>
+        </div>
+
+        <div class="body-grid" style="grid-template-columns: 1.25fr 0.95fr;">
+          <!-- Left SVG: Three-Gate Pipeline (aspect-matched 740x476) -->
+          <div class="panel" style="justify-content:flex-start; gap:10px;">
+            <div class="panel-title" style="margin-bottom:0;">
+              <span>三道在线校验关口与中间层降级路径</span>
+            </div>
+            <svg viewBox="0 0 740 476" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="gInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1c1917"/>
+                </marker>
+                <marker id="gTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f5c52"/>
+                </marker>
+                <marker id="gRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#9f2b2b"/>
+                </marker>
+              </defs>
+
+              <!-- Gate 1 (y: 4..100) -->
+              <rect x="4" y="4" width="496" height="96" fill="#fffdf9" stroke="#1c1917" stroke-width="1.6"/>
+              <rect x="4" y="4" width="6" height="96" fill="#0f5c52"/>
+              <text x="24" y="32" fill="#0f5c52" font-size="16" font-weight="700">关口一 · 精确查找（文本 + 权限 + 快照）</text>
+              <text x="24" y="60" fill="#44403c" font-size="14">排除已标失效或已暂停服务的条目，核验有效后直接交付</text>
+              <text x="24" y="84" fill="#57534e" font-size="13.2">即使问题逐字相同，更新暂停期也不能直接返回</text>
+
+              <line x1="500" y1="52" x2="544" y2="52" stroke="#0f5c52" stroke-width="1.8" marker-end="url(#gTeal)"/>
+              <rect x="550" y="20" width="186" height="64" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.6"/>
+              <text x="643" y="47" fill="#0f5c52" font-size="15.5" font-weight="700" text-anchor="middle">精确命中返回</text>
+              <text x="643" y="70" fill="#57534e" font-size="13" text-anchor="middle">零误用、跳过全链路</text>
+
+              <!-- Arrow 1->2 (y: 100..130) -->
+              <line x1="252" y1="100" x2="252" y2="126" stroke="#1c1917" stroke-width="1.8" marker-end="url(#gInk)"/>
+              <text x="266" y="119" fill="#57534e" font-size="13.2">未精确命中</text>
+
+              <!-- Gate 2 (y: 130..232) -->
+              <rect x="4" y="130" width="496" height="102" fill="#fffdf9" stroke="#1c1917" stroke-width="1.6"/>
+              <rect x="4" y="130" width="6" height="102" fill="#a16207"/>
+              <text x="24" y="159" fill="#a16207" font-size="16" font-weight="700">关口二 · 语义召回与硬字段结构校验</text>
+              <text x="24" y="187" fill="#44403c" font-size="14">在同域、同快照、权限允许的有效条目中取最高相似度（≥ 0.88）</text>
+              <text x="24" y="213" fill="#1c1917" font-size="13.8" font-weight="600">逐项比对 7 类硬字段：查询模式 / 日期范围 / 实体编码 / 状态过滤 / 指标 / 分组 / 限条</text>
+
+              <!-- Arrow 2->3 (y: 232..262) -->
+              <line x1="252" y1="232" x2="252" y2="258" stroke="#1c1917" stroke-width="1.8" marker-end="url(#gInk)"/>
+              <text x="266" y="251" fill="#57534e" font-size="13.2">硬字段全部一致</text>
+
+              <!-- Gate 3 (y: 262..364) -->
+              <rect x="4" y="262" width="496" height="102" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.8"/>
+              <text x="22" y="291" fill="#0f5c52" font-size="16" font-weight="700">关口三 · 放行下限与在线风险门控</text>
+              <text x="22" y="319" fill="#1c1917" font-size="14">同时满足：余弦相似度 u ≥ 0.92，且风险分 min(1, m + 1.645σ) ≤ 0.03</text>
+              <text x="22" y="345" fill="#44403c" font-size="13.6">放行前复核版本；交付后仅比对双方对象词更新本时期簇/域统计</text>
+
+              <line x1="500" y1="313" x2="544" y2="313" stroke="#0f5c52" stroke-width="1.8" marker-end="url(#gTeal)"/>
+              <rect x="550" y="281" width="186" height="64" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.6"/>
+              <text x="643" y="308" fill="#0f5c52" font-size="15.5" font-weight="700" text-anchor="middle">语义安全放行</text>
+              <text x="643" y="331" fill="#57534e" font-size="13" text-anchor="middle">返回后异步记对象词反馈</text>
+
+              <!-- Fallback to Middle Layer (y: 364..398) -->
+              <line x1="252" y1="364" x2="252" y2="394" stroke="#9f2b2b" stroke-width="1.8" marker-end="url(#gRed)"/>
+              <text x="266" y="385" fill="#9f2b2b" font-size="13.2" font-weight="600">任一关口未通过（宁拒勿错）</text>
+
+              <rect x="4" y="398" width="732" height="72" fill="#1c1917"/>
+              <text x="370" y="427" fill="#f7f4ee" font-size="15.8" font-weight="700" text-anchor="middle">平稳转入中间层按步骤复用：模板槽位绑定中位仅 0.0147 ms</text>
+              <text x="370" y="453" fill="#d6d3d1" font-size="13.5" text-anchor="middle">例如仅日期变化时，放弃直接复用旧回答，但沿用原计划模板绑定新窗口并按需查数</text>
+            </svg>
+          </div>
+
+          <!-- Right Panel: Evenly Distributed Cards + Formula + Params -->
+          <div class="panel" style="justify-content:flex-start; gap:10px;">
+            <div class="panel-title" style="margin-bottom:0;">
+              <span>隐含对象差异的补位：在线对象词风险门控</span>
+            </div>
+
+            <div style="flex:1; display:flex; flex-direction:column; gap:9px; min-height:0;">
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--crimson); padding:10px 13px; font-size:14.2px; line-height:1.46; color:var(--ink-soft);">
+                <strong style="color:var(--crimson); margin-bottom:2px;">硬字段的盲区</strong>
+                两个问题可能都没写实体编码，却分别问不同业务对象的金额；硬字段里的空编码相同，仍会漏掉这类隐含差异。
+              </div>
+
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--teal); padding:10px 13px; font-size:14.2px; line-height:1.46; color:var(--ink-soft);">
+                <strong style="color:var(--teal); margin-bottom:2px;">轻量对象词反馈（零额外模型/工具调用）</strong>
+                语义命中返回后，去掉日期、通用前缀和口径词，按指标及分组短语提取双方对象词去重比对；只用已有文本，不触发额外规划或查数。
+              </div>
+
+              <div class="formula-card" style="margin-bottom:0; padding:9px 13px;">
+                <div class="formula-head">
+                  <span>Beta 先验 + 簇/域混合风险估计</span>
+                  <span class="mono" style="color:var(--teal);font-size:12.2px;">按更新时期分段统计</span>
+                </div>
+                <div class="formula-eq">
+                  <i>a</i> = <i>α</i><sub>0</sub>(<i>u</i>) + <i>k<sub>c</sub></i> + 0.15<i>k<sub>d</sub></i>,&nbsp;&nbsp;
+                  <i>b</i> = <i>β</i><sub>0</sub>(<i>u</i>) + (<i>n<sub>c</sub></i> − <i>k<sub>c</sub></i>) + 0.15(<i>n<sub>d</sub></i> − <i>k<sub>d</sub></i>)
+                </div>
+                <div class="formula-note">
+                  <i>n<sub>c</sub>, k<sub>c</sub></i> 为同簇可判定与不一致次数，<i>n<sub>d</sub>, k<sub>d</sub></i> 为同域计数；以 <i>m</i> = <i>a</i>/(<i>a</i>+<i>b</i>) 与标准差 <i>σ</i> 构成上界评分 min(1, <i>m</i> + 1.645<i>σ</i>) ≤ 0.03。
+                </div>
+              </div>
+
+              <div class="param-grid" style="margin-top:0;">
+                <div class="param-box">
+                  <div class="param-val">0.88 / 0.92</div>
+                  <div class="param-lbl">召回阈值 / 放行下限</div>
+                </div>
+                <div class="param-box">
+                  <div class="param-val">0.94 / 0.15</div>
+                  <div class="param-lbl">在线分簇 / 域权重</div>
+                </div>
+                <div class="param-box">
+                  <div class="param-val">≤ 0.03</div>
+                  <div class="param-lbl">风险分放行门槛</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout teal" style="font-size:13.8px; line-height:1.45;">
+              <strong>与现有语义缓存的区别：</strong>GPTCache 靠单一阈值放行，vCache 仅动态调阈值；本文把显性业务条件交给硬字段校验，把隐性对象偏差交给轻量在线反馈。
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-block">
+          <div class="footer-meta">
+            <span>实证与代码依据：第五版 §1.2.2 · sim/online_cluster.py · plan_slot_binding_summary.json（bind_30_x30）</span>
+            <span>口径：0.0147 ms 为本地槽位绑定与校验中位耗时，不含模型规划与工具执行</span>
+          </div>
+          <div class="footer-refs">
+            <strong>参考文献：</strong>
+            <span><span class="ref-tag">[1]</span> Bang, <em>GPTCache</em>, NLP-OSS @ EMNLP 2023</span>
+            <span><span class="ref-tag">[2]</span> Schroeder et al., <em>vCache</em>, ICLR 2026</span>
+            <span><span class="ref-tag">[3]</span> Zhang et al., <em>Agentic Plan Caching</em>, NeurIPS 2025</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: 机制二上 · 跨层重算成本估计 -->
+      <section class="slide">
+        <div>
+          <div class="masthead">
+            <span>第一章 面向流式智能体的异质缓存机制与生命周期管理策略</span>
+            <span><strong>方案设计</strong> · 异质缓存对象的重算成本估计</span>
+          </div>
+          <div class="headline-block">
+            <h1>跨层共享容量易致收益失真：按难度估工具耗时，据驻留修正回答收益</h1>
+            <p class="deck-lead">同一容量里既要权衡不同难度的慢查询，又要扣除已驻留中间步骤省下的工作，才能把四类对象的单次命中收益统一到同一把毫秒尺度上。</p>
+          </div>
+        </div>
+
+        <div class="body-grid" style="grid-template-columns: 1.18fr 1.02fr;">
+          <!-- Left Panel: Fig 1-3 + Evenly Stretched Three Equations -->
+          <div class="panel" style="justify-content:flex-start; gap:10px;">
+            <div class="panel-title" style="margin-bottom:0;">
+              <span>直接复用回答与重新生成的工作量及三组估值公式</span>
+            </div>
+
+            <!-- Compact Fig 1-3 SVG -->
+            <svg viewBox="0 0 680 132" width="100%" height="132" style="display:block; flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="cInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1c1917"/>
+                </marker>
+                <marker id="cTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f5c52"/>
+                </marker>
+              </defs>
+              <!-- Left request -->
+              <rect x="2" y="44" width="84" height="44" fill="#1c1917"/>
+              <text x="44" y="71" fill="#f7f4ee" font-size="14" font-weight="700" text-anchor="middle">当前请求</text>
+
+              <!-- Top path: Direct Hit -->
+              <path d="M 86 54 L 130 24 L 288 24" fill="none" stroke="#0f5c52" stroke-width="1.8" marker-end="url(#cTeal)"/>
+              <text x="142" y="17" fill="#0f5c52" font-size="12.5" font-weight="700">已有回答通过核验</text>
+              <rect x="294" y="6" width="382" height="38" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.6"/>
+              <text x="485" y="30" fill="#0f5c52" font-size="14.2" font-weight="700" text-anchor="middle">直接复用回答（仅耗 t_resp^hit，跳过下方全部阶段）</text>
+
+              <!-- Bottom path: Regenerate -->
+              <path d="M 86 76 L 130 98 L 154 98" fill="none" stroke="#1c1917" stroke-width="1.6" marker-end="url(#cInk)"/>
+              <text x="108" y="120" fill="#57534e" font-size="12.2">重生成</text>
+
+              <rect x="160" y="62" width="124" height="64" fill="#fffdf9" stroke="#1c1917" stroke-width="1.3"/>
+              <text x="222" y="86" fill="#1c1917" font-size="13.8" font-weight="700" text-anchor="middle">计划 plan</text>
+              <text x="222" y="106" fill="#44403c" font-size="12.2" text-anchor="middle">可绑定复用/重规划</text>
+
+              <rect x="294" y="62" width="124" height="64" fill="#fffdf9" stroke="#1c1917" stroke-width="1.3"/>
+              <text x="356" y="86" fill="#1c1917" font-size="13.8" font-weight="700" text-anchor="middle">证据 rag</text>
+              <text x="356" y="106" fill="#44403c" font-size="12.2" text-anchor="middle">块齐全复用/重检索</text>
+
+              <rect x="428" y="62" width="124" height="64" fill="#fffdf9" stroke="#a16207" stroke-width="1.4"/>
+              <text x="490" y="86" fill="#a16207" font-size="13.8" font-weight="700" text-anchor="middle">工具 act</text>
+              <text x="490" y="106" fill="#44403c" font-size="12.2" text-anchor="middle">可用复用/调工具</text>
+
+              <line x1="552" y1="94" x2="578" y2="94" stroke="#1c1917" stroke-width="1.6" marker-end="url(#cInk)"/>
+              <rect x="584" y="62" width="92" height="64" fill="#f7f0e2" stroke="#a16207" stroke-width="1.4"/>
+              <text x="630" y="88" fill="#1c1917" font-size="13.8" font-weight="700" text-anchor="middle">生成并</text>
+              <text x="630" y="109" fill="#1c1917" font-size="13.8" font-weight="700" text-anchor="middle">核验回答</text>
+            </svg>
+
+            <!-- 3 Evenly Stretched Formula Cards -->
+            <div style="flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;">
+              <div class="formula-card amber" style="flex:1; display:flex; flex-direction:column; justify-content:center; margin-bottom:0; padding:10px 14px;">
+                <div class="formula-head">
+                  <span>式 (1-1) · 按查询难度估计只读工具成本</span>
+                  <span class="mono" style="color:var(--amber);font-size:12px;">保留慢查询影响</span>
+                </div>
+                <div class="formula-eq">
+                  <i>C</i><sub>act</sub>(<i>e</i>) = max{ 0, &nbsp;<i>t̄</i><sub><i>d</i>(<i>e</i>)</sub> − <i>t</i><sub>act</sub><sup>hit</sup> }
+                </div>
+                <div class="formula-note">
+                  <i>t̄<sub>d</sub></i> 为难度组 <i>d</i> 的离线标定均值（含计划阶段归入复杂聚合，其余归入连接查询）；用均值而非中位数，保留少数慢查询对总耗时的拉动。
+                </div>
+              </div>
+
+              <div class="formula-card" style="flex:1; display:flex; flex-direction:column; justify-content:center; margin-bottom:0; padding:10px 14px;">
+                <div class="formula-head">
+                  <span>式 (1-2) · 中间阶段在当前缓存状态 <i>M</i> 下的条件耗时</span>
+                  <span class="mono" style="color:var(--teal);font-size:12px;">驻留即扣减</span>
+                </div>
+                <div class="formula-eq">
+                  <i>t̃<sub>j</sub></i>(<i>q</i>, <i>M</i>) = <i>I<sub>j</sub></i>(<i>q</i>, <i>M</i>)·<i>t<sub>j</sub></i><sup>hit</sup> + [1 − <i>I<sub>j</sub></i>(<i>q</i>, <i>M</i>)]·<i>t̂<sub>j</sub></i>(<i>q</i>)
+                </div>
+                <div class="formula-note">
+                  <i>I<sub>j</sub></i>(<i>q</i>, <i>M</i>) ∈ {0, 1} 表示阶段 <i>j</i> 是否已驻留（plan、act 按键检查，rag 按所需证据块是否全部驻留检查）。
+                </div>
+              </div>
+
+              <div class="formula-card crimson" style="flex:1; display:flex; flex-direction:column; justify-content:center; margin-bottom:0; padding:10px 14px;">
+                <div class="formula-head">
+                  <span>式 (1-3) · 扣除已驻留中间结果后的回答边际收益</span>
+                  <span class="mono" style="color:var(--crimson);font-size:12px;">消除重复计价</span>
+                </div>
+                <div class="formula-eq">
+                  <i>C</i><sub>resp</sub>(<i>e</i>, <i>M</i>) = <i>t</i><sub>gen</sub> − <i>t</i><sub>resp</sub><sup>hit</sup> + ∑<sub><i>j</i>∈<i>J</i>(<i>q</i>)</sub> <i>t̃<sub>j</sub></i>(<i>q</i>, <i>M</i>)
+                </div>
+                <div class="formula-note">
+                  下层查询若已驻留（<i>I<sub>j</sub></i>=1），重生成回答只需读取缓存明细，因此直接命中回答所能额外省下的时间自动缩小。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Four-class valuation rules & evenly stretched engineering cards -->
+          <div class="panel" style="justify-content:flex-start; gap:10px;">
+            <div class="panel-title" style="margin-bottom:0;">
+              <span>四类对象的复用核验与估值口径</span>
+            </div>
+
+            <table class="ed-table" style="flex-shrink:0;">
+              <thead>
+                <tr>
+                  <th style="width:17%;">对象</th>
+                  <th style="width:42%;">复用核验条件</th>
+                  <th style="width:41%;">重算成本 <i>C<sub>e</sub></i> 估值口径</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="obj-badge obj-resp">resp</span></td>
+                  <td>业务条件、权限与证据版本全通过</td>
+                  <td>按式 (1-3) 随 <i>M</i> 修正；无关联记录时按默认连接查询冷执行估算</td>
+                </tr>
+                <tr>
+                  <td><span class="obj-badge obj-plan">plan</span></td>
+                  <td>操作结构匹配、槽位绑定且无旧值残留</td>
+                  <td>重新规划耗时 − 模板本地绑定耗时</td>
+                </tr>
+                <tr>
+                  <td><span class="obj-badge obj-rag">rag</span></td>
+                  <td>检索条件、版本通过且 <i>B<sub>q</sub></i> ⊆ <i>D</i>(<i>M</i>)</td>
+                  <td>重新检索重排耗时 − 证据复用耗时（允许多个包共同凑齐所需块）</td>
+                </tr>
+                <tr>
+                  <td><span class="obj-badge obj-act">act</span></td>
+                  <td>工具名、规范参数、权限与快照一致</td>
+                  <td>按式 (1-1) 取难度组均值减去复用耗时；无记录时用全局均值</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;">
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--teal); padding:10px 14px; font-size:14.2px; line-height:1.48; color:var(--ink-soft);">
+                <div><strong style="color:var(--ink);">滑窗关联历史请求：</strong>保留最近 <span class="num-teal">2 小时</span>内至多 <span class="num-teal">2,000 条</span>请求记录，命中时查此前记录、写回时用当前记录，不需维护全量历史表。</div>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--amber); padding:10px 14px; font-size:14.2px; line-height:1.48; color:var(--ink-soft);">
+                <div><strong style="color:var(--ink);">避免全局重估开销：</strong>中间结果写入或淘汰时，不触发对缓存中全部回答的重新估值，仅在回答自身命中、写回或刷新时按当前 <i>M</i> 更新。</div>
+              </div>
+            </div>
+
+            <div class="callout teal" style="font-size:14px; line-height:1.46;">
+              <strong>设计依据：</strong>用毫秒级边际节省统一四类对象的价值单位，既防止上层回答重复计价，也让慢查询工具结果获得应有的留存权重。
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-block">
+          <div class="footer-meta">
+            <span>章节依据：第五版第一章第 1.2.1 节 · 图 1-3 · 式 (1-1) 至 式 (1-3)</span>
+            <span>口径：以平均前台时延为优化目标，串行阶段近似估算</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: 机制二下 · 统一字节预算与重算成本感知 GDSF -->
+      <section class="slide">
+        <div>
+          <div class="masthead">
+            <span>第一章 面向流式智能体的异质缓存机制与生命周期管理策略</span>
+            <span><strong>方案设计</strong> · 统一字节预算与重算成本感知 GDSF</span>
+          </div>
+          <div class="headline-block">
+            <h1>共享证据块与待核验条目并存：去重计费、覆盖包计频与试选淘汰</h1>
+            <p class="deck-lead">固定总预算内，多个检索包共享底层证据块，更新后还会留下暂不可直用的待核验条目；因此将准入计费与排序大小分开，并用覆盖包计频与试选淘汰稳住高价值对象。</p>
+          </div>
+        </div>
+
+        <div class="body-grid" style="grid-template-columns: 1.15fr 1.05fr;">
+          <!-- Left Panel: Unified Byte Budget + Ref-Counting + Eq (1-4) & (1-5) -->
+          <div class="panel" style="justify-content:flex-start; gap:12px;">
+            <div class="panel-title" style="margin-bottom:0;">
+              <span>统一字节池、块引用计数与优先级公式</span>
+            </div>
+
+            <!-- SVG: Unified pool & ref counting (stretched cleanly to fill upper 68%) -->
+            <svg viewBox="0 0 650 286" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+              <!-- Unified budget bar -->
+              <text x="0" y="20" fill="#1c1917" font-size="15" font-weight="700">统一字节预算 S(M) ≤ B_max（四类对象动态竞争，正文 + 索引 + 依赖记录均计入）</text>
+              <rect x="0" y="34" width="648" height="44" fill="#e7e5e0" stroke="#1c1917" stroke-width="1.6"/>
+              <rect x="2" y="36" width="238" height="40" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1"/>
+              <text x="121" y="61" fill="#9f2b2b" font-size="14.2" font-weight="700" text-anchor="middle">resp（最终回答）</text>
+              <rect x="242" y="36" width="84" height="40" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1"/>
+              <text x="284" y="61" fill="#0f5c52" font-size="14.2" font-weight="700" text-anchor="middle">plan</text>
+              <rect x="328" y="36" width="144" height="40" fill="#f7f0e2" stroke="#a16207" stroke-width="1"/>
+              <text x="400" y="61" fill="#a16207" font-size="14.2" font-weight="700" text-anchor="middle">act（工具结果）</text>
+              <rect x="474" y="36" width="172" height="40" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1"/>
+              <text x="560" y="61" fill="#0f5c52" font-size="14.2" font-weight="700" text-anchor="middle">rag（去重证据块池）</text>
+
+              <!-- Ref counting schematic -->
+              <rect x="0" y="96" width="648" height="186" fill="#f7f4ee" stroke="#d6d3cd" stroke-width="1.4"/>
+              <text x="16" y="124" fill="#0f5c52" font-size="15.2" font-weight="700">检索证据按完整包准入/替换，共享块按引用计数算增量字节 s(e|M)</text>
+
+              <!-- Existing Pack A -->
+              <rect x="16" y="142" width="180" height="56" fill="#fffdf9" stroke="#0f5c52" stroke-width="1.5"/>
+              <text x="106" y="166" fill="#1c1917" font-size="14.2" font-weight="700" text-anchor="middle">已驻留证据包 A</text>
+              <text x="106" y="187" fill="#57534e" font-size="12.8" text-anchor="middle">引用块：C1, C2</text>
+
+              <!-- New Pack B -->
+              <rect x="16" y="210" width="180" height="56" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.5" stroke-dasharray="4 2"/>
+              <text x="106" y="234" fill="#0f5c52" font-size="14.2" font-weight="700" text-anchor="middle">新候选证据包 B</text>
+              <text x="106" y="255" fill="#44403c" font-size="12.8" text-anchor="middle">需要块：C1, C2, C3</text>
+
+              <!-- Arrows to blocks -->
+              <line x1="196" y1="170" x2="236" y2="170" stroke="#0f5c52" stroke-width="1.6"/>
+              <line x1="196" y1="238" x2="236" y2="238" stroke="#0f5c52" stroke-width="1.6"/>
+
+              <!-- Blocks -->
+              <rect x="242" y="142" width="112" height="36" fill="#fffdf9" stroke="#0f5c52" stroke-width="1.4"/>
+              <text x="298" y="165" fill="#1c1917" font-size="13" font-weight="700" text-anchor="middle">块 C1（ref=2）</text>
+
+              <rect x="242" y="186" width="112" height="36" fill="#fffdf9" stroke="#0f5c52" stroke-width="1.4"/>
+              <text x="298" y="209" fill="#1c1917" font-size="13" font-weight="700" text-anchor="middle">块 C2（ref=2）</text>
+
+              <rect x="242" y="230" width="112" height="36" fill="#f7f0e2" stroke="#a16207" stroke-width="1.6"/>
+              <text x="298" y="253" fill="#a16207" font-size="13" font-weight="700" text-anchor="middle">块 C3（新增）</text>
+
+              <!-- Explanation box on right -->
+              <rect x="372" y="142" width="260" height="124" fill="#fffdf9" stroke="#d6d3cd" stroke-width="1.3"/>
+              <text x="386" y="169" fill="#1c1917" font-size="14.2" font-weight="700">两个口径严格区分：</text>
+              <text x="386" y="196" fill="#0f5c52" font-size="13.4">• 准入增量 s(B|M)：仅计 C3 + 元数据</text>
+              <text x="386" y="222" fill="#9f2b2b" font-size="13.4">• 排序大小 S_B：计入 C1+C2+C3 全部</text>
+              <text x="386" y="248" fill="#57534e" font-size="12.6">防止新包仅因复用共享块拿到虚高优先级</text>
+            </svg>
+
+            <!-- Equations (1-4) and (1-5) -->
+            <div style="display:grid; grid-template-columns: 1fr 1.15fr; gap:10px; flex-shrink:0;">
+              <div class="formula-card" style="margin-bottom:0; padding:10px 13px;">
+                <div class="formula-head">
+                  <span>式 (1-4) · 准入增量字节</span>
+                </div>
+                <div class="formula-eq">
+                  <i>s</i>(<i>e</i> | <i>M</i>) = <i>S</i>(<i>M</i> ∪ {<i>e</i>}) − <i>S</i>(<i>M</i>)
+                </div>
+                <div class="formula-note">淘汰一组包时，仍被其他包引用的块不释放空间。</div>
+              </div>
+
+              <div class="formula-card amber" style="margin-bottom:0; padding:10px 13px;">
+                <div class="formula-head">
+                  <span>式 (1-5) · 重算成本感知优先级</span>
+                </div>
+                <div class="formula-eq">
+                  <i>H<sub>e</sub></i> = <i>L</i> + (<i>F<sub>e</sub></i> · <i>C<sub>e</sub></i>) / <i>S<sub>e</sub></i>
+                </div>
+                <div class="formula-note"><i>L</i> 为老化时钟，<i>F<sub>e</sub></i> 为驻留期频次，<i>C<sub>e</sub></i> 为重算成本，<i>S<sub>e</sub></i> 为逻辑字节数。</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Four Evenly Stretched Scheduling Rule Cards + Callout -->
+          <div class="panel" style="justify-content:flex-start; gap:10px;">
+            <div class="panel-title" style="margin-bottom:0;">
+              <span>统一字节预算下的四项调度规则</span>
+            </div>
+
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px; min-height:0;">
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--teal); padding:8px 13px; font-size:13.8px; line-height:1.44; color:var(--ink-soft);">
+                <div><strong style="color:var(--teal);">覆盖包计频：</strong>精确包驻留则只给该包记频；否则贪心选覆盖最多剩余块的包（同数取先写入者）直到凑齐，不让只共享局部块的无关包蹭频次。</div>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--crimson); padding:8px 13px; font-size:13.8px; line-height:1.44; color:var(--ink-soft);">
+                <div><strong style="color:var(--crimson);">待核验优先淘汰、不推时钟：</strong>更新后确认失效的直接移除，待核验条目暂停直用但仍占预算，空间不足时最先试选淘汰；失效移除不推进老化时钟 <i>L</i>。</div>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--amber); padding:8px 13px; font-size:13.8px; line-height:1.44; color:var(--ink-soft);">
+                <div><strong style="color:var(--amber);">试选淘汰防“以低换高”：</strong>候选与驻留对象在同一时钟下比较，按引用计数累计真实可释放字节；若优先级更低或空间不够，则撤销试选保留原集合。</div>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--teal); padding:8px 13px; font-size:13.8px; line-height:1.44; color:var(--ink-soft);">
+                <div><strong style="color:var(--ink);">时钟推进与刷新规则：</strong>仅在淘汰有效对象时将时钟 <i>L</i> 推进到最后一个被淘汰有效对象的优先级；同键有效刷新保留频次，失效重建从 1 起算。</div>
+              </div>
+            </div>
+
+            <div class="callout amber" style="font-size:13.8px; line-height:1.45;">
+              <strong>调度目标：</strong>在固定总字节预算内，把有限空间自动倾斜给“重算慢、体积小、命中高”的关键中间结果与高边际收益回答。
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-block">
+          <div class="footer-meta">
+            <span>章节依据：第五版第一章第 1.3.1 节 · 式 (1-4) 至 式 (1-5) · 算法 1-2</span>
+            <span>口径：逻辑大小 S_e 用于排序打分，增量字节 s(e|M) 用于容量准入与释放</span>
+          </div>
+          <div class="footer-refs">
+            <strong>参考文献：</strong>
+            <span><span class="ref-tag">[4]</span> Cherkasova, <em>Improving WWW Proxies Performance with Greedy-Dual-Size-Frequency Caching Policy</em>, Hewlett-Packard Laboratories, HPL-98-69 (R.1), 1998</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: 机制三 · 基于执行依赖的按需局部修复 -->
+      <section class="slide">
+        <div>
+          <div class="masthead">
+            <span>第一章 面向流式智能体的异质缓存机制与生命周期管理策略</span>
+            <span><strong>方案设计</strong> · 基于执行依赖的按需局部修复</span>
+          </div>
+          <div class="headline-block">
+            <h1>更新时刻难知后续分支走向：先按读取范围标记，请求到达再定分支重放</h1>
+            <p class="deck-lead">外部更新到达时还不知道后续请求会走哪条执行路径，提前重算容易做无用功；更新时只按读取范围标记待核验项、不发后台查询，等请求到达再先核验分支依据并局部重放，才能兼顾分支增删与未变复用。</p>
+          </div>
+        </div>
+
+        <div class="body-grid" style="grid-template-columns: 1.24fr 0.96fr;">
+          <!-- Left SVG: Two-Phase Dynamic Replay (aspect-matched 740x476) -->
+          <div class="panel" style="justify-content:flex-start; gap:10px;">
+            <div class="panel-title" style="margin-bottom:0;">
+              <span>依赖感知动态重放两阶段流程</span>
+            </div>
+            <svg viewBox="0 0 740 476" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="rInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1c1917"/>
+                </marker>
+                <marker id="rTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f5c52"/>
+                </marker>
+                <marker id="rRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#9f2b2b"/>
+                </marker>
+              </defs>
+
+              <!-- Phase 1: Update Arrival (y: 4..124) -->
+              <rect x="4" y="4" width="732" height="120" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.6"/>
+              <text x="20" y="32" fill="#9f2b2b" font-size="16" font-weight="700">阶段一 · 更新到达：按读取范围标记待核验（不发起后台检索与查询）</text>
+
+              <rect x="20" y="46" width="218" height="64" fill="#fffdf9" stroke="#9f2b2b" stroke-width="1.3"/>
+              <text x="129" y="72" fill="#1c1917" font-size="14.2" font-weight="700" text-anchor="middle">合并两类定位线索</text>
+              <text x="129" y="95" fill="#44403c" font-size="12.8" text-anchor="middle">实际引用反查 + 读取范围匹配</text>
+
+              <line x1="238" y1="78" x2="266" y2="78" stroke="#9f2b2b" stroke-width="1.6" marker-end="url(#rRed)"/>
+
+              <rect x="272" y="46" width="224" height="64" fill="#fffdf9" stroke="#9f2b2b" stroke-width="1.3"/>
+              <text x="384" y="72" fill="#1c1917" font-size="14.2" font-weight="700" text-anchor="middle">三层显式版本粒度</text>
+              <text x="384" y="95" fill="#44403c" font-size="12.8" text-anchor="middle">默认表级 · 可证单分区 · 整库换版</text>
+
+              <line x1="496" y1="78" x2="524" y2="78" stroke="#9f2b2b" stroke-width="1.6" marker-end="url(#rRed)"/>
+
+              <rect x="530" y="46" width="190" height="64" fill="#fffdf9" stroke="#9f2b2b" stroke-width="1.3"/>
+              <text x="625" y="72" fill="#9f2b2b" font-size="14.2" font-weight="700" text-anchor="middle">暂停直接复用</text>
+              <text x="625" y="95" fill="#44403c" font-size="12.8" text-anchor="middle">确认失效移除 · 其余待核验</text>
+
+              <!-- Connector (y: 124..158) -->
+              <line x1="370" y1="124" x2="370" y2="154" stroke="#1c1917" stroke-width="1.8" marker-end="url(#rInk)"/>
+              <text x="384" y="145" fill="#57534e" font-size="13.2">相关请求再次到达，触发按需局部重放</text>
+
+              <!-- Phase 2: On-Demand Replay (y: 158..472) -->
+              <rect x="4" y="158" width="732" height="314" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.6"/>
+              <text x="20" y="186" fill="#0f5c52" font-size="16" font-weight="700">阶段二 · 请求到达：控制优先、按需局部重放</text>
+
+              <!-- Step 1 (y: 202..270) -->
+              <rect x="20" y="202" width="332" height="68" fill="#fffdf9" stroke="#0f5c52" stroke-width="1.5"/>
+              <text x="34" y="229" fill="#0f5c52" font-size="14.5" font-weight="700">① 先核验决定分支的规划输入</text>
+              <text x="34" y="253" fill="#44403c" font-size="13">按当前权限与目标版本重检，核对标识与内容哈希</text>
+
+              <!-- Cutoff branch -->
+              <line x1="352" y1="236" x2="396" y2="236" stroke="#0f5c52" stroke-width="1.8" marker-end="url(#rTeal)"/>
+              <rect x="402" y="202" width="318" height="68" fill="#fffdf9" stroke="#0f5c52" stroke-width="1.5" stroke-dasharray="4 2"/>
+              <text x="416" y="229" fill="#0f5c52" font-size="14.5" font-weight="700">输入未变 → 提前止步</text>
+              <text x="416" y="253" fill="#44403c" font-size="13">停止沿该依赖传播；原回答全满足条件则恢复</text>
+
+              <!-- Step 2 (y: 298..362) -->
+              <line x1="186" y1="270" x2="186" y2="294" stroke="#1c1917" stroke-width="1.8" marker-end="url(#rInk)"/>
+              <rect x="20" y="298" width="700" height="64" fill="#fffdf9" stroke="#1c1917" stroke-width="1.5"/>
+              <text x="34" y="324" fill="#1c1917" font-size="14.5" font-weight="700">② 更新当前计划：绑定原模板或重规划</text>
+              <text x="34" y="348" fill="#44403c" font-size="13.2">移除已撤销分支及其专用输入（不再白检），补入规则新增的必要读取步骤</text>
+
+              <!-- Step 3 & Fallback (y: 390..456) -->
+              <line x1="370" y1="362" x2="370" y2="386" stroke="#1c1917" stroke-width="1.8" marker-end="url(#rInk)"/>
+              <rect x="20" y="390" width="440" height="66" fill="#1c1917"/>
+              <text x="34" y="417" fill="#f7f4ee" font-size="14.5" font-weight="700">③ 跨分支复用与局部重算</text>
+              <text x="34" y="441" fill="#d6d3d1" font-size="13">按规范键复用全部有效 act/rag，仅执行缺失读取 → 复核代次交付</text>
+
+              <line x1="460" y1="423" x2="492" y2="423" stroke="#9f2b2b" stroke-width="1.8" marker-end="url(#rRed)"/>
+              <rect x="498" y="390" width="222" height="66" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.5"/>
+              <text x="609" y="417" fill="#9f2b2b" font-size="14.5" font-weight="700" text-anchor="middle">安全回退</text>
+              <text x="609" y="441" fill="#44403c" font-size="12.8" text-anchor="middle">隔离重做或全量重跑 · 不重放副作用</text>
+            </svg>
+          </div>
+
+          <!-- Right Panel: Case Comparison + Safety Boundaries (Evenly Distributed) -->
+          <div class="panel" style="justify-content:flex-start; gap:9px;">
+            <div class="panel-title" style="margin-bottom:0;">
+              <span>分支变化下的控制优先优势</span>
+            </div>
+
+            <div style="background:#f5f1e8; border:1px solid #d6d3cd; padding:9px 13px; font-size:13.8px; line-height:1.45; color:var(--ink-soft); flex-shrink:0;">
+              <strong>简报实例：</strong>一次更新同时改动退款政策与仓配规则；新政策<strong>取消了仓配分析</strong>，并要求<strong>补查物流异常</strong>。
+            </div>
+
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px; min-height:0;">
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--crimson); padding:9px 13px; font-size:13.8px; line-height:1.44; color:var(--ink-soft);">
+                <div><strong style="color:var(--crimson);">按旧依赖图逐项核验：</strong>先盲目重检旧图里的仓配规则，检完才发现已被新政策取消；原图没有物流异常分支，只重做旧步骤还会漏查。</div>
+              </div>
+
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--teal); padding:9px 13px; font-size:13.8px; line-height:1.44; color:var(--ink-soft);">
+                <div><strong style="color:var(--teal);">控制优先的动态重放：</strong>先核验决定分支的退款政策，直接裁掉仓配分析并省去该次重检，补入物流异常查询，同时按规范键跨分支复用未变查询。</div>
+              </div>
+
+              <div style="flex:1; display:flex; flex-direction:column; justify-content:center; background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--amber); padding:9px 13px; font-size:13.5px; line-height:1.42; color:var(--ink-soft);">
+                <div><strong style="color:var(--amber);">写回与元数据边界：</strong>执行期间若版本再变，过期代次结果不得写回缓存；若证据先于回答被淘汰，仍为驻留回答保留核验依赖记录并计入其字节占用。</div>
+              </div>
+            </div>
+
+            <div class="callout teal" style="font-size:13.8px; line-height:1.45;">
+              <strong>协同效果：</strong>安全放行、成本感知留存与按需局部重放共用同一份驻留缓存与依赖记录，既避免误用与无效重算，又把空间留给更新后仍可复用的高价值中间结果。
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-block">
+          <div class="footer-meta">
+            <span>章节依据：第五版第一章第 1.3.2 节 · 算法 1-3</span>
+            <span>口径：表级版本向量为默认边界，仅在静态可证单分区常量时下钻分区版本</span>
+          </div>
+          <div class="footer-refs">
+            <strong>参考文献：</strong>
+            <span><span class="ref-tag">[5]</span> Hammer et al., <em>Adapton</em>, PLDI 2014</span>
+            <span><span class="ref-tag">[6]</span> Ports et al., <em>TxCache</em>, OSDI 2010</span>
+            <span><span class="ref-tag">[7]</span> Mokhov et al., <em>Build Systems à la Carte</em>, ICFP 2018</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const pills = document.querySelectorAll('.pill');
+  const stage = document.getElementById('stage');
+  const wrap = document.getElementById('stageWrap');
+  const pageInd = document.getElementById('pageInd');
+  const modeBtn = document.getElementById('modeBtn');
+
+  let idx = Number(localStorage.getItem('ch1_part2_slide') || 0);
+  if (idx < 0 || idx >= slides.length) idx = 0;
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    pills.forEach((p, i) => p.classList.toggle('active', i === idx));
+    pageInd.textContent = `${idx + 1} / ${slides.length}`;
+    localStorage.setItem('ch1_part2_slide', String(idx));
+  }
+
+  function goTo(i) { idx = (i + slides.length) % slides.length; render(); }
+  function step(d) { goTo(idx + d); }
+
+  function fit() {
+    if (document.body.classList.contains('scroll-mode')) return;
+    const w = wrap.clientWidth - 24;
+    const h = wrap.clientHeight - 24;
+    if (w <= 0 || h <= 0) return;
+    const scale = Math.min(w / 1440, h / 810);
+    stage.style.transform = `scale(${scale})`;
+  }
+
+  function toggleMode() {
+    const isScroll = document.body.classList.toggle('scroll-mode');
+    modeBtn.textContent = isScroll ? '切回 16:9 演示' : '切换纵向阅读';
+    if (!isScroll) { fit(); render(); }
+  }
+
+  const ro = new ResizeObserver(fit);
+  ro.observe(wrap);
+  window.addEventListener('resize', fit);
+  window.addEventListener('keydown', e => {
+    if (document.body.classList.contains('scroll-mode')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+
+  render();
+  fit();
+</script>
+</body>
+</html>

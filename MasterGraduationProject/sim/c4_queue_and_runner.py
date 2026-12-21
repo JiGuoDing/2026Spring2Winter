@@ -68,6 +68,7 @@ from .maintenance import (
     OnlineDemandEstimator,
     make_c3_controller,
 )
+from .safe_reuse import ReusePolicy
 from .online_cluster import (
     PlanSlotBindEnabler,
     RiskGateC1,
@@ -933,6 +934,7 @@ class OfflineEvaluator:
         self.d_slo_ms = float(d_slo_ms)
         self.updates_for_truth = updates_for_truth
         self._truth_timeline = bundle.build_truth_timeline(updates_for_truth)
+        self.outcomes: list[tuple] | None = None
 
         # Map (entry.key, entry.store_seq) -> _OfflineEntryTruth
         self._entry_truth: dict[tuple[Any, int], _OfflineEntryTruth] = {}
@@ -1126,6 +1128,7 @@ class OfflineEvaluator:
 
         safe = True
         accurate = base_acc
+        stale_before = self.silent_stale_hits
 
         if hit_kind == "exact" and served_entry is not None:
             et = self._entry_truth.get((served_entry.key, served_entry.store_seq))
@@ -1171,6 +1174,11 @@ class OfflineEvaluator:
                     accurate = False
 
         # Record metrics
+        if self.outcomes is not None:
+            self.outcomes.append((
+                r_raw["req_id"], hit_kind, served_entry.req_id if served_entry else "",
+                int(not safe), self.silent_stale_hits - stale_before, int(accurate), fg_ms,
+            ))
         self.fg_latencies_ms.append(fg_ms)
         self.act_waits_ms.append(act_wait_ms)
         self.llm_waits_ms.append(llm_wait_ms)
@@ -1696,12 +1704,17 @@ def run_simulation(
     raws_override: list[dict[str, Any]] | None = None,
     updates_override: list[dict[str, Any]] | None = None,
     milp_opt_min_fg_ms: float | None = None,
+    reuse_policy: ReusePolicy | None = None,
+    outcomes: list[tuple] | None = None,
 ) -> dict[str, Any]:
     """Run one complete zero-leakage discrete-event simulation for C1-C4 with all 23 metrics."""
     cost = cost or load_cost_profile(cfg.model_slot, cfg.rag_mode, cfg.act_mode)
     raws = raws_override if raws_override is not None else bundle.get_stream(cfg.stream_name)
     updates_list = updates_override if updates_override is not None else bundle.get_updates(cfg.stream_name)
     inv = InvariantChecker()
+    if reuse_policy and (cfg.c1_mode != "lightweight_feedback_v5" or cfg.c3_policy != "lazy_ondemand"):
+        raise ValueError("Experiment-one policy requires lightweight feedback and on-demand invalidation")
+    notices: Counter[str] = Counter()
 
     d_slo_ms = float(cfg.d_slo_ms) if cfg.d_slo_ms is not None else cost.default_d_slo_ms()
     avg_budget_ms = float(cfg.avg_budget_ms) if cfg.avg_budget_ms is not None else float(cfg.round_budget_ms) * 0.5
@@ -1768,6 +1781,7 @@ def run_simulation(
         d_slo_ms=d_slo_ms,
         updates_for_truth=updates_list,
     )
+    evaluator.outcomes = outcomes
 
     # Build deterministic multi-event priority queue
     eq = DeterministicEventQueue()
@@ -1926,6 +1940,7 @@ def run_simulation(
             plan_id=req_onl_data["plan_id"],
             act_key=req_onl_data["act_key"],
             store_seq=store_seq_counter,
+            reuse_stamp=req_onl_data["reuse_stamp"],
             last_access_ts_s=finish_ts_s,
         )
         if cache.admit_resp(new_entry):
@@ -2100,6 +2115,7 @@ def run_simulation(
             wb_payload = {
                 "req_onl_data": {
                     "resp_key": rctx["resp_key"],
+                    "reuse_stamp": rctx["reuse_stamp"],
                     "plan_key": rctx["plan_key"],
                     "req_id": req_o["req_id"],
                     "query_text": req_o["query_text"],
@@ -2151,6 +2167,8 @@ def run_simulation(
                     c3.record_round_spend(bg_sched.pop_unbilled_started_ms())
             u_raw = payload[1]
             u_online = OnlineViewGuard("update_events", u_raw, wl_upd)
+            if reuse_policy and reuse_policy.budget is not None:
+                notices[u_online["domain"]] += 1
             sys_epoch += 1
             doc_id = u_online["doc_id"]
             doc_sys_ver[doc_id] = max(doc_sys_ver[doc_id] + 1, int(u_online["new_ver"]))
@@ -2456,10 +2474,14 @@ def run_simulation(
         req_fb_payload = None
 
         # Step 1: Exact `resp` lookup (OR top-level)
+        stamp, earliest = 0.0, -math.inf
+        if reuse_policy:
+            domain = req_onl["domain"]
+            stamp, earliest = reuse_policy.window(domain, raw_ts_s, notices[domain])
         hit_resp = False
         exact_entry = cache.resp_pool.get(resp_key)
         if exact_entry is not None:
-            if c1.hard_valid(
+            if exact_entry.reuse_stamp >= earliest and c1.hard_valid(
                 req_onl["permission"],
                 exact_entry.permission,
                 snap,
@@ -2491,7 +2513,7 @@ def run_simulation(
             for cand in cache.resp_pool.values():
                 if cand.domain != req_onl["domain"] or cand.snapshot != snap:
                     continue
-                if cand.known_stale or cand.suspended:
+                if cand.known_stale or cand.suspended or cand.reuse_stamp < earliest:
                     continue
                 if PERM_RANK.get(req_onl["permission"], 1) < PERM_RANK.get(cand.permission, 1):
                     continue
@@ -2502,6 +2524,11 @@ def run_simulation(
 
             if best_entry is not None and best_sim >= cfg.sim_threshold:
                 gain_est = cost.full_nocache_ms(objs, diff) - cost.resp_sem_hit_ms
+                subject_match = None
+                if reuse_policy and reuse_policy.subject:
+                    subject_match = verify_lightweight_subject_consistency(
+                        req_onl, best_entry.query_text, best_entry.domain
+                    )
                 allowed, _ = c1.allow_semantic_reuse(
                     req_onl,
                     online_cid,
@@ -2510,12 +2537,13 @@ def run_simulation(
                     gain_est,
                     candidate_query_text=best_entry.query_text,
                     candidate_domain=best_entry.domain,
+                    subject_match=subject_match,
                 )
                 if cfg.c1_mode == "lightweight_feedback_v5":
                     req_sl = extract_online_query_slots(req_onl["query_text"], req_onl["domain"])
                     cand_sl = extract_online_query_slots(best_entry.query_text, best_entry.domain)
                     if req_sl.hard_param_key() == cand_sl.hard_param_key() and best_sim >= max(cfg.sim_threshold, c1.route_y_min_sim):
-                        prior_allowed = c1.eval_prior_only_allowed(best_sim, gain_est)
+                        prior_allowed = c1.eval_prior_only_allowed(best_sim, gain_est, subject_match=subject_match)
                         if (not prior_allowed) and allowed:
                             feedback_flips_reject_to_allow += 1
                         elif prior_allowed and (not allowed):
@@ -2530,7 +2558,7 @@ def run_simulation(
                     best_entry.freq += 1
                     best_entry.last_access_ts_s = raw_ts_s
                     if cfg.c1_mode == "lightweight_feedback_v5":
-                        lw_ok = verify_lightweight_subject_consistency(
+                        lw_ok = subject_match if reuse_policy and reuse_policy.subject else verify_lightweight_subject_consistency(
                             req_onl, best_entry.query_text, best_entry.domain
                         )
                         sem_hit_req_ids.add(req_onl["req_id"])
@@ -2569,6 +2597,7 @@ def run_simulation(
             demand_est.record_arrival_only(t_s=raw_ts_s, online_cid=online_cid)
             req_ctx = {
                 "rid": rid,
+                "reuse_stamp": stamp,
                 "r_raw": r_raw,
                 "req_onl": req_onl,
                 "raw_ts_s": raw_ts_s,

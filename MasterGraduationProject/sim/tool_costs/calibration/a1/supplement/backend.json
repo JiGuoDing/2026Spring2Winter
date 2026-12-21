@@ -1,0 +1,500 @@
+{
+  "path": "/data1/jgd/workplace/check_gxep0m_i",
+  "port": 29693,
+  "pid": 1305605,
+  "plans": {
+    "normal": {
+      "q161": [
+        [
+          5,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_returns_date_key (date_key>? AND date_key<?)"
+        ],
+        [
+          16,
+          0,
+          0,
+          "CORRELATED SCALAR SUBQUERY 1"
+        ],
+        [
+          22,
+          16,
+          0,
+          "SEARCH f2 USING INDEX idx_fact_returns_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          54,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ]
+    },
+    "window": {
+      "q143": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SCAN c"
+        ],
+        [
+          18,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          31,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          41,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          47,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          97,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          108,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          126,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          200,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          212,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ]
+    },
+    "heavy": {
+      "q069": [
+        [
+          9,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          24,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          68,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q070": [
+        [
+          9,
+          0,
+          0,
+          "SCAN s"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_store_key_date (store_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q071": [
+        [
+          9,
+          0,
+          0,
+          "SCAN ch"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q072": [
+        [
+          9,
+          0,
+          0,
+          "SCAN p"
+        ],
+        [
+          11,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_product_key_date (product_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          22,
+          0,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          66,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q095": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          9,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q125": [
+        [
+          5,
+          0,
+          0,
+          "SCAN c"
+        ],
+        [
+          7,
+          0,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ]
+      ],
+      "q132": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE group_totals"
+        ],
+        [
+          15,
+          7,
+          0,
+          "SCAN ch"
+        ],
+        [
+          17,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          28,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          70,
+          5,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          79,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          94,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          133,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          144,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q143": [
+        [
+          2,
+          0,
+          0,
+          "CO-ROUTINE ranked"
+        ],
+        [
+          5,
+          2,
+          0,
+          "CO-ROUTINE (subquery-4)"
+        ],
+        [
+          7,
+          5,
+          0,
+          "CO-ROUTINE monthly"
+        ],
+        [
+          16,
+          7,
+          0,
+          "SCAN c"
+        ],
+        [
+          18,
+          7,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          31,
+          7,
+          0,
+          "BLOOM FILTER ON d (date_key=?)"
+        ],
+        [
+          41,
+          7,
+          0,
+          "SEARCH d USING AUTOMATIC COVERING INDEX (date_key=?)"
+        ],
+        [
+          47,
+          7,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          97,
+          5,
+          0,
+          "SCAN monthly"
+        ],
+        [
+          108,
+          5,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          126,
+          2,
+          0,
+          "SCAN (subquery-4)"
+        ],
+        [
+          200,
+          0,
+          0,
+          "SCAN ranked"
+        ],
+        [
+          212,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q178": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN ch"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_channel_key_date (channel_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          25,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          71,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          76,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          82,
+          76,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          97,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "q195": [
+        [
+          3,
+          0,
+          0,
+          "MATERIALIZE group_totals"
+        ],
+        [
+          12,
+          3,
+          0,
+          "SCAN c"
+        ],
+        [
+          14,
+          3,
+          0,
+          "SEARCH f USING INDEX idx_fact_invoices_customer_key_date (customer_key=? AND date_key>? AND date_key<?)"
+        ],
+        [
+          27,
+          3,
+          0,
+          "USE TEMP B-TREE FOR GROUP BY"
+        ],
+        [
+          73,
+          0,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          80,
+          0,
+          0,
+          "SCALAR SUBQUERY 2"
+        ],
+        [
+          86,
+          80,
+          0,
+          "SCAN group_totals"
+        ],
+        [
+          100,
+          0,
+          0,
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ]
+    }
+  },
+  "query_timeout": null
+}

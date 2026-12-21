@@ -1,0 +1,187 @@
+{
+  "start": "2026-12-21T11:58:57.383025+00:00",
+  "end": "2026-12-21T11:59:06.081130+00:00",
+  "job": [
+    "v1_test_4",
+    "heavy",
+    "historic",
+    "unified_gdsf_residual"
+  ],
+  "row": {
+    "stream": "v1_test_4",
+    "env": "heavy",
+    "case": "historic",
+    "method": "unified_gdsf_residual",
+    "n": 15000,
+    "safe": 9387,
+    "unsafe_reuses": 263,
+    "stale": 263,
+    "mean_ms": 2098.190938858182,
+    "p95_ms": 7658.814978218288,
+    "correct": 13855,
+    "original_pass": 12716,
+    "profile_slo": 11360.69,
+    "profile_pass": 13824,
+    "plan": 32,
+    "rag": 2508,
+    "sql": 3031,
+    "resp": 5350,
+    "long_sql": 20
+  },
+  "gate": {
+    "subject": true,
+    "ttl_minutes": null,
+    "budget": 2,
+    "daily_counts": [
+      [
+        "finance",
+        11
+      ],
+      [
+        "meta",
+        2
+      ],
+      [
+        "ops",
+        14
+      ],
+      [
+        "sales",
+        62
+      ],
+      [
+        "supply",
+        23
+      ]
+    ]
+  },
+  "config": null,
+  "diagnostics": {
+    "calls": {
+      "rag": 2508,
+      "sql": 3031
+    },
+    "source": {
+      "domain_permission": 2508,
+      "normal": 2803,
+      "window": 155,
+      "window_fallback_table": 38,
+      "normal_fallback_table": 35
+    },
+    "end_dedup": {
+      "end_bytes": {
+        "resp": 753071,
+        "plan": 22448,
+        "act": 11598,
+        "rag": 274536
+      },
+      "distinct": 265,
+      "references": 707,
+      "shared_savings": 373388
+    },
+    "fallback_sql": {
+      "q125": 11,
+      "q161": 35,
+      "q178": 27
+    },
+    "long_sql": 20,
+    "total_ms": {
+      "rag": 5707053.8367,
+      "sql": 1169741.9415
+    },
+    "wait_ms": 228.729699999094,
+    "age_victims": 0,
+    "residency": {
+      "resp": 716820.0827278565,
+      "plan": 19684.316015986158,
+      "act": 19563.55587659245,
+      "rag": 204609.05442856744,
+      "expired": 256668.36396852258,
+      "suspended": 1608.49610660933,
+      "used": 960677.0090490025,
+      "non_expired_fraction": 0.731151201036021
+    }
+  },
+  "simulator": {
+    "stream": "v1_test_4",
+    "policy": "unified_gdsf_residual",
+    "gdsf_checks": {
+      "hits_resp": 9650,
+      "hits_rag": 5057,
+      "hits_act": 800,
+      "hits_plan": 1709,
+      "refreshes": 403,
+      "cost_fallback": 72,
+      "suspended_evictions": 100,
+      "reject_after_selection": 0,
+      "clocks": {
+        "all": 43.45022404793416
+      },
+      "hit_extra_ms": 245.63190212938935
+    },
+    "budget_bytes": 1064695,
+    "peak_total_bytes": 1064695,
+    "peak_pool_bytes": {
+      "resp": 923440,
+      "plan": 22448,
+      "act": 78601,
+      "rag": 385832
+    },
+    "final_total_bytes": 1061653,
+    "final_pool_bytes": {
+      "resp": 753071,
+      "plan": 22448,
+      "act": 11598,
+      "rag": 274536
+    },
+    "n_requests": 15000,
+    "obs_window_s": 172782.771,
+    "fg_mean_ms": 2098.19,
+    "fg_p50_ms": 1.41,
+    "fg_p95_ms": 7658.81,
+    "act_queue_wait_mean_ms": 0.0,
+    "llm_queue_wait_mean_ms": 0.0,
+    "accuracy_pct": 92.367,
+    "delta_acc_ucb_pct": 1.835,
+    "known_stale_hit_rate_pct": 0.0,
+    "silent_stale_hit_rate_pct": 1.7533,
+    "unsafe_reuse_rate_pct": 1.7533,
+    "resp_exact_hit_rate_pct": 12.28,
+    "resp_sem_hit_rate_pct": 52.053,
+    "plan_hit_rate_pct": 98.162,
+    "rag_bundle_hit_rate_pct": 53.121,
+    "act_hit_rate_pct": 20.882,
+    "rag_partial_block_fail_rate_pct": 46.71,
+    "token_saving_pct": 71.062,
+    "calls": {
+      "plan_llm_calls": 32,
+      "rag_calls": 2508,
+      "act_calls": 3031,
+      "resp_llm_calls": 5350
+    },
+    "scheduler_mgmt": {
+      "trial_admissions": 10921,
+      "trial_rollbacks": 105,
+      "eviction_steps": 8186,
+      "committed_eviction_steps": 8186,
+      "reval_req_total": 0,
+      "mgmt_overhead_ms_total": 505.3,
+      "shadow_audit_overhead_ms_total": 0.0,
+      "stale_rag_removed_total": 340,
+      "pclean_observed_coverage_pct": 0.0
+    },
+    "shadow_audit": {
+      "resp_vs_intermediate_opportunities": 0,
+      "resp_vs_intermediate_diff": 0,
+      "shared_chunk_opportunities": 0,
+      "shared_chunk_diff": 0,
+      "high_mu_opportunities": 0,
+      "high_mu_reordered": 0,
+      "committed_eviction_steps": 0,
+      "committed_resp_vs_intermediate_opportunities": 0,
+      "committed_resp_vs_intermediate_diff": 0,
+      "committed_high_mu_opportunities": 0,
+      "committed_high_mu_reordered": 0
+    }
+  }
+}

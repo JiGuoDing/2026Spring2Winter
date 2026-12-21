@@ -1,0 +1,171 @@
+{
+  "start": "2026-12-21T07:53:34.467364+00:00",
+  "end": "2026-12-21T07:53:43.402343+00:00",
+  "job": [
+    "v1_test_6",
+    "normal",
+    "historic",
+    "unified_lru_v5"
+  ],
+  "row": {
+    "stream": "v1_test_6",
+    "env": "normal",
+    "case": "historic",
+    "method": "unified_lru_v5",
+    "n": 15000,
+    "safe": 8780,
+    "unsafe_reuses": 273,
+    "stale": 273,
+    "mean_ms": 2147.273249971124,
+    "p95_ms": 7074.124700011453,
+    "correct": 14111,
+    "original_pass": 13092,
+    "profile_slo": 11360.69,
+    "profile_pass": 14064,
+    "plan": 361,
+    "rag": 1099,
+    "sql": 1162,
+    "resp": 5947,
+    "long_sql": 0
+  },
+  "gate": {
+    "subject": true,
+    "ttl_minutes": null,
+    "budget": 2,
+    "daily_counts": [
+      [
+        "finance",
+        11
+      ],
+      [
+        "meta",
+        2
+      ],
+      [
+        "ops",
+        14
+      ],
+      [
+        "sales",
+        62
+      ],
+      [
+        "supply",
+        23
+      ]
+    ]
+  },
+  "config": null,
+  "diagnostics": {
+    "calls": {
+      "rag": 1099,
+      "sql": 1162
+    },
+    "source": {
+      "domain_permission": 1099,
+      "normal": 1138,
+      "normal_fallback_table": 24
+    },
+    "end_dedup": {
+      "end_bytes": {
+        "resp": 688011,
+        "plan": 13315,
+        "act": 61845,
+        "rag": 298724
+      },
+      "distinct": 266,
+      "references": 1036,
+      "shared_savings": 650652
+    },
+    "fallback_sql": {
+      "q178": 9,
+      "q125": 12,
+      "q161": 3
+    },
+    "long_sql": 0,
+    "total_ms": {
+      "rag": 2494095.825,
+      "sql": 152801.1491
+    },
+    "wait_ms": 0.0,
+    "age_victims": 0,
+    "residency": {
+      "resp": 587806.2907594338,
+      "plan": 14110.017778897547,
+      "act": 60549.6789179648,
+      "rag": 324308.0738877651,
+      "expired": 147365.8629829036,
+      "suspended": 1124.564645287757,
+      "used": 986774.0613440612,
+      "non_expired_fraction": 0.8495193241845695
+    }
+  },
+  "simulator": {
+    "stream": "v1_test_6",
+    "policy": "unified_lru_v5",
+    "budget_bytes": 1064695,
+    "peak_total_bytes": 1064695,
+    "peak_pool_bytes": {
+      "resp": 763294,
+      "plan": 19649,
+      "act": 90209,
+      "rag": 568440
+    },
+    "final_total_bytes": 1061895,
+    "final_pool_bytes": {
+      "resp": 688011,
+      "plan": 13315,
+      "act": 61845,
+      "rag": 298724
+    },
+    "n_requests": 15000,
+    "obs_window_s": 172796.0,
+    "fg_mean_ms": 2147.27,
+    "fg_p50_ms": 1.41,
+    "fg_p95_ms": 7074.12,
+    "act_queue_wait_mean_ms": 0.0,
+    "llm_queue_wait_mean_ms": 0.0,
+    "accuracy_pct": 94.073,
+    "delta_acc_ucb_pct": 2.425,
+    "known_stale_hit_rate_pct": 0.0,
+    "silent_stale_hit_rate_pct": 1.82,
+    "unsafe_reuse_rate_pct": 1.82,
+    "resp_exact_hit_rate_pct": 11.493,
+    "resp_sem_hit_rate_pct": 48.86,
+    "plan_hit_rate_pct": 82.768,
+    "rag_bundle_hit_rate_pct": 81.52,
+    "act_hit_rate_pct": 72.114,
+    "rag_partial_block_fail_rate_pct": 18.345,
+    "token_saving_pct": 67.809,
+    "calls": {
+      "plan_llm_calls": 361,
+      "rag_calls": 1099,
+      "act_calls": 1162,
+      "resp_llm_calls": 5947
+    },
+    "scheduler_mgmt": {
+      "trial_admissions": 8564,
+      "trial_rollbacks": 0,
+      "eviction_steps": 6255,
+      "committed_eviction_steps": 6255,
+      "reval_req_total": 0,
+      "mgmt_overhead_ms_total": 1775.65,
+      "shadow_audit_overhead_ms_total": 0.0,
+      "stale_rag_removed_total": 565,
+      "pclean_observed_coverage_pct": 0.0
+    },
+    "shadow_audit": {
+      "resp_vs_intermediate_opportunities": 0,
+      "resp_vs_intermediate_diff": 0,
+      "shared_chunk_opportunities": 0,
+      "shared_chunk_diff": 0,
+      "high_mu_opportunities": 0,
+      "high_mu_reordered": 0,
+      "committed_eviction_steps": 0,
+      "committed_resp_vs_intermediate_opportunities": 0,
+      "committed_resp_vs_intermediate_diff": 0,
+      "committed_high_mu_opportunities": 0,
+      "committed_high_mu_reordered": 0
+    }
+  }
+}

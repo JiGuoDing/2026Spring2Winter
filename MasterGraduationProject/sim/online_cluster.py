@@ -270,6 +270,11 @@ class ClusterRiskStats:
         return min(1.0, mean + z_conf * math.sqrt(max(0.0, var)))
 
 
+def subject_prior_similarity(sim: float, match: bool | None) -> float:
+    """Use only after checking the raw similarity floor. Conflicts are vetoed separately."""
+    return 1.0 - (1.0 - sim) / 3.0 if match is True else sim
+
+
 class RiskGateC1:
     """Version-aware same-cluster feedback borrowing risk gate for semantic `resp` reuse."""
 
@@ -326,6 +331,7 @@ class RiskGateC1:
         penalty_ms: float = 0.0,
         candidate_query_text: str | None = None,
         candidate_domain: str | None = None,
+        subject_match: bool | None = None,
     ) -> tuple[bool, float]:
         """Return `(allowed, estimated_risk_ucb)` using strictly online-visible information."""
         if self.mode == "exact_only":
@@ -354,6 +360,10 @@ class RiskGateC1:
         if self.mode == "structure_only_v5":
             return True, 0.0
 
+        if subject_match is False:
+            return False, 1.0
+        sim = subject_prior_similarity(sim, subject_match)
+
         # Step C: Version-aware same-cluster Empirical Bayes Beta-Bernoulli UCB gate
         st = self._stats[(online_cid, sys_epoch)]
         dom_st = self._dom_stats[(req["domain"], sys_epoch)]
@@ -378,11 +388,13 @@ class RiskGateC1:
         sim: float,
         delta_t_gain_ms: float,
         penalty_ms: float = 0.0,
+        subject_match: bool | None = None,
     ) -> bool:
         """Read-only shadow check using ONLY similarity Beta prior (zero feedback stats)."""
         eff_min_sim = max(self.sim_threshold, self.route_y_min_sim)
-        if sim < eff_min_sim:
+        if sim < eff_min_sim or subject_match is False:
             return False
+        sim = subject_prior_similarity(sim, subject_match)
         sim_margin = max(0.0, min(1.0, (sim - eff_min_sim) / max(1e-6, 1.0 - eff_min_sim)))
         alpha_p = max(0.02, 0.95 * ((1.0 - sim_margin) ** 1.5))
         beta_p = 8.0 + 32.0 * sim_margin

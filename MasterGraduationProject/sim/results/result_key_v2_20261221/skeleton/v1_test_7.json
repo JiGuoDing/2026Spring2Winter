@@ -1,0 +1,139 @@
+{
+  "spec": {
+    "name": "v1_test_7",
+    "split": "test",
+    "seed_tag": "test_v12_407"
+  },
+  "stat": {
+    "name": "v1_test_7",
+    "split": "test",
+    "requests": 15000,
+    "updates": 200,
+    "style_splits": {
+      "seen": 11710,
+      "unseen_holdout": 3290
+    },
+    "snapshots_queried": {
+      "s0": 7747,
+      "s1": 6550,
+      "s2": 703
+    },
+    "update_regimes": {
+      "cold_antihot": 30,
+      "etl_prepeak_burst": 56,
+      "hotspot_storm_mixed": 48,
+      "placebo_codebook": 30,
+      "steady_uniform": 36
+    },
+    "update_ops": {
+      "add_chunk": 12,
+      "delete_chunk": 13,
+      "modify_chunk": 175
+    },
+    "high_rho_updates": 33,
+    "low_rho_updates": 48,
+    "gap_stratum_updates": 20,
+    "high_fanout_burst_updates": 28,
+    "hard_negative_siblings": 2348
+  },
+  "audit": {
+    "overall": {
+      "count": 200,
+      "high_fanout_burst_count": 28,
+      "gap_stratum_count": 20,
+      "obs_fanout_mean": 7.585,
+      "obs_fanout_max": 85,
+      "obs_chunk_fanout_mean": 6.435,
+      "obs_hot_cohort_fanout_max": 57,
+      "gold_fanout_mean": 3.865,
+      "gold_fanout_max": 85,
+      "obs_pos_count": 150,
+      "gold_pos_count": 95,
+      "obs_gold_overlap_count": 75,
+      "high_rho_count": 33,
+      "low_rho_count": 48
+    },
+    "by_regime": {
+      "cold_antihot": {
+        "count": 30,
+        "high_fanout_burst_count": 0,
+        "gap_stratum_count": 0,
+        "obs_fanout_mean": 1.4,
+        "obs_fanout_max": 3,
+        "obs_chunk_fanout_mean": 1.267,
+        "obs_hot_cohort_fanout_max": 0,
+        "gold_fanout_mean": 0.633,
+        "gold_fanout_max": 6,
+        "obs_pos_count": 30,
+        "gold_pos_count": 12,
+        "obs_gold_overlap_count": 12,
+        "high_rho_count": 1,
+        "low_rho_count": 6
+      },
+      "etl_prepeak_burst": {
+        "count": 56,
+        "high_fanout_burst_count": 16,
+        "gap_stratum_count": 8,
+        "obs_fanout_mean": 11.446,
+        "obs_fanout_max": 85,
+        "obs_chunk_fanout_mean": 10.571,
+        "obs_hot_cohort_fanout_max": 57,
+        "gold_fanout_mean": 6.196,
+        "gold_fanout_max": 85,
+        "obs_pos_count": 48,
+        "gold_pos_count": 35,
+        "obs_gold_overlap_count": 27,
+        "high_rho_count": 19,
+        "low_rho_count": 16
+      },
+      "hotspot_storm_mixed": {
+        "count": 48,
+        "high_fanout_burst_count": 12,
+        "gap_stratum_count": 6,
+        "obs_fanout_mean": 13.104,
+        "obs_fanout_max": 85,
+        "obs_chunk_fanout_mean": 10.021,
+        "obs_hot_cohort_fanout_max": 57,
+        "gold_fanout_mean": 7.354,
+        "gold_fanout_max": 85,
+        "obs_pos_count": 42,
+        "gold_pos_count": 27,
+        "obs_gold_overlap_count": 21,
+        "high_rho_count": 7,
+        "low_rho_count": 12
+      },
+      "placebo_codebook": {
+        "count": 30,
+        "high_fanout_burst_count": 0,
+        "gap_stratum_count": 0,
+        "obs_fanout_mean": 0.0,
+        "obs_fanout_max": 0,
+        "obs_chunk_fanout_mean": 0.0,
+        "obs_hot_cohort_fanout_max": 0,
+        "gold_fanout_mean": 0.0,
+        "gold_fanout_max": 0,
+        "obs_pos_count": 0,
+        "gold_pos_count": 0,
+        "obs_gold_overlap_count": 0,
+        "high_rho_count": 0,
+        "low_rho_count": 0
+      },
+      "steady_uniform": {
+        "count": 36,
+        "high_fanout_burst_count": 0,
+        "gap_stratum_count": 6,
+        "obs_fanout_mean": 5.694,
+        "obs_fanout_max": 15,
+        "obs_chunk_fanout_mean": 4.889,
+        "obs_hot_cohort_fanout_max": 13,
+        "gold_fanout_mean": 1.5,
+        "gold_fanout_max": 8,
+        "obs_pos_count": 30,
+        "gold_pos_count": 21,
+        "obs_gold_overlap_count": 15,
+        "high_rho_count": 6,
+        "low_rho_count": 14
+      }
+    }
+  }
+}

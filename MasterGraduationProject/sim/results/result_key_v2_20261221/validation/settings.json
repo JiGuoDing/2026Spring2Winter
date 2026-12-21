@@ -1,0 +1,132 @@
+{
+  "selected": {
+    "normal": {
+      "adaptive": 2,
+      "adaptive_60_cap": 1.25,
+      "adaptive_120_cap": 2.5
+    },
+    "heavy": {
+      "adaptive": 2,
+      "adaptive_60_cap": 1.25,
+      "adaptive_120_cap": 2.5
+    }
+  },
+  "peak": {
+    "validation_stream": "v1_val_2",
+    "budget_fraction": 0.25,
+    "calibration_basis": "peak_live_resident_bytes",
+    "peak_live_total_bytes": 4326147,
+    "peak_live_pool_bytes": {
+      "resp": 3452284,
+      "plan": 22448,
+      "act": 292079,
+      "rag": 863148
+    },
+    "dedup_counts": {
+      "resp": 6782,
+      "plan": 32,
+      "act": 540,
+      "rag_bundles": 1488,
+      "rag_unique_chunks": 1019
+    },
+    "dedup_bytes_by_pool": {
+      "resp": 25321893,
+      "plan": 22808,
+      "act": 720180,
+      "rag": 1601148
+    },
+    "total_dedup_bytes": 27666029,
+    "budget_bytes": 1081537,
+    "fixed_pool_quotas_bytes": {
+      "resp": 806438,
+      "plan": 5244,
+      "act": 68228,
+      "rag": 201627
+    }
+  },
+  "budgets": {
+    "main": {
+      "budget_bytes": 1081537,
+      "fixed_pool_quotas_bytes": {
+        "resp": 806438,
+        "plan": 5244,
+        "act": 68228,
+        "rag": 201627
+      }
+    },
+    "tight": {
+      "budget_bytes": 432615,
+      "fixed_pool_quotas_bytes": {
+        "resp": 322575,
+        "plan": 2098,
+        "act": 27291,
+        "rag": 80651
+      }
+    },
+    "wide": {
+      "budget_bytes": 2163074,
+      "fixed_pool_quotas_bytes": {
+        "resp": 1612875,
+        "plan": 10487,
+        "act": 136457,
+        "rag": 403255
+      }
+    },
+    "original": {
+      "validation_stream": "v1_val_2",
+      "budget_fraction": 0.25,
+      "calibration_basis": "peak_live_resident_bytes",
+      "peak_live_total_bytes": 4144869,
+      "peak_live_pool_bytes": {
+        "resp": 3452284,
+        "plan": 22448,
+        "act": 110801,
+        "rag": 863148
+      },
+      "dedup_counts": {
+        "resp": 6782,
+        "plan": 32,
+        "act": 238,
+        "rag_bundles": 1488,
+        "rag_unique_chunks": 1019
+      },
+      "dedup_bytes_by_pool": {
+        "resp": 25321893,
+        "plan": 22808,
+        "act": 306653,
+        "rag": 1601148
+      },
+      "total_dedup_bytes": 27252502,
+      "budget_bytes": 1036217,
+      "fixed_pool_quotas_bytes": {
+        "resp": 804129,
+        "plan": 5229,
+        "act": 25809,
+        "rag": 201050
+      }
+    }
+  },
+  "daily": [
+    [
+      "finance",
+      11
+    ],
+    [
+      "meta",
+      2
+    ],
+    [
+      "ops",
+      14
+    ],
+    [
+      "sales",
+      62
+    ],
+    [
+      "supply",
+      23
+    ]
+  ],
+  "cut": 86400.0
+}

@@ -1,0 +1,764 @@
+{
+  "sha256": {
+    "exp_motivation/results/m2_summary_5seeds.csv": "c71d57f972d982260130db2a363a0fe7969e778c72061cfee5f8dc4c338a4029",
+    "sim/results/v5_tool_formal_20261221_review/stats/metrics.csv": "e57ca2ed253081bca0114d8d505429f3daa838ec0a7ce54a132f1346ddcb3249",
+    "sim/results/v5_exp2_combined_20261221_r2_review/stats/metrics.csv": "59060a2acdd45ef3ec3b2bd712ab82f38e2668639a50b39ed2451ba0453e81ce",
+    "docs/operations/exp3_formal_20261220_1553/tables/deliveries.csv": "b46ac535655a716004a005478cb2364a2a173afd89ccc3e1ace53ecc851f68c4",
+    "docs/operations/exp3_formal_20261220_1553/tables/groups.csv": "887a2000f9b126f0e6ff6c1a526845ca372ad3b5a868fec227650942dc5b3a2c",
+    "docs/operations/exp3_formal_20261220_1553/tables/event_medians.csv": "a44ae93715900e173f8f4216b3ff920726f315f1227df5f4910e58ba3db0c94f"
+  },
+  "figures": {
+    "1": [
+      {
+        "capacity": "50",
+        "view": "truth",
+        "policy": "ttl_short",
+        "ttl_hours": "0.54",
+        "n_seeds": "5",
+        "hit_rate_pct_mean": "42.84",
+        "hit_rate_pct_std": "0.71",
+        "valid_reuse_all_pct_mean": "36.45",
+        "valid_reuse_all_pct_std": "0.68",
+        "valid_among_hits_pct_mean": "85.08",
+        "valid_among_hits_pct_std": "1.45",
+        "unsafe_among_hits_pct_mean": "14.92",
+        "unsafe_among_hits_pct_std": "1.45",
+        "version_stale_among_hits_pct_mean": "3.29",
+        "version_stale_among_hits_pct_std": "0.91",
+        "other_unsafe_among_hits_pct_mean": "11.63",
+        "other_unsafe_among_hits_pct_std": "1.6",
+        "unnecessary_recompute_pct_mean": "38.95",
+        "unnecessary_recompute_pct_std": "0.77",
+        "ttl_expired_safe_per_1k_mean": "64.46",
+        "ttl_expired_safe_per_1k_std": "2.13"
+      },
+      {
+        "capacity": "50",
+        "view": "truth",
+        "policy": "ttl_mid",
+        "ttl_hours": "3.24",
+        "n_seeds": "5",
+        "hit_rate_pct_mean": "50.22",
+        "hit_rate_pct_std": "0.62",
+        "valid_reuse_all_pct_mean": "39.44",
+        "valid_reuse_all_pct_std": "1.01",
+        "valid_among_hits_pct_mean": "78.53",
+        "valid_among_hits_pct_std": "1.68",
+        "unsafe_among_hits_pct_mean": "21.47",
+        "unsafe_among_hits_pct_std": "1.68",
+        "version_stale_among_hits_pct_mean": "10.58",
+        "version_stale_among_hits_pct_std": "1.12",
+        "other_unsafe_among_hits_pct_mean": "10.89",
+        "other_unsafe_among_hits_pct_std": "0.62",
+        "unnecessary_recompute_pct_mean": "31.77",
+        "unnecessary_recompute_pct_std": "0.78",
+        "ttl_expired_safe_per_1k_mean": "1.94",
+        "ttl_expired_safe_per_1k_std": "0.75"
+      },
+      {
+        "capacity": "50",
+        "view": "truth",
+        "policy": "ttl_long",
+        "ttl_hours": "13.5",
+        "n_seeds": "5",
+        "hit_rate_pct_mean": "50.57",
+        "hit_rate_pct_std": "0.69",
+        "valid_reuse_all_pct_mean": "37.08",
+        "valid_reuse_all_pct_std": "1.39",
+        "valid_among_hits_pct_mean": "73.34",
+        "valid_among_hits_pct_std": "2.79",
+        "unsafe_among_hits_pct_mean": "26.66",
+        "unsafe_among_hits_pct_std": "2.79",
+        "version_stale_among_hits_pct_mean": "16.05",
+        "version_stale_among_hits_pct_std": "2.69",
+        "other_unsafe_among_hits_pct_mean": "10.62",
+        "other_unsafe_among_hits_pct_std": "0.59",
+        "unnecessary_recompute_pct_mean": "31.43",
+        "unnecessary_recompute_pct_std": "0.85",
+        "ttl_expired_safe_per_1k_mean": "0.0",
+        "ttl_expired_safe_per_1k_std": "0.0"
+      },
+      {
+        "capacity": "50",
+        "view": "truth",
+        "policy": "semantic_0.88",
+        "ttl_hours": "",
+        "n_seeds": "5",
+        "hit_rate_pct_mean": "75.55",
+        "hit_rate_pct_std": "0.95",
+        "valid_reuse_all_pct_mean": "37.79",
+        "valid_reuse_all_pct_std": "1.18",
+        "valid_among_hits_pct_mean": "50.03",
+        "valid_among_hits_pct_std": "1.9",
+        "unsafe_among_hits_pct_mean": "49.97",
+        "unsafe_among_hits_pct_std": "1.9",
+        "version_stale_among_hits_pct_mean": "2.15",
+        "version_stale_among_hits_pct_std": "0.3",
+        "other_unsafe_among_hits_pct_mean": "47.82",
+        "other_unsafe_among_hits_pct_std": "1.83",
+        "unnecessary_recompute_pct_mean": "16.85",
+        "unnecessary_recompute_pct_std": "1.0",
+        "ttl_expired_safe_per_1k_mean": "0.0",
+        "ttl_expired_safe_per_1k_std": "0.0"
+      },
+      {
+        "capacity": "50",
+        "view": "truth",
+        "policy": "version_aware_lru",
+        "ttl_hours": "",
+        "n_seeds": "5",
+        "hit_rate_pct_mean": "46.99",
+        "hit_rate_pct_std": "0.73",
+        "valid_reuse_all_pct_mean": "46.99",
+        "valid_reuse_all_pct_std": "0.73",
+        "valid_among_hits_pct_mean": "100.0",
+        "valid_among_hits_pct_std": "0.0",
+        "unsafe_among_hits_pct_mean": "0.0",
+        "unsafe_among_hits_pct_std": "0.0",
+        "version_stale_among_hits_pct_mean": "0.0",
+        "version_stale_among_hits_pct_std": "0.0",
+        "other_unsafe_among_hits_pct_mean": "0.0",
+        "other_unsafe_among_hits_pct_std": "0.0",
+        "unnecessary_recompute_pct_mean": "33.35",
+        "unnecessary_recompute_pct_std": "0.82",
+        "ttl_expired_safe_per_1k_mean": "0.0",
+        "ttl_expired_safe_per_1k_std": "0.0"
+      }
+    ],
+    "2": {
+      "boxes": [
+        [
+          0,
+          1.65,
+          1.45,
+          "请求到达",
+          "绑定权限与参数",
+          "#185681"
+        ],
+        [
+          2.03,
+          1.65,
+          2.52,
+          "判断回答复用资格",
+          "检查版本、时效与语义",
+          "#185681"
+        ],
+        [
+          5.35,
+          1.65,
+          1.62,
+          "直接交付",
+          "复用已有回答",
+          "#007769"
+        ],
+        [
+          0,
+          0.08,
+          1.45,
+          "外部更新",
+          "通知与读取范围",
+          "#a54c11"
+        ],
+        [
+          2.03,
+          0.08,
+          2.52,
+          "沿当前依赖执行",
+          "可用步骤复用，其余重做",
+          "#007769"
+        ],
+        [
+          5.35,
+          0.08,
+          1.62,
+          "生成并交付",
+          "按价值选择留存",
+          "#185681"
+        ]
+      ],
+      "links": [
+        [
+          [
+            1.45,
+            2.03
+          ],
+          [
+            2.03,
+            2.03
+          ]
+        ],
+        [
+          [
+            4.55,
+            2.03
+          ],
+          [
+            5.35,
+            2.03
+          ]
+        ],
+        [
+          [
+            3.29,
+            1.65
+          ],
+          [
+            3.29,
+            0.84
+          ]
+        ],
+        [
+          [
+            1.45,
+            0.46
+          ],
+          [
+            2.03,
+            0.46
+          ]
+        ],
+        [
+          [
+            4.55,
+            0.46
+          ],
+          [
+            5.35,
+            0.46
+          ]
+        ],
+        [
+          [
+            0.72,
+            0.84
+          ],
+          [
+            2.3,
+            1.65
+          ]
+        ]
+      ],
+      "notes": [
+        [
+          4.95,
+          2.22,
+          "通过"
+        ],
+        [
+          3.93,
+          1.27,
+          "无合格回答"
+        ],
+        [
+          0.82,
+          1.36,
+          "标记失效"
+        ]
+      ]
+    },
+    "3": {
+      "boxes": [
+        [
+          0,
+          1.61,
+          1.48,
+          "计划",
+          "已驻留",
+          "#007769"
+        ],
+        [
+          1.8,
+          1.61,
+          1.48,
+          "知识检索",
+          "证据缺失",
+          "#a54c11"
+        ],
+        [
+          3.6,
+          1.61,
+          1.48,
+          "数据库查询",
+          "已驻留",
+          "#007769"
+        ],
+        [
+          5.4,
+          1.61,
+          1.48,
+          "最终回答",
+          "需要生成",
+          "#185681"
+        ],
+        [
+          0,
+          0.52,
+          1.48,
+          "参数绑定",
+          "命中开销",
+          "#007769"
+        ],
+        [
+          1.8,
+          0.52,
+          1.48,
+          "检索与重排",
+          "执行开销",
+          "#a54c11"
+        ],
+        [
+          3.6,
+          0.52,
+          1.48,
+          "读取结果",
+          "命中开销",
+          "#007769"
+        ],
+        [
+          5.4,
+          0.52,
+          1.48,
+          "回答生成",
+          "生成开销",
+          "#185681"
+        ]
+      ],
+      "links": [
+        [
+          [
+            0.74,
+            1.61
+          ],
+          [
+            0.74,
+            1.28
+          ]
+        ],
+        [
+          [
+            2.54,
+            1.61
+          ],
+          [
+            2.54,
+            1.28
+          ]
+        ],
+        [
+          [
+            4.34,
+            1.61
+          ],
+          [
+            4.34,
+            1.28
+          ]
+        ],
+        [
+          [
+            6.14,
+            1.61
+          ],
+          [
+            6.14,
+            1.28
+          ]
+        ]
+      ],
+      "notes": [
+        [
+          3.44,
+          0.17,
+          "直接复用回答可节省的时间估计 ＝ 下排各步开销之和 − 直接返回开销"
+        ]
+      ]
+    },
+    "4": [
+      [
+        "v5_lightweight_feedback",
+        2.477777777777778,
+        50.89111111111111
+      ],
+      [
+        "subject_only",
+        3.1,
+        64.61333333333333
+      ],
+      [
+        "exposure_only",
+        1.4533333333333334,
+        46.995555555555555
+      ],
+      [
+        "fixed60",
+        1.74,
+        55.55555555555556
+      ],
+      [
+        "fixed120",
+        2.2222222222222223,
+        60.473333333333336
+      ],
+      [
+        "adaptive",
+        1.7244444444444444,
+        58.964444444444446
+      ],
+      [
+        "v5_structure_only",
+        4.924444444444444,
+        74.40666666666667
+      ],
+      [
+        "v4_fixed_cosine",
+        6.182222222222222,
+        64.00666666666666
+      ]
+    ],
+    "5": [
+      [
+        "mean_ms",
+        [
+          "unified_lru_v5",
+          "unified_gdsf_avoided",
+          "unified_gdsf_shared",
+          "unified_gdsf_selective",
+          "unified_gdsf_combined"
+        ],
+        [
+          [
+            2155.0042797026003,
+            2145.5636987230187,
+            2083.3596610143627,
+            1995.3382565967854,
+            1964.5842677429798
+          ],
+          [
+            2173.7740756513545,
+            2181.582653184458,
+            2121.520036615609,
+            2035.5790625702848,
+            2009.3228475124292
+          ]
+        ]
+      ],
+      [
+        "p95_ms",
+        [
+          "unified_lru_v5",
+          "unified_gdsf_avoided",
+          "unified_gdsf_shared",
+          "unified_gdsf_selective",
+          "unified_gdsf_combined"
+        ],
+        [
+          [
+            7086.465678235982,
+            7653.990078222705,
+            7266.074209968792,
+            7342.9168782167835,
+            6930.371215654304
+          ],
+          [
+            7266.05990997632,
+            7759.945778212568,
+            7491.952278222016,
+            7513.591178198112,
+            7144.276678220194
+          ]
+        ]
+      ]
+    ],
+    "6": [
+      [
+        "unified_lru_v5",
+        [
+          [
+            88.97181598006918,
+            -91.74529644204719,
+            -6.320180346567561,
+            199.538742528169
+          ],
+          [
+            88.59849314358554,
+            -102.93490893315513,
+            -2.882370988816376,
+            181.69197297064898
+          ]
+        ]
+      ],
+      [
+        "unified_gdsf_avoided",
+        [
+          [
+            0.623522847294387,
+            156.68645085329183,
+            0.4732059333178107,
+            23.198622439471592
+          ],
+          [
+            0.4762507751525833,
+            158.21644852883838,
+            2.490455208867143,
+            11.075856092506228
+          ]
+        ]
+      ]
+    ],
+    "7": [
+      {
+        "phase": "controlled",
+        "backend": "scale",
+        "baseline": "DepGraph-Strong",
+        "method": "DARP",
+        "subset": "all_runs",
+        "event": "E01",
+        "n": "4",
+        "task": "T1",
+        "structure": "S1_independent_parallel",
+        "impact": "no_substantive_impact",
+        "calls": "1.0",
+        "sql": "0.0",
+        "rag": "1.0",
+        "backend_ms": "689.3866",
+        "sql_ms": "0.0",
+        "rag_ms": "689.3866",
+        "sql_server_ms": "0.0",
+        "rag_server_ms": "686.6744",
+        "model_ms": "0.0",
+        "other_ms": "0.9678999999999292",
+        "wall_ms": "690.0",
+        "inclusive_ms": "607.7137000000002",
+        "warm_ms": "-64.5443499999999",
+        "warm_other_ms": "-0.7232500000000073",
+        "update_ms": "-0.006050000000000001",
+        "selection_ms": "0.0",
+        "metadata_bytes": "0.0",
+        "model_turns": "0.0",
+        "output_tokens": "0.0",
+        "descriptive_tie": "False"
+      },
+      {
+        "phase": "controlled",
+        "backend": "scale",
+        "baseline": "DepGraph-Strong",
+        "method": "DARP",
+        "subset": "all_runs",
+        "event": "E04",
+        "n": "4",
+        "task": "T2",
+        "structure": "S2_serial_dependency",
+        "impact": "no_substantive_impact",
+        "calls": "2.0",
+        "sql": "0.0",
+        "rag": "2.0",
+        "backend_ms": "2213.14995",
+        "sql_ms": "0.0",
+        "rag_ms": "2213.14995",
+        "sql_server_ms": "0.0",
+        "rag_server_ms": "2203.98545",
+        "model_ms": "0.0",
+        "other_ms": "1.2087999999999375",
+        "wall_ms": "2214.385",
+        "inclusive_ms": "2212.1540000000005",
+        "warm_ms": "-2.1809999999998126",
+        "warm_other_ms": "-0.2339999999999236",
+        "update_ms": "0.0003500000000000005",
+        "selection_ms": "0.0",
+        "metadata_bytes": "0.0",
+        "model_turns": "0.0",
+        "output_tokens": "0.0",
+        "descriptive_tie": "False"
+      },
+      {
+        "phase": "controlled",
+        "backend": "scale",
+        "baseline": "DepGraph-Strong",
+        "method": "DARP",
+        "subset": "all_runs",
+        "event": "E10",
+        "n": "4",
+        "task": "T4",
+        "structure": "S3_dynamic_branching",
+        "impact": "local_impact",
+        "calls": "2.0",
+        "sql": "2.0",
+        "rag": "0.0",
+        "backend_ms": "294.50365",
+        "sql_ms": "294.50365",
+        "rag_ms": "0.0",
+        "sql_server_ms": "285.93430000000023",
+        "rag_server_ms": "0.0",
+        "model_ms": "0.0",
+        "other_ms": "1.7963499999999613",
+        "wall_ms": "296.29999999999995",
+        "inclusive_ms": "321.87549999999965",
+        "warm_ms": "29.810500000000047",
+        "warm_other_ms": "1.253849999999602",
+        "update_ms": "-0.03815",
+        "selection_ms": "0.0",
+        "metadata_bytes": "0.0",
+        "model_turns": "0.0",
+        "output_tokens": "0.0",
+        "descriptive_tie": "False"
+      },
+      {
+        "phase": "controlled",
+        "backend": "scale",
+        "baseline": "DepGraph-Strong",
+        "method": "DARP",
+        "subset": "all_runs",
+        "event": "E12",
+        "n": "4",
+        "task": "T4",
+        "structure": "S3_dynamic_branching",
+        "impact": "structural_impact",
+        "calls": "2.0",
+        "sql": "0.0",
+        "rag": "2.0",
+        "backend_ms": "1500.4143499999998",
+        "sql_ms": "1.3157999999999959",
+        "rag_ms": "1515.0411",
+        "sql_server_ms": "1.4720999999999975",
+        "rag_server_ms": "1500.0776500000002",
+        "model_ms": "0.0",
+        "other_ms": "2.68529999999987",
+        "wall_ms": "1502.585",
+        "inclusive_ms": "1499.6908499999995",
+        "warm_ms": "36.94975000000022",
+        "warm_other_ms": "1.260200000000168",
+        "update_ms": "0.00355",
+        "selection_ms": "0.0",
+        "metadata_bytes": "0.0",
+        "model_turns": "0.0",
+        "output_tokens": "0.0",
+        "descriptive_tie": "False"
+      },
+      {
+        "phase": "controlled",
+        "backend": "scale",
+        "baseline": "DepGraph-Strong",
+        "method": "DARP",
+        "subset": "all_runs",
+        "event": "E13",
+        "n": "4",
+        "task": "T5",
+        "structure": "S4_hybrid_dependency",
+        "impact": "local_impact",
+        "calls": "2.0",
+        "sql": "0.0",
+        "rag": "2.0",
+        "backend_ms": "1579.02655",
+        "sql_ms": "-0.6169500000000312",
+        "rag_ms": "1579.6435000000001",
+        "sql_server_ms": "-0.22135000000000105",
+        "rag_server_ms": "1574.3249999999998",
+        "model_ms": "0.0",
+        "other_ms": "1.8529000000000906",
+        "wall_ms": "1581.12",
+        "inclusive_ms": "1585.43125",
+        "warm_ms": "-11.438750000000027",
+        "warm_other_ms": "-1.0375499999997828",
+        "update_ms": "0.0015500000000000002",
+        "selection_ms": "0.0",
+        "metadata_bytes": "0.0",
+        "model_turns": "0.0",
+        "output_tokens": "0.0",
+        "descriptive_tie": "False"
+      },
+      {
+        "phase": "controlled",
+        "backend": "scale",
+        "baseline": "DepGraph-Strong",
+        "method": "DARP",
+        "subset": "all_runs",
+        "event": "E16",
+        "n": "4",
+        "task": "T6",
+        "structure": "S4_hybrid_dependency",
+        "impact": "local_impact",
+        "calls": "3.0",
+        "sql": "3.0",
+        "rag": "0.0",
+        "backend_ms": "587.64815",
+        "sql_ms": "588.8942999999999",
+        "rag_ms": "-0.7345000000000255",
+        "sql_server_ms": "576.598",
+        "rag_server_ms": "-1.1538000000000466",
+        "model_ms": "0.0",
+        "other_ms": "2.6870499999999424",
+        "wall_ms": "591.08",
+        "inclusive_ms": "580.48765",
+        "warm_ms": "5.276249999999891",
+        "warm_other_ms": "-0.8055500000002667",
+        "update_ms": "-0.057800000000000004",
+        "selection_ms": "0.0",
+        "metadata_bytes": "0.0",
+        "model_turns": "0.0",
+        "output_tokens": "0.0",
+        "descriptive_tie": "False"
+      }
+    ],
+    "8": [
+      {
+        "calls": 360.0,
+        "sql": 232.0,
+        "rag": 128.0,
+        "wall_ms": 789930.5896,
+        "model_ms": 621555.059,
+        "backend_ms": 151527.399,
+        "other_ms": 16848.131599999997
+      },
+      {
+        "calls": 200.0,
+        "sql": 96.0,
+        "rag": 104.0,
+        "wall_ms": 752379.3132,
+        "model_ms": 621470.3085,
+        "backend_ms": 115303.69039999999,
+        "other_ms": 15605.314300000002
+      },
+      {
+        "calls": 172.0,
+        "sql": 92.0,
+        "rag": 80.0,
+        "wall_ms": 736277.3947000001,
+        "model_ms": 621217.5824,
+        "backend_ms": 99527.2017,
+        "other_ms": 15532.610600000007
+      },
+      {
+        "calls": 140.0,
+        "sql": 80.0,
+        "rag": 60.0,
+        "wall_ms": 715063.5083,
+        "model_ms": 620965.0151,
+        "backend_ms": 78609.1076,
+        "other_ms": 15489.385600000005
+      }
+    ]
+  },
+  "tables": {
+    "1": "| 回答复用策略 | 每百安全复用 | 每百误用 | 均值 / ms | P95 / ms |\n| --- | ---: | ---: | ---: | ---: |\n| 仅精确复用 | 19.32 | 0.62 | 6829.62 | 14245.35 |\n| 固定余弦阈值 | 64.01 | 6.18 | 2173.34 | 9300.96 |\n| 仅结构门控 | 74.41 | 4.92 | 1448.18 | 8039.83 |\n| 原反馈门控 | 50.89 | 2.48 | 3593.16 | 10448.92 |\n| 增加业务对象校验 | 64.61 | 3.10 | 2370.86 | 9407.32 |\n| 增加自适应时效 | 47.00 | 1.45 | 3936.22 | 10559.76 |\n| 对象校验与固定 60 分钟 | 55.56 | 1.74 | 3094.20 | 9640.30 |\n| 对象校验与固定 120 分钟 | 60.47 | 2.22 | 2701.83 | 9490.93 |\n| 对象校验与自适应时效 | 58.96 | 1.72 | 2864.89 | 9575.67 |",
+    "2": "| 留存策略 | 均值 / ms | 安全复用次数 | 误用次数 |\n| --- | ---: | ---: | ---: |\n| LRU | 2155.00 / 2173.77 | 26323 / 26321 | 850 / 850 |\n| 覆盖包 GDSF | 2221.29 / 2264.96 | 28012 / 28002 | 884 / 884 |\n| 重算成本改进 | 2145.56 / 2181.58 | 27597 / 27560 | 872 / 865 |\n| 仅增加共享分摊 | 2083.36 / 2121.52 | 27199 / 27090 | 839 / 841 |\n| 仅增加选择性淘汰 | 1995.34 / 2035.58 | 28257 / 28120 | 884 / 882 |\n| 无条件优先淘汰 | 1932.80 / 1959.37 | 28319 / 28230 | 909 / 906 |\n| 同估值固定分区 | 2414.74 / 2440.91 | 27383 / 27347 | 860 / 857 |\n| 组合改进 | 1964.58 / 2009.32 | 27779 / 27636 | 878 / 868 |",
+    "3": "| 留存策略 | SQL 次数 | 检索次数 | P95 / ms |\n| --- | ---: | ---: | ---: |\n| LRU | 3478 / 3476 | 3401 / 3401 | 7086.47 / 7266.06 |\n| 重算成本改进 | 6389 / 4128 | 8300 / 8547 | 7653.99 / 7759.95 |\n| 组合改进 | 6151 / 4061 | 5213 / 5430 | 6930.37 / 7144.28 |",
+    "4": "| 预算 / B 与成本档 | 较 LRU | 较重算成本改进 | 较固定分区 | 误用较 LRU / 次 |\n| --- | ---: | ---: | ---: | ---: |\n| 1,036,217 · 常规 | 8.84% | 8.44% | 18.64% | +28 |\n| 1,036,217 · 高成本 | 7.57% | 7.90% | 17.68% | +18 |\n| 1,064,695 · 常规 | 7.85% | 8.36% | 18.45% | +21 |\n| 1,064,695 · 高成本 | 6.58% | 7.83% | 17.73% | +13 |\n| 1,082,860 · 常规 | 7.39% | 8.32% | 18.75% | +17 |\n| 1,082,860 · 高成本 | 6.10% | 7.55% | 17.75% | +10 |",
+    "5": "| 方法 | 受控 SQL | 受控检索 | 受控合计 | 自主合计 | 自主交付 / s | 自主双通过 |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| 完整重执行 | 356 | 192 | 548 | 548 | 1216.70 | 52/72 |\n| 基本依赖图 | 140 | 128 | 268 | 280 | 1157.71 | 52/72 |\n| 增强依赖图 | 124 | 92 | 216 | 248 | 1137.23 | 52/72 |\n| 按需局部修复 | 104 | 64 | 168 | 200 | 1109.17 | 52/72 |",
+    "6": "| 方法 | SQL | 检索 | 合计 | 后端 / s | 交付 / s |\n| --- | ---: | ---: | ---: | ---: | ---: |\n| 完整重执行 | 232 | 128 | 360 | 151.53 | 789.93 |\n| 基本依赖图 | 96 | 104 | 200 | 115.30 | 752.38 |\n| 增强依赖图 | 92 | 80 | 172 | 99.53 | 736.28 |\n| 按需局部修复 | 80 | 60 | 140 | 78.61 | 715.06 |"
+  },
+  "common": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E09",
+    "E11",
+    "E13",
+    "E15",
+    "E16",
+    "E17",
+    "E18"
+  ]
+}
