@@ -8,7 +8,7 @@
 
 | 章节 | 采用的材料 | 读取规则 |
 |---|---|---|
-| 1.1 | [公开 SQL](../../../exp_motivation/results/m0_real_benchmark_reuse.csv)、[分对象](../../../exp_motivation/results/m1_capacity_reuse_5seeds.csv)、[时效回放](../../../exp_motivation/results/m2_summary_5seeds.csv)、[更新影响](../../../exp_motivation/results/m3_update_impact_by_type.csv) | 动机实验独立于正式长流。结构重复不等于命中，文档关联也不等于需要重做。 |
+| 1.1 | [动机实验复核](../../../exp_motivation/review_20261222/README.md)、[阶段耗时](../../../exp_motivation/review_20261222/evidence/costs.csv)、[六流复用](../../../exp_motivation/review_20261222/evidence/totals.csv)、[固定候选](../../../exp_motivation/review_20261222/evidence/risk.csv)、[分区观测](../../../exp_motivation/review_20261222/evidence/capacity.csv)、[更新配对](../../../exp_motivation/review_20261222/evidence/updates.csv) | 2026 年 12 月 22 日修订。六条流取修正 SQL 结果键后的基线。风险和容量在同一验证流分别观测。第 1.4 节仍为此前批次，不能直接对比两批绝对值。 |
 | 1.2、1.4.2 | [安全复用沿革](../实验一_自适应安全复用里程碑_2026-12-21/README.md)、[验证](../../../sim/tool_costs/acceptance/v1/validation.csv)、[正式运行](../../../sim/results/v5_tool_formal_20261221/summary.csv)、[全结果](../../../sim/results/v5_tool_formal_20261221_review/README.md)、[配对区间](../../../sim/results/v5_tool_formal_20261221_review/stats/intervals.csv) | 采用新成本下的 `gate`，暴露预算 2。早期 1.5 仅作对照。 |
 | 1.3.1、1.4.3 | [组合改进里程碑](../实验二_组合改进GDSF研究基线里程碑_2026-12-21.md)、[正式运行](../../../sim/results/v5_exp2_combined_20261221_r2/summary.csv)、[全结果](../../../sim/results/v5_exp2_combined_20261221_r2_review/README.md)、[驻留](../../../sim/results/v5_exp2_combined_20261221_r2_review/stats/capacity.csv)、[区间](../../../sim/results/v5_exp2_combined_20261221_r2_review/stats/intervals.csv)、[事后配对](../../../sim/results/v5_exp2_combined_20261221_r2_review/sensitivity/paired.csv) | 采用第二次启动成功的 216 组，优先回收只针对新中间对象。前批八策略与三流先导保留原用途。 |
 | 1.3.2、1.4.4 | [正式报告](../../../docs/operations/exp3_formal_20261220_1553/README.md)、[核验记录](../../../docs/operations/exp3_formal_20261220_1553/audit/README.md)、[逐事件](../../../docs/operations/exp3_formal_20261220_1553/events.md)、[留一分析](../../../docs/operations/exp3_formal_20261220_1553/diagnostics/leave_one_out.csv) | 原版 BF16 与真实后端。受控、自主全量、共同通过、计入初态和短流分别解释。 |
@@ -29,12 +29,13 @@
 
 | 图表 | 来源与处理 |
 |---|---|
-| 图 1-1 | 动机回放 `capacity=50, view=truth`。有效复用以请求为分母，误用以命中为分母。 |
+| 表 1-1 | 两种模型取相同的 300 条请求，使用未舍入的分阶段均值计算占比。 |
+| 图 1-1 | 图源 `fig1-1-risk`。固定 5,065 个候选，左右均按次日全部 7,199 个请求折算。原图 `fig1-1` 保留备查。 |
 | 图 1-2、图 1-3 | 生命周期决策图与估价算例，布局、文本和箭头在图源中定义，无实验统计量。 |
-| 图 1-4、表 1-1 | [门控指标](../../../sim/results/v5_tool_formal_20261221_review/stats/metrics.csv)按 `normal / gate / all` 筛选。表含仅精确复用，图展示其中八种语义策略。 |
-| 图 1-5、图 1-6、表 1-2 至 1-4 | [容量指标](../../../sim/results/v5_exp2_combined_20261221_r2_review/stats/metrics.csv)按环境、字节与策略筛选。分阶段绘制参照减组合方案，容量降幅用未舍入均值计算。[差值复查](../../../sim/results/v5_exp2_combined_20261221_r2_review/stats/contrasts.csv) |
-| 图 1-7、表 1-5 | [事件配对](../../../docs/operations/exp3_formal_20261220_1553/tables/event_medians.csv)与[全量分组](../../../docs/operations/exp3_formal_20261220_1553/tables/groups.csv)。图展示受控增强组对本文方法六个非零事件，十二个零差异在图注说明。 |
-| 图 1-8、表 1-6 | [逐份交付](../../../docs/operations/exp3_formal_20261220_1553/tables/deliveries.csv)按事件筛选所有组、所有轮次双通过，按组求和，再用[正式对照](../../../docs/operations/exp3_formal_20261220_1553/tables/comparisons.csv)核对。 |
+| 图 1-4、表 1-2 | [门控指标](../../../sim/results/v5_tool_formal_20261221_review/stats/metrics.csv)按 `normal / gate / all` 筛选。表含仅精确复用，图展示其中八种语义策略。 |
+| 图 1-5、图 1-6、表 1-3 至 1-5 | [容量指标](../../../sim/results/v5_exp2_combined_20261221_r2_review/stats/metrics.csv)按环境、字节与策略筛选。分阶段绘制参照减组合方案，容量降幅用未舍入均值计算。[差值复查](../../../sim/results/v5_exp2_combined_20261221_r2_review/stats/contrasts.csv) |
+| 图 1-7、表 1-6 | [事件配对](../../../docs/operations/exp3_formal_20261220_1553/tables/event_medians.csv)与[全量分组](../../../docs/operations/exp3_formal_20261220_1553/tables/groups.csv)。图展示受控增强组对本文方法六个非零事件，十二个零差异在图注说明。 |
+| 图 1-8、表 1-7 | [逐份交付](../../../docs/operations/exp3_formal_20261220_1553/tables/deliveries.csv)按事件筛选所有组、所有轮次双通过，按组求和，再用[正式对照](../../../docs/operations/exp3_formal_20261220_1553/tables/comparisons.csv)核对。 |
 
 ## 复核与复现
 
@@ -53,3 +54,7 @@ python -B "$chapter/check_chapter.py"
 复核第五版时另用 `python -B "$chapter/verify_v5.py"`。该[脚本](verify_v5.py)需要本地 Git 包含 `9ddf1fd8b` 与 `d49c07fce`。先按路径估值归档检查 43 个文件，再按第五版交接表检查 135 个基线文件与文档。两份清单要求的实验三引擎和运行器版本不同，不能在同一工作目录同时满足。详见[旧版核验输出](history/fifth-audit.log)与[修改记录](修改与复核.md)。
 
 [当前稿复核脚本](check_chapter.py)检查表格、证据数值、编号、路径及备份。修改稿件后需重新核对，既有留痕以本次交付为准。需要重新出图时，在独立工作副本中运行 `python -B "$chapter/figures.py"`，会重新写出该副本的八套 SVG、PDF、300 dpi PNG 及 `chart-data.json`。建议将其中的表格字符串与稿件逐表比较。源程序不修改正式结果。
+
+## 第 1.1 节修订留痕
+
+修订前的[原稿、图表数据、脚本与清单](history/before-section-1.1.zip)按项目内原路径保存。原论文及源文件的哈希仍适用于修订前快照。动机实验自带的 verify.py 会检查修订前论文，当前稿使用上面的 check_chapter.py，另行核对旧稿和补验数据。只重绘第 1.1 节及同步图表数据时，在独立副本运行 `python -B "$chapter/figures.py" --section11`。原表 1-1 至表 1-6 顺延为表 1-2 至表 1-7。

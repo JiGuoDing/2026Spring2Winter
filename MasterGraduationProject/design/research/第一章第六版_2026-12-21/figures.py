@@ -1,6 +1,6 @@
-"""Build the eight chapter figures and six tables from the frozen evidence."""
+"""Build eight chapter figures and seven tables. --section11 renders only the revised panel."""
 from pathlib import Path
-import csv,json,hashlib
+import csv,json,hashlib,sys
 import matplotlib as mpl
 mpl.use('Agg')
 import matplotlib.pyplot as plt
@@ -10,7 +10,7 @@ H=Path(__file__).resolve().parent
 root=H.parents[2]
 out=root/'thesis/ch1/figures/v6'
 out.mkdir(parents=True,exist_ok=True)
-M='exp_motivation/results/m2_summary_5seeds.csv'
+M='exp_motivation/review_20261222/evidence/'
 A='sim/results/v5_tool_formal_20261221_review/stats/'
 B='sim/results/v5_exp2_combined_20261221_r2_review/stats/'
 C='docs/operations/exp3_formal_20261220_1553/tables/'
@@ -19,7 +19,10 @@ def read(path):
     p=root/path
     sources[path]=hashlib.sha256(p.read_bytes()).hexdigest()
     with p.open(encoding='utf-8-sig') as f:return list(csv.DictReader(f))
-m=[r for r in read(M) if r['capacity']=='50' and r['view']=='truth']
+m=[r for r in read(M+'risk.csv') if r['rule']!='instant']
+profiles=[r for r in read(M+'costs.csv') if int(r['n'])==300]
+for name in ('totals','subject','capacity','updates'):
+    read(M+name+'.csv')
 a={(r['env'],r['method']):r for r in read(A+'metrics.csv') if r['case']=='gate' and r['stream']=='all'}
 b={(r['env'],int(r['capacity']),r['method']):r for r in read(B+'metrics.csv') if r['stream']=='all'}
 c=[r for r in read(C+'deliveries.csv') if r['role']=='target']
@@ -66,30 +69,40 @@ tables[4]=table(['预算 / B 与成本档','较 LRU','较重算成本改进','�
 tables[5]=table(['方法','受控 SQL','受控检索','受控合计','自主合计','自主交付 / s','自主双通过'],
  [[label,*[g['controlled',k][f] for f in ('sql','rag','calls')],g['autonomous',k]['calls'],f"{val(g['autonomous',k],'wall_ms')/1000:.2f}",g['autonomous',k]['dual']+'/72'] for k,label in zip(arms,names)])
 tables[6]=table(['方法','SQL','检索','合计','后端 / s','交付 / s'],[[label,*[int(r[k]) for k in ('sql','rag','calls')],*[f'{r[k]/1000:.2f}' for k in ('backend_ms','wall_ms')]] for r,label in zip(d,names)])
+assert [r['model'] for r in profiles]==['qwen3.8-27b (xhigh)','gemma-4-26b-a4b']
+cost_table=table(['模型配置','规划 / s','检索 / s','工具网关 / s','回答生成 / s','外部阶段占比'],
+    [[name,*[f'{val(r,k)/1000:.2f}' for k in ('plan_ms','rag_ms','act_ms','resp_ms')],
+      fmt(r,'external_pct')+'%'] for name,r in zip(['Qwen3.8-27B（xhigh）','Gemma-4-26B-A4B'],profiles)])
+tables={1:cost_table,**{k+1:v for k,v in tables.items()}}
 mpl.rcParams.update({'font.family':'Microsoft YaHei','font.size':10,'svg.hashsalt':'thesis-chapter-1-v6','pdf.fonttype':42,'axes.spines.top':False,'axes.spines.right':False,'axes.spines.left':False,'axes.spines.bottom':False,'axes.axisbelow':True,'axes.unicode_minus':False,'xtick.major.size':0,'ytick.major.size':0})
 blue='#185681';teal='#007769'; amber='#a54c11'; dark='#172e42';grey='#627384'
 mpl.rcParams.update({'text.color':dark,'xtick.color':dark,'ytick.color':dark,'axes.labelcolor':dark})
 data={}
 def save(i,fig,values):
     data[i]=values
+    stem='fig1-1-risk' if i==1 else f'fig1-{i}'
+    if i!=1 and '--section11' in sys.argv:
+        plt.close(fig)
+        return
     for ext in ['svg','pdf','png']:
         meta={'Date':None} if ext=='svg' else {'CreationDate':None,'ModDate':None} if ext=='pdf' else {}
-        fig.savefig(out/f'fig1-{i}.{ext}',bbox_inches='tight',pad_inches=.08,dpi=300,metadata=meta)
+        fig.savefig(out/f'{stem}.{ext}',bbox_inches='tight',pad_inches=.08,dpi=300,metadata=meta)
     plt.close(fig)
 def axis(ax,labels,title):
     ax.set_yticks(range(len(labels)),labels)
     ax.invert_yaxis()
     ax.grid(axis='x',color='#dae2e6',lw=.7)
     ax.set_title(title,fontsize=10.5,pad=10)
-assert [r['policy'] for r in m]==['ttl_short','ttl_mid','ttl_long','semantic_0.88','version_aware_lru']
-fig,aa=plt.subplots(1,2,figsize=(5.85,2.12),gridspec_kw={'wspace':.18})
-for j,(key,title) in enumerate([('valid_reuse_all_pct_mean','有效复用占请求比例（%）'),('unsafe_among_hits_pct_mean','误用占命中比例（%）')]):
+assert [r['rule'] for r in m]==['similarity','subject_ok','visible']
+assert all(int(r['total'])==7199 and int(r['candidates'])==5065 for r in m)
+fig,aa=plt.subplots(1,2,figsize=(6.5,1.66),gridspec_kw={'wspace':.21})
+for j,(key,title) in enumerate([('safe','每百次请求有效复用次数'),('unsafe','每百次请求误用次数')]):
     ax=aa[j]
-    vals=[val(r,key) for r in m]
-    ax.barh(range(5),vals,color=[blue,amber][j],height=.54)
-    axis(ax,['0.54 小时','3.24 小时','13.5 小时','仅语义','版本感知'] if j==0 else ['']*5,title)
-    ax.set(xlim=(0,66),xticks=[0,20,40,60])
-    for y,v in enumerate(vals):ax.text(v+1,y,f'{v:.2f}',va='center',fontsize=9)
+    vals=[100*val(r,key)/val(r,'total') for r in m]
+    ax.barh(range(3),vals,color=[blue,amber][j],height=.49)
+    axis(ax,['仅按相似度','再核对业务对象','再核对可见版本'] if j==0 else ['']*3,title)
+    ax.set(xlim=(0,[70,21][j]),xticks=[[0,20,40,60],[0,5,10,15,20]][j])
+    for y,v in enumerate(vals):ax.text(v+[1.25,.4][j],y,f'{v:.2f}',va='center',fontsize=9.5)
 save(1,fig,m)
 def diagram(n,boxes,links,notes):
     fig,ax=plt.subplots(figsize=(7,2.48))
@@ -167,4 +180,4 @@ ax.set_xlim(0,900)
 ax.legend(loc='upper center',bbox_to_anchor=(.5,-.1),ncol=3,frameon=False)
 save(8,fig,d)
 (H/'chart-data.json').write_text(json.dumps(dict(sha256=sources,figures=data,tables=tables,common=ok),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-print('8 figures, 6 tables. Common events:',ok)
+print('Chapter inventory: 8 figures, 7 tables. Common events:',ok)

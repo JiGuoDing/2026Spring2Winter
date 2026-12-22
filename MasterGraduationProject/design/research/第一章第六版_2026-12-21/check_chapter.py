@@ -30,11 +30,12 @@ for path in [new,*sorted(H.glob('*.md')),*(root/k for k in entries)]:
         if not target.startswith(('https://','http://','#')):
             assert (path.parent/target.split('#')[0]).exists(),(path,target)
 for i in range(1,9):
-    p=chapter/f'figures/v6/fig1-{i}'
+    stem='fig1-1-risk' if i==1 else f'fig1-{i}'
+    p=chapter/f'figures/v6/{stem}'
     assert ElementTree.parse(p.with_suffix('.svg')).getroot().tag.endswith('svg')
     assert p.with_suffix('.png').read_bytes().startswith(b'\x89PNG')
     assert p.with_suffix('.pdf').read_bytes().startswith(b'%PDF')
-    assert s.count(f'figures/v6/fig1-{i}.svg')==1
+    assert s.count(f'figures/v6/{stem}.svg')==1
     assert re.search(fr'图 1-{i}(?!\d)',s)
 for k,t in data['tables'].items():
     assert s.count(t)==1 and s.count('**表 1-'+k+'　')==1,k
@@ -46,7 +47,37 @@ assert all(s.count('[^'+x+']')==2 for x in re.findall(r'^\[\^([^]]+)\]:',s,re.M)
 assert not any(t in s for t in ['@@','%%','TODO','已核实可沿用','待补'])
 doc=json.loads(subprocess.check_output(['pandoc',str(new),'-t','json','--fail-if-warnings']))
 counts=collections.Counter(x['t'] for x in doc['blocks'])
-assert [counts[k] for k in ('Figure','Table','CodeBlock')]==[8,6,3]
+assert [counts[k] for k in ('Figure','Table','CodeBlock')]==[8,7,3]
+assert re.findall(r'^\*\*表 1-(\d+)　',s,re.M)==list('1234567')
+# The motivation review froze the *previous* manuscript as one of its inputs.
+evidence=root/'exp_motivation/review_20261222/evidence'
+with zipfile.ZipFile(H/'history/before-section-1.1.zip') as z:
+    k=new.relative_to(root).as_posix()
+    snapshot=z.read(k)
+    assert sha(snapshot)==json.loads((evidence/'inputs.json').read_bytes())['files'][k]
+    for line in z.read((H/'SHA256SUMS.txt').relative_to(root).as_posix()).decode().splitlines():
+        digest,path=line.split('  ',1)
+        assert sha(z.read(path) if path in z.namelist() else (root/path).read_bytes())==digest,path
+    previous=snapshot.decode('utf8')
+    assert previous.split('## 1.1 ')[0]==s.split('## 1.1 ')[0]
+    assert re.sub(r'表 1-(\d+)',lambda m:'表 1-'+str(int(m[1])+1),previous.split('## 1.2 ')[1])==s.split('## 1.2 ')[1]
+for k,digest in json.loads((evidence/'manifest.json').read_bytes())['hashes'].items():
+    assert sha((root/k).read_bytes())==digest,k
+section=s.split('## 1.1 ')[1].split('## 1.2 ')[0]
+def ratio(n,d):
+    assert f'{100*int(n)/int(d):.2f}%' in section
+for r in read(evidence/'totals.csv'):
+    if r['method']=='v4_exact_only' and r['env']=='normal':
+        ratio(r['any'],r['miss'])
+        ratio(r['act'],r['act_eligible'])
+        assert f"{int(r['miss']):,}" in section
+for r in data['figures']['1']:
+    assert f"{100*int(r['unsafe'])/int(r['total']):.2f}" in section
+assert [r['rule'] for r in data['figures']['1']]==['similarity','subject_ok','visible']
+cap=read(evidence/'capacity.csv')[0]
+ratio(cap['cover_evict'],cap['evict'])
+update=next(r for r in read(evidence/'updates.csv') if r['period']=='all')
+ratio(update['unchanged'],update['total'])
 assert sum('DisplayMath' in str(x) for x in doc['blocks'])==9
 A=root/'sim/results/v5_tool_formal_20261221'
 B=root/'sim/results/v5_exp2_combined_20261221_r2'
@@ -132,6 +163,6 @@ if seal.exists():
     for line in seal.read_text('utf8').splitlines():
         h,k=line.split('  ',1)
         assert sha((root/k).read_bytes())==h,k
-print('PASS 30 originals archived; 28 unchanged; local links; 8 figures / 6 tables / 3 algorithms / 9 equations')
+print('PASS archived drafts, motivation review, local links; 8 figures / 7 tables / 3 algorithms / 9 equations')
 print('PASS 63 + 216 runs; 18 capacity pairs; 640 trials / 704 deliveries / 13 shared events')
 print('Draft characters:',len(old.read_text('utf8')),len(s),'Manifest verified:',seal.exists())

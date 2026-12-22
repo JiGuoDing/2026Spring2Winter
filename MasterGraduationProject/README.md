@@ -6,10 +6,10 @@
 
 | 当前任务 | 入口 | 材料状态 |
 |---|---|---|
-| 写作或核对第一章 | [第六版改后初稿](thesis/ch1/第一章_改后初稿_第六版.md) · [证据与图表](design/research/第一章第六版_2026-12-21/README.md) · [修改与复核](design/research/第一章第六版_2026-12-21/修改与复核.md) · [参考文献汇总](thesis/ch1/第一章_参考文献汇总.xlsx) | 现行研究基线。长流仿真检验回答复用与统一容量调度，真实后端检验外部更新后的重计算。 |
+| 写作或核对第一章 | [第六版改后初稿](thesis/ch1/第一章_改后初稿_第六版.md) · [证据与图表](design/research/第一章第六版_导师意见修订_2026-12-22/README.md) · [修改与复核](design/research/第一章第六版_导师意见修订_2026-12-22/修改与复核.md) · [参考文献汇总](thesis/ch1/第一章_参考文献汇总.xlsx) | 现行研究基线。长流仿真检验回答复用与统一容量调度，真实后端检验外部更新后的重计算。 |
 | 对照第五版 | [第五版原稿](thesis/ch1/第一章_改后初稿_第五版.md) · [重算成本感知 GDSF 里程碑](design/research/第五版第一章_重算成本感知GDSF研究基线里程碑_2026-12-15.md) | 保留当时的算法、容量、图表及历史复核口径。 |
 | 对照历史第四版 | [第一章第四版](thesis/ch1/第一章_改后初稿_第四版.md) · [正文归档](thesis/archive/README.md) | 2026 年 12 月 9 日旧基线对应稿件，保留对照。 |
-| 理解方法或修改设计 | [第一章设计索引](design/current/README.md) · [第六版实验设计](design/research/第一章第六版_2026-12-21/实验设计.md) · [第二章实现规格](design/ch2/第一章_路径承诺缓存设计规格_2026-12-04.md) | 第一章沿用已完成的三批正式证据。第二章规格单独维护。 |
+| 理解方法或修改设计 | [第一章设计索引](design/current/README.md) · [第六版实验设计](design/research/第一章第六版_导师意见修订_2026-12-22/实验设计.md) · [第二章实现规格](design/ch2/第一章_路径承诺缓存设计规格_2026-12-04.md) | 第一章按完整 SQL 调用区分只读结果。第二章规格单独维护。 |
 | 查数或复现实验 | [证据索引](#证据索引) · [数据集说明](dataset/DATASET_CARD.md) · [多场景评测集 README](dataset/darp_eval/exp3_multiscene/README.md) · [复现命令](#复现核验) | 先核对实验类型、版本与比较条件。 |
 | 查运维或专项工作 | [GPU 推理服务说明](docs/gpu02推理服务使用说明.md) · [专项交接](docs/handoffs/README.md) | 服务状态与机器路径只反映当时环境，启停或补跑前重新核验。 |
 | 查文献或回溯历史 | [文献解读总览](literature/notes/00_文献解读总览.md) · [设计归档](design/archive/README.md) · [交接与复盘归档](docs/archive/README.md) | 只在有明确溯源任务时查阅。 |
@@ -18,9 +18,9 @@
 
 | 类型 | 可核对的材料 | 口径与范围 |
 |---|---|---|
-| 动机实验 | [结果与图表](exp_motivation/RESULTS.md) | 区分基准统计、结构重复代理、标定与回放。 |
-| 回答安全复用 | [正式结果与复核](sim/results/v5_tool_formal_20261221_review/README.md) · [工具成本标定](sim/tool_costs/README.md) | 仅取 gate 的 63 组。主预算 2，比较业务对象校验与时效控制。 |
-| 统一容量调度 | [组合改进 GDSF 正式结果](sim/results/v5_exp2_combined_20261221_r2_review/README.md) · [里程碑](design/research/实验二_组合改进GDSF研究基线里程碑_2026-12-21.md) | 216 组，主预算 1,036,217 B。相对 LRU 均值下降 8.84% / 7.57%，每 45,000 请求多误用 28 / 18 次。 |
+| 动机实验 | [第 1.1 节复核](exp_motivation/review_20261222/README.md) · [历史材料](exp_motivation/RESULTS.md) | 区分组件标定、精确匹配回放和固定候选诊断。 |
+| 回答安全复用 | [原组](sim/results/result_key_v2_20261221/review/original.md) · [独立组](sim/results/result_key_v2_20261221/review/independent.md) | 各 63 次回放。常规档联合判定较原反馈门控多安全复用 3,627 / 7,031 次，误用变化 −338 / +184 次。 |
+| 统一容量调度 | [新键与复现](sim/rekey/README.md) · [容量标定](sim/results/result_key_v2_20261221/validation/settings.json) | 各 288 次回放。主预算 1,081,537 B，常规档相对 LRU 平均时延降低 9.84% / 7.52%，多误用 34 / 170 次。宽容量下不占优。 |
 | 更新后局部重执行 | [正式结果与审计](docs/operations/exp3_formal_20261220_1553/README.md) · [事件明细](docs/operations/exp3_formal_20261220_1553/events.md) | 640 次执行。13 个共同通过事件相对增强依赖图少调用 18.60%。短流沿用旧留存策略。 |
 
 ### 第五版及更早的历史证据
@@ -48,7 +48,7 @@
 
 ## 复现核验
 
-第六版在项目根目录运行 `python -B "design/research/第一章第六版_2026-12-21/verify_history.py"` 核对三批原始结果，再运行 `python -B "design/research/第一章第六版_2026-12-21/check_chapter.py"` 核对当前文稿与图表。实验二的旧锁枚举论文目录下全部 Markdown，需由前一脚本重建原文件集合。见[复现指引](design/research/第一章第六版_2026-12-21/README.md)。
+在项目根目录运行 `python -B "design/research/第一章第六版_导师意见修订_2026-12-22/check_chapter.py"` 核对现稿和图表，运行 `python -B "design/research/第一章第六版_导师意见修订_2026-12-22/verify_results.py"` 从保存的请求日志和交付记录复算。原六版的检查只用于修订前的对应快照，见[复现指引](design/research/第一章第六版_导师意见修订_2026-12-22/README.md)。
 
 ### 历史版本与数据契约
 
