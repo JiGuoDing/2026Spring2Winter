@@ -32,14 +32,13 @@
 
   .app { width: 100vw; height: 100vh; display: flex; flex-direction: column; }
 
-  /* External compact toolbar */
   .topbar {
     height: 48px; flex-shrink: 0; background: #1c1917; color: #e7e5e4;
     border-bottom: 1px solid #44403c; padding: 0 20px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    display: flex; align-items: center; gap: 16px;
     font-size: 14px;
   }
-  .topbar-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+  .topbar-left { display: flex; align-items: center; gap: 10px; overflow: hidden; flex: 1; }
   .doc-title { font-weight: 600; color: #f7f4ee; white-space: nowrap; }
   .pill-nav { display: flex; gap: 6px; overflow-x: auto; }
   .pill {
@@ -47,7 +46,7 @@
     padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12.5px; white-space: nowrap;
   }
   .pill.active { background: var(--teal); color: #ffffff; border-color: var(--teal); font-weight: 600; }
-  .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: auto; }
   .nav-btn {
     background: #44403c; color: #f7f4ee; border: none; padding: 5px 12px;
     border-radius: 4px; cursor: pointer; font-size: 13px;
@@ -55,7 +54,6 @@
   .nav-btn:hover { background: var(--teal); }
   .page-ind { font-family: var(--mono); font-size: 13px; color: #d6d3d1; min-width: 48px; text-align: center; }
 
-  /* Viewport wrapper & 1440x810 crisp 16:9 stage */
   .stage-wrap {
     flex: 1; width: 100%; position: relative; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
@@ -71,23 +69,23 @@
 
   .slide {
     position: absolute; inset: 0; padding: 28px 48px 22px;
-    display: none; flex-direction: column; justify-content: space-between;
+    display: none; flex-direction: column; gap: 0;
   }
   .slide.active { display: flex; }
 
-  /* Editorial Ink Typography */
   .masthead {
     border-top: 2.5px solid var(--rule-strong);
     border-bottom: 1px solid var(--rule-strong);
     padding: 5px 0;
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; align-items: center; gap: 16px;
     font-size: 13.8px; color: var(--muted); letter-spacing: 0.02em;
   }
+  .masthead span:last-child { margin-left: auto; }
   .masthead strong { color: var(--teal); font-weight: 700; }
 
   .headline-block { margin-top: 9px; }
   h1 {
-    font-family: var(--serif); font-size: 33px; font-weight: 700;
+    font-family: var(--serif); font-size: 32.5px; font-weight: 700;
     line-height: 1.18; color: var(--ink); letter-spacing: -0.01em;
   }
   .deck-lead {
@@ -107,7 +105,7 @@
     font-family: var(--serif); font-size: 18px; font-weight: 700;
     color: var(--teal); border-bottom: 1px solid #e7e5e0;
     padding-bottom: 5px; margin-bottom: 0;
-    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    display: flex; align-items: baseline; gap: 12px;
     flex-shrink: 0;
   }
 
@@ -117,11 +115,12 @@
   .card-box {
     flex: 1; display: flex; flex-direction: column; justify-content: center;
     background: #faf7f0; border: 1px solid #e2ddd3; border-left: 3.5px solid var(--teal);
-    padding: 9px 12px; font-size: 13.8px; line-height: 1.42; color: var(--ink-soft);
+    padding: 10px 13px; font-size: 14.3px; line-height: 1.45; color: var(--ink-soft);
   }
   .card-box.warn { border-left-color: var(--crimson); }
   .card-box.amb { border-left-color: var(--amber); }
-  .card-box-title { font-weight: 700; color: var(--ink); margin-bottom: 3px; font-size: 14.4px; }
+  .card-box p { margin: 0; }
+  .card-box-title { font-weight: 700; color: var(--ink); margin-bottom: 4px; font-size: 14.8px; }
   .card-box.warn .card-box-title { color: var(--crimson); }
   .card-box.amb .card-box-title { color: var(--amber); }
 
@@ -137,8 +136,8 @@
     flex-shrink: 0;
   }
   .callout.teal { background: var(--teal-soft); border-top-color: var(--teal); }
+  .callout p { margin: 0; }
 
-  /* Editorial academic table */
   .table-wrap {
     flex: 1; display: flex; flex-direction: column; min-height: 0;
   }
@@ -164,14 +163,9 @@
   .obj-act  { background: var(--amber-soft); color: var(--amber); border: 1px solid #e2c98d; }
   .obj-name { display: block; font-weight: 700; color: var(--ink); font-size: 13.8px; }
 
-  /* Two-tier academic footer */
   .footer-block {
     border-top: 1px solid #a8a29e; padding-top: 6px; margin-top: 9px;
     display: flex; flex-direction: column; gap: 2px; flex-shrink: 0;
-  }
-  .footer-meta {
-    font-size: 12.6px; color: var(--muted);
-    display: flex; justify-content: space-between; align-items: center; gap: 16px;
   }
   .footer-refs {
     font-size: 11.8px; line-height: 1.35; color: #57534e;
@@ -179,18 +173,12 @@
   }
   .footer-refs strong { color: var(--ink); font-weight: 700; }
   .ref-tag { color: var(--teal); font-weight: 700; font-family: var(--mono); font-size: 11.5px; }
-  .ref-preprint {
-    display: inline-block; padding: 0 4px; margin-left: 2px;
-    font-family: var(--mono); font-size: 10.5px; color: var(--amber);
-    background: var(--amber-soft); border: 1px solid #d9b872; border-radius: 2px;
-  }
 
   .mono { font-family: var(--mono); }
   .num-teal { font-family: var(--mono); font-weight: 700; color: var(--teal); }
   .num-crimson { font-family: var(--mono); font-weight: 700; color: var(--crimson); }
   .num-amber { font-family: var(--mono); font-weight: 700; color: var(--amber); }
 
-  /* Reading mode fallback */
   body.scroll-mode { overflow: auto; background: #e7e2d9; }
   body.scroll-mode .app { height: auto; min-height: 100vh; }
   body.scroll-mode .stage-wrap {
@@ -215,10 +203,10 @@
       <div class="pill-nav">
         <button class="pill active" onclick="goTo(0)">1. 耗时瓶颈在中间阶段</button>
         <button class="pill" onclick="goTo(1)">2. 四类拆分与统一难题</button>
-        <button class="pill" onclick="goTo(2)">3. 跨层复用与收益重叠</button>
-        <button class="pill" onclick="goTo(3)">4. 回答层复用三重瓶颈</button>
-        <button class="pill" onclick="goTo(4)">5. 更新失效与局部复用</button>
-        <button class="pill" onclick="goTo(5)">6. 现有方法缺陷与缺口</button>
+        <button class="pill" onclick="goTo(2)">3. 跨层复用与空间竞争</button>
+        <button class="pill" onclick="goTo(3)">4. 回答复用与通知滞后</button>
+        <button class="pill" onclick="goTo(4)">5. 更新影响与局部重执行</button>
+        <button class="pill" onclick="goTo(5)">6. 现有路线局限与缺口</button>
       </div>
     </div>
     <div class="topbar-right">
@@ -232,7 +220,7 @@
   <main class="stage-wrap" id="stageWrap">
     <div class="stage" id="stage">
 
-      <!-- SLIDE 1: 场景界定、四类异质对象与耗时结构 -->
+      <!-- SLIDE 1: 场景界定与耗时构成 -->
       <section class="slide active">
         <div>
           <div class="masthead">
@@ -241,12 +229,11 @@
           </div>
           <div class="headline-block">
             <h1>请求与更新持续交错，检索与工具阶段占去四成耗时</h1>
-            <p class="deck-lead">推理层 KV 缓存复用的是模型推理中的键值状态 <span class="cite">[CachedAttention, ATC'24; RAGCache, TOCS'26]</span>；本文面向应用层四类执行结果，重点减少跨请求的重复检索与工具调用耗时。</p>
+            <p class="deck-lead">推理层 KV 缓存复用模型推理中的键值状态 <span class="cite">[CachedAttention, ATC'24; RAGCache, TOCS'26]</span>；本文在“空间有限、请求不断到达、外部信息持续变化”的条件下，面向应用层减少重复计算。</p>
           </div>
         </div>
 
         <div class="body-grid" style="grid-template-columns: 1.24fr 0.96fr;">
-          <!-- Left SVG: Full-height aligned architecture (700x454) -->
           <div class="panel">
             <div class="panel-title">
               <span>流式请求链路与四类应用层缓存对象</span>
@@ -261,130 +248,117 @@
                 </marker>
               </defs>
 
-              <!-- Row 1: Aligned Top Inputs (y: 4..62) -->
-              <rect x="2" y="4" width="424" height="58" fill="#1c1917"/>
-              <text x="214" y="29" fill="#f7f4ee" font-size="17" font-weight="700" text-anchor="middle">持续到达的用户请求流</text>
-              <text x="214" y="50" fill="#d6d3d1" font-size="13.5" text-anchor="middle">携带业务问题、读取权限与目标数据快照</text>
+              <rect x="2" y="4" width="424" height="58" fill="#fffdf9" stroke="#1c1917" stroke-width="1.8"/>
+              <text x="214" y="29" fill="#1c1917" font-size="17" font-weight="700" text-anchor="middle">持续到达的用户请求流</text>
+              <text x="214" y="50" fill="#57534e" font-size="13.5" text-anchor="middle">携带业务问题、业务域、读取权限与目标数据快照</text>
 
               <rect x="450" y="4" width="248" height="58" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.8"/>
               <text x="574" y="29" fill="#9f2b2b" font-size="17" font-weight="700" text-anchor="middle">外部信息更新流</text>
               <text x="574" y="50" fill="#57534e" font-size="13.5" text-anchor="middle">业务文档 · 数据快照 · 指标规则</text>
 
-              <!-- Arrows Row 1 -> Row 2 -->
               <line x1="214" y1="62" x2="214" y2="90" stroke="#1c1917" stroke-width="1.8" marker-end="url(#mInk)"/>
               <line x1="574" y1="62" x2="574" y2="90" stroke="#9f2b2b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#mRed)"/>
 
-              <!-- Row 2: resp (Left) & Update Scope Check (Right) (y: 94..182) -->
               <rect x="2" y="94" width="424" height="88" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.8"/>
               <text x="18" y="123" fill="#0f5c52" font-size="17" font-weight="700">最终回答（resp）</text>
-              <text x="18" y="148" fill="#1c1917" font-size="14.2">核验语义、硬字段、权限与证据版本后直接返回</text>
+              <text x="18" y="148" fill="#1c1917" font-size="14.2">核验业务语义、权限、版本与数据时效后直接返回</text>
               <text x="18" y="170" fill="#57534e" font-size="13.5">安全命中时跳过全部后续规划、检索与工具步骤</text>
 
               <rect x="450" y="94" width="248" height="88" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.6"/>
               <text x="466" y="123" fill="#9f2b2b" font-size="16" font-weight="700">按读取范围局部核验</text>
-              <text x="466" y="148" fill="#44403c" font-size="13.5">仅暂停受影响的旧回答直用</text>
+              <text x="466" y="148" fill="#44403c" font-size="13.5">仅暂停受影响旧回答的直接复用</text>
               <text x="466" y="170" fill="#44403c" font-size="13.5">未受影响的中间结果继续保留</text>
 
-              <!-- Horizontal dashed arrow Right -> Left -->
               <line x1="450" y1="138" x2="430" y2="138" stroke="#9f2b2b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#mRed)"/>
 
-              <!-- Arrows Row 2 -> Row 3 -->
               <line x1="214" y1="182" x2="214" y2="218" stroke="#1c1917" stroke-width="1.8" marker-end="url(#mInk)"/>
               <text x="228" y="205" fill="#57534e" font-size="13.5">未命中或待核验时进入中间层复用</text>
 
               <line x1="574" y1="182" x2="574" y2="218" stroke="#9f2b2b" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#mRed)"/>
               <path d="M 574 198 L 350 198 L 350 218" fill="none" stroke="#9f2b2b" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#mRed)"/>
 
-              <!-- Row 3: Middle 3 Equal Boxes (y: 222..354, width=218, gap=21) -->
               <rect x="2" y="222" width="218" height="132" fill="#fffdf9" stroke="#1c1917" stroke-width="1.6"/>
               <rect x="2" y="222" width="218" height="4" fill="#0f5c52"/>
               <text x="16" y="253" fill="#1c1917" font-size="16.5" font-weight="700">参数化计划（plan）</text>
-              <text x="16" y="280" fill="#44403c" font-size="14">复用操作步骤结构</text>
+              <text x="16" y="280" fill="#44403c" font-size="14">复用操作步骤模板</text>
               <text x="16" y="305" fill="#44403c" font-size="14">本地绑定新实体与时间窗</text>
-              <text x="16" y="335" fill="#0f5c52" font-size="13.5" font-weight="700">槽位绑定仅 0.0147 ms</text>
+              <text x="16" y="335" fill="#0f5c52" font-size="13.5" font-weight="700">规划阶段均值 3.10 s</text>
 
               <rect x="241" y="222" width="218" height="132" fill="#fffdf9" stroke="#1c1917" stroke-width="1.6"/>
               <rect x="241" y="222" width="218" height="4" fill="#0f5c52"/>
               <text x="255" y="253" fill="#1c1917" font-size="16.5" font-weight="700">检索证据（rag）</text>
               <text x="255" y="280" fill="#44403c" font-size="14">带重排检索阶段均值</text>
-              <text x="255" y="305" fill="#0f5c52" font-size="16.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">1,862.6 ms</text>
+              <text x="255" y="305" fill="#0f5c52" font-size="16.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">1.86 s</text>
               <text x="255" y="335" fill="#57534e" font-size="13.5">所需证据块齐备时生效</text>
 
               <rect x="480" y="222" width="218" height="132" fill="#fffdf9" stroke="#1c1917" stroke-width="1.6"/>
               <rect x="480" y="222" width="218" height="4" fill="#a16207"/>
               <text x="494" y="253" fill="#1c1917" font-size="16.5" font-weight="700">只读工具（act）</text>
               <text x="494" y="280" fill="#44403c" font-size="14">8 并发工具网关均值</text>
-              <text x="494" y="305" fill="#a16207" font-size="16.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">3,118.0 ms</text>
-              <text x="494" y="335" fill="#57534e" font-size="13.5">参数、权限与快照一致</text>
+              <text x="494" y="305" fill="#a16207" font-size="16.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">3.12 s</text>
+              <text x="494" y="335" fill="#57534e" font-size="13.5">完整调用、权限与快照一致</text>
 
-              <!-- Merge Arrows Row 3 -> Row 4 -->
               <line x1="111" y1="354" x2="260" y2="390" stroke="#1c1917" stroke-width="1.6" marker-end="url(#mInk)"/>
               <line x1="350" y1="354" x2="350" y2="390" stroke="#1c1917" stroke-width="1.6" marker-end="url(#mInk)"/>
               <line x1="589" y1="354" x2="440" y2="390" stroke="#1c1917" stroke-width="1.6" marker-end="url(#mInk)"/>
 
-              <!-- Row 4: Full-width Generation Bar (y: 394..450) -->
-              <rect x="2" y="394" width="696" height="56" fill="#1c1917"/>
-              <text x="350" y="419" fill="#f7f4ee" font-size="16.8" font-weight="700" text-anchor="middle">汇总有效证据并生成最终回答</text>
-              <text x="350" y="439" fill="#d6d3d1" font-size="13.2" text-anchor="middle">面向应用层执行结果，区别于推理层 KV 缓存的 token 键值复用</text>
+              <rect x="2" y="394" width="696" height="56" fill="#fffdf9" stroke="#1c1917" stroke-width="1.8"/>
+              <text x="350" y="419" fill="#1c1917" font-size="16.8" font-weight="700" text-anchor="middle">汇总有效证据并生成最终回答（均值 4.14 s）</text>
+              <text x="350" y="439" fill="#57534e" font-size="13.2" text-anchor="middle">面向应用层执行结果，区别于推理层 KV 缓存的 token 键值复用</text>
             </svg>
           </div>
 
-          <!-- Right Panel: Compact Bar Chart + 2 Stretched Cards + Callout -->
           <div class="panel">
             <div class="panel-title">
-              <span>中间阶段的实测耗时与结构重复</span>
+              <span>两种配置下的阶段耗时与连续追问特征</span>
             </div>
 
             <div style="background:#faf7f0; border:1px solid #e2ddd3; padding:9px 12px; flex-shrink:0;">
-              <div style="font-size:13.6px; color:var(--ink-soft); margin-bottom:5px;">
-                单次请求阶段均值之和 <strong class="mono" style="color:var(--ink);">12,426.18 ms</strong>（Gemma-4-26B-A4B 配置）
+              <div style="font-size:13.5px; color:var(--ink-soft); margin-bottom:5px;">
+                Gemma-4-26B-A4B 四阶段均值之和 <strong class="mono" style="color:var(--ink);">12.23 s</strong>（300 请求样本）
               </div>
               <svg viewBox="0 0 500 72" width="100%" style="display:block;" xmlns="http://www.w3.org/2000/svg">
-                <rect x="0" y="2" width="75" height="32" fill="#0f5c52"/>
-                <text x="37.5" y="23" fill="#fff" font-size="13.5" font-weight="700" text-anchor="middle">15.0%</text>
-                <rect x="77" y="2" width="125" height="32" fill="#a16207"/>
-                <text x="139.5" y="23" fill="#fff" font-size="13.5" font-weight="700" text-anchor="middle">25.1%</text>
-                <rect x="204" y="2" width="296" height="32" fill="#d6d3cd"/>
-                <text x="352" y="23" fill="#1c1917" font-size="14" font-weight="700" text-anchor="middle">规划与回答生成（59.92%）</text>
+                <rect x="0" y="2" width="76" height="32" fill="#0f5c52"/>
+                <text x="38" y="23" fill="#fff" font-size="13.5" font-weight="700" text-anchor="middle">15.2%</text>
+                <rect x="78" y="2" width="127" height="32" fill="#a16207"/>
+                <text x="141.5" y="23" fill="#fff" font-size="13.5" font-weight="700" text-anchor="middle">25.5%</text>
+                <rect x="207" y="2" width="293" height="32" fill="#d6d3cd"/>
+                <text x="353.5" y="23" fill="#1c1917" font-size="14" font-weight="700" text-anchor="middle">规划与回答生成（59.26%）</text>
 
-                <path d="M 0 40 L 0 48 L 202 48 L 202 40" fill="none" stroke="#0f5c52" stroke-width="1.8"/>
-                <text x="101" y="66" fill="#0f5c52" font-size="14.2" font-weight="700" text-anchor="middle">检索 + 工具合计 40.08%</text>
+                <path d="M 0 40 L 0 48 L 205 48 L 205 40" fill="none" stroke="#0f5c52" stroke-width="1.8"/>
+                <text x="102.5" y="66" fill="#0f5c52" font-size="14.2" font-weight="700" text-anchor="middle">检索 + 工具合计 40.74%</text>
               </svg>
             </div>
 
             <div class="card-stack">
               <div class="card-box">
-                <div class="card-box-title">外部取数开销集中</div>
-                带重排检索平均耗时 <span class="num-teal">1,862.6 ms</span>，8 并发只读工具网关平均 <span class="num-teal">3,118.0 ms</span>（各测 300 次），推理层 KV 缓存无法消除此类外部 I/O。
+                <div class="card-box-title">模型提速后，外部取数成为主要开销</div>
+                <p>规划与生成合计从 Qwen3.8-27B（xhigh）的 <span class="mono">198.85 s</span> 缩至 Gemma-4-26B-A4B 的 <span class="mono">7.25 s</span> 后，检索（<span class="num-teal">1.86 s</span>）与工具网关（<span class="num-teal">3.12 s</span>）占比由 <span class="mono">2.44%</span> 升至 <span class="num-teal">40.74%</span>。</p>
               </div>
               <div class="card-box">
-                <div class="card-box-title">公开基准验证结构重复</div>
-                Spider <span class="cite">[Yu et al., EMNLP'18]</span> 开发集 1,034 题中有 <span class="num-teal">46.7%</span>（483 题）同库复现规范化 SQL；BIRD <span class="cite">[Li et al., NeurIPS'23]</span> Mini-Dev 500 题中有 <span class="num-teal">28.4%</span>（142 题）复用既有算子组合。
+                <div class="card-box-title">企业连续追问带来跨请求局部重复</div>
+                <p>OpenAI 公开介绍的内部数据分析智能体会查找数据、执行 SQL 并允许持续追问 <span class="cite">[Xu et al., 2026]</span>；Spider 与 BIRD 基准中也分别存在 <span class="num-teal">46.7%</span> 与 <span class="num-teal">28.4%</span> 的查询结构重复。</p>
               </div>
             </div>
 
             <div class="callout teal">
-              <strong>小结：</strong>即便新问题需要重新生成回答，复用中间层的计划、检索证据与只读工具结果，仍能省去检索与工具阶段（约占总耗时四成）的重复开销。
+              <p><strong>小结：</strong>即便追问改变口径而无法直接复用旧回答，保留并复用中间层的计划、检索证据与只读工具结果，仍能省去占总耗时四成的外部访问开销。</p>
             </div>
           </div>
         </div>
 
         <div class="footer-block">
-          <div class="footer-meta">
-            <span>实证依据：第五版第一章第 1.1 节 · m1_stage_costs_profiles.csv · m0_real_benchmark_reuse.csv</span>
-            <span>口径：阶段均值标定与公开 SQL 基准顺序统计</span>
-          </div>
           <div class="footer-refs">
             <strong>参考文献：</strong>
             <span><span class="ref-tag">[1]</span> Gao et al., <em>CachedAttention</em>, USENIX ATC 2024</span>
             <span><span class="ref-tag">[2]</span> Jin et al., <em>RAGCache</em>, ACM TOCS 2026</span>
-            <span><span class="ref-tag">[3]</span> Yu et al., <em>Spider</em>, EMNLP 2018</span>
-            <span><span class="ref-tag">[4]</span> Li et al., <em>BIRD</em>, NeurIPS 2023</span>
+            <span><span class="ref-tag">[3]</span> Yu et al., <em>Spider</em>, EMNLP 2018; Li et al., <em>BIRD</em>, NeurIPS 2023</span>
+            <span><span class="ref-tag">[4]</span> Xu et al., <em>Inside OpenAI's in-house data agent</em>, 2026</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 2: 为什么划分为四类对象，又为什么必须统一管理 -->
+      <!-- SLIDE 2: 四类对象划分依据与统一管理必要性 -->
       <section class="slide">
         <div>
           <div class="masthead">
@@ -393,12 +367,11 @@
           </div>
           <div class="headline-block">
             <h1>中间阶段复用须拆成四类对象，但跨层依赖使其难以分开管理</h1>
-            <p class="deck-lead">四类对象对应 Plan-and-Execute 流程中的四个关键阶段，只缓存最终回答会错过大量中间复用机会 <span class="cite">[SemanticALLI]</span>；若各层各自管理，则难以处理跨层收益重叠与外部更新传导。</p>
+            <p class="deck-lead">四类对象对应智能体执行链路中的四个关键环节，只缓存最终回答会错过大量中间复用机会 <span class="cite">[SemanticALLI]</span>；若各层各自管理，则难以处理跨层收益重叠与外部更新传导。</p>
           </div>
         </div>
 
         <div class="body-grid" style="grid-template-columns: 1.20fr 1.00fr;">
-          <!-- Left Panel: Full-height Table + Callout -->
           <div class="panel">
             <div class="panel-title">
               <span>四类缓存对象的属性差异对照</span>
@@ -420,50 +393,49 @@
                       <span class="obj-badge obj-resp">resp</span>
                       <span class="obj-name">最终回答</span>
                     </td>
-                    <td>语义、业务硬字段、权限与证据版本全一致</td>
+                    <td>业务语义、关键参数、权限、版本与时效全一致</td>
                     <td>上游任意文档、数据快照或规则变化即暂停放行</td>
-                    <td>命中一次可跳过整条链路，但覆盖最窄（<span class="num-crimson">18.7%</span>）</td>
+                    <td>命中一次可跳过整条链路，但仅靠精确匹配命中率低（约 <span class="num-crimson">20%</span>）</td>
                   </tr>
                   <tr>
                     <td>
                       <span class="obj-badge obj-plan">plan</span>
                       <span class="obj-name">参数化计划</span>
                     </td>
-                    <td>操作结构匹配，通过本地槽位绑定新参数</td>
-                    <td>不受数据行变更影响，仅在业务规则改变执行步骤时失效</td>
-                    <td>体积最小，绑定仅 <span class="num-teal">0.0147 ms</span> <span class="cite">[AgenticCache]</span></td>
+                    <td>业务域与查询模式匹配，本地绑定当前参数</td>
+                    <td>不受数据行变更影响，仅在规则改变执行步骤时失效</td>
+                    <td>体积最小，绑定成功可免去 <span class="num-teal">3.10 s</span> 模型规划</td>
                   </tr>
                   <tr>
                     <td>
                       <span class="obj-badge obj-rag">rag</span>
-                      <span class="obj-name">检索证据集</span>
+                      <span class="obj-name">检索证据包</span>
                     </td>
                     <td>权限与版本一致，且所需证据块须全部齐全</td>
-                    <td>仅受实际引用文档片段修订影响，按块核验</td>
-                    <td>均值 <span class="num-teal">1,862.6 ms</span>，跨请求共享证据块</td>
+                    <td>受引用文档修改或命中过滤条件的新增文档影响</td>
+                    <td>均值 <span class="num-teal">1.86 s</span>，跨请求共享底层证据块</td>
                   </tr>
                   <tr>
                     <td>
                       <span class="obj-badge obj-act">act</span>
                       <span class="obj-name">只读工具结果</span>
                     </td>
-                    <td>工具名、规范参数、权限与数据快照精确一致</td>
-                    <td>仅受对应表快照切换或调用参数变化影响</td>
-                    <td>均值 <span class="num-teal">3,118.0 ms</span>，不同查询难度耗时方差大</td>
+                    <td>工具版本、数据源、完整 SQL、参数、权限与快照一致</td>
+                    <td>受所读表快照切换、可证分区变更或查询参数变化影响</td>
+                    <td>均值 <span class="num-teal">3.12 s</span>，不同查询耗时差异大</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
             <div class="callout teal">
-              <strong>划分依据：</strong>只存最终回答失配率高（SemanticALLI 中 61.3% 的请求无法整条复用）；四类对象对应执行链路的四个关键环节，校验条件与耗时特征差别很大，不能混为一类。
+              <p><strong>划分依据：</strong>只存最终回答命中率低（本组测试中约八成请求无法靠文本精确匹配到旧回答）；四类对象对应执行链路的四个关键环节，校验条件与耗时特征差别很大，不能混为一类。</p>
             </div>
           </div>
 
-          <!-- Right Panel: Full-height Aspect-matched SVG (580x454) -->
           <div class="panel">
             <div class="panel-title">
-              <span>单层管理的局限与背后的核心矛盾</span>
+              <span>单层管理的局限与三对矛盾</span>
             </div>
 
             <svg viewBox="0 0 580 454" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
@@ -473,20 +445,18 @@
                 </marker>
               </defs>
 
-              <!-- Column Headers (y: 2..40) -->
               <rect x="2" y="2" width="256" height="38" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.5"/>
               <text x="130" y="26" fill="#9f2b2b" font-size="16" font-weight="700" text-anchor="middle">单层管理遇到的问题</text>
 
               <rect x="302" y="2" width="276" height="38" fill="#f7f0e2" stroke="#a16207" stroke-width="1.5"/>
-              <text x="440" y="26" fill="#a16207" font-size="16" font-weight="700" text-anchor="middle">背后的核心矛盾</text>
+              <text x="440" y="26" fill="#a16207" font-size="16" font-weight="700" text-anchor="middle">面临的主要矛盾</text>
 
-              <!-- Row 1 (y: 54..176, height=122) -->
               <rect x="2" y="54" width="256" height="122" fill="#faf7f0" stroke="#e2ddd3" stroke-width="1.2"/>
               <rect x="2" y="54" width="4.5" height="122" fill="#9f2b2b"/>
               <text x="18" y="83" fill="#9f2b2b" font-size="15.5" font-weight="700">1. 校验与失效粒度各异</text>
-              <text x="18" y="110" fill="#44403c" font-size="14">plan 核槽位、rag 核证据版本、</text>
-              <text x="18" y="133" fill="#44403c" font-size="14">act 核表与快照、resp 核全链路；</text>
-              <text x="18" y="158" fill="#57534e" font-size="13.2">单层规则无法通用于四类对象</text>
+              <text x="18" y="110" fill="#44403c" font-size="14">计划看执行步骤，检索看证据版本，</text>
+              <text x="18" y="133" fill="#44403c" font-size="14">工具看表与快照，回答看整条链路；</text>
+              <text x="18" y="158" fill="#57534e" font-size="13.2">四类对象的有效条件差别太大</text>
 
               <line x1="260" y1="115" x2="296" y2="115" stroke="#a16207" stroke-width="2" marker-end="url(#mArr)"/>
 
@@ -496,49 +466,43 @@
               <text x="316" y="133" fill="#44403c" font-size="14">而不是过期时间；计划只需核对结构，</text>
               <text x="316" y="158" fill="#a16207" font-size="13.2" font-weight="600">回答须核对全链路条件，难套统一规则</text>
 
-              <!-- Row 2 (y: 192..314, height=122) -->
               <rect x="2" y="192" width="256" height="122" fill="#faf7f0" stroke="#e2ddd3" stroke-width="1.2"/>
               <rect x="2" y="192" width="4.5" height="122" fill="#9f2b2b"/>
               <text x="18" y="221" fill="#9f2b2b" font-size="15.5" font-weight="700">2. 各阶段重算代价悬殊</text>
               <text x="18" y="248" fill="#44403c" font-size="14">不同只读查询耗时可相差数倍，</text>
               <text x="18" y="271" fill="#44403c" font-size="14">回答生成又叠加了中间阶段开销；</text>
-              <text x="18" y="296" fill="#57534e" font-size="13.2">各层孤立定价失去统一比较尺度</text>
+              <text x="18" y="296" fill="#57534e" font-size="13.2">各层各自估算收益，缺乏统一比较标准</text>
 
               <line x1="260" y1="253" x2="296" y2="253" stroke="#a16207" stroke-width="2" marker-end="url(#mArr)"/>
 
               <rect x="302" y="192" width="276" height="122" fill="#fffdf9" stroke="#d9b872" stroke-width="1.4"/>
               <text x="316" y="221" fill="#1c1917" font-size="15.5" font-weight="700">矛盾二 · 单条对象省时并非固定</text>
               <text x="316" y="248" fill="#44403c" font-size="14">保留一份回答能额外省多少时间，取决</text>
-              <text x="316" y="271" fill="#44403c" font-size="14">于下层查询是否已在缓存；现有定价</text>
+              <text x="316" y="271" fill="#44403c" font-size="14">于下层查询是否已在缓存；现有估值</text>
               <text x="316" y="296" fill="#a16207" font-size="13.2" font-weight="600">[GDSF; Marconi] 未考虑阶段间收益重叠</text>
 
-              <!-- Row 3 (y: 330..452, height=122) -->
               <rect x="2" y="330" width="256" height="122" fill="#faf7f0" stroke="#e2ddd3" stroke-width="1.2"/>
               <rect x="2" y="330" width="4.5" height="122" fill="#9f2b2b"/>
               <text x="18" y="359" fill="#9f2b2b" font-size="15.5" font-weight="700">3. 外部更新沿链路传导</text>
               <text x="18" y="386" fill="#44403c" font-size="14">修订规则或数据表，可能只影响</text>
               <text x="18" y="409" fill="#44403c" font-size="14">单次检索，也可能改写调用参数</text>
-              <text x="18" y="434" fill="#57534e" font-size="13.2">甚至新增分支，分立失效顾此失彼</text>
+              <text x="18" y="434" fill="#57534e" font-size="13.2">甚至新增分支，各层单独失效顾此失彼</text>
 
               <line x1="260" y1="391" x2="296" y2="391" stroke="#a16207" stroke-width="2" marker-end="url(#mArr)"/>
 
               <rect x="302" y="330" width="276" height="122" fill="#fffdf9" stroke="#d9b872" stroke-width="1.4"/>
               <text x="316" y="359" fill="#1c1917" font-size="15.5" font-weight="700">矛盾三 · 对象前后关联且路径会变</text>
-              <text x="316" y="386" fill="#44403c" font-size="14">四类结果按执行顺序彼此依赖，并非孤</text>
-              <text x="316" y="409" fill="#44403c" font-size="14">立键值对；外部更新既可让某步失效，</text>
+              <text x="316" y="386" fill="#44403c" font-size="14">四类结果按执行顺序先后依赖，并非</text>
+              <text x="316" y="409" fill="#44403c" font-size="14">无关条目；外部更新既可让某步失效，</text>
               <text x="316" y="434" fill="#a16207" font-size="13.2" font-weight="600">也可能改写后续调用，不能各管各的</text>
             </svg>
           </div>
         </div>
 
         <div class="footer-block">
-          <div class="footer-meta">
-            <span>实证依据：第五版第一章第 1.0–1.3 节 · m1_capacity_reuse_5seeds.csv · plan_slot_binding_summary.json</span>
-            <span>口径：执行链路结构剖析、单体标定与跨层系统耦合分析</span>
-          </div>
           <div class="footer-refs">
             <strong>参考文献：</strong>
-            <span><span class="ref-tag">[5]</span> Chillara et al., <em>SemanticALLI</em>, arXiv:2601.16286 <span class="ref-preprint">preprint</span></span>
+            <span><span class="ref-tag">[5]</span> Chillara et al., <em>SemanticALLI</em>, arXiv:2601.16286</span>
             <span><span class="ref-tag">[6]</span> Kim et al., <em>AgenticCache</em>, MLSys 2026</span>
             <span><span class="ref-tag">[7]</span> Cherkasova, <em>GDSF</em>, HPL-98-69, 1998</span>
             <span><span class="ref-tag">[8]</span> Pan et al., <em>Marconi</em>, MLSys 2025</span>
@@ -546,233 +510,228 @@
         </div>
       </section>
 
-      <!-- SLIDE 3: 跨层复用机会与价值耦合 -->
+      <!-- SLIDE 3: 回答未命中后的中间复用机会与空间竞争 -->
       <section class="slide">
         <div>
           <div class="masthead">
             <span>第一章 面向流式智能体的异质缓存机制与生命周期管理策略</span>
-            <span><strong>问题背景与分析</strong> · 各阶段复用机会与跨层耦合</span>
+            <span><strong>问题背景与分析</strong> · 中间复用机会与固定分区空间浪费</span>
           </div>
           <div class="headline-block">
-            <h1>四类对象各有复用机会，但上层跳过下层使收益无法直接相加</h1>
-            <p class="deck-lead">现有顶会工作分别验证了计划、工具与知识单层缓存的有效性，但在容量有限时，回答命中会跳过下层查询，多份证据也须同时齐全才能省去检索。</p>
+            <h1>回答未命中后仍有三成中间复用机会，固定分区导致过半淘汰本可避免</h1>
+            <p class="deck-lead">仅精确复用回答时，两组长流仍有大量中间步骤可省；将四类对象按类型固定分区后，各区空闲空间无法相互调剂，加剧了跨层收益与留存的矛盾。</p>
           </div>
         </div>
 
         <div class="body-grid" style="grid-template-columns: 1.15fr 1.05fr;">
-          <!-- Left Figure: Full-height Bar Chart + Coupling Cards (660x454) -->
           <div class="panel">
             <div class="panel-title">
-              <span>25% 工作集容量下的各层命中率与跨层耦合</span>
+              <span>回答未命中后的中间复用比例与固定分区空间诊断</span>
             </div>
-            <svg viewBox="0 0 660 454" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-              <!-- Bar 1 -->
-              <text x="0" y="24" fill="#1c1917" font-size="16.5" font-weight="700">检索证据集（rag · 版本一致）</text>
-              <text x="540" y="24" fill="#0f5c52" font-size="13.5" font-weight="600" text-anchor="end">知识层参考：Cortex (NSDI'26)</text>
-              <rect x="0" y="34" width="540" height="30" fill="#e7e5e0"/>
-              <rect x="0" y="34" width="281.9" height="30" fill="#0f5c52"/>
-              <text x="554" y="56" fill="#0f5c52" font-size="19.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">52.2%</text>
 
-              <!-- Bar 2 -->
-              <text x="0" y="100" fill="#1c1917" font-size="16.5" font-weight="700">参数化计划（plan · 结构命中）</text>
-              <text x="540" y="100" fill="#0f5c52" font-size="13.5" font-weight="600" text-anchor="end">计划层参考：Agentic Plan Caching (NeurIPS'25)</text>
-              <rect x="0" y="110" width="540" height="30" fill="#e7e5e0"/>
-              <rect x="0" y="110" width="273.2" height="30" fill="#0f5c52"/>
-              <text x="554" y="132" fill="#0f5c52" font-size="19.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">50.6%</text>
+            <div style="background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--teal); padding:6px 10px; font-size:12.6px; line-height:1.38; color:var(--ink-soft); flex-shrink:0;">
+              <p><strong>两组测试流（各 3 条流、共 45,000 请求）：</strong><strong>原组</strong>为原有测试流；<strong>独立组</strong>在同一任务集上重排请求序列并改写问法。下图条形均为“仅文本精确匹配才复用回答”回放中的中间复用比例。</p>
+            </div>
 
-              <!-- Bar 3 -->
-              <text x="0" y="176" fill="#1c1917" font-size="16.5" font-weight="700">只读工具结果（act · 同快照）</text>
-              <text x="540" y="176" fill="#a16207" font-size="13.5" font-weight="600" text-anchor="end">工具层参考：TVCACHE (ICML'26)</text>
-              <rect x="0" y="186" width="540" height="30" fill="#e7e5e0"/>
-              <rect x="0" y="186" width="178.2" height="30" fill="#a16207"/>
-              <text x="554" y="208" fill="#a16207" font-size="19.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">33.0%</text>
+            <svg viewBox="0 0 660 400" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+              <!-- Legend -->
+              <rect x="0" y="2" width="12" height="10" fill="#0f5c52"/>
+              <text x="17" y="11" fill="#1c1917" font-size="12.2" font-weight="700">原组（原有测试流）</text>
+              <rect x="148" y="2" width="12" height="10" fill="#6ca39b"/>
+              <text x="165" y="11" fill="#1c1917" font-size="12.2" font-weight="700">独立组（重排序列 + 改写问法）</text>
 
-              <!-- Bar 4 -->
-              <text x="0" y="252" fill="#1c1917" font-size="16.5" font-weight="700">精确回答（resp · 安全命中）</text>
-              <text x="540" y="252" fill="#57534e" font-size="13.5" text-anchor="end">覆盖最窄，但命中一次可跳过全部步骤</text>
-              <rect x="0" y="262" width="540" height="30" fill="#e7e5e0"/>
-              <rect x="0" y="262" width="101.0" height="30" fill="#9f2b2b"/>
-              <text x="554" y="284" fill="#9f2b2b" font-size="19.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">18.7%</text>
+              <!-- 1. 至少复用一项中间结果 (bar max=390px for 100%) -->
+              <text x="0" y="34" fill="#1c1917" font-size="13.6" font-weight="700">至少复用一项中间结果（分母：回答未命中请求）</text>
+              <rect x="0" y="40" width="390" height="15" fill="#e7e5e0"/>
+              <rect x="0" y="40" width="141.1" height="15" fill="#0f5c52"/>
+              <text x="398" y="52" fill="#0f5c52" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">原组 36.19% (13,036/36,024)</text>
+              <rect x="0" y="58" width="390" height="15" fill="#e7e5e0"/>
+              <rect x="0" y="58" width="103.5" height="15" fill="#6ca39b"/>
+              <text x="398" y="70" fill="#44403c" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">独立组 26.55% (9,492/35,756)</text>
 
-              <!-- Coupling schematic below bars (y: 320..450, height=130) -->
-              <rect x="0" y="320" width="320" height="130" fill="#faf7f0" stroke="#9f2b2b" stroke-width="1.6"/>
-              <text x="16" y="352" fill="#9f2b2b" font-size="16.5" font-weight="700">耦合一 · 回答命中会跳过下层查询</text>
-              <text x="16" y="384" fill="#44403c" font-size="15">resp 命中后直接返回，只有重新生成</text>
-              <text x="16" y="408" fill="#44403c" font-size="15">回答时，缓存查询才能省去数据库访问</text>
-              <text x="16" y="434" fill="#57534e" font-size="13.2">跨层收益存在重叠，不能简单累加</text>
+              <!-- 2. 只读 SQL 结果复用 -->
+              <text x="0" y="96" fill="#1c1917" font-size="13.6" font-weight="700">只读 SQL 结果复用（分母：未命中且需查 SQL 请求）</text>
+              <rect x="0" y="102" width="390" height="15" fill="#e7e5e0"/>
+              <rect x="0" y="102" width="84.2" height="15" fill="#a16207"/>
+              <text x="398" y="114" fill="#a16207" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">原组 21.58% (5,644/26,155)</text>
+              <rect x="0" y="120" width="390" height="15" fill="#e7e5e0"/>
+              <rect x="0" y="120" width="86.3" height="15" fill="#cf9c4a"/>
+              <text x="398" y="132" fill="#44403c" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">独立组 22.12% (5,276/23,847)</text>
 
-              <rect x="340" y="320" width="320" height="130" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.6"/>
-              <text x="356" y="352" fill="#0f5c52" font-size="16.5" font-weight="700">耦合二 · 多份证据须同时齐全</text>
-              <text x="356" y="384" fill="#44403c" font-size="15">分析需同时引用多份证据，单留一份</text>
-              <text x="356" y="408" fill="#44403c" font-size="15">无法省去整次检索，容易被单独估值低估</text>
-              <text x="356" y="434" fill="#0f5c52" font-size="13.2" font-weight="600">5 条种子流 · 各 3,000 请求实测均值</text>
+              <!-- 3. 完整检索证据复用 -->
+              <text x="0" y="158" fill="#1c1917" font-size="13.6" font-weight="700">完整检索证据复用（分母：未命中且需检索请求）</text>
+              <rect x="0" y="164" width="390" height="15" fill="#e7e5e0"/>
+              <rect x="0" y="164" width="73.5" height="15" fill="#0f5c52"/>
+              <text x="398" y="176" fill="#0f5c52" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">原组 18.85% (6,790/36,024)</text>
+              <rect x="0" y="182" width="390" height="15" fill="#e7e5e0"/>
+              <rect x="0" y="182" width="67.5" height="15" fill="#6ca39b"/>
+              <text x="398" y="194" fill="#44403c" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">独立组 17.30% (6,187/35,756)</text>
+
+              <!-- 4. 参数化计划复用 -->
+              <text x="0" y="220" fill="#1c1917" font-size="13.6" font-weight="700">参数化计划复用（分母：未命中且适用计划模板请求）</text>
+              <rect x="0" y="226" width="390" height="15" fill="#e7e5e0"/>
+              <rect x="0" y="226" width="195.7" height="15" fill="#57534e"/>
+              <text x="398" y="238" fill="#44403c" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">原组 50.18% (6,279/12,512)</text>
+              <rect x="0" y="244" width="390" height="15" fill="#e7e5e0"/>
+              <rect x="0" y="244" width="3" height="15" fill="#9f2b2b"/>
+              <text x="398" y="256" fill="#9f2b2b" font-size="12.2" font-weight="700">独立组 0%（新问法过滤条件未绑定）</text>
+
+              <!-- Bottom two diagnostic cards -->
+              <rect x="0" y="272" width="322" height="126" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.6"/>
+              <text x="14" y="297" fill="#9f2b2b" font-size="14.6" font-weight="700">验证流固定分区空间浪费（56.27%）</text>
+              <text x="14" y="320" fill="#44403c" font-size="13">总预算 1,081,537 B 按类型切死配额：</text>
+              <text x="14" y="342" fill="#9f2b2b" font-size="13.6" font-weight="700">3,803 次淘汰中 2,140 次全局仍有空位</text>
+              <text x="14" y="364" fill="#44403c" font-size="12.8">SQL 区被迫淘汰 972 条结果，其中</text>
+              <text x="14" y="384" fill="#44403c" font-size="12.8">748 条后续再次被请求，引发重复取数</text>
+
+              <rect x="338" y="272" width="322" height="126" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.6"/>
+              <text x="352" y="297" fill="#0f5c52" font-size="14.6" font-weight="700">跨层依赖与证据块共享</text>
+              <text x="352" y="322" fill="#44403c" font-size="13.2">• 若退款汇总已驻留，淘汰回答后</text>
+              <text x="352" y="343" fill="#44403c" font-size="13.2">  重新作答也无须再查总额</text>
+              <text x="352" y="366" fill="#44403c" font-size="13.2">• 两份检索共享同一证据块时，</text>
+              <text x="352" y="386" fill="#0f5c52" font-size="13.2" font-weight="600">  单删一份无法释放该块物理空间</text>
             </svg>
           </div>
 
-          <!-- Right Panel: 2 Challenges + Stretched 3-Card Example + Callout -->
           <div class="panel">
             <div class="panel-title">
-              <span>跨层耦合的核心难题与业务实例</span>
+              <span>跨层留存难题与退款分析连续追问示例</span>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px; flex-shrink:0;">
-              <div style="background:#f8ecec; border-top:2px solid var(--crimson); padding:8px 10px; font-size:13px; line-height:1.38; color:var(--ink-soft);">
-                <div style="font-weight:700; color:var(--crimson); margin-bottom:2px;">难题一 · 单对象排序会算错收益</div>
-                回答命中已跳过的工作易被重复计算，成套使用的多份证据又易被低估，孤立排序会失真。
+              <div style="background:#f8ecec; border-top:2px solid var(--crimson); padding:8px 10px; font-size:13px; line-height:1.4; color:var(--ink-soft);">
+                <div style="font-weight:700; color:var(--crimson); margin-bottom:3px;">难题一 · 同一条目的价值随驻留状态变化</div>
+                <p>回答命中会跳过下层查询，多份证据须同时齐全才省去检索；脱离当前缓存状态单独排序，无法权衡留上层还是留下层。</p>
               </div>
-              <div style="background:#f7f0e2; border-top:2px solid var(--amber); padding:8px 10px; font-size:13px; line-height:1.38; color:var(--ink-soft);">
-                <div style="font-weight:700; color:var(--amber); margin-bottom:2px;">难题二 · 留存与更新复用互相影响</div>
-                回答因政策修订失效时依赖的查询仍可用；若更新前将其淘汰，更新后即便未变也只能重查。
+              <div style="background:#f7f0e2; border-top:2px solid var(--amber); padding:8px 10px; font-size:13px; line-height:1.4; color:var(--ink-soft);">
+                <div style="font-weight:700; color:var(--amber); margin-bottom:3px;">难题二 · 固定分区无法动态调剂空间</div>
+                <p>各类对象在请求流中的冷热与体积持续波动，按类型切死容量会导致热区频繁误删、冷区长期闲置。</p>
               </div>
             </div>
 
             <div style="font-size:13.2px; font-weight:700; color:var(--ink); padding-bottom:2px; border-bottom:1px dashed #d6d3cd; flex-shrink:0;">
-              实例：一份经营简报的三类更新演变（退款政策 + 仓配规则 + 退款明细）
+              示例：退款分析中的连续追问与局部复用演变
             </div>
 
             <div class="card-stack" style="gap:7px;">
               <div class="card-box" style="padding:7px 11px; font-size:13.5px; line-height:1.38;">
-                <strong>情形一 · 仅修订政策文字：</strong>7 天窗口、权限与快照均未变，已留存的退款明细直接用于新回答，免去重查数据库。
+                <p><strong>追问一 · 查近 7 天总额后追问异常门店占比：</strong>时段、口径、权限与快照未变，沿用先前总额，仅补查门店明细与异常判定依据。</p>
               </div>
               <div class="card-box" style="padding:7px 11px; font-size:13.5px; line-height:1.38;">
-                <strong>情形二 · 窗口由 7 天扩至 30 天：</strong>旧明细覆盖不足而失效，但参数化计划模板仍适用，绑定新窗口后重取数。
+                <p><strong>追问二 · 统计窗口扩大到 30 天：</strong>原 7 天总额不再适用，但判定异常所依据的政策条款仍有效，可继续沿用检索证据。</p>
               </div>
               <div class="card-box warn" style="padding:7px 11px; font-size:13.5px; line-height:1.38;">
-                <strong>情形三 · 新政策要求补查物流异常：</strong>原有查询虽全通过核验，仍须将新增读取并入当前计划；未变仓配规则继续复用。
+                <p><strong>更新情形 · 异常阈值修订并追加库存核验：</strong>原退款明细仍可复用，但需按新规则重判异常门店，并补充执行新增的库存核验步骤。</p>
               </div>
             </div>
 
             <div class="callout">
-              <strong>研究缺口：</strong>现有单层缓存只管各自这一层的命中 <span class="cite warn">[NeurIPS'25; ICML'26; NSDI'26]</span>，没有处理容量有限时跨层收益重叠以及更新后的局部复用问题。
+              <p><strong>现有不足：</strong>现有工作分别优化回答 <span class="cite warn">[GPTCache; vCache]</span>、计划 <span class="cite warn">[NeurIPS'25]</span>、工具 <span class="cite warn">[TVCACHE]</span> 与知识 <span class="cite warn">[Cortex]</span> 单层命中，尚未在统一空间内按跨层重算开销调度留存。</p>
             </div>
           </div>
         </div>
 
         <div class="footer-block">
-          <div class="footer-meta">
-            <span>实证依据：exp_motivation/results/m1_capacity_reuse_5seeds.csv（dataset-v0.7.0）· 第五版第一章第 1.1 节</span>
-            <span>口径：受控回放命中率统计与运行机理分析</span>
-          </div>
           <div class="footer-refs">
             <strong>参考文献：</strong>
             <span><span class="ref-tag">[9]</span> Zhang et al., <em>Agentic Plan Caching</em>, NeurIPS 2025</span>
             <span><span class="ref-tag">[10]</span> Kumar et al., <em>TVCACHE</em>, ICML 2026</span>
             <span><span class="ref-tag">[11]</span> Ruan et al., <em>Cortex</em>, USENIX NSDI 2026</span>
+            <span><span class="ref-tag">[12]</span> Bang, <em>GPTCache</em>, EMNLP-W 2023; Schroeder et al., <em>vCache</em>, ICLR 2026</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 4: 静态策略与纯语义匹配的安全性瓶颈（图 1-1） -->
+      <!-- SLIDE 4: 回答复用的业务对象错配与通知滞后风险（对应第六版图 1-1） -->
       <section class="slide">
         <div>
           <div class="masthead">
             <span>第一章 面向流式智能体的异质缓存机制与生命周期管理策略</span>
-            <span><strong>问题背景与分析</strong> · 五种回答缓存策略对照</span>
+            <span><strong>问题背景与分析</strong> · 固定候选回答的逐项条件诊断</span>
           </div>
           <div class="headline-block">
-            <h1>单靠回答层跳过全链路，会受限于语义错配、版本过期与容量淘汰</h1>
-            <p class="deck-lead">经典语义缓存以向量相似度直接决定放行 <span class="cite">[GPTCache, EMNLP-W'23]</span>，但全局阈值难以兼顾命中与正确性 <span class="cite">[vCache, ICLR'26]</span>，且存在键碰撞与投毒风险 <span class="cite warn">[NDSS'26; ICML'26]</span>。</p>
+            <h1>单靠语义与可见版本放行回答，仍受限于业务对象错配与通知滞后</h1>
+            <p class="deck-lead">语义相近的提问可能询问不同业务指标；即使指标一致且可见版本未变，更新生效到通知到达之间的时间差仍会引入静默过期风险 <span class="cite warn">[NDSS'26; ICML'26]</span>。</p>
           </div>
         </div>
 
-        <div class="body-grid" style="grid-template-columns: 1.28fr 0.92fr;">
-          <!-- Left Figure: Full-height Grouped Bar Chart (780x454) -->
+        <div class="body-grid" style="grid-template-columns: 1.24fr 0.96fr;">
           <div class="panel">
             <div class="panel-title">
-              <span>有效复用率（全请求）与命中中误用拆分对照</span>
+              <span>固定 5,065 个语义候选下逐项增加复用条件的影响（每百次请求）</span>
             </div>
-            <svg viewBox="0 0 780 454" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-              <!-- Legend -->
-              <rect x="176" y="6" width="14" height="14" fill="#0f5c52"/>
-              <text x="196" y="18" fill="#1c1917" font-size="14.5">有效复用率（全请求分母）</text>
-              <rect x="398" y="6" width="14" height="14" fill="#9f2b2b"/>
-              <text x="418" y="18" fill="#1c1917" font-size="14.5">条件错配（命中分母）</text>
-              <rect x="594" y="6" width="14" height="14" fill="#a16207"/>
-              <text x="614" y="18" fill="#1c1917" font-size="14.5">版本过期（命中分母）</text>
+            <svg viewBox="0 0 760 454" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+              <rect x="195" y="6" width="14" height="14" fill="#0f5c52"/>
+              <text x="215" y="18" fill="#1c1917" font-size="14.5">每百次请求有效复用</text>
+              <rect x="410" y="6" width="14" height="14" fill="#9f2b2b"/>
+              <text x="430" y="18" fill="#1c1917" font-size="14.5">每百次请求误用</text>
 
-              <!-- Axes -->
-              <line x1="176" y1="38" x2="176" y2="416" stroke="#1c1917" stroke-width="1.8"/>
-              <line x1="176" y1="416" x2="764" y2="416" stroke="#a8a29e" stroke-width="1.4"/>
-              <line x1="362" y1="38" x2="362" y2="416" stroke="#e7e5e0" stroke-width="1"/>
-              <line x1="548" y1="38" x2="548" y2="416" stroke="#e7e5e0" stroke-width="1"/>
-              <line x1="734" y1="38" x2="734" y2="416" stroke="#e7e5e0" stroke-width="1"/>
-              <text x="176" y="440" fill="#57534e" font-size="14.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">0%</text>
-              <text x="362" y="440" fill="#57534e" font-size="14.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">25%</text>
-              <text x="548" y="440" fill="#57534e" font-size="14.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">50%</text>
-              <text x="734" y="440" fill="#57534e" font-size="14.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">75%</text>
+              <line x1="195" y1="36" x2="195" y2="336" stroke="#1c1917" stroke-width="1.8"/>
+              <line x1="195" y1="336" x2="735" y2="336" stroke="#a8a29e" stroke-width="1.4"/>
+              <line x1="355" y1="36" x2="355" y2="336" stroke="#e7e5e0" stroke-width="1"/>
+              <line x1="515" y1="36" x2="515" y2="336" stroke="#e7e5e0" stroke-width="1"/>
+              <line x1="675" y1="36" x2="675" y2="336" stroke="#e7e5e0" stroke-width="1"/>
+              <text x="195" y="356" fill="#57534e" font-size="13.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">0</text>
+              <text x="355" y="356" fill="#57534e" font-size="13.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">20</text>
+              <text x="515" y="356" fill="#57534e" font-size="13.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">40</text>
+              <text x="675" y="356" fill="#57534e" font-size="13.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">60</text>
 
-              <!-- Scale: 1% = 7.44px -->
-              <!-- Row 1: TTL 短档 (0.54h) -->
-              <text x="162" y="80" fill="#1c1917" font-size="16.5" font-weight="700" text-anchor="end">TTL（短档 0.54h）</text>
-              <text x="162" y="102" fill="#57534e" font-size="13.2" text-anchor="end">按键+有效期 · 不查版本/权限</text>
-              <rect x="176" y="56" width="271.2" height="26" fill="#0f5c52"/>
-              <text x="456" y="75" fill="#0f5c52" font-size="16" font-weight="700" font-family="ui-monospace,Consolas,monospace">36.45%</text>
-              <rect x="176" y="88" width="86.5" height="26" fill="#9f2b2b"/>
-              <rect x="262.5" y="88" width="24.5" height="26" fill="#a16207"/>
-              <text x="296" y="107" fill="#44403c" font-size="14.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">11.63% 错配 + 3.29% 过期（共 14.92%）</text>
+              <!-- Scale: 1 unit = 8px -->
+              <text x="182" y="80" fill="#1c1917" font-size="16" font-weight="700" text-anchor="end">仅按相似度筛选</text>
+              <text x="182" y="100" fill="#57534e" font-size="12.5" text-anchor="end">（余弦 ≥ 0.88）</text>
+              <rect x="195" y="54" width="435.2" height="24" fill="#0f5c52"/>
+              <text x="638" y="71" fill="#0f5c52" font-size="15.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">54.40</text>
+              <rect x="195" y="84" width="127.7" height="24" fill="#9f2b2b"/>
+              <text x="331" y="101" fill="#9f2b2b" font-size="15" font-weight="700" font-family="ui-monospace,Consolas,monospace">15.96（命中内误用 22.69%）</text>
 
-              <!-- Row 2: TTL 长档 (13.5h) -->
-              <text x="162" y="174" fill="#1c1917" font-size="16.5" font-weight="700" text-anchor="end">TTL（长档 13.5h）</text>
-              <text x="162" y="196" fill="#57534e" font-size="13.2" text-anchor="end">有效期拉长 · 过期占比骤升</text>
-              <rect x="176" y="150" width="275.9" height="26" fill="#0f5c52"/>
-              <text x="460" y="169" fill="#0f5c52" font-size="16" font-weight="700" font-family="ui-monospace,Consolas,monospace">37.08%</text>
-              <rect x="176" y="182" width="79.0" height="26" fill="#9f2b2b"/>
-              <rect x="255.0" y="182" width="119.4" height="26" fill="#a16207"/>
-              <text x="383" y="201" fill="#a16207" font-size="14.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">10.62% 错配 + 16.05% 过期（共 26.66%）</text>
+              <text x="182" y="176" fill="#1c1917" font-size="16" font-weight="700" text-anchor="end">加业务对象明确一致</text>
+              <text x="182" y="196" fill="#57534e" font-size="12.5" text-anchor="end">（拒绝冲突与未识别）</text>
+              <rect x="195" y="150" width="305.0" height="24" fill="#0f5c52"/>
+              <text x="508" y="167" fill="#0f5c52" font-size="15.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">38.13</text>
+              <rect x="195" y="180" width="24.2" height="24" fill="#9f2b2b"/>
+              <text x="228" y="197" fill="#9f2b2b" font-size="15" font-weight="700" font-family="ui-monospace,Consolas,monospace">3.03（命中内误用 7.36%）</text>
 
-              <!-- Row 3: 纯语义相似度 -->
-              <text x="162" y="268" fill="#1c1917" font-size="16.5" font-weight="700" text-anchor="end">纯语义相似度</text>
-              <text x="162" y="290" fill="#57534e" font-size="13.2" text-anchor="end">如 GPTCache · 总命中 75.55%</text>
-              <rect x="176" y="244" width="281.2" height="26" fill="#0f5c52"/>
-              <text x="466" y="263" fill="#0f5c52" font-size="16" font-weight="700" font-family="ui-monospace,Consolas,monospace">37.79%</text>
-              <rect x="176" y="276" width="355.8" height="26" fill="#9f2b2b"/>
-              <rect x="531.8" y="276" width="16.0" height="26" fill="#a16207"/>
-              <text x="556" y="295" fill="#9f2b2b" font-size="14.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">47.82% 错配 + 2.15% 过期</text>
+              <text x="182" y="272" fill="#0f5c52" font-size="16" font-weight="700" text-anchor="end">再核对系统可见版本</text>
+              <text x="182" y="292" fill="#57534e" font-size="12.5" text-anchor="end">（依据已到达通知）</text>
+              <rect x="195" y="246" width="298.2" height="24" fill="#0f5c52"/>
+              <text x="501" y="263" fill="#0f5c52" font-size="15.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">37.28</text>
+              <rect x="195" y="276" width="12.6" height="24" fill="#a16207"/>
+              <text x="216" y="293" fill="#a16207" font-size="15" font-weight="700" font-family="ui-monospace,Consolas,monospace">1.57（仍余 36 例依赖文档已变）</text>
 
-              <!-- Row 4: 版本感知策略 -->
-              <text x="162" y="362" fill="#1c1917" font-size="16.5" font-weight="700" text-anchor="end">版本感知策略</text>
-              <text x="162" y="384" fill="#0f5c52" font-size="13.2" font-weight="600" text-anchor="end">在线核验版本、权限与时间窗</text>
-              <rect x="176" y="338" width="349.6" height="26" fill="#0f5c52"/>
-              <text x="534" y="357" fill="#0f5c52" font-size="16" font-weight="700" font-family="ui-monospace,Consolas,monospace">46.99%</text>
-              <rect x="176" y="370" width="4" height="26" fill="#0f5c52"/>
-              <text x="190" y="389" fill="#0f5c52" font-size="14.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">0% 误用 · 但 33.35% 存在安全候选仍被重算</text>
+              <!-- Bottom diagnostic callout box inside SVG -->
+              <rect x="4" y="376" width="752" height="74" fill="#faf7f0" stroke="#a16207" stroke-width="1.5"/>
+              <text x="18" y="403" fill="#a16207" font-size="15" font-weight="700">核对可见版本后仍余 36 例版本变化的原因</text>
+              <text x="18" y="431" fill="#44403c" font-size="14.2">其中 24 例属于“更新已生效但通知尚未到达”的时间差窗口；系统单凭已收到通知无法察觉该变化。</text>
             </svg>
           </div>
 
-          <!-- Right Panel: Compact Definitions + 2 Stretched Cards + Callout -->
           <div class="panel">
             <div class="panel-title">
-              <span>指标口径与对照结论</span>
-            </div>
-
-            <div style="background:#f5f1e8; border:1px solid #d6d3cd; padding:8px 11px; font-size:12.8px; line-height:1.42; color:var(--ink-soft); flex-shrink:0;">
-              <div><strong style="color:var(--crimson);">条件错配：</strong>文档版本未变，但实体、权限、时间窗或范围不符。</div>
-              <div><strong style="color:var(--amber);">版本过期：</strong>缓存写入后所读文档已更新，策略未察觉而返回旧答。</div>
-              <div><strong style="color:var(--teal);">版本感知：</strong>50 条 LRU 容量下，在线核验版本、权限与时间窗。</div>
+              <span>两类放行风险的成因与难点</span>
             </div>
 
             <div class="card-stack">
               <div class="card-box warn">
-                <div class="card-box-title">找候选与定放行必须分开</div>
-                纯语义策略命中率达 <span class="num-crimson">75.55%</span>，但 <span class="num-crimson">47.82%</span> 存在条件错配；仅靠自适应阈值 <span class="cite">[vCache]</span> 仍缺显式条件与版本校验，并易受碰撞攻击 <span class="cite warn">[NDSS'26; ICML'26]</span>。
+                <div class="card-box-title">难点一 · 业务条件严格与自然语言表达模糊之间的矛盾</div>
+                <p>向量表示擅长捕捉句意相近，却容易忽略“销售额与退款额”这类一字之差带来的含义翻转（<span class="mono">658</span> 例对象冲突全部错配）；改用规则提取又容易受提问省略和改写影响，导致大量有效请求因对象信息不全而被误拒（<span class="mono">1,444</span> 例未识别请求中 <span class="num-teal">1,171</span> 例实为有效）。放行当下无法得知真实结果，只靠单一阈值很难兼顾不出错与高命中。</p>
+              </div>
+              <div class="card-box amb">
+                <div class="card-box-title">难点二 · 更新生效早于通知到达形成的时间盲区</div>
+                <p>流式场景下，外部数据往往先于通知生效。在通知抵达前，缓存记录的版本与系统所见版本完全一致，仅靠版本比对无从察觉内容已变（<span class="num-crimson">36</span> 例依赖变动中 <span class="num-crimson">24</span> 例发生在这段间隙）。每次命中都回源核验会抵消缓存省时的作用，改用固定有效期又难以适应不同业务域的更新快慢和突发改动。</p>
               </div>
               <div class="card-box">
-                <div class="card-box-title">严格校验下仍受容量制约</div>
-                版本感知策略将误用压至 <span class="num-teal">0%</span>、有效复用升至 <span class="num-teal">46.99%</span>，但仍有 <span class="num-teal">33.35%</span> 存在安全候选的请求因 LRU 淘汰而被迫重算。
+                <div class="card-box-title">解决思路 · 语义与时效分开把关，按更新强度动态收紧窗口</div>
+                <p>单一阈值和固定有效期难以同时防住对象错配与静默过期：语义核验需把“明确冲突直接拦截”与“信息不全时按在线反馈评估风险”分开处理；时效控制则在不回源的前提下，结合历史更新频率与近期通知增量动态收紧复用窗口。</p>
               </div>
             </div>
 
             <div class="callout teal">
-              <strong>小结：</strong>语义相似度只能用来找候选，能否放行必须核对条件与版本；即便零误用，有限容量下仍需判断哪些高价值候选值得留下。
+              <p><strong>对应设计：</strong>后续方案（算法 1-1）据此将显式对象校验、按通知轮次分段的 Beta 风险评分与更新暴露量预算结合，把语义与时效两重风险分别控制。</p>
             </div>
           </div>
         </div>
 
         <div class="footer-block">
-          <div class="footer-meta">
-            <span>实证依据：exp_motivation/results/m2_summary.md · 五条请求流真值标注均值（对应图 1-1）</span>
-            <span>注：不必要重算指同题最近八条历史记录内存在安全候选但策略未命中</span>
-          </div>
           <div class="footer-refs">
             <strong>参考文献：</strong>
             <span><span class="ref-tag">[12]</span> Bang, <em>GPTCache</em>, NLP-OSS @ EMNLP 2023</span>
@@ -783,85 +742,87 @@
         </div>
       </section>
 
-      <!-- SLIDE 5: 外部更新的局部影响、改写代价与关联路径 -->
+      <!-- SLIDE 5: 外部更新的局部影响与按需局部重执行动机 -->
       <section class="slide">
         <div>
           <div class="masthead">
             <span>第一章 面向流式智能体的异质缓存机制与生命周期管理策略</span>
-            <span><strong>问题背景与分析</strong> · 外部更新影响范围与修复粒度</span>
+            <span><strong>问题背景与分析</strong> · 外部更新与按需局部重执行动机</span>
           </div>
           <div class="headline-block">
-            <h1>回答因更新失效后，整篇作废误伤六成请求，须退回中间步骤复用</h1>
-            <p class="deck-lead">外部更新往往只影响旧回答中的局部内容（类似推理层按块重算 <span class="cite">[Cache-Craft, SIGMOD'25]</span>）；但直接改写旧回答文本 <span class="cite">[RARR, ACL'23]</span> 既不稳定也没省时，更稳妥的做法是按读取依赖复用未变步骤。</p>
+            <h1>外部更新多为局部影响，直接改写旧回答收益有限，更宜按步骤局部重执行</h1>
+            <p class="deck-lead">更新到达后，按整篇文档作废会误伤六成关联配对，而直接让模型改写旧回答文本 <span class="cite">[RARR, ACL'23]</span> 既慢又不稳；更稳妥的做法是沿当前执行依赖复用未变步骤，仅重做受影响或新增环节。</p>
           </div>
         </div>
 
         <div style="flex:1; display:flex; flex-direction:column; gap:12px; margin-top:10px; min-height:0;">
-          <!-- Top two data panels -->
           <div style="display:grid; grid-template-columns: 1.18fr 1fr; gap:20px; flex:1.18; min-height:0;">
             <div class="panel" style="padding:12px 17px; gap:7px;">
               <div class="panel-title">
-                <span>40 次受控更新的实际影响比例（2,791 个文档关联对）</span>
+                <span>一、为何不能按整篇文档作废：40 次受控文档更新配对</span>
               </div>
-              <svg viewBox="0 0 680 192" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-                <rect x="0" y="6" width="411" height="62" fill="#e7e5e0" stroke="#78716c" stroke-width="1.2"/>
-                <text x="205.5" y="34" fill="#1c1917" font-size="18.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">60.5%（1,689 对）</text>
-                <text x="205.5" y="56" fill="#57534e" font-size="14" text-anchor="middle">所用证据片段均未改变</text>
+              <div style="background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--teal); padding:7px 11px; font-size:13.2px; line-height:1.4; color:var(--ink-soft); flex-shrink:0;">
+                <p>将 40 次受控更新与请求所引用文档逐一匹配，在同文档关联的 <strong class="mono" style="color:var(--ink);">2,791</strong> 对请求与更新中，按实际引用片段核对如下（仅统计通知到达后的 850 对时，亦有 492 对未引用改动片段）：</p>
+              </div>
+              <svg viewBox="0 0 680 100" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0" y="4" width="411" height="58" fill="#e7e5e0" stroke="#78716c" stroke-width="1.2"/>
+                <text x="205.5" y="30" fill="#1c1917" font-size="17.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">60.52%（1,689 对）</text>
+                <text x="205.5" y="51" fill="#57534e" font-size="13.5" text-anchor="middle">未直接引用本次改动片段</text>
 
-                <rect x="411" y="6" width="196" height="62" fill="#0f5c52"/>
-                <text x="509" y="34" fill="#fff" font-size="17" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">28.8%</text>
-                <text x="509" y="56" fill="#d1fae5" font-size="13.5" text-anchor="middle">不足半数事实变化</text>
+                <rect x="411" y="4" width="196" height="58" fill="#0f5c52"/>
+                <text x="509" y="30" fill="#fff" font-size="16" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">28.8%（805 对）</text>
+                <text x="509" y="51" fill="#d1fae5" font-size="13" text-anchor="middle">不足半数事实变化</text>
 
-                <rect x="607" y="6" width="73" height="62" fill="#9f2b2b"/>
-                <text x="643.5" y="43" fill="#fff" font-size="15.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">10.6%</text>
+                <rect x="607" y="4" width="73" height="58" fill="#9f2b2b"/>
+                <text x="643.5" y="30" fill="#fff" font-size="14.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">10.6%</text>
+                <text x="643.5" y="51" fill="#fee2e2" font-size="12" text-anchor="middle">过半变化</text>
 
-                <path d="M 411 74 L 411 85 L 680 85 L 680 74" fill="none" stroke="#1c1917" stroke-width="1.5"/>
-                <text x="545" y="107" fill="#1c1917" font-size="15" font-weight="700" text-anchor="middle">受影响 1,102 对中，73.0% 涉及事实不足一半</text>
-
-                <rect x="0" y="124" width="332" height="62" fill="#faf7f0" stroke="#e2ddd3"/>
-                <rect x="0" y="124" width="4" height="62" fill="#0f5c52"/>
-                <text x="16" y="150" fill="#0f5c52" font-size="15.2" font-weight="700">数据血缘切换：623 对中仅 82 对受影响</text>
-                <text x="16" y="174" fill="#57534e" font-size="13.5">按整篇文档失效会误伤超过八成关联请求</text>
-
-                <rect x="348" y="124" width="332" height="62" fill="#faf7f0" stroke="#e2ddd3"/>
-                <rect x="348" y="124" width="4" height="62" fill="#9f2b2b"/>
-                <text x="364" y="150" fill="#9f2b2b" font-size="15.2" font-weight="700">指标口径修订：347 对中 264 对受影响</text>
-                <text x="364" y="174" fill="#57534e" font-size="13.5">不同更新类型影响面差异显著，须按依赖核验</text>
+                <path d="M 411 68 L 411 77 L 680 77 L 680 68" fill="none" stroke="#1c1917" stroke-width="1.4"/>
+                <text x="545" y="96" fill="#1c1917" font-size="14" font-weight="700" text-anchor="middle">直接引用改动片段的 1,102 对中，73.0% 仅变动不足半数事实</text>
               </svg>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; flex-shrink:0;">
+                <div style="background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--teal); padding:6px 10px; font-size:12.6px; line-height:1.38; color:var(--ink-soft);">
+                  <div style="font-weight:700; color:var(--teal); margin-bottom:2px;">改动波及范围远小于整篇</div>
+                  <p>按整篇文档作废会重复执行大量输入未变的读取步骤，须按实际引用与过滤范围定位。</p>
+                </div>
+                <div style="background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--crimson); padding:6px 10px; font-size:12.6px; line-height:1.38; color:var(--ink-soft);">
+                  <div style="font-weight:700; color:var(--crimson); margin-bottom:2px;">规则变动还会增删步骤</div>
+                  <p>仅查旧引用清单会漏掉新规则追加的库存核验等步骤，须结合当前控制依赖确定重做范围。</p>
+                </div>
+              </div>
             </div>
 
             <div class="panel" style="padding:12px 17px; gap:7px;">
               <div class="panel-title">
-                <span>局部改写旧回答的先导实测</span>
+                <span>二、为何不直接改写旧回答：文本改写的实测代价</span>
               </div>
-              <div style="background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--crimson); padding:7px 11px; font-size:13.4px; line-height:1.38; color:var(--ink-soft); flex-shrink:0;">
-                RARR 根据新证据局部修订旧回答文本；在 30 个变更样本中，双重校验通过率仅 <span class="num-crimson">66.67%</span>，计入回退后期望耗时 <span class="mono">8,004.8 ms</span>，与重生成（<span class="mono">8,581.9 ms</span>）相近。
+              <div style="background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--crimson); padding:7px 11px; font-size:13.2px; line-height:1.4; color:var(--ink-soft); flex-shrink:0;">
+                <p>既然变化多为局部，最直接的做法是用新证据修改旧回答（如 RARR <span class="cite">[ACL'23]</span>）。但 30 个变更样本中校验通过率仅 <span class="num-crimson">66.67%</span>，计入失败回退后平均耗时 <span class="mono">8,004.8 ms</span>，与直接重新生成（<span class="mono">8,581.9 ms</span>）相近。</p>
               </div>
               <svg viewBox="0 0 540 124" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-                <text x="0" y="18" fill="#1c1917" font-size="14.5" font-weight="700">合成简报：局部改写相对直接重生成的耗时配对差（中位数）</text>
+                <text x="0" y="18" fill="#1c1917" font-size="14.2" font-weight="700">多源简报实测：局部改写比直接重新生成多花的时间（中位数）</text>
 
-                <text x="0" y="51" fill="#44403c" font-size="14.5">销售规则更新</text>
-                <rect x="120" y="35" width="108" height="21" fill="#9f2b2b"/>
-                <text x="238" y="51" fill="#9f2b2b" font-size="14.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">+215 ms</text>
-                <text x="330" y="51" fill="#57534e" font-size="13.5">质量均 0/3</text>
+                <text x="0" y="51" fill="#44403c" font-size="14">销售规则更新</text>
+                <rect x="105" y="35" width="69" height="21" fill="#9f2b2b"/>
+                <text x="182" y="51" fill="#9f2b2b" font-size="14.2" font-weight="700" font-family="ui-monospace,Consolas,monospace">+215 ms</text>
+                <text x="358" y="51" fill="#57534e" font-size="13">更慢，且易漏改新规则</text>
 
-                <text x="0" y="84" fill="#44403c" font-size="14.5">退款政策更新</text>
-                <rect x="120" y="68" width="269" height="21" fill="#9f2b2b"/>
-                <text x="398" y="84" fill="#9f2b2b" font-size="14.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">+538 ms</text>
-                <text x="478" y="84" fill="#57534e" font-size="13.5">0/3 vs 3/3</text>
+                <text x="0" y="84" fill="#44403c" font-size="14">退款政策更新</text>
+                <rect x="105" y="68" width="172" height="21" fill="#9f2b2b"/>
+                <text x="285" y="84" fill="#9f2b2b" font-size="14.2" font-weight="700" font-family="ui-monospace,Consolas,monospace">+538 ms</text>
+                <text x="358" y="84" fill="#57534e" font-size="13">更慢，且易残存旧口径</text>
 
-                <text x="0" y="117" fill="#44403c" font-size="14.5">仓库说明更新</text>
-                <rect x="120" y="101" width="265" height="21" fill="#9f2b2b"/>
-                <text x="394" y="117" fill="#9f2b2b" font-size="14.5" font-weight="700" font-family="ui-monospace,Consolas,monospace">+530 ms</text>
-                <text x="478" y="117" fill="#57534e" font-size="13.5">3/3 vs 2/3</text>
+                <text x="0" y="117" fill="#44403c" font-size="14">仓库说明更新</text>
+                <rect x="105" y="101" width="170" height="21" fill="#9f2b2b"/>
+                <text x="283" y="117" fill="#9f2b2b" font-size="14.2" font-weight="700" font-family="ui-monospace,Consolas,monospace">+530 ms</text>
+                <text x="358" y="117" fill="#57534e" font-size="13">更慢，质量并不更稳</text>
               </svg>
             </div>
           </div>
 
-          <!-- Bottom unified flow diagram -->
           <div class="panel" style="padding:11px 17px; flex:0.74; gap:7px;">
             <div class="panel-title">
-              <span>留存、更新与按需复用的关联路径</span>
+              <span>三、按需局部重执行思路：沿控制依赖增量复用，并与有限容量留存衔接 <span class="cite">[SIGMOD'01]</span></span>
             </div>
             <svg viewBox="0 0 1280 112" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -870,47 +831,41 @@
                 </marker>
               </defs>
               <rect x="2" y="12" width="234" height="88" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.8"/>
-              <text x="119" y="47" fill="#9f2b2b" font-size="17.5" font-weight="700" text-anchor="middle">外部更新事件到达</text>
-              <text x="119" y="75" fill="#57534e" font-size="14.5" text-anchor="middle">文档 / 数据快照 / 业务规则</text>
+              <text x="119" y="47" fill="#9f2b2b" font-size="17" font-weight="700" text-anchor="middle">1. 外部更新到达</text>
+              <text x="119" y="75" fill="#57534e" font-size="14.2" text-anchor="middle">文档片段、数据快照或规则变更</text>
 
               <line x1="236" y1="56" x2="294" y2="56" stroke="#0f5c52" stroke-width="2.2" marker-end="url(#mTeal5)"/>
 
               <rect x="298" y="12" width="256" height="88" fill="#fffdf9" stroke="#0f5c52" stroke-width="1.8"/>
-              <text x="426" y="47" fill="#0f5c52" font-size="17.5" font-weight="700" text-anchor="middle">按读取范围筛查影响</text>
-              <text x="426" y="75" fill="#44403c" font-size="14.5" text-anchor="middle">避免按整篇文档粗粒度误伤</text>
+              <text x="426" y="47" fill="#0f5c52" font-size="17" font-weight="700" text-anchor="middle">2. 按读取范围标记待核验</text>
+              <text x="426" y="75" fill="#44403c" font-size="14.2" text-anchor="middle">不发后台查询，避免整篇误伤</text>
 
               <line x1="554" y1="56" x2="612" y2="56" stroke="#0f5c52" stroke-width="2.2" marker-end="url(#mTeal5)"/>
 
               <rect x="616" y="6" width="342" height="100" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.8"/>
-              <text x="787" y="36" fill="#1c1917" font-size="17.5" font-weight="700" text-anchor="middle">请求到达后按步骤分别处理</text>
-              <text x="787" y="64" fill="#0f5c52" font-size="15" font-weight="700" text-anchor="middle">未变步骤直接复用 · 变更/新增步骤重算</text>
-              <text x="787" y="90" fill="#9f2b2b" font-size="14.5" text-anchor="middle">关键依赖缺失或校验不通过时安全回退</text>
+              <text x="787" y="36" fill="#1c1917" font-size="17" font-weight="700" text-anchor="middle">3. 请求到达时按需局部重执行</text>
+              <text x="787" y="64" fill="#0f5c52" font-size="14.8" font-weight="700" text-anchor="middle">未变步骤复用缓存 · 变更或新增步骤重做</text>
+              <text x="787" y="90" fill="#9f2b2b" font-size="14" text-anchor="middle">跳过已退出分支，避开低效文本改写</text>
 
               <line x1="958" y1="56" x2="1016" y2="56" stroke="#0f5c52" stroke-width="2.2" marker-end="url(#mTeal5)"/>
 
-              <rect x="1020" y="12" width="258" height="88" fill="#1c1917"/>
-              <text x="1149" y="47" fill="#f7f4ee" font-size="17.5" font-weight="700" text-anchor="middle">有限容量下的留存决策</text>
-              <text x="1149" y="75" fill="#d6d3d1" font-size="14.5" text-anchor="middle">决定哪些中间结果留在缓存里</text>
+              <rect x="1020" y="12" width="258" height="88" fill="#fffdf9" stroke="#1c1917" stroke-width="1.8"/>
+              <text x="1149" y="47" fill="#1c1917" font-size="17" font-weight="700" text-anchor="middle">4. 依赖有限容量下的留存</text>
+              <text x="1149" y="75" fill="#57534e" font-size="14.2" text-anchor="middle">高价值中间结果须在更新前被留住</text>
             </svg>
           </div>
         </div>
 
         <div class="footer-block">
-          <div class="footer-meta">
-            <span>实证依据：m3_update_impact_events.csv · repair_40 标定 · brief_followup 先导试验（对应图 1-2）</span>
-            <span>口径：受控更新统计与先导试验，非最终端到端实验结论</span>
-          </div>
           <div class="footer-refs">
             <strong>参考文献：</strong>
-            <span><span class="ref-tag">[16]</span> Agarwal et al., <em>Cache-Craft</em>, ACM SIGMOD 2025</span>
-            <span><span class="ref-tag">[17]</span> Gao et al., <em>RARR</em>, ACL 2023</span>
-            <span><span class="ref-tag">[18]</span> Mistry et al., <em>Materialized View Selection &amp; Maintenance</em>, ACM SIGMOD 2001</span>
-            <span><span class="ref-tag">[19]</span> Zeng &amp; Jin, <em>FinCacheServe</em>, arXiv:2607.26076 <span class="ref-preprint">preprint</span></span>
+            <span><span class="ref-tag">[16]</span> Gao et al., <em>RARR</em>, ACL 2023</span>
+            <span><span class="ref-tag">[17]</span> Mistry et al., <em>Materialized View Selection &amp; Maintenance</em>, ACM SIGMOD 2001</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 6: 现有方法缺陷总结与研究缺口 -->
+      <!-- SLIDE 6: 现有方法局限与研究缺口 -->
       <section class="slide">
         <div>
           <div class="masthead">
@@ -918,13 +873,12 @@
             <span><strong>问题背景与分析</strong> · 现有方法局限与研究缺口</span>
           </div>
           <div class="headline-block">
-            <h1>现有缓存路线各自为政，难以兼顾应用层安全复用、跨层留存与局部修复</h1>
+            <h1>现有缓存路线侧重不同层级，尚未兼顾安全复用、局部重执行与统一调度</h1>
             <p class="deck-lead">现有研究分别优化了推理状态、单层命中或文档级失效，但面对请求与更新持续交错的应用层多步链路，三类主流路线在关键环节上均存在明显缺口。</p>
           </div>
         </div>
 
         <div class="body-grid" style="grid-template-columns: 1.26fr 0.94fr;">
-          <!-- Left Panel: Full-height Comparison Table + Callout -->
           <div class="panel">
             <div class="panel-title">
               <span>现有三类主流缓存路线的局限对照</span>
@@ -946,7 +900,7 @@
                       <span style="font-size:12px; color:var(--muted);">CachedAttention · KVFlow<br>RAGCache · Cache-Craft</span>
                     </td>
                     <td>复用模型推理中的 token 前缀、上下文块或知识片段键值状态，降低推理侧重算</td>
-                    <td>停留在推理层，省不掉应用层占四成耗时的检索与工具调用；也管不了外部文档是否过期、工具参数如何重绑以及回答与当前事实是否一致</td>
+                    <td>停留在推理层，省不掉应用层占 <span class="num-teal">40.74%</span> 耗时的检索与工具调用；也管不了外部文档是否过期、工具参数如何重绑以及回答与当前事实是否一致</td>
                   </tr>
                   <tr>
                     <td>
@@ -954,7 +908,7 @@
                       <span style="font-size:12px; color:var(--muted);">GPTCache · vCache<br>Agentic Plan Caching · TVCACHE</span>
                     </td>
                     <td>回答层靠向量相似度跳过全链路；单层中间缓存分别复用计划模板、工具价值或中间状态</td>
-                    <td>纯语义匹配缺显式业务条件与版本核验（实测 <span class="num-crimson">47.82%</span> 条件错配、<span class="num-crimson">2.15%</span> 版本过期）；各层彼此割裂，未处理上层跳过下层与多块齐备的收益重叠，无法在同一容量内跨类比较价值</td>
+                    <td>仅靠相似度缺业务对象与时效核验（固定候选每百误用 <span class="num-crimson">15.96</span> 次，通知滞后仍漏网）；固定分区导致 <span class="num-crimson">56.27%</span> 淘汰本可避免，未处理跨层收益重叠</td>
                   </tr>
                   <tr>
                     <td>
@@ -962,18 +916,17 @@
                       <span style="font-size:12px; color:var(--muted);">文档/表整片失效<br>FinCacheServe · RARR</span>
                     </td>
                     <td>按文档版本或证据依赖使关联回答失效，或依据新证据在文本层局部修订旧回答</td>
-                    <td>按文档或表整体失效误伤过重（实测 <span class="num-crimson">60.5%</span> 配对所用片段未变），只追上次命中又会漏掉新入库材料；文本局部改写回退开销大（<span class="mono">8,004.8</span> vs <span class="mono">8,581.9 ms</span>）、质量不稳，且无法复用底层步骤</td>
+                    <td>按文档整片失效误伤过重（<span class="num-crimson">60.52%</span> 配对未直接引用改动片段），只查旧引用又会漏掉新增文档或分支；文本改写回退开销大（<span class="mono">8,004.8</span> vs <span class="mono">8,581.9 ms</span>）且质量不稳</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
             <div class="callout">
-              <strong>共性短板：</strong>上述方法大多假定外部环境相对稳定，或只围绕单一缓存层与整篇回答设计规则，难以应对请求与更新长期交错的多步应用链路。
+              <p><strong>共同局限：</strong>上述方法大多假定外部环境相对稳定，或只围绕单一缓存层与整篇回答设计规则，难以应对空间有限、请求与更新持续交错的多步应用链路。</p>
             </div>
           </div>
 
-          <!-- Right Panel: Compact Matrix + Stretched 3-Layer Gap Cards + Callout -->
           <div class="panel">
             <div class="panel-title">
               <span>现有路线与流式应用层需求的三个落差</span>
@@ -983,63 +936,59 @@
               <rect x="0" y="2" width="490" height="28" fill="#f3efe6"/>
               <line x1="0" y1="2" x2="490" y2="2" stroke="#1c1917" stroke-width="2"/>
               <line x1="0" y1="30" x2="490" y2="30" stroke="#1c1917" stroke-width="1.5"/>
-              <text x="10" y="20" fill="#1c1917" font-size="13" font-weight="700">关键能力维度</text>
+              <text x="10" y="20" fill="#1c1917" font-size="13" font-weight="700">关键需求</text>
               <text x="212" y="20" fill="#44403c" font-size="12.2" font-weight="700" text-anchor="middle">推理KV</text>
               <text x="296" y="20" fill="#44403c" font-size="12.2" font-weight="700" text-anchor="middle">单层/语义</text>
               <text x="382" y="20" fill="#44403c" font-size="12.2" font-weight="700" text-anchor="middle">粗失效/改写</text>
               <text x="454" y="20" fill="#0f5c52" font-size="12.2" font-weight="700" text-anchor="middle">本文需求</text>
 
               <rect x="424" y="31" width="66" height="44" fill="#eaf3f1"/>
-              <text x="10" y="50" fill="#1c1917" font-size="13" font-weight="700">显式+隐含安全放行</text>
-              <text x="10" y="67" fill="#57534e" font-size="11.4">核对条件、版本与对象差异</text>
+              <text x="10" y="50" fill="#1c1917" font-size="13" font-weight="700">回答安全复用判定</text>
+              <text x="10" y="67" fill="#57534e" font-size="11.4">核对业务语义、对象与数据时效</text>
               <text x="212" y="58" fill="#9f2b2b" font-size="13.2" font-weight="700" text-anchor="middle">未覆盖</text>
-              <text x="296" y="58" fill="#a16207" font-size="12.8" font-weight="700" text-anchor="middle">缺条件校验</text>
+              <text x="296" y="58" fill="#a16207" font-size="12.8" font-weight="700" text-anchor="middle">缺对象时效</text>
               <text x="382" y="58" fill="#a16207" font-size="12.8" font-weight="700" text-anchor="middle">偏重版本</text>
               <text x="454" y="58" fill="#0f5c52" font-size="14" font-weight="700" text-anchor="middle">必备</text>
               <line x1="0" y1="75" x2="490" y2="75" stroke="#e7e5e0" stroke-width="1"/>
 
               <rect x="424" y="76" width="66" height="44" fill="#eaf3f1"/>
-              <text x="10" y="95" fill="#1c1917" font-size="13" font-weight="700">四类对象统一留存</text>
-              <text x="10" y="112" fill="#57534e" font-size="11.4">跨层边际收益与共享预算</text>
-              <text x="212" y="103" fill="#9f2b2b" font-size="13.2" font-weight="700" text-anchor="middle">单层状态</text>
-              <text x="296" y="103" fill="#9f2b2b" font-size="12.8" font-weight="700" text-anchor="middle">各层割裂</text>
-              <text x="382" y="103" fill="#9f2b2b" font-size="12.8" font-weight="700" text-anchor="middle">未涉及</text>
+              <text x="10" y="95" fill="#1c1917" font-size="13" font-weight="700">按需局部重执行</text>
+              <text x="10" y="112" fill="#57534e" font-size="11.4">兼顾分支增删与未变步骤复用</text>
+              <text x="212" y="103" fill="#a16207" font-size="12.8" font-weight="700" text-anchor="middle">仅推理块</text>
+              <text x="296" y="103" fill="#9f2b2b" font-size="12.8" font-weight="700" text-anchor="middle">整条失效</text>
+              <text x="382" y="103" fill="#a16207" font-size="12.8" font-weight="700" text-anchor="middle">误伤/不稳</text>
               <text x="454" y="103" fill="#0f5c52" font-size="14" font-weight="700" text-anchor="middle">必备</text>
               <line x1="0" y1="120" x2="490" y2="120" stroke="#e7e5e0" stroke-width="1"/>
 
               <rect x="424" y="121" width="66" height="43" fill="#eaf3f1"/>
-              <text x="10" y="140" fill="#1c1917" font-size="13" font-weight="700">更新后按步骤局部修复</text>
-              <text x="10" y="157" fill="#57534e" font-size="11.4">兼顾分支增删与未变复用</text>
-              <text x="212" y="148" fill="#a16207" font-size="12.8" font-weight="700" text-anchor="middle">仅推理块</text>
-              <text x="296" y="148" fill="#9f2b2b" font-size="12.8" font-weight="700" text-anchor="middle">整条失效</text>
-              <text x="382" y="148" fill="#a16207" font-size="12.8" font-weight="700" text-anchor="middle">误伤/不稳</text>
+              <text x="10" y="140" fill="#1c1917" font-size="13" font-weight="700">异质缓存统一调度</text>
+              <text x="10" y="157" fill="#57534e" font-size="11.4">重算开销估计与共享字节预算</text>
+              <text x="212" y="148" fill="#9f2b2b" font-size="13.2" font-weight="700" text-anchor="middle">单层状态</text>
+              <text x="296" y="148" fill="#9f2b2b" font-size="12.8" font-weight="700" text-anchor="middle">各自管理</text>
+              <text x="382" y="148" fill="#9f2b2b" font-size="12.8" font-weight="700" text-anchor="middle">未涉及</text>
               <text x="454" y="148" fill="#0f5c52" font-size="14" font-weight="700" text-anchor="middle">必备</text>
               <line x1="0" y1="164" x2="490" y2="164" stroke="#1c1917" stroke-width="1.5"/>
             </svg>
 
             <div class="card-stack" style="gap:7px;">
               <div class="card-box" style="padding:7px 11px; font-size:13.5px; line-height:1.38;">
-                <strong>放行层：</strong>缺显式业务条件校验与隐含对象差异的在线风险约束。
-              </div>
-              <div class="card-box amb" style="padding:7px 11px; font-size:13.5px; line-height:1.38;">
-                <strong>留存层：</strong>缺跨四类对象的统一重算成本尺度与共享字节预算调度。
+                <p><strong>复用判定：</strong>缺少兼顾业务对象一致性、在线反馈与更新暴露量时效约束的安全放行机制。</p>
               </div>
               <div class="card-box warn" style="padding:7px 11px; font-size:13.5px; line-height:1.38;">
-                <strong>修复层：</strong>缺按读取范围标记待核验、按分支变化局部重放的增量维护机制。
+                <p><strong>局部重执行：</strong>缺少按读取范围标记待核验、再沿当前控制依赖按需重做的增量执行机制。</p>
+              </div>
+              <div class="card-box amb" style="padding:7px 11px; font-size:13.5px; line-height:1.38;">
+                <p><strong>统一调度：</strong>缺少跨四类对象的重算开销估计、共享证据块分摊与统一字节预算准入淘汰机制。</p>
               </div>
             </div>
 
             <div class="callout teal">
-              <strong>引出本文方案：</strong>围绕上述三个缺口，后续方案分别从安全放行、跨层留存与按需局部修复三个环节展开设计。
+              <p><strong>引出本文方案：</strong>围绕上述缺口，下文沿请求处理流向，依次展开“面向外部更新的缓存复用”与“重算开销感知的统一调度”两项研究内容。</p>
             </div>
           </div>
         </div>
 
         <div class="footer-block">
-          <div class="footer-meta">
-            <span>依据：第五版第一章第 1.0.2–1.0.4 节相关工作梳理与第 1.1 节实证数据</span>
-            <span>口径：按推理层、单层应用缓存、更新失效与改写三条路线归类</span>
-          </div>
           <div class="footer-refs">
             <strong>参考文献：</strong>
             <span><span class="ref-tag">[1]</span> Gao et al., <em>CachedAttention</em>, USENIX ATC 2024</span>
