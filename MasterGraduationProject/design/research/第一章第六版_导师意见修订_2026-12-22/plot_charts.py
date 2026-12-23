@@ -25,6 +25,8 @@ from plot_style import (AMBER, BLUE, GRAY, GRID, INK, LAB_BLUE, LAB_GRAY, LAB_GR
                         WAIT_GRAY, export, make_fig, panel_tag, patch_key)
 
 scripts = Path.home() / '.gemini/config/skills/nature-figure/scripts'
+if not (scripts / 'audit_panel_alignment.py').is_file():
+    scripts = Path.home() / '.codex/skills/nature-figure/scripts'
 sys.path.insert(0, str(scripts))
 from audit_panel_alignment import require_matplotlib_panel_alignment
 
@@ -48,8 +50,8 @@ def risk():
     ax.set_xticks(x, labels)
     ax.set_ylim(0, 64)
     ax.set_yticks(range(0, 61, 10))
-    ax.set_xlabel('逐项叠加的复用校验条件')
-    ax.set_ylabel('回答复用次数（次 / 百请求）')
+    ax.set_xlabel('逐项增加的复用条件')
+    ax.set_ylabel('每百次请求的回答复用次数')
     ax.legend(frameon=False, loc='upper right', ncol=2, fontsize=8.0, handlelength=1.4)
     fig.subplots_adjust(left=0.125, right=0.965, top=0.92, bottom=0.185)
     return fig, data.m
@@ -64,9 +66,9 @@ def tradeoff():
 
     fig, axes = plt.subplots(2, 2, figsize=(6.9, 4.95), dpi=300, sharey='row')
     specs = [
-        (axes[0, 0], 'original', 'safe100', '标准表达', 'a', (0, 77), range(0, 61, 20), '每百请求安全复用（次）', True, False),
+        (axes[0, 0], 'original', 'safe100', '标准表达', 'a', (0, 77), range(0, 61, 20), '每百次请求的安全复用次数', True, False),
         (axes[0, 1], 'independent', 'safe100', '多样表达', 'b', (0, 77), range(0, 61, 20), '', False, False),
-        (axes[1, 0], 'original', 'risk100', '标准表达', 'c', (0, 7.6), range(0, 7, 2), '每百请求误用（次）', True, True),
+        (axes[1, 0], 'original', 'risk100', '标准表达', 'c', (0, 7.6), range(0, 7, 2), '每百次请求的误用次数', True, True),
         (axes[1, 1], 'independent', 'risk100', '多样表达', 'd', (0, 7.6), range(0, 7, 2), '', False, True),
     ]
     for ax, sample, field, title, letter, ylim, yticks, ylabel, show_y, show_x in specs:
@@ -230,7 +232,7 @@ def capacity_sensitivity():
         ax.set_xlim(5, 55)
         ax.set_ylim(*ylim)
         ax.set_yticks(yticks)
-        ax.set_xlabel('缓存容量比例（占验证流驻留峰值）')
+        ax.set_xlabel('缓存容量占峰值的比例')
         ax.set_ylabel('平均前台时延（ms）')
         panel_tag(ax, letter, title, x=-0.19, y=1.06)
 
@@ -263,7 +265,7 @@ def calls():
     fig, (a, b) = make_fig(width=6.9, height=3.40, ncols=2, sharey=True)
     for ax, key, title, letter in [
         (a, 'controlled', '受控执行（18 个事件）', 'a'),
-        (b, 'autonomous_common13', '自主执行（13 个共同通过事件）', 'b'),
+        (b, 'autonomous_common13', '自主执行（各方法均合格的 13 个事件）', 'b'),
     ]:
         rows = data.exp3_calls[key]
         drop_pct = 100.0 * (rows[2]['calls'] - rows[3]['calls']) / rows[2]['calls']
@@ -302,7 +304,7 @@ def calls():
 def delivery():
     """Fig 1-8: Dual-panel (a) backend access time & (b) total delivery time breakdown."""
     rows = data.exp3_delivery
-    short_ticks = ['完整\n重执行', '依赖图\n预重执行', '分支感知\n依赖图', '按需局部\n重执行']
+    short_ticks = ['完整\n重执行', '按原依赖图\n重新读取', '按分支选择\n读取步骤', '按需局部\n重执行']
     method_colors = [LAB_GRAY, LAB_BLUE, LAB_GREEN, OUR_RED]
     backend = np.array([r['backend_ms'] / 1000.0 for r in rows])
     model = np.array([r['model_ms'] / 1000.0 for r in rows])

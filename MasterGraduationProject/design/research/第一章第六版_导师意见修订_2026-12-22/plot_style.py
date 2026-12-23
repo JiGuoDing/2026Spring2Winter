@@ -86,7 +86,9 @@ def export(fig, out, stem):
             '{http://www.w3.org/2000/svg}text') if node.text]
     svg = out / f'{stem}.svg'
     fig.savefig(svg, pad_inches=0.08, metadata={'Date': None})
-    source = svg.read_text('utf8')
+    # Keep Matplotlib's multiline paths reproducible without trailing spaces.
+    source = '\n'.join(line.rstrip() for line in svg.read_text('utf8').splitlines()) + '\n'
+    svg.write_text(source, encoding='utf8', newline='\n')
     assert labels and all(label in source for label in labels), f'Missing SVG labels in {stem}'
     assert '<text' not in source and 'glyph0' not in source, f'Unexpected SVG text node in {stem}'
     fig.savefig(out / f'{stem}.pdf', pad_inches=0.08, metadata={'CreationDate': None, 'ModDate': None})
