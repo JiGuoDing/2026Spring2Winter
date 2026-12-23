@@ -34,7 +34,7 @@ g={(r['phase'],r['arm']):r for r in read(C+'groups.csv')}
 e=[r for r in read(C+'event_medians.csv') if r['phase']=='controlled' and r['subset']=='all_runs' and r['baseline']=='DepGraph-Strong']
 assert len(e)==18 and len(c)==640
 arms=['Full-Reexec','DepGraph-Base','DepGraph-Strong','DARP']
-names=['完整重执行','基本依赖图','增强依赖图','按需局部重执行']
+names=['完整重执行','依赖图预重执行','分支感知依赖图','按需局部重执行']
 aut=[r for r in c if r['phase']=='autonomous']
 ok=[k for k in sorted(set(r['event'] for r in aut)) if all(r['dual']=='True' for r in aut if r['event']==k)]
 assert len(ok)==13
@@ -49,12 +49,12 @@ lru='unified_lru_v5'
 old='unified_gdsf_avoided'
 new='unified_gdsf_combined'
 fixed='fixed_gdsf_combined'
-models={lru:'LRU','unified_gdsf_cover':'覆盖包 GDSF',old:'重算成本改进','unified_gdsf_shared':'仅增加共享分摊','unified_gdsf_selective':'仅增加选择性淘汰','priority':'无条件优先淘汰',fixed:'同估值固定分区',new:'组合改进'}
+models={lru:'统一池 LRU','unified_gdsf_cover':'完整检索包 GDSF',old:'重算成本感知 GDSF','unified_gdsf_shared':'共享分摊 GDSF','unified_gdsf_selective':'选择性淘汰 GDSF','priority':'全对象超窗淘汰 GDSF',fixed:'固定分区 GDSF',new:'分摊与选择性淘汰 GDSF'}
 gates = {
-    'v4_exact_only': '仅精确复用', 'v4_fixed_cosine': '固定余弦阈值',
-    'v5_structure_only': '仅结构门控', 'v5_lightweight_feedback': '原反馈门控',
-    'subject_only': '仅加对象校验', 'exposure_only': '仅加时效限制',
-    'fixed60': '对象＋60 分钟', 'fixed120': '对象＋120 分钟', 'adaptive': '联合判定',
+    'v4_exact_only': '精确匹配复用', 'v4_fixed_cosine': '固定相似度阈值',
+    'v5_structure_only': '静态参数校验', 'v5_lightweight_feedback': '语义反馈门控',
+    'subject_only': '对象校验反馈门控', 'exposure_only': '暴露预算反馈门控',
+    'fixed60': '对象校验＋固定时效（60 分钟）', 'fixed120': '对象校验＋固定时效（120 分钟）', 'adaptive': '语义时效联合判定',
 }
 
 
@@ -64,7 +64,7 @@ def table(cols,rows):
     return '\n'.join('| '+' | '.join(map(str,row))+' |' for row in [cols,['---']+['---:']*(len(cols)-1),*rows])
 tables={}
 
-sets={'original':'基准流','independent':'改写流'}
+sets={'original':'标准表达','independent':'多样表达'}
 caps={'tight':432615,'original':1036217,'main':1081537,'wide':2163074}
 a = {}
 pairs = {}
@@ -82,15 +82,15 @@ for sample in sets:
             assert index not in pairs
             pairs[index] = row
 assert len(a)==234
-tables[1]=table(['测试流与策略','每百安全复用','每百误用','命中内误用 / %','均值 / ms','P95 / ms'],
+tables[1]=table(['请求负载与策略','每百安全复用','每百误用','命中内误用 / %','均值 / ms','P95 / ms'],
  [[tag+'·'+label,*[fmt(a[sample,'normal','gate',k],f) for f in ('safe100','risk100','hit_risk_pct','mean_ms','p95_ms')]]
   for sample,tag in sets.items() for k,label in gates.items()])
 def both(sample,k,f):
     return ' / '.join(format(val(a[sample,x,'main',k],f),'.2f' if f.endswith('ms') else '.0f') for x in env)
-tables[2]=table(['测试流与策略','平均时延 / ms','P95 / ms','误用 / 次'],
+tables[2]=table(['请求负载与策略','平均时延 / ms','P95 / ms','误用 / 次'],
  [[tag+'·'+label,*[both(sample,k,f) for f in ('mean_ms','p95_ms','unsafe_reuses')]]
   for sample,tag in sets.items() for k,label in models.items()])
-tables[3]=table(['测试流与策略','规划','回答生成','SQL','检索','模型排队 / ms','调度 / ms'],
+tables[3]=table(['请求负载与策略','规划','回答生成','SQL','检索','模型排队 / ms','调度 / ms'],
  [[tag+'·'+models[k],*[both(sample,k,f) for f in ('plan','resp','sql','rag','llm_wait_ms','management_ms')]]
   for sample,tag in sets.items() for k in (lru,old,new)])
 def diff(sample,x,c,k):
@@ -99,7 +99,7 @@ def diff(sample,x,c,k):
 def interval(sample,x,c):
     r=pairs[sample,x,c,lru]
     return '[{:.2f}, {:.2f}]'.format(*(val(r,'saved_pct_500_'+end) for end in ('lo','hi')))
-tables[4]=table(['测试流与预算 / B','成本','较 LRU','降幅区间 / %','较重算成本改进','较同估值固定分区'],
+tables[4]=table(['请求负载与预算 / B','成本','较统一池 LRU','降幅区间 / %','较重算成本感知 GDSF','较固定分区 GDSF'],
  [[f'{tag}·{size:,}',label,diff(sample,x,c,lru),interval(sample,x,c),diff(sample,x,c,old),diff(sample,x,c,fixed)]
   for sample,tag in sets.items() for c,size in caps.items() for x,label in zip(env,['常规','高'])])
 tables[5]=table(['方法','受控 SQL','受控检索','受控合计','自主合计','自主交付 / s','自主执行合格'],
@@ -188,3 +188,177 @@ for r in d:
     assert abs(sum(r[k] for k in ('model_ms','backend_ms','other_ms'))-r['wall_ms']) < 1e-6
     r['model_share'] = r['model_ms']/r['wall_ms']
 reductions = {k: 1 - d[3][k]/d[2][k] for k in ('wall_ms','backend_ms','calls')}
+
+# Derived multi-baseline datasets for lab-style Figures 1-4..1-8 (zero source changes)
+exp1_methods = [
+    ('v4_exact_only', '精确匹配复用'),
+    ('v4_fixed_cosine', '固定相似度阈值'),
+    ('v5_lightweight_feedback', '语义反馈门控'),
+    ('fixed60', '对象校验＋60 分钟固定时效'),
+    ('fixed120', '对象校验＋120 分钟固定时效'),
+    ('adaptive', '语义时效联合判定（本文）'),
+]
+exp1_multi = {
+    sample: {
+        k: dict(
+            safe100=val(a[sample, 'normal', 'gate', k], 'safe100'),
+            risk100=val(a[sample, 'normal', 'gate', k], 'risk100'),
+        )
+        for k, _ in exp1_methods
+    }
+    for sample in sets
+}
+
+exp2_main_methods = [
+    (lru, '统一池 LRU'),
+    (fixed, '固定分区 GDSF'),
+    ('unified_gdsf_cover', '完整检索包 GDSF'),
+    (old, '重算成本感知 GDSF'),
+    ('priority', '全对象超窗淘汰 GDSF'),
+    (new, '分摊与选择性淘汰 GDSF（本文）'),
+]
+exp2_conditions = [
+    ('original', 'normal', '标准\n常规'),
+    ('original', 'heavy', '标准\n高成本'),
+    ('independent', 'normal', '多样\n常规'),
+    ('independent', 'heavy', '多样\n高成本'),
+]
+exp2_main = {
+    f'{sample}_{cost}': {
+        k: dict(
+            mean_ms=val(a[sample, cost, 'main', k], 'mean_ms'),
+            unsafe_reuses=int(a[sample, cost, 'main', k]['unsafe_reuses']),
+        )
+        for k, _ in exp2_main_methods
+    }
+    for sample, cost, _ in exp2_conditions
+}
+
+exp2_budget_keys = ['tight', 'original', 'main', 'wide']
+exp2_budget_labels = [f'{caps[c]/1e6:.3f}' for c in exp2_budget_keys]
+exp2_budget_methods = [
+    (lru, '统一池 LRU'),
+    (fixed, '固定分区 GDSF'),
+    (old, '重算成本感知 GDSF'),
+    (new, '分摊与选择性淘汰 GDSF（本文）'),
+]
+exp2_budgets = {
+    sample: {
+        k: [val(a[sample, 'normal', c, k], 'mean_ms') for c in exp2_budget_keys]
+        for k, _ in exp2_budget_methods
+    }
+    for sample in sets
+}
+
+# Proportional 3-tier capacity sensitivity (10%, 25%, 50% of 4,326,147 B peak) for Fig 1-6
+exp2_budget_ratio_keys = ['tight', 'main', 'wide']
+exp2_budget_ratios = [10, 25, 50]
+exp2_budget_line_methods = [
+    (lru, '统一池 LRU'),
+    (fixed, '固定分区 GDSF'),
+    ('unified_gdsf_cover', '完整检索包 GDSF'),
+    (old, '重算成本感知 GDSF'),
+    (new, '分摊与选择性淘汰 GDSF（本文）'),
+]
+exp2_budgets_ratio = {
+    sample: {
+        'ratios': exp2_budget_ratios,
+        'methods': {
+            mk: [val(a[sample, 'normal', bk, mk], 'mean_ms') for bk in exp2_budget_ratio_keys]
+            for mk, _ in exp2_budget_line_methods
+        },
+    }
+    for sample in sets
+}
+assert abs(exp2_budgets_ratio['original']['methods'][lru][0] - 6025.34) < 0.01
+assert abs(exp2_budgets_ratio['original']['methods'][new][0] - 3265.24) < 0.01
+assert abs(exp2_budgets_ratio['original']['methods'][lru][-1] - 1656.22) < 0.01
+assert abs(exp2_budgets_ratio['original']['methods'][new][-1] - 1661.33) < 0.01
+
+# Derived relative-to-LRU series retained for audit/table cross-check
+exp2_rel_methods = [
+    (fixed, '固定分区 GDSF'),
+    ('unified_gdsf_cover', '完整检索包 GDSF'),
+    (old, '重算成本感知 GDSF'),
+    ('priority', '全对象超窗淘汰 GDSF'),
+    (new, '分摊与选择性淘汰 GDSF（本文）'),
+]
+exp2_rel_main = {}
+for _s, _c, _ in exp2_conditions:
+    _ref_ms = val(a[_s, _c, 'main', lru], 'mean_ms')
+    _ref_bad = int(a[_s, _c, 'main', lru]['unsafe_reuses'])
+    _pr = pairs[_s, _c, 'main', lru]
+    exp2_rel_main[f'{_s}_{_c}'] = {
+        'methods': {
+            mk: dict(
+                saved_pct=100.0 * (_ref_ms - val(a[_s, _c, 'main', mk], 'mean_ms')) / _ref_ms,
+                bad_delta=int(a[_s, _c, 'main', mk]['unsafe_reuses']) - _ref_bad,
+            )
+            for mk, _ in exp2_rel_methods
+        },
+        'combined_ci': [
+            float(_pr['saved_pct_500_lo']),
+            float(_pr['saved_pct_500_hi']),
+        ],
+    }
+
+exp2_budget_rel_methods = [
+    (fixed, '固定分区 GDSF'),
+    ('unified_gdsf_cover', '完整检索包 GDSF'),
+    (old, '重算成本感知 GDSF'),
+    (new, '分摊与选择性淘汰 GDSF（本文）'),
+]
+exp2_budgets_rel = {}
+for _s in sets:
+    _lru_vals = [val(a[_s, 'normal', _bk, lru], 'mean_ms') for _bk in exp2_budget_keys]
+    exp2_budgets_rel[_s] = {
+        'methods': {
+            mk: [
+                100.0 * (_r - val(a[_s, 'normal', _bk, mk], 'mean_ms')) / _r
+                for _r, _bk in zip(_lru_vals, exp2_budget_keys)
+            ]
+            for mk, _ in exp2_budget_rel_methods
+        },
+        'combined_ci': [
+            [
+                float(pairs[_s, 'normal', _bk, lru]['saved_pct_500_lo']),
+                float(pairs[_s, 'normal', _bk, lru]['saved_pct_500_hi']),
+            ]
+            for _bk in exp2_budget_keys
+        ],
+    }
+
+assert abs(exp2_rel_main['original_normal']['methods'][new]['saved_pct'] - 9.84) < 0.01
+assert exp2_rel_main['original_normal']['methods'][new]['bad_delta'] == 34
+assert abs(exp2_rel_main['independent_normal']['methods'][new]['saved_pct'] - 7.52) < 0.01
+assert exp2_rel_main['independent_normal']['methods'][new]['bad_delta'] == 170
+assert abs(exp2_budgets_rel['original']['methods'][new][0] - 45.81) < 0.01
+assert abs(exp2_budgets_rel['independent']['methods'][new][0] - 23.08) < 0.01
+assert abs(exp2_budgets_rel['original']['methods'][new][-1] - (-0.31)) < 0.01
+assert abs(exp2_budgets_rel['independent']['methods'][new][-1] - (-0.49)) < 0.01
+
+exp3_arm_labels = ['完整重执行', '依赖图预重执行', '分支感知依赖图', '按需局部重执行（本文）']
+exp3_calls = {
+    'controlled': [
+        {k: int(g['controlled', arm][k]) for k in ('sql', 'rag', 'calls')}
+        for arm in arms
+    ],
+    'autonomous_common13': [
+        {k: int(r[k]) for k in ('sql', 'rag', 'calls')}
+        for r in d
+    ],
+}
+assert [x['calls'] for x in exp3_calls['controlled']] == [548, 268, 216, 168]
+assert [x['calls'] for x in exp3_calls['autonomous_common13']] == [360, 200, 172, 140]
+exp3_delivery = [
+    dict(
+        name=n,
+        backend_ms=r['backend_ms'],
+        model_ms=r['model_ms'],
+        other_ms=r['other_ms'],
+        wall_ms=r['wall_ms'],
+        model_share=r['model_share'],
+        calls=int(r['calls']),
+    )
+    for n, r in zip(names, d)
+]

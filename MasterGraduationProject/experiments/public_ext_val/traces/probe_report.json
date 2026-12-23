@@ -1,0 +1,221 @@
+{
+  "arrival_stats": {
+    "v1_test_4": {
+      "label": "v1_test_4 (standard 48h)",
+      "requests": 15000,
+      "duration_hours": 47.994,
+      "mean_rps": 0.0868,
+      "mean_rph": 312.54,
+      "iat_mean_s": 11.519,
+      "iat_p50_s": 2.0,
+      "iat_p95_s": 50.0,
+      "iat_p99_s": 104.0,
+      "iat_max_s": 335.0,
+      "iat_cv": 1.889,
+      "zero_iat_frac": 0.1919,
+      "fano_factor": {
+        "60s": 27.125,
+        "300s": 117.3,
+        "900s": 215.036
+      },
+      "peak_to_mean_ratio": {
+        "60s": 19.392,
+        "300s": 15.283,
+        "900s": 9.101
+      }
+    },
+    "trace_mooncake_3000": {
+      "label": "trace_mooncake_3000 (18h)",
+      "requests": 3000,
+      "duration_hours": 18.0,
+      "mean_rps": 0.0463,
+      "mean_rph": 166.67,
+      "iat_mean_s": 21.607,
+      "iat_p50_s": 0.0,
+      "iat_p95_s": 397.0,
+      "iat_p99_s": 398.0,
+      "iat_max_s": 398.0,
+      "iat_cv": 4.171,
+      "zero_iat_frac": 0.9456,
+      "fano_factor": {
+        "60s": 17.054,
+        "300s": 5.942,
+        "900s": 3.683
+      },
+      "peak_to_mean_ratio": {
+        "60s": 12.6,
+        "300s": 2.52,
+        "900s": 1.968
+      }
+    },
+    "trace_azure_3000": {
+      "label": "trace_azure_3000 (18h)",
+      "requests": 3000,
+      "duration_hours": 18.0,
+      "mean_rps": 0.0463,
+      "mean_rph": 166.67,
+      "iat_mean_s": 21.607,
+      "iat_p50_s": 15.0,
+      "iat_p95_s": 68.0,
+      "iat_p99_s": 97.08,
+      "iat_max_s": 166.0,
+      "iat_cv": 1.009,
+      "zero_iat_frac": 0.0363,
+      "fano_factor": {
+        "60s": 1.07,
+        "300s": 1.123,
+        "900s": 1.301
+      },
+      "peak_to_mean_ratio": {
+        "60s": 3.6,
+        "300s": 2.016,
+        "900s": 1.632
+      }
+    }
+  },
+  "compatibility_matrix": {
+    "v1_test_4_keys": [
+      "act_key",
+      "domain",
+      "eval_only",
+      "obj_types",
+      "observed_doc_ids",
+      "observed_rag_chunks",
+      "permission",
+      "plan_id",
+      "query_emb",
+      "query_text",
+      "rag_bundle_ids",
+      "req_id",
+      "snapshot",
+      "timestamp"
+    ],
+    "trace_keys": [
+      "act_key",
+      "cluster_id",
+      "domain",
+      "gold_doc_ids",
+      "gold_fact_spans",
+      "obj_types",
+      "permission",
+      "plan_id",
+      "query_emb",
+      "query_text",
+      "req_id",
+      "snapshot",
+      "timestamp"
+    ],
+    "missing_keys_in_trace": [
+      "eval_only",
+      "observed_doc_ids",
+      "observed_rag_chunks",
+      "rag_bundle_ids"
+    ],
+    "mooncake_nonnull_query_emb": 0,
+    "azure_nonnull_query_emb": 0,
+    "mooncake_text_in_v12_paraphrases": "92/384",
+    "azure_text_in_v12_paraphrases": "111/390",
+    "v1_test_4_eval_only_keys": [
+      "cluster_id",
+      "day_idx",
+      "difficulty",
+      "gold_doc_ids",
+      "gold_fact_spans",
+      "hour_idx",
+      "is_burst",
+      "is_hard_negative_sibling",
+      "regime_tag",
+      "style_id",
+      "style_split",
+      "task_id",
+      "tenant",
+      "truth_canonical_hash",
+      "truth_snapshot",
+      "truth_value_hash"
+    ],
+    "v1_test_4_update_keys": [
+      "change_op",
+      "change_type",
+      "changed_chunk_ids",
+      "doc_id",
+      "domain",
+      "eval_only",
+      "event_id",
+      "new_ver",
+      "old_ver",
+      "permission",
+      "timestamp"
+    ],
+    "v1_test_4_update_count": 200,
+    "v1_test_4_update_delay_s_range": [
+      130.0,
+      3415.0
+    ],
+    "v1_test_4_snapshot_ranges": {
+      "s0": {
+        "min_h": 0.0,
+        "max_h": 23.992,
+        "count": 7802
+      },
+      "s1": {
+        "min_h": 24.005,
+        "max_h": 42.0,
+        "count": 6520
+      },
+      "s2": {
+        "min_h": 42.002,
+        "max_h": 47.994,
+        "count": 678
+      }
+    },
+    "v1_test_4_snapshot_transitions": [
+      {
+        "req_idx": 7802,
+        "rel_h": 24.0047,
+        "from": "s0",
+        "to": "s1"
+      },
+      {
+        "req_idx": 14322,
+        "rel_h": 42.0022,
+        "from": "s1",
+        "to": "s2"
+      }
+    ],
+    "v1_test_4_num_transitions": 2,
+    "v1_test_4_doc_version_lag_requests": {
+      "false": 15000
+    },
+    "v12_has_truth_by_snapshot": true,
+    "v12_truth_top_keys_sample": [
+      "dataset_id",
+      "schema_version",
+      "snapshot_alignment",
+      "snapshot_order",
+      "snapshots"
+    ],
+    "v12_has_docs_v1_long": true,
+    "v12_has_observed_retrieval_index": true
+  },
+  "grafting_assessment": {
+    "direct_old_3000_replay_viable": false,
+    "direct_old_3000_reason": "Legacy 3,000-req streams lack eval_only, observed_doc_ids, observed_rag_chunks, rag_bundle_ids, and non-null query_emb, and cover 18h vs 48h (166.7 vs 312.5 rph). Cannot run through sim/rekey/runtime.py directly without fabricating missing fields.",
+    "timestamp_grafting_requires_rebuilding": [
+      "snapshot.index assigned by new request timestamp vs update epoch schedule",
+      "observed_doc_ids & observed_rag_chunks (retrieval view at new notified_at)",
+      "eval_only ground truth (effective_doc_versions / stale flags at new effective_at)",
+      "query_text/order kept identical so Catalog result_key stays valid",
+      "original-timestamp replay equivalence test against frozen sim/results/result_key_v2_20261221/"
+    ],
+    "frozen_core_modification_needed": false,
+    "verdict_note": "See stage-1 assessment for Go/No-Go after checking docs_v1_long and observed_retrieval_index rebuild logic."
+  },
+  "external_raw_traces_present": false,
+  "stage1_recommendation": "NO-GO",
+  "stage1_rationale": [
+    "Raw external traces (mooncake_toolagent_trace.jsonl, Azure trace2023_conv.csv) are not present locally in dataset/events/external_traces/.",
+    "The retained trace_mooncake_3000.jsonl (18h, 3,000 reqs) is heavily quantized (94.56% zero-second IAT, p95=p99=max=397-398 s burst intervals), and trace_azure_3000.jsonl is near-Poisson (CV=1.009, 60s-Fano=1.07), actually LESS bursty than existing v1_test_4 (CV=1.889, 60s-Fano=27.13).",
+    "Direct replay through sim/rekey/runtime.py fails schema checks (missing eval_only, observed_doc_ids, observed_rag_chunks, rag_bundle_ids; 0/3,000 non-null query_emb; only 92/384 and 111/390 query_texts in v12 paraphrases).",
+    "Grafting 3,000 quantized 18h timestamps into 15,000/48h v1_test_4 would introduce artificial resampling periodicity AND require rebuilding snapshot transitions + offline eval_only truth for a weak trace artifact. Stopping cleanly avoids distorting the chapter."
+  ]
+}

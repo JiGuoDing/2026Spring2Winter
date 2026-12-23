@@ -22,14 +22,14 @@ assert re.findall(r'^### 1\.(\d\.\d) ',s,re.M)==[f'{i}.{j}' for i,n in [(0,3),(2
 assert '1.2.3 节' not in s and '1.3.3 节' not in s
 assert re.findall(r'^\*\*算法 1-\d+　(.+?)\*\*',s,re.M)==[
     '融合业务语义与数据时效的回答安全复用判定','基于执行依赖的按需局部重执行','基于改进 GDSF 的异质缓存准入与淘汰']
-for pat,n in [(r'^!\[图 1-(\d+)',8),(r'^\*\*表 1-(\d+)',8),(r'^\*\*算法 1-(\d+)',3),
+for pat,n in [(r'^!\[图 1-(\d+)',8),(r'^\*\*表 1-(\d+)',9),(r'^\*\*算法 1-(\d+)',3),
               (r'^\*\*定义 1-(\d+)',4),(r'\\tag\{1-(\d+)\}',11)]:
     assert re.findall(pat,s,re.M)==seq(n),pat
-for label,n in [('图',8),('表',8),('算法',3),('定义',4),('（',11)]:
+for label,n in [('图',8),('表',9),('算法',3),('定义',4),('（',11)]:
     assert all(1<=int(v)<=n for v in re.findall(label+r' *1-(\d+)',s))
 assert all('输入  ' in b and '输出  ' in b for b in re.findall('~~~text(.*?)~~~',s,re.S))
 assert set(re.findall(r'\[\^([^]]+)\]',s))==set(re.findall(r'^\[\^([^]]+)\]:',s,re.M))
-assert len(re.findall(r'^\[\^([^]]+)\]:',s,re.M))==11
+assert len(re.findall(r'^\[\^([^]]+)\]:',s,re.M))==13
 for label in ['[1–3]','[4]','[5,6]','[7–11]','[12,13]','[14]','inside-our-in-house-data-agent/']:
     assert label in s
 for path in [p,*H.glob('*.md'),root/'README.md',root/'design/current/README.md']:
@@ -41,17 +41,17 @@ for path in [p,*H.glob('*.md'),root/'README.md',root/'design/current/README.md']
 counts=Counter()
 json.loads(subprocess.check_output(['pandoc',str(p),'-f','markdown','-t','json','--fail-if-warnings']),
            object_hook=lambda d:counts.update([d.get('t')]) or d)
-for tag,n in dict(CodeBlock=3,Table=8,Figure=8,DisplayMath=11,Note=11,Header=19).items():
+for tag,n in dict(CodeBlock=3,Table=9,Figure=8,DisplayMath=11,Note=13,Header=19).items():
     assert counts[tag]==n,(tag,counts[tag])
 assert all(s.count(table)==1 for table in chart['tables'].values()) and len(chart['tables'])==7
 assert all(sha(root/f)==h for f,h in chart['sha256'].items())
-for word in ['修复','双通过','临时提前项','8.84%','7.57%','20.27%','v5_exp2_combined','v5_tool_formal']:
+for word in ['修复','双通过','临时提前项','8.84%','7.57%','20.27%','v5_exp2_combined','v5_tool_formal','基准测试流','未见改写测试流','基准流','改写流','原组','独立组']:
     assert word not in s,word
 for f in [H/'figures.py',H/'实验设计.md',fig/'chart-data.json']:
     assert '修复' not in f.read_text('utf8')
 for word in ['338 次','184 次','1,081,537 B','20.16%','28.52%','9.84%','8.90%','7.52%','6.72%','18.60%','2.88%','8.87%','21.02%']:
     assert word in s,word
-print('PASS Pandoc, local links, 4 definitions, 11 equations, 3 algorithms, 11 notes, 8 tables, source hashes')
+print('PASS Pandoc, local links, 4 definitions, 11 equations, 3 algorithms, 13 notes, 9 tables, source hashes')
 for k in seq(8):
     base='fig1-'+k+('-risk' if k=='1' else '')
     svg=fig/(base+'.svg')

@@ -1,0 +1,473 @@
+{
+  "model": "Xenova/bge-small-en-v1.5 (ONNX, CLS pool, L2 normalized)",
+  "dataset": "BIRD dev (dev_20240627, 11 SQLite DBs)",
+  "overlap_mini_vs_dev": {
+    "mini_dev_count": 500,
+    "dev_count": 1534,
+    "mini_q_in_dev_q": 13,
+    "mini_q_only": 487,
+    "mini_sql_in_dev_sql": 29
+  },
+  "exec_stats": {
+    "ok": 1531,
+    "ok_scalar_01n": 39,
+    "ok_truncated": 14,
+    "ok_nondet_limit": 6,
+    "timeout": 3
+  },
+  "static_pairs_by_threshold": {
+    "0.80": {
+      "total_pairs": 1441,
+      "pairs_per_100_q": 93.94,
+      "unique_questions_covered": 812,
+      "unique_q_coverage_pct": 52.93,
+      "dbs_covered": 11,
+      "decidable_pairs": 1392,
+      "breakdown": {
+        "conflict": 1345,
+        "truncated": 37,
+        "unexec": 1,
+        "match_nondegenerate": 46,
+        "nondet_limit": 11,
+        "match_degenerate_01n": 1
+      },
+      "conflict_pct_of_decidable": 96.62,
+      "degenerate_match_pct_of_decidable": 0.07,
+      "sample_conflicts": [
+        {
+          "db_id": "california_schools",
+          "sim": 0.8189,
+          "q1": "What is the unabbreviated mailing street address of the school with the highest FRPM count for K-12 students?",
+          "q2": "What is the number of SAT test takers of the schools with the highest FRPM count for K-12 students?",
+          "nrows1": 1,
+          "nrows2": 1
+        },
+        {
+          "db_id": "california_schools",
+          "sim": 0.8448,
+          "q1": "What is the phone number of the school that has the highest number of test takers with an SAT score of over 1500?",
+          "q2": "Under whose administration is the school with the highest number of students scoring 1500 or more on the SAT? Indicate their full names.",
+          "nrows1": 1,
+          "nrows2": 1
+        },
+        {
+          "db_id": "california_schools",
+          "sim": 0.8193,
+          "q1": "What is the phone number of the school that has the highest number of test takers with an SAT score of over 1500?",
+          "q2": "What is the average writing score of the school who has the highest number of test takers whose total SAT sscores are greater or equal to 1500? Indicate the city to where the school is situated.",
+          "nrows1": 1,
+          "nrows2": 1
+        },
+        {
+          "db_id": "california_schools",
+          "sim": 0.8336,
+          "q1": "What is the phone number of the school that has the highest number of test takers with an SAT score of over 1500?",
+          "q2": "What is the administrator's email address for the school with the highest number of test takers who received SAT scores of at least 1500?Provide the name of the school.",
+          "nrows1": 1,
+          "nrows2": 1
+        },
+        {
+          "db_id": "california_schools",
+          "sim": 0.8595,
+          "q1": "What is the number of SAT test takers of the schools with the highest FRPM count for K-12 students?",
+          "q2": "For the school with the highest average score in Reading in the SAT test, what is its FRPM count for students aged 5-17?",
+          "nrows1": 1,
+          "nrows2": 1
+        }
+      ]
+    },
+    "0.85": {
+      "total_pairs": 365,
+      "pairs_per_100_q": 23.79,
+      "unique_questions_covered": 378,
+      "unique_q_coverage_pct": 24.64,
+      "dbs_covered": 11,
+      "decidable_pairs": 356,
+      "breakdown": {
+        "conflict": 331,
+        "truncated": 6,
+        "match_nondegenerate": 24,
+        "nondet_limit": 3,
+        "match_degenerate_01n": 1
+      },
+      "conflict_pct_of_decidable": 92.98,
+      "degenerate_match_pct_of_decidable": 0.28,
+      "sample_conflicts": [
+        {
+          "db_id": "california_schools",
+          "sim": 0.8595,
+          "q1": "What is the number of SAT test takers of the schools with the highest FRPM count for K-12 students?",
+          "q2": "For the school with the highest average score in Reading in the SAT test, what is its FRPM count for students aged 5-17?",
+          "nrows1": 1,
+          "nrows2": 1
+        },
+        {
+          "db_id": "california_schools",
+          "sim": 0.8559,
+          "q1": "Under whose administration is the school with the highest number of students scoring 1500 or more on the SAT? Indicate their full names.",
+          "q2": "What is the administrator's email address for the school with the highest number of test takers who received SAT scores of at least 1500?Provide the name of the school.",
+          "nrows1": 1,
+          "nrows2": 1
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.8717,
+          "q1": "How many types of cards does the artist Aaron Boyd illustrated about card art?",
+          "q2": "Name the cards that were illustrated by Aaron Boyd.",
+          "nrows1": 1,
+          "nrows2": 5
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.8559,
+          "q1": "What is the border color of card \"Ancestor's Chosen\"?",
+          "q2": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+          "nrows1": 1,
+          "nrows2": 3
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.9011,
+          "q1": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+          "q2": "What's the Italian name of the set of cards with \"Ancestor's Chosen\" is in?",
+          "nrows1": 3,
+          "nrows2": 2
+        }
+      ]
+    },
+    "0.88": {
+      "total_pairs": 144,
+      "pairs_per_100_q": 9.39,
+      "unique_questions_covered": 210,
+      "unique_q_coverage_pct": 13.69,
+      "dbs_covered": 10,
+      "decidable_pairs": 140,
+      "breakdown": {
+        "truncated": 3,
+        "conflict": 122,
+        "match_nondegenerate": 18,
+        "nondet_limit": 1
+      },
+      "conflict_pct_of_decidable": 87.14,
+      "degenerate_match_pct_of_decidable": 0.0,
+      "sample_conflicts": [
+        {
+          "db_id": "card_games",
+          "sim": 0.9011,
+          "q1": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+          "q2": "What's the Italian name of the set of cards with \"Ancestor's Chosen\" is in?",
+          "nrows1": 3,
+          "nrows2": 2
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.9051,
+          "q1": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+          "q2": "When was the set of cards with \"Ancestor's Chosen\" released?",
+          "nrows1": 3,
+          "nrows2": 3
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.8871,
+          "q1": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+          "q2": "What is the Italian flavor text of the card \"Ancestor's Chosen\"?",
+          "nrows1": 3,
+          "nrows2": 2
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.927,
+          "q1": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+          "q2": "What's the German type of the card \"Ancestor's Chosen\"?",
+          "nrows1": 3,
+          "nrows2": 1
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.9021,
+          "q1": "What is the type of card \"Benalish Knight\"?",
+          "q2": "What is the rule of playing card \"Benalish Knight\"?",
+          "nrows1": 1,
+          "nrows2": 32
+        }
+      ]
+    },
+    "0.90": {
+      "total_pairs": 74,
+      "pairs_per_100_q": 4.82,
+      "unique_questions_covered": 130,
+      "unique_q_coverage_pct": 8.47,
+      "dbs_covered": 9,
+      "decidable_pairs": 73,
+      "breakdown": {
+        "conflict": 65,
+        "match_nondegenerate": 8,
+        "truncated": 1
+      },
+      "conflict_pct_of_decidable": 89.04,
+      "degenerate_match_pct_of_decidable": 0.0,
+      "sample_conflicts": [
+        {
+          "db_id": "card_games",
+          "sim": 0.9011,
+          "q1": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+          "q2": "What's the Italian name of the set of cards with \"Ancestor's Chosen\" is in?",
+          "nrows1": 3,
+          "nrows2": 2
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.9051,
+          "q1": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+          "q2": "When was the set of cards with \"Ancestor's Chosen\" released?",
+          "nrows1": 3,
+          "nrows2": 3
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.927,
+          "q1": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+          "q2": "What's the German type of the card \"Ancestor's Chosen\"?",
+          "nrows1": 3,
+          "nrows2": 1
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.9021,
+          "q1": "What is the type of card \"Benalish Knight\"?",
+          "q2": "What is the rule of playing card \"Benalish Knight\"?",
+          "nrows1": 1,
+          "nrows2": 32
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.9162,
+          "q1": "Give the code of sets have expansion type of 'expansion'?",
+          "q2": "Give the code of sets have expansion commander type?",
+          "nrows1": 61,
+          "nrows2": 70
+        }
+      ]
+    },
+    "0.92": {
+      "total_pairs": 26,
+      "pairs_per_100_q": 1.69,
+      "unique_questions_covered": 51,
+      "unique_q_coverage_pct": 3.32,
+      "dbs_covered": 8,
+      "decidable_pairs": 26,
+      "breakdown": {
+        "conflict": 21,
+        "match_nondegenerate": 5
+      },
+      "conflict_pct_of_decidable": 80.77,
+      "degenerate_match_pct_of_decidable": 0.0,
+      "sample_conflicts": [
+        {
+          "db_id": "card_games",
+          "sim": 0.927,
+          "q1": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+          "q2": "What's the German type of the card \"Ancestor's Chosen\"?",
+          "nrows1": 3,
+          "nrows2": 1
+        },
+        {
+          "db_id": "card_games",
+          "sim": 0.9499,
+          "q1": "Please list the name of the cards in the set Coldsnap with the highest converted mana cost.",
+          "q2": "Please list the Italian names of the cards in the set Coldsnap with the highest converted mana cost.",
+          "nrows1": 1,
+          "nrows2": 155
+        },
+        {
+          "db_id": "codebase_community",
+          "sim": 0.9804,
+          "q1": "Who is the owner of the post \"Eliciting priors from experts\"?",
+          "q2": "What is the location of the owner of the post \"Eliciting priors from experts\"?",
+          "nrows1": 1,
+          "nrows2": 1
+        },
+        {
+          "db_id": "codebase_community",
+          "sim": 0.9269,
+          "q1": "What is the display name of the user who is the owner of the most valuable post?",
+          "q2": "What is the owner's display name of the most popular post?",
+          "nrows1": 1,
+          "nrows2": 1
+        },
+        {
+          "db_id": "codebase_community",
+          "sim": 0.9493,
+          "q1": "What is the display name of the user who is the owner of the most valuable post?",
+          "q2": "What is the owner user id of the most valuable post?",
+          "nrows1": 1,
+          "nrows2": 1
+        }
+      ]
+    }
+  },
+  "sequential_top1_mean_over_20_seeds": {
+    "0.80": {
+      "match_nondegenerate": 25.3,
+      "match_degenerate_empty": 0.0,
+      "match_degenerate_01n": 1.0,
+      "conflict": 494.75,
+      "nondet_limit": 4.7,
+      "unexec": 1.0,
+      "truncated": 14.05,
+      "total": 540.8
+    },
+    "0.85": {
+      "match_nondegenerate": 16.85,
+      "match_degenerate_empty": 0.0,
+      "match_degenerate_01n": 1.0,
+      "conflict": 199.6,
+      "nondet_limit": 2.45,
+      "unexec": 0.0,
+      "truncated": 5.0,
+      "total": 224.9
+    },
+    "0.88": {
+      "match_nondegenerate": 13.6,
+      "match_degenerate_empty": 0.0,
+      "match_degenerate_01n": 0.0,
+      "conflict": 97.55,
+      "nondet_limit": 1.0,
+      "unexec": 0.0,
+      "truncated": 3.0,
+      "total": 115.15
+    },
+    "0.90": {
+      "match_nondegenerate": 7.7,
+      "match_degenerate_empty": 0.0,
+      "match_degenerate_01n": 0.0,
+      "conflict": 59.15,
+      "nondet_limit": 0.0,
+      "unexec": 0.0,
+      "truncated": 1.0,
+      "total": 67.85
+    },
+    "0.92": {
+      "match_nondegenerate": 5.0,
+      "match_degenerate_empty": 0.0,
+      "match_degenerate_01n": 0.0,
+      "conflict": 20.75,
+      "nondet_limit": 0.0,
+      "unexec": 0.0,
+      "truncated": 0.0,
+      "total": 25.75
+    }
+  },
+  "per_db_at_085": {
+    "california_schools": {
+      "questions": 89,
+      "exec_ok": 89,
+      "pairs_085_total": 2,
+      "pairs_085_conflict": 2,
+      "pairs_085_match_nondeg": 0,
+      "pairs_085_match_deg": 0
+    },
+    "card_games": {
+      "questions": 191,
+      "exec_ok": 190,
+      "pairs_085_total": 34,
+      "pairs_085_conflict": 31,
+      "pairs_085_match_nondeg": 0,
+      "pairs_085_match_deg": 0
+    },
+    "codebase_community": {
+      "questions": 186,
+      "exec_ok": 184,
+      "pairs_085_total": 39,
+      "pairs_085_conflict": 37,
+      "pairs_085_match_nondeg": 2,
+      "pairs_085_match_deg": 0
+    },
+    "debit_card_specializing": {
+      "questions": 64,
+      "exec_ok": 64,
+      "pairs_085_total": 9,
+      "pairs_085_conflict": 9,
+      "pairs_085_match_nondeg": 0,
+      "pairs_085_match_deg": 0
+    },
+    "european_football_2": {
+      "questions": 129,
+      "exec_ok": 129,
+      "pairs_085_total": 15,
+      "pairs_085_conflict": 8,
+      "pairs_085_match_nondeg": 7,
+      "pairs_085_match_deg": 0
+    },
+    "financial": {
+      "questions": 106,
+      "exec_ok": 106,
+      "pairs_085_total": 6,
+      "pairs_085_conflict": 5,
+      "pairs_085_match_nondeg": 1,
+      "pairs_085_match_deg": 0
+    },
+    "formula_1": {
+      "questions": 174,
+      "exec_ok": 174,
+      "pairs_085_total": 28,
+      "pairs_085_conflict": 26,
+      "pairs_085_match_nondeg": 1,
+      "pairs_085_match_deg": 0
+    },
+    "student_club": {
+      "questions": 158,
+      "exec_ok": 158,
+      "pairs_085_total": 16,
+      "pairs_085_conflict": 13,
+      "pairs_085_match_nondeg": 2,
+      "pairs_085_match_deg": 1
+    },
+    "superhero": {
+      "questions": 129,
+      "exec_ok": 129,
+      "pairs_085_total": 24,
+      "pairs_085_conflict": 21,
+      "pairs_085_match_nondeg": 1,
+      "pairs_085_match_deg": 0
+    },
+    "thrombosis_prediction": {
+      "questions": 163,
+      "exec_ok": 163,
+      "pairs_085_total": 17,
+      "pairs_085_conflict": 14,
+      "pairs_085_match_nondeg": 3,
+      "pairs_085_match_deg": 0
+    },
+    "toxicology": {
+      "questions": 145,
+      "exec_ok": 145,
+      "pairs_085_total": 175,
+      "pairs_085_conflict": 165,
+      "pairs_085_match_nondeg": 7,
+      "pairs_085_match_deg": 0
+    }
+  },
+  "proposed_db_split": {
+    "rule_dev_dbs": [
+      "california_schools",
+      "codebase_community",
+      "european_football_2",
+      "superhero"
+    ],
+    "rule_dev_questions": 533,
+    "rule_dev_pairs_085": 80,
+    "formal_eval_dbs": [
+      "card_games",
+      "debit_card_specializing",
+      "financial",
+      "formula_1",
+      "student_club",
+      "thrombosis_prediction",
+      "toxicology"
+    ],
+    "formal_eval_questions": 1001,
+    "formal_eval_pairs_085": 285
+  }
+}

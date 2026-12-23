@@ -21,6 +21,14 @@ TEAL = '#0E7C6B'       # Secondary accent: rewrite stream / heavy tier / improve
 AMBER = '#C05621'      # Cost / misuse / risk increase
 GRID = '#E6EBF0'
 
+# Senior-thesis-aligned multi-baseline palette (crimson red highlights our method)
+OUR_RED = '#B83A2D'    # Proposed method (rightmost bar in every multi-baseline group)
+LAB_GRAY = '#9AA6B2'
+LAB_BLUE = '#4E79A7'
+LAB_GREEN = '#59A14F'
+LAB_PURPLE = '#7E6B9E'
+LAB_OCHRE = '#D4843A'
+
 mpl.rcParams.update({
     'font.family': 'Microsoft YaHei',
     'font.sans-serif': ['Microsoft YaHei'],
