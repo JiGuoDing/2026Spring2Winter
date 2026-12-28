@@ -1,0 +1,1229 @@
+                                                                 Benchmarking LLM Serving Systems
+                                                                 for Agentic AI Workloads with XPerf
+                                                        Michael Wang∗                             Yikang Yue∗                                   Shaobo Li
+                                                      University of Illinois                   University of Illinois                      University of Illinois
+                                                    Urbana-Champaign, USA                    Urbana-Champaign, USA                       Urbana-Champaign, USA
+
+                                                        Yirui Eric Zhou                            Chen Wang                                   Jian Huang
+                                                      University of Illinois                       IBM Research                            University of Illinois
+                                                    Urbana-Champaign, USA                              USA                               Urbana-Champaign, USA
+
+                                         Abstract                                                                 Unfortunately, existing frameworks fail to achieve these
+arXiv:2608.20370v1 [cs.DC] 19 Jun 2026
+
+
+
+
+                                         We present XPerf, a benchmarking framework that load-tests            goals (see Table 1). Agent evaluation harnesses [23, 28] fo-
+                                         LLM serving systems with diverse agentic AI workloads. It             cus on evaluating how well different agents complete tasks,
+                                         provides detailed profiling of the serving system and hard-           rather than how the underlying serving system performs.
+                                         ware, enabling users to identify performance bottlenecks              Although they include diverse agentic applications, they do
+                                         introduced by agentic workloads. Benchmarking LLM serv-               not offer configurable load generation and cannot report
+                                         ing systems under agentic workloads is challenging – agen-            system performance metrics such as latency, throughput, or
+                                         tic applications rely on nondeterministic LLM outputs to              hardware utilization. Most LLM serving system performance
+                                         guide their control flow; therefore, workload patterns vary           benchmarks [21, 42, 51, 54] issue independent LLM calls or
+                                         unpredictably from run to run. XPerf minimizes this work-             multi-turn conversations to the serving system, they cannot
+                                         load variation with a fine-grained trace replay approach: it          represent the typical workload patterns of agentic applica-
+                                         enables users to easily collect traces from real agentic appli-       tions. AA-AgentPerf [6], a recent step toward benchmarking
+                                         cations, synthesize new workloads with various patterns if            serving systems with agentic workloads, uses only propri-
+                                         needed, and reproducibly replay them on different LLM serv-           etary coding-agent traces. In addition, neither its benchmark
+                                         ing systems. XPerf includes eight agentic applications across         nor traces are publicly available.
+                                         diverse use cases (e.g., coding, deep research, and Q&A) by              Furthermore, it is not easy to study the serving-system
+                                         default. Our empirical study using these workloads shows              performance under agentic workloads, due to the lack of
+                                         that XPerf accurately replays agentic workloads, provides             reproducibility in existing benchmarks. Specifically, even for
+                                         detailed performance breakdowns, scales to larger serving             the same user request, the execution graph (i.e., the sequence
+                                         systems, and assists in serving system debugging. We will             of LLM calls, tool calls, and their dependencies) that an agen-
+                                         open-source XPerf on GitHub.                                          tic application produces can differ drastically across runs,
+                                                                                                               presenting the serving engine with a different number of
+                                         1    Introduction                                                     LLM calls, each with different input and output token counts.
+                                         With the advancement in large language models (LLMs),                    The variance occurs because agents decide their next ac-
+                                         agentic AI applications are becoming pervasive. LLM agents            tion (e.g., which tool to call or whether to stop) based on the
+                                         can be deployed to make decisions and take actions to solve           nondeterministic decoding output of LLMs. Small deviations
+                                         complex tasks [33]. Solving a task can usually require more           in these outputs accumulate over execution, ultimately pro-
+                                         than a single LLM call: an agent issues many LLM calls to             ducing different execution graphs. We demonstrate this by
+                                         plan [73], reason [61], reflect [68], act on external environ-        running mini-SWE-agent [63] with gpt-oss-120b [45] twice
+                                         ments via tools [66], and coordinate with other agents [62].          on identical user requests under a fixed random seed: on aver-
+                                         Their superior capabilities have driven their widespread de-          age, the number of LLM calls produced by the same request
+                                         ployment across a growing number of use cases [47], in-               varies by 70% between two runs (Figure 3). Therefore, to
+                                         cluding coding [4], enhanced web search [27], data center             obtain reliable performance evaluations, system developers
+                                         management [11], and scientific research [13, 53].                    need a benchmarking framework that can measure serving
+                                            As agentic applications are increasingly deployed, under-          system performance using reproducible agentic workloads.
+                                         standing the performance of their backend LLM serving sys-               To this end, we develop XPerf, an open-source, extensible
+                                         tems becomes essential. To rigorously evaluate LLM serving            benchmarking framework that can provide detailed profil-
+                                         system performance, a benchmark should support diverse                ing of serving system and GPU performance metrics under
+                                         agentic AI workloads and enable detailed profiling of system          various agentic workloads. XPerf enables users to: (1) col-
+                                         metrics to help users identify performance bottlenecks.               lect workload traces from diverse agentic applications via a
+                                                                                                               generic tracing module; (2) construct their execution graphs;
+                                         ∗ Both authors contributed equally to this work.
+
+                                                                                                           1
+                                                          Michael Wang, Yikang Yue, Shaobo Li, Yirui Eric Zhou, Chen Wang, and Jian Huang
+
+
+(3) synthesize new workloads from collected traces to model           break down end-to-end latency (§5.4) while providing de-
+different serving scenarios; (4) reproducibly replay these            tailed serving-system and hardware metrics (§5.5). With
+workloads against a target serving system; and (5) capture            this detailed profiling, XPerf surfaces inefficiencies such as
+detailed serving system and GPU metrics. Specifically, XPerf          prompt designs that fail to exploit prefix caching. It helps
+offers the following features.                                        users diagnose, from both software and hardware perspec-
+   First, XPerf supports application-agnostic tracing of diver-       tives, serving-system performance issues such as KV cache
+se agentic workloads (§3.3) to accurately construct the execu-        thrashing—where concurrent requests repeatedly evict one
+tion graphs (§3.4). It automatically instruments and collects         another’s cached prefixes, incurring frequent recomputation.
+traces from agentic applications developed with popular               We further demonstrate that XPerf can model diverse serv-
+frameworks such as LangChain [26] and LangGraph [2] with-             ing scenarios (§5.6) and scale to benchmarking multi-engine
+out code modifications, and requires only single-line anno-           serving systems, quantifying how LLM call routing policies
+tations for agentic applications built from scratch. With the         affect scale-out throughput (§5.7). Additionally, XPerf as-
+traces, XPerf efficiently constructs execution graphs using a         sists in serving-system debugging: by minimizing agentic
+time-span-tree-based analysis to capture the dependencies             workload variation, it makes the effects of even small serving-
+among LLM and tool calls.                                             system changes clearly visible (§5.8). Finally, we show that
+   Second, XPerf can synthesize new workloads from collect-           XPerf incurs minimal overhead during both trace collection
+ed traces to model diverse serving scenarios (§3.5). It can           and replay (§5.9). We will open-source XPerf for public use.
+synthesize diverse serving system workloads such as on-
+line serving, offline batch inference, and fixed-concurrency          2     Background and Motivation
+workloads by varying the request arrival pattern over the
+                                                                      2.1   Agentic AI Applications
+constructed execution graphs. This enables users to bench-
+mark a target LLM serving system under a wide range of                At the core of agentic applications are LLM agents, which
+realistic agentic workloads.                                          are autonomous programs that leverage LLMs to drive their
+   Third, XPerf can reproducibly replay traced agentic work-          decision-making and execution. Agents can decompose and
+loads to benchmark a target serving system (§3.6). For each           plan complex tasks [73], reflect on prior experience [68], col-
+LLM call, XPerf submits the exact recorded input token IDs to         laborate with one another [62], and explore external environ-
+preserve prefix-cache hit behavior, and can force the serving         ments using tools [66]. These capabilities power applications
+engine to decode the recorded output tokens, for ensuring             such as personal coding agents [4], autonomous data center
+the replay accuracy. It issues these calls in the dependency          managers [11], and scientific research agents [13, 53].
+order specified by each execution graph, taking the tool call            Compared to conventional chatbots, agentic applications
+duration into consideration, such that the replayed workload          exhibit two major differences. First, a user request to an
+remains realistic even when the serving engine under test             agentic application spawns an execution graph of multiple
+differs from the one used during tracing. This enables serv-          dependent LLM and tool calls, rather than a single LLM call.
+ing system developers to fairly and reproducibly compare              For example, as shown in Figure 1, mini-SWE-agent [63] is-
+different serving systems and optimizations.                          sues chains of alternating LLM and tool calls (i.e., ReAct [66]
+   Finally, XPerf can profile the serving system and under-           iterations), while Open Deep Research [27] may produce
+lying hardware to obtain detailed metrics (§3.7). It reports          many parallel LLM calls to summarize tool call results. Sec-
+key serving-system metrics, including KV cache usage, pre-            ond, agentic applications are significantly more dynamic,
+fix cache hit rate, and token throughput. At the hardware             because their execution graphs are influenced by the non-
+level, it exposes GPU metrics such as tensor core and mem-            deterministic decoding output of LLM calls, which can de-
+ory bandwidth utilization. Together, these metrics provide            termine which tool to call, which agent to invoke next, and
+a solid foundation for understanding how serving systems              whether to stop execution. Thus, the execution graph struc-
+behave under agentic workloads. XPerf collects them with a            ture (e.g., the number of ReAct iterations and the number of
+lightweight profiler which adds negligible overhead.                  parallel LLM calls) can vary significantly even for identical
+   To demonstrate the capabilities of XPerf, we use eight pop-        user requests (see detailed discussion in §2.3).
+ular agentic applications that include deep research, coding,
+Q&A, and general-purpose assistance (Table 2). They serve             2.2   System Infrastructure for Agentic Applications
+as ready-to-use workloads in XPerf. XPerf faithfully replays          From a system perspective, agentic applications execute atop
+agentic workloads, with a mean absolute percentage error in           a well-abstracted LLM serving layer, as shown in Figure 2.
+end-to-end request latency below 3% for both isolated and             Agentic Application Layer. An agentic application is a
+concurrent requests (§5.3).                                           program that defines tools, LLM agents, and a workflow that
+   With our accurate replay, we study the end-to-end per-             controls how they interact. Its logic runs primarily on CPUs,
+formance of agentic applications, showing that XPerf can              with LLM calls dispatched to a separate serving system. Each
+                                                                      tool is a function call (e.g., querying a database, calling a web
+                                                                  2
+Benchmarking LLM Serving Systems for Agentic AI Workloads with XPerf
+
+                                                                                                    100                                                          Running          Queued
+               LLM          Tool            LLM            Tool
+
+
+
+
+                                                                              # LLM Calls (Run 2)
+                                                                                                     80                                                Run 1
+                                                                                                                                                 25
+
+
+
+
+                                                                                                                                   # LLM Calls
+               LLM          Tool            LLM            End                                       60
+          Decide tool call and arguments      Decide to stop                                         40                                           0
+                                                                                                                                                       Run 2
+                        (a) mini-SWE-agent                                                           20                                          25
+
+              LLM                                          LLM
+                                                                                                      00      25   50   75   100                  00           2000        4000       6000
+                            Tool           LLM
+                                                                                                           # LLM Calls (Run 1)                                   Elapsed Time (s)
+        LLM          Tool          LLM              LLM             End             (a) LLM calls per request.                        (b) Running and queued LLM calls in
+                                                                                    Each dot represents two                           the serving system across two runs
+                 Decide degree of parallelism
+                                                                                    runs of the same request.                         over the same two-hour time window.
+                      (b) Open Deep Research
+                                                                                    Figure 3. Run-to-run variance of agentic applications, illus-
+Figure 1. Example execution graphs of mini-SWE-agent and
+                                                                                    trated with mini-SWE-agent. Results are profiled on SWE-
+Open Deep Research. The graph structure is influenced by
+                                                                                    bench, served by gpt-oss-120b online at 4.5 requests/minute.
+the decoding output of LLM calls.
+                                            Agentic Application
+
+                                              LLM Agent           Tool              an LLM call based on factors such as each serving engine’s
+                                                                                    load and prefix cache locality [35, 41, 55, 57, 59].
+                                           LLM Serving System
+                            LLM Call Router
+                                                                                    2.3                    Benchmarking LLM Serving for Agentic AI
+                                                                                   Today’s mainstream serving systems, such as vLLM [25], are
+           Serving Engine                     Serving Engine                       designed primarily for independent LLM calls. Consequently,
+              Scheduler                           Scheduler                        they suffer from suboptimal LLM call scheduling [8, 36] and
+              Queued LLM Calls                    Queued LLM Calls                 KV cache management [31? ] when serving agentic work-
+              Running LLM Calls                   Running LLM Calls                loads. To understand and mitigate these inefficiencies, it is
+                                                                                   essential to benchmark serving systems under realistic agen-
+        LLM Weight KV Cache                LLM Weight KV Cache
+                                                                                   tic workloads, allowing developers to accurately identify
+                                                                                   system bottlenecks and test proposed optimizations.
+                                                                                      Conducting such benchmarks requires reproducibly stress-
+                                                                                   testing the serving system with diverse agentic applications.
+ Figure 2. System infrastructure for agentic applications.                         However, the agentic applications have dynamic execution
+                                                                                   graphs, making reproducible benchmarking fundamentally
+                                                                                   challenging. Specifically, even when identical user requests
+API, or executing code) and is exposed to an LLM through a                         are executed with a fixed random seed, the resulting execu-
+dedicated prompt that lists each tool’s purpose and the argu-                      tion graphs differ substantially across runs.
+ments it accepts. Each agent is a piece of code that assembles                        For example, as shown in Figure 3a, when running mini-
+such prompts for an LLM call interface (e.g., the OpenAI                           SWE-agent [63] on SWE-bench [19], the total number of
+API [44]): it sets a system prompt defining the agent’s role,                      LLM calls triggered by identical user requests varied by an
+includes the descriptions of the tools, and prior context such                     average of 12.9 calls between two runs (76% of the average
+as earlier tool outputs. The workflow, implemented either                          number of LLM calls per request). Thus, even with identical
+from scratch or on agentic frameworks [2, 26, 62], forms a                         user requests, arrival times, and random seeds1 , accumu-
+control flow graph over agents and tools: it specifies which                       lated request-level variance significantly alters the actual
+agent/tool to execute next and how prior outputs are passed                        workload during benchmarking. Figure 3b shows the overall
+to later ones. As the agent-specific complexity (i.e., prompt                      trend in queued LLM calls diverging significantly across two
+construction and output parsing) resides at the application                        runs within a two-hour window after warm-up. This diver-
+layer, LLM serving system sees only standard LLM calls.                            gence yields significantly different benchmarking outcomes.
+LLM Serving Layer. An LLM serving system contains one or                           Within the two-hour observation window, run 2 exhibits 65%
+more serving engines, each of which holds the model weights                        less cumulative queuing delay across all LLM calls than run 1.
+and KV cache. Serving engines efficiently execute LLM calls                        Correspondingly, run 2’s average end-to-end request latency
+on the underlying hardware like GPUs. When an engine                               is 25% lower, while the 95th percentile (P95) latency is 30%
+receives LLM calls but lacks sufficient KV cache entries to
+run them all, its scheduler queues the extra calls and admits                       1 Even with a fixed random seed, decoding output may diverge across ex-
+them as long as enough KV cache entries become available.                           ecutions because batched inference can introduce minute floating-point
+Systems with multiple serving engines employ a router (e.g.,                        differences [70]. Although employing batch-invariant kernels can remove
+vLLM-Router [59]) to determine which engine should serve                            this source of nondeterminism, it typically incurs substantial overhead [16].
+                                                                          3
+                                                               Michael Wang, Yikang Yue, Shaobo Li, Yirui Eric Zhou, Chen Wang, and Jian Huang
+
+
+                     Table 1. Comparison with existing benchmarks for LLM agents and LLM serving systems.
+
+                                          Diverse Agentic    Configurable      System                       Reproducibility
+        Category         Benchmark
+                                           Applications     Load Generator     Metrics     Exec. Graph      Input Tokens Output Tokens
+          Agent           Harbor [28]           ¥                 q              q             q                 q            q
+        Evaluation         HAL [23]             ¥                 q              q             q                 q            q
+                        InferenceX [54]         q                 ¥              ¥             q                 ¥            q
+                         LLMPerf [21]           q                 ¥              ¥             q                 ¥            q
+      Serving System      MLPerf [51]           q                 ¥              ¥             q                 ¥            q
+       Performance        AIPerf [42]           q                 ¥              ¥             q                 ¥            q
+                       AA-AgentPerf [6]         q                 q              ¥             ¥                 ¥            q
+                         XPerf (Ours)           ¥                 ¥              ¥             ¥                 ¥            ¥
+
+
+lower. It is hard to isolate the effect of system optimizations                                                       Trace Real Workload
+
+from the variance of workload patterns.                                             Agentic Applications         Serving System
+                                                                                                 Workload Tracing (§3.3)
+    Unfortunately, no existing benchmark addresses the above
+challenge (see Table 1). Agent evaluation benchmarks [23,                                                           Workload Construction
+
+28] focus on evaluating the ability of agents to complete                                        Execution Graph Construction (§3.4)
+
+tasks rather than the performance of the underlying serving
+                                                                                                                           Input/Output Token IDs
+system. They include a variety of agentic applications, but                         Unified Execution Graphs
+                                                                                                                            Execution Duration
+offer no configurable load generator for stress-testing the
+serving system, expose no system-level performance metrics,                                      New Workload Synthesis (§3.5)
+and cannot reproduce a consistent workload across runs.
+                                                                                                                   Replay Traced Workload
+    LLM serving benchmarks [21, 42, 51, 54] offer users with
+                                                                                    Trace Replayer (§3.6)       Target Serving System
+configurable load generators and system profiling, but their
+input prompts are sampled from datasets or synthesized                                          System/Hardware Metric Profiler (§3.7)
+from user-specified distributions. Such independently drawn
+prompts cannot replicate the unique behavior of agentic
+                                                                                         Figure 4. System overview of XPerf.
+workloads – a single request expands into many interdepen-
+dent LLM calls whose prompts are assembled from earlier
+outputs and tool results. AA-AgentPerf [6] worked toward                   to the serving system to the underlying hardware, such
+performance benchmarking for agentic serving systems, but                  as end-to-end user request latency, prefix cache hit rate,
+it is a closed ranking service. Developers can only submit a               GPU hardware utilization, and others.
+system to the service provider and receive a published rank-             • Portability. XPerf should be compatible with agent de-
+ing, it prevents developers from reproducing results, adding               velopment frameworks, allowing users to easily extend it
+new applications, and identifying system bottlenecks. More-                with new applications. It should also be able to evaluate di-
+over, its fixed workloads may not reflect what developers                  verse serving systems, as well as larger-scale deployments
+deploy in their own infrastructure.                                        with multiple serving engines.
+    These limitations motivate us to build an open-source and            • Ease of Use. XPerf should minimize developer burden
+extensible benchmarking framework for agentic serving.                     throughout the end-to-end benchmarking workflow, from
+                                                                           integrating a new agentic application to generating new
+3     Design and Implementation                                            workload patterns and profiling system performance.
+3.1    Goals of XPerf                                                    3.2    System Overview
+We develop XPerf with the following goals:                               XPerf achieves these goals via a trace replay approach, as
+• Reproducible execution. XPerf should benchmark serv-                   shown in Figure 4. To collect agentic workload traces, a user
+  ing systems with reproducible agentic workloads, isolating             first instruments the target application with XPerf. The user
+  serving system performance from the run-to-run variance                then runs the application while XPerf traces its LLM calls and
+  of agentic applications.                                               tool calls (§3.3). Based on the trace, XPerf first constructs
+• Workload diversity. XPerf should support a wide range                  the execution graph for each user request (§3.4). It then
+  of agentic applications and diverse serving scenarios such             generates new workload patterns (if needed) by deciding
+  as online serving and offline batch inference.                         when to replay each graph, either following user-specified
+• System metric collection. XPerf should provide a set                   request arrival patterns or replaying the exact arrival times
+  of lightweight profiling tools to collect detailed system              observed during tracing (§3.5). During trace replay, XPerf
+  metrics across the full stack, from the agentic application            load-tests the target LLM serving system by replaying these
+                                                                     4
+Benchmarking LLM Serving Systems for Agentic AI Workloads with XPerf
+
+                  mini-swe-agent_gpt-oss-120b_run42.jsonl                                  LLM Call        Tool Call     Orchestrator Function
+       ...
+       {   // LLM call
+           "req_id": "swe-bench-verified_req025",
+           "id":        "d10a86b11341c000",
+           "parent_id": "1508ab21833fab78",
+           "type": "llm",
+           "start_time": "2026-05-01T14:20:58.529193",
+           "end_time":    "2026-05-01T14:22:14.455251",
+           "input_token_ids": [200006, 17360, 200008, 3575, ...],
+           "output_token_ids": [200005, 35644, 200008, 2167, ...],
+       }
+       {   // tool call
+           "req_id": "swe-bench-verified_req024",                          0      20       40         60         80        100       120         140
+           "id":        "570cc265552120cb",                                                           Seconds from Trace Start
+           "parent_id": "cecaec28b8edaf27",
+           "type": "tool",
+           "start_time": "2026-05-01T14:22:09.847307",                                           (a) Timeseries of spans.
+           "end_time":    "2026-05-01T14:22:14.487642",
+       }
+       {   // orchestrator function
+           "req_id": "swe-bench-verified_req024",
+           "id":        "cecaec28b8edaf27",
+           "parent_id": "968a68d7e5cc0819",
+           "type": "orchestrator",
+           "start_time": "2026-05-01T14:20:21.390210",
+           "end_time":    "2026-05-01T14:22:14.487695",
+       }
+       ...                                                                       (b) Time-span tree.                      (c) Execution graph.
+        Figure 5. Example trace collected by XPerf.                                    Figure 6. Execution graph construction.
+
+
+execution graphs. It traverses each graph to issue LLM calls in            functions without any application changes. For applications
+dependency order, such that the replayed graph reproduces                  developed from scratch in Python, XPerf provides a single-
+the behavior of the original request (§3.6). Meanwhile, the                line annotation API that allows users to manually wrap each
+system profiler (§3.7) monitors execution and collects system              tool call. With these annotations, XPerf likewise traces the
+performance metrics.                                                       start and end time of each tool call as well as the user request
+                                                                           it belongs to via OpenTelemetry. As a safeguard against
+3.3   Workload Tracing                                                     missed annotations, whenever a new LLM or tool call is
+XPerf employs a tracing submodule to collect the information               made, XPerf also checks whether any other call completed
+needed for workload replay. However, real-world agentic ap-                within the preceding window (20 ms by default). If none did,
+plications are developed with different frameworks or even                 XPerf reports the gap as a likely unannotated region. This
+built from scratch, they lack a common interface to collect                increases observability of the application by highlighting
+application traces. The XPerf tracing module generalizes                   unnoticed overhead.
+across diverse applications while requiring minimal changes                   In addition to LLM and tool calls, we also introduce or-
+to their code. It decomposes the agentic application’s execu-              chestrator functions to trace how these calls are nested, fa-
+tion into two operation types, LLM calls and tool calls, and               cilitating more accurate execution graph construction. We
+traces each separately:                                                    define orchestrator functions as functions that compose LLM
+LLM calls. Agentic applications typically make LLM calls                   calls, tool calls, or smaller orchestrator functions into more
+through standardized interfaces such as OpenAI APIs [44]                   complex logic. They are common in applications built with
+and Anthropic SDKs [5]. XPerf traces all LLM calls issued                  agentic frameworks. For example, LangChain [26] and Lang-
+through these interfaces via library interposition [20]. Specif-           Graph [2] wrap each LLM call and tool call in a Runnable
+ically, XPerf wraps the LLM call interface in the shared client            and compose these into a chain or graph. These chains or
+library, so every LLM call will first enter the XPerf wrap-                graphs itself is also a Runnable class. Because these frame-
+per function. Once the call returns, XPerf records the input               works expose all orchestrator functions through a common
+and output token IDs the serving engine returns for each                   class such as Runnable, XPerf interposes on that class to
+LLM call. It also employs OpenTelemetry [58] to record the                 trace the start and end time of every orchestrator function
+start and end time of each call, as well as the user request it            once it detects one of these frameworks.
+belongs to. Because the interposition occurs within shared                    XPerf also records the call hierarchy. For each LLM call,
+client libraries, it requires no changes to the application code.          tool call, and orchestrator function, XPerf uses OpenTeleme-
+Tool calls. In contrast to LLM call interfaces, tool calls                 try to record the parent orchestrator function that encloses it.
+lack a standardized interface. A tool call can be a bash com-              For each agentic application run, XPerf logs all information
+mand [63], a web search API [27], or a custom code segment                 to a JSONL file, as illustrated in Figure 5. The trace records
+through which an agent makes a decision [73]. To support                   the start and end time and the parent ID of every user request,
+tracing different kinds of tool calls, for tool calls defined              LLM call, tool call, and orchestrator function. For LLM calls,
+under popular agentic frameworks such as LangChain [26]                    we also record the input and output token IDs. This tracing
+and LangGraph [2], XPerf uses the same library interposi-                  incurs negligible latency overhead, which we quantify in
+tion technique, wrapping the tool calls with XPerf tracing                 §5.9.
+                                                                       5
+                                                                                Michael Wang, Yikang Yue, Shaobo Li, Yirui Eric Zhou, Chen Wang, and Jian Huang
+
+
+ Algorithm 1: Execution graph construction                                                   With the time-span tree, XPerf further builds the execu-
+   Input : Root span 𝑠 of a time-span tree; each span 𝑐 exposes start                     tion graph of the application request. We show the graph
+            time 𝑐.start, end time 𝑐.end, and children 𝑐.children                         construction algorithm in Algorithm 1. Specifically, for each
+   Output : Execution graph 𝐺 = (𝑉 , 𝐸 )                                                  leaf node, which is either the time span of an LLM or a tool
+ 1 Function DependentSpans(𝑆):
+ 2     𝑃 ← { (𝑠 1 , 𝑠 2 ) ∈ 𝑆 × 𝑆 : 𝑠 1 .end ≤ 𝑠 2 .start };                              call, it produces a single-node DAG (line 11). For each non-
+       // drop (𝑎, 𝑏 ) when 𝑎 reaches 𝑏 transitively                                      leaf node, it first builds subgraphs for its children (line 13)
+ 3     return TransitiveReduction(𝑃 );                                                    and identifies dependencies between them (line 16). XPerf
+ 4 end
+                                                                                          treats two spans as dependent when one finishes before
+ 5 Function InterGraphEdges(𝐺 1 , 𝐺 2 ):
+ 6     𝑇 ← { 𝑢 ∈ 𝐺 1 .𝑉 : deg𝐺   +
+                                     (𝑢 ) = 0 } ;           // sinks of 𝐺 1               the other starts (line 2), and keeps only direct dependencies
+                                   1
+ 7     𝑅 ← { 𝑣 ∈ 𝐺 2 .𝑉 : deg𝐺   −
+                                   2
+                                     (𝑣)  = 0 } ;           // sources of 𝐺 2             (line 3). For each pair of dependent spans, XPerf connects
+ 8     return { (𝑢, 𝑣) : 𝑢 ∈ 𝑇 , 𝑣 ∈ 𝑅 };                                                 their subgraphs by adding edges (line 17) from every call in
+ 9 end                                                                                    the earlier span that has no successor (line 6) to every call
+10 Function BuildGraph(𝑠):
+11     if 𝑠.children = ∅ then return ( {𝑠 }, ∅ ) ; // LLM/tool call
+                                                                                          in the later span that has no predecessor (line 7). Overall,
+12     G ← ∅; 𝑉 ← ∅; 𝐸 ← ∅;                                                               XPerf gradually connects the subgraphs of the child subtrees
+13     foreach 𝑐 ∈ 𝑠.children do                                                          into larger graphs, ultimately producing the entire execution
+14           G [𝑐 ] ← BuildGraph(𝑐);                                                      graph for each user request. Figure 6c shows the execution
+15          𝑉 ← 𝑉 ∪ G [𝑐 ].𝑉 ; 𝐸 ← 𝐸 ∪ G [𝑐 ].𝐸;
+16     end
+                                                                                          graph constructed from Figure 6b.
+17     foreach (𝑐 1 , 𝑐 2 ) ∈ DependentSpans(𝑠.children) do                                  Using the time-span tree information is important to avoid
+18          𝐸 ← 𝐸 ∪ InterGraphEdges(G [𝑐 1 ], G [𝑐 2 ]);                                  constructing false dependencies. For example, LATS [73]
+19     end                                                                                launches multiple independent parallel tasks, each contain-
+20     return (𝑉 , 𝐸 );
+21 end
+                                                                                          ing one LLM call followed by a tool call. Thus, inferring
+                                                                                          dependencies without consulting the time-span tree (i.e., ap-
+                                                                                          plying DependentSpans directly to all calls) introduces false
+                                                                                          dependencies: when two LLM calls in different tasks finish at
+                                                                                          nearly the same time, the tool call in one task can mistakenly
+3.4    Execution Graph Construction                                                       treat an LLM call in another task as its predecessor. XPerf
+Obtaining the traces shown in §3.3 itself is insufficient. If                             avoids this issue because the calls from different tasks will
+we naively replay a workload trace by issuing each LLM call                               be assigned as leaf nodes under different internal nodes (e.g.,
+with its recorded token IDs at its recorded time, it fails to                             different orchestrator functions) in the time-span tree. It can
+reflect the dependencies among LLM calls. Whenever the                                    correctly construct the execution graph of all applications
+serving system or the underlying hardware differs from the                                used in our evaluation.
+setup used during tracing, the replayed workload becomes                                     XPerf efficiently constructs DAGs for diverse agentic ap-
+unrealistic. For example, an improved engine that decodes                                 plications. The traces we collected in our evaluation contain
+tokens faster finishes each LLM call sooner, so the calls that                            no more than 1000 LLM/tool calls per user request. Each
+depend on it should also be issued earlier. To accurately                                 DAG can be constructed in less than 200 ms using a single
+reproduce the behavior of agentic applications, it is essential                           thread on an AMD EPYC 9334 32-core CPU.
+to construct the dependencies between the LLM and tool
+calls triggered by each user request.                                                     3.5   New Workload Synthesis
+   XPerf models the execution of each user request as a di-                               By default, XPerf replays each request at the exact arrival
+rected acyclic graph (DAG), in which each node is an LLM                                  time observed during tracing. However, users often need to
+call or a tool call. A directed edge 𝑎 → 𝑏 indicates that call                            benchmark a serving system under serving scenarios beyond
+𝑏 depends on the result of call 𝑎 and thus can execute only                               the traced one, such as online serving at a higher request
+after 𝑎 completes. To build the DAG of each user request,                                 rate or offline batch inference. Rather than collecting a new
+XPerf must infer the dependencies between calls.                                          trace for each scenario, XPerf allows the synthesis of new
+   Fortunately, the trace already records every operation’s                               workloads by varying the request arrival pattern across the
+time span with its parent span. XPerf links each span to its                              same set of DAGs.
+parent to build a time-span tree that recovers the application’s                              First, XPerf can generate online serving workloads at a
+structure. Figure 6a shows example spans traced from Open                                 target request rate by sampling arrival times from a Pois-
+Deep Research, and Figure 6b shows the tree built from them.                              son process. Second, XPerf can generate an offline batch
+LLM call and tool call spans form the leaf nodes, since they                              inference [56] workload by dispatching a specified num-
+perform the actual work and invoke no further calls. Their                                ber of requests at the start of execution. Third, XPerf sup-
+parent spans, which are orchestrator functions (§3.3), form                               ports maintaining a fixed number of concurrent requests
+the internal nodes, and the root node is the span of the entire                           (i.e., fixed-concurrency serving) to synthesize a workload in
+user request.                                                                             which multiple users share one serving system [6]. Finally,
+                                                                                      6
+Benchmarking LLM Serving Systems for Agentic AI Workloads with XPerf
+
+
+XPerf supports custom request arrival patterns, specified by               the HTTP /metrics endpoint exposed by most popular serv-
+a user-provided configuration file that lists each request ID              ing systems, capturing (1) the number of running and queued
+and its arrival time.                                                      LLM calls, (2) KV cache capacity and prefix cache hit rate,
+   By default, XPerf treats tool-call durations as independent             and (3) input and output token throughput. For GPU met-
+of serving system load, since tool calls typically execute on              rics, the profiler uses NVIDIA’s CUDA Profiling Tools Inter-
+a separate machine. However, XPerf lets users configure                    face [43] (CUPTI). It measures utilization of (4) tensor cores,
+tool call durations to study their impact on serving system                (5) streaming multiprocessors and (6) memory bandwidth.
+behavior and end-to-end request performance.                               The metric sampling interval is set as 1 second for the serv-
+                                                                           ing system and 20 ms for the GPU and is configurable. We
+3.6   Replaying Traces                                                     show the profiler has low overhead in §5.9.
+We now describe how XPerf replays the traced workload
+bottom-up: first, how XPerf replays individual LLM calls,                  4   Implementation Details
+then how it replays each execution graph, and finally, how
+                                                                           XPerf provides eight containerized, instrumented agentic ap-
+it replays the entire workload.
+                                                                           plications to reduce environment setup burden (see §5.2). It
+Replaying an LLM call. With the collected input/output
+                                                                           is implemented in Python as four modules: application trac-
+token IDs, XPerf supports two LLM call replay modes. In
+                                                                           ing, execution graph construction, workload synthesis, and
+the first mode, XPerf sends the recorded input token IDs
+                                                                           trace replay. The tracing module configures the OpenTeleme-
+to the serving engine to preserve the prefix-cache-hitting
+                                                                           try SDK [58] with automatic instrumentation to generate
+behavior and instructs it to ignore the EOS token (e.g., set
+                                                                           spans, which are exported over OTLP [46]/gRPC [15] to
+ignore_eos for vLLM). The engine therefore decodes until
+                                                                           Jaeger [18], an OpenTelemetry-compatible tracing backend.
+it reaches max_tokens, which XPerf sets to the recorded out-
+                                                                           The system profiler runs as a background process, periodi-
+put sequence length. This ensures the engine decodes the
+                                                                           cally sampling serving-system metrics from each engine’s
+same number of tokens recorded in the trace. The second
+                                                                           HTTP endpoint and GPU metrics via CUPTI [43]. For multi-
+mode further forces the serving engine to generate exactly
+                                                                           node deployments, XPerf can deploy the profiler to each
+the recorded output token sequence. This benefits bench-
+                                                                           node via Ansible [3] to report per-GPU metrics.
+marking when serving LLMs with mixture-of-experts [29]
+                                                                              We prototype output token ID enforcement in vLLM [25].
+or native sparse attention [69], as the generated token IDs
+                                                                           In the messages XPerf sends to vLLM for each LLM call, XPerf
+influence expert routing and attention sparsity. The first
+                                                                           appends an extra message that carries the output token IDs
+mode does not require any modification to the serving en-
+                                                                           and assigns it a special role replayer, distinguishing it from
+gine, while the second requires minor changes. We detail
+                                                                           the normal system, user, and assistant roles. vLLM moves
+our implementation of output token ID enforcement in §4.
+                                                                           this special message into the per-call sampling parameters
+Replaying an execution graph. Execution graph replay
+                                                                           and drops it from the message list. After each decoding iter-
+follows DAG semantics: a node executes as soon as all its
+                                                                           ation, vLLM overrides the sampled tokens with the supplied
+predecessors finish. The trace replayer therefore launches
+                                                                           token IDs. To support speculative decoding [30], XPerf in-
+each node as an asynchronous task that suspends until all its
+                                                                           structs the serving engine to report the number of tokens
+predecessor calls complete. When awoken, an LLM call node
+                                                                           drafted successfully in each decoding iteration during trace
+replays its LLM call and waits for the call to finish, while a
+                                                                           collection. To replay, XPerf sends the per-iteration accepted-
+tool call node further sleeps for the traced tool call duration
+                                                                           token counts through the same special message, and vLLM
+to reproduce its latency.
+                                                                           accepts tokens accordingly. We find no measurable overhead
+Replaying the entire workload. XPerf replays the entire
+                                                                           from output token ID enforcement.
+workload by replaying each execution graph at the time
+specified by the workload synthesizer, running multiple in-
+flight execution graphs via multiprocessing. For workloads                 5   Evaluation
+with many requests, holding all execution graphs in memory
+                                                                           Our evaluation shows that XPerf can (1) accurately replay
+is costly, so XPerf loads them on the fly: a fixed-size buffer
+                                                                           the serving system workload produced by diverse agentic
+prefetches execution graphs for upcoming requests and frees
+                                                                           applications (§5.3); (2) collect end-to-end performance met-
+memory for finished ones. Its memory footprint therefore
+                                                                           rics for each user request and provide a detailed breakdown
+depends only on the number of concurrent requests, not the
+                                                                           (§5.4); (3) profile detailed serving system metrics and hard-
+total workload size.
+                                                                           ware utilization metrics (§5.5); (4) synthesize workloads for
+                                                                           diverse serving scenarios (§5.6); and (5) scale to multi-engine
+3.7   System Profiling                                                     serving systems (§5.7). We also demonstrate how XPerf’s
+XPerf integrates a system profiler to collect serving-system               reproducible trace replay helps developers debug serving
+and hardware metrics. For serving-system metrics, it polls                 systems for agentic applications (§5.8). Finally, we show that
+                                                                       7
+                                                        Michael Wang, Yikang Yue, Shaobo Li, Yirui Eric Zhou, Chen Wang, and Jian Huang
+
+
+XPerf incurs minimal overhead during both trace collection         5.3   Replay Fidelity
+and replay (§5.9).                                                 We first check that XPerf traces and replays individual LLM
+                                                                   calls accurately by replaying each user request in isolation.
+                                                                   As shown in Figure 7a, the replayed per-LLM-call latencies
+5.1 Experimental Setup
+                                                                   closely match the original across all eight applications. The
+LLM. We use gpt-oss-120b [45] and Qwen3.6-35B-A3B [50]             only visible gap is in ODR, where 4.6% of calls exceed a 3%
+as the LLM backbones for our agentic applications. Both are        relative error. This is because ODR issues multiple LLM calls
+state-of-the-art mixture-of-experts models explicitly post-        in parallel. The serving engine cannot process all parallel
+trained for tool usage. By default, we use gpt-oss-120b.           calls at once, and the exact set of queued calls during re-
+Serving System. We use vLLM v0.19.0 [25] as the serving            play differs from the set during trace collection. However,
+engine and vLLM Router [59] to route LLM calls to differ-          this per-call gap does not affect replay fidelity because the
+ent engines in multi-engine deployments. We apply minor            serving workload is determined by the dependencies among
+modifications to vLLM to enable CPU prefix caching for             LLM calls. We further confirm this by comparing the end-to-
+Qwen3.6-35B-A3B and output token ID enforcement.                   end user request latencies in Figure 7b. For all applications,
+Testbed. Our testbed is a server with dual AMD EPYC 9334           the replayed request latency has a mean absolute percent-
+32-core CPUs with 1.5TB of DDR5 memory. The server has             age error below 3%, including ODR. This demonstrates that
+two NVIDIA H100 NVL 94GB GPUs, each attached to the                XPerf replays LLM calls with accurate timing by correctly
+host through a PCIe Gen5 x16 link. We use two such servers         reconstructing the execution graph of each user request.
+connected by a 100Gbps InfiniBand switch for scalability              We further verified that XPerf can reproduce serving-
+experiments in §5.7.                                               system behaviors when multiple requests are served con-
+                                                                   currently. Recall from Figure 3b that two independent runs
+                                                                   of the same workload diverge significantly. We replay the
+5.2   Agentic Applications
+                                                                   first run with XPerf for 2 hours after warmup and show the
+Our evaluation uses diverse agentic workloads covering a           comparison in Figure 7c. With XPerf’s replay, the serving
+variety of popular use cases, as shown in Table 2.                 system states matched closely throughout this observation
+Deep Research. Deep research applications conduct large-           window. Specifically, the mean absolute error in the number
+scale web searches to answer complex user queries in detail.       of running and waiting calls (sampled every second) is 1.4
+LLM calls are used to produce search queries and summarize         and 1.6, respectively, while the cumulative LLM call queu-
+search results. Open Deep Research (ODR) launches multiple         ing time differs by only 2.9%. The mean absolute percentage
+web searches in parallel, each followed by an LLM call that        error of replayed requests’ latency is 1.9%. Together, these re-
+summarizes its results; on average, 20.1 such search-and-          sults confirm that XPerf can faithfully reproduce the original
+summarize operations run concurrently. DeerFlow instead            application’s serving-system workload, both for individual
+makes sequential LLM calls, using each call to summarize           and concurrent requests, providing a reliable foundation for
+multiple search results. Compared to ODR, it produces fewer        evaluating system performance.
+LLM calls, each with significantly longer prompts.
+Coding. We use mini-SWE-agent as a representative cod-
+ing agent. It follows the ReAct paradigm, alternating be-
+tween LLM calls and terminal commands to resolve GitHub            5.4   End-to-end Performance
+issues from popular open-source repositories. Its LLM calls        XPerf supports profiling the end-to-end latency of each user
+expose substantial opportunities for prefix-cache sharing:         request and provides a detailed breakdown. We demonstrate
+the prompt for each LLM call concatenates the inputs and           this by replaying collected traces and synthesizing online-
+outputs of all preceding LLM and tool calls.                       serving workloads at varying request rates.
+Q&A. We select two representative Q&A applications, LATS              Figure 8 shows the distribution of end-to-end request la-
+and LLMCompiler. LATS issues relatively more LLM calls, as         tency for each application, with the request rate set below
+it explores and evaluates many candidate answers in parallel       the serving system’s saturation point. The average latency
+before settling on a final one, while LLMCompiler issues           varies widely across applications, as they perform different
+fewer: a single LLM call plans a graph of downstream calls,        types of tasks with different difficulties. Beyond average la-
+which are then executed without further planning.                  tency, request latency is long-tailed for most applications,
+General. We also include three general-purpose applica-            with the p95 latency reaching up to 6.60× the p50 latency.
+tions. Tau-Bench uses a single ReAct agent for customer            This long-tail distribution is primarily caused by agents that
+service, with tools to query and update customer records in        fail to make progress yet keep issuing LLM and tool calls
+a database. CUGA builds a generalist ReAct agent with code         instead of stopping. DeerFlow and MagenticOne are notable
+execution and web search tools. MagenticOne coordinates            exceptions, since DeerFlow enforces a strict limit on search
+multiple agents, raising its LLM-call count substantially.         iterations, while MagenticOne has an orchestrator agent that
+                                                               8
+Benchmarking LLM Serving Systems for Agentic AI Workloads with XPerf
+
+
+             Table 2. Agentic workloads used in our evaluation. LLM-call counts are per user request and profiled using gpt-oss-120b.
+                                                                                                                                                                                             LLM Calls
+                                                      Application                                  Framework                    Category                                                         Tools                                        Dataset
+                                                                                                                                                                                             Avg. P95
+                                           Open Deep Research [27]                                 LangGraph                  Deep Research     Web search API       ResearchyQuestions [52] 69.6 143.8
+                                                DeerFlow [7]                                       LangGraph                  Deep Research     Web search API       ResearchyQuestions [52] 14.7 19.0
+                                            mini-SWE-agent [63]                                     Custom                       Coding            Terminal              SWE-Bench [19]       17.0 39.0
+                                                 LATS [73]                                         LangGraph                      Q&A           Web search API            HotpotQA [64]       10.6 26.0
+                                             LLMCompiler [24]                                      LangChain                      Q&A       Web search API, Terminal     ParallelQA [24]       2.4  6.0
+                                               Tau-Bench [65]                                       Custom                       General           Database             Airline, Retail [65]  14.9 26.0
+                                                 CUGA [37]                                         LangGraph                     General    Web search API, Terminal   AssistantBench [67]     7.3 17.0
+                                              MagenticOne [12]                                      AutoGen                      General     Web browser, Terminal     AssistantBench [67]    43.7 54.1
+                                     ODR                       DeerFlow                mini-SWE-agent                    LATS                                                     ODR                     DeerFlow            mini-SWE-agent                 LATS
+                        90                            60                             75               15                                                            900                         300                        300               90                                                  Running          Queued
+                        60                            40                             50                         10                                                  600                         200                        200                     60                                    40 Original
+Replayed Latency (s)
+
+
+
+
+                                                                                                                                            Replayed Latency (s)
+                        30                            20                             25                          5                                                  300                         100                        100                     30
+                                                                                                                                                                                                                                                                                         20
+
+
+
+
+                                                                                                                                                                                                                                                                           # LLM Calls
+                         0                             0                              0                          0                                                       0                        0                          0                      0
+                             0       30    60    90        0    20        40   60         0   25   50      75        0   5    10   15                                        0   300 600 900          0   100 200 300            0   100 200 300        0   30   60   90
+                             LLMCompiler                       Tau-Bench                      CUGA                   MagenticOne                                             LLMCompiler                  Tau-Bench                  CUGA               MagenticOne                       0
+                       7.5                            12                             15                         60                                                   15                          60                        150                 750
+                                                                                                                                                                                                                                                                                         40 Replay
+                       5.0                             8                             10                         40                                                   10                          40                        100                 500
+
+                       2.5                             4                              5                         20                                                       5                       20                         50                 250
+                                                                                                                                                                                                                                                                                         20
+                       0.0
+                         0.0 2.5 5.0 7.5
+                                                       0
+                                                           0     4        8    12
+                                                                                      0
+                                                                                          0   5    10      15
+                                                                                                                 0
+                                                                                                                     0   20   40   60
+                                                                                                                                                                         0
+                                                                                                                                                                             0    5   10   15
+                                                                                                                                                                                                  0
+                                                                                                                                                                                                      0    20   40    60
+                                                                                                                                                                                                                             0
+                                                                                                                                                                                                                                 0   50 100 150
+                                                                                                                                                                                                                                                    0
+                                                                                                                                                                                                                                                        0   250 500 750
+                                                                                                                                                                                                                                                                                          00     2000      4000   6000
+                                                                  Original Latency (s)                                                                                                                      Original Latency (s)                                                                 Elapsed Time (s)
+                                           (a) Individual LLM call latency.                                                                                                       (b) End-to-end user request latency.                                                                    (c) Online serving.
+                                                                                                                         Figure 7. Validation of replay fidelity.
+                                         ODR                               DeerFlow                    mini-SWE-agent                         LATS
+                                     0.225 req/min                        0.3 req/min                   2.25 req/min                       30 req/min                                       input prompts among the studied applications (38.8k tokens
+                        1.00                                   1.00                             1.00                           1.00
+                        0.75                                   0.75                             0.75                           0.75                                                         on average). As the request rate increases, queuing delay
+ Cumulative Fraction
+
+
+
+
+                        0.50                                   0.50                             0.50                           0.50
+                        0.25                                   0.25                             0.25                           0.25
+                                                                                                                                                                                            takes a growing share of end-to-end latency, since the aver-
+                        0.00
+                                 0        200   400
+                                                               0.00
+                                                                      0   100 200 300
+                                                                                                0.00
+                                                                                                       0   200 400 600
+                                                                                                                               0.00
+                                                                                                                                             80                     160 240                 age queue length grows. Under heavy overloaded scenarios,
+                                     LLMCompiler                          Tau-bench                           CUGA                        MagenticOne                                       queuing dominates up to 69% of the end-to-end latency at
+                                      150 req/min                         15 req/min                       4.8 req/min                    1.05 req/min
+                        1.00                                   1.00                             1.00                           1.00                                                         the highest request rate we tested.
+                        0.75                                   0.75                             0.75                           0.75
+                        0.50                                   0.50                             0.50                           0.50
+                        0.25                                   0.25                             0.25                           0.25
+                                                                                                                                                                                                 • XPerf enables end-to-end tracing for each user request
+                        0.00
+                                          50    100   150
+                                                               0.00
+                                                                      0    150      300   450
+                                                                                                0.00
+                                                                                                       0   50 100 150
+                                                                                                                               0.00
+                                                                                                                                      0                            500
+                                                                                                                                                                                                   across diverse agentic applications and provides a de-
+                                                                      End-to-End Request Latency (s)                                                                                               tailed latency breakdown.
+                       Figure 8. CDF of end-to-end latency per user request.                                                                                                                     • Request latency in many agentic applications is long-
+                                                                                                                                                                                                   tailed. These tail requests arise when the agent fails to
+monitors other agents’ progress and proactively terminates                                                                                                                                         converge on a solution and issues repeated LLM calls.
+the workflow upon detecting a stall.                                                                                                                                                             • At low request rates, decoding is the performance bottle-
+   The two deep-research applications show a high minimum                                                                                                                                          neck for agentic applications. Queuing delay can become
+latency. Only 17% of ODR requests complete within 175                                                                                                                                              another significant source of overhead as load increases.
+seconds, and only 6% of DeerFlow requests complete within
+100 seconds. This is because a large fraction of the requests
+are issued by these applications as a research task, and they                                                                                                                               5.5             Serving System Performance Characterization
+must complete at least one research pass and generate a long                                                                                                                                A key capability of XPerf is profiling detailed metrics across
+final report on the critical path.                                                                                                                                                          the serving system and underlying hardware. Together, these
+   Figure 9 provides a detailed breakdown of the end-to-end                                                                                                                                 metrics enable us to determine when the system saturates,
+latency per output token at different request rates. Each                                                                                                                                   its throughput at a given load level, and which resources
+measurement runs for two hours. For applications with par-                                                                                                                                  are the limiting factors. To demonstrate this, we profile the
+allel LLM calls, we count the output tokens on the critical                                                                                                                                 workloads from §5.4 under different request rates, reporting
+path. The end-to-end latency is dominated by decoding when                                                                                                                                  serving system metrics in Figure 10 and hardware utilization
+the serving system is not saturated, accounting for 60%-98%                                                                                                                                 in Figure 11.
+across the studied applications. The per-token decode la-                                                                                                                                   Request concurrency. The numbers of running and queued
+tency increases with the request rate up to saturation, then                                                                                                                                LLM calls together indicate when the serving system satu-
+stabilizes. In contrast, prefill accounts for only a small frac-                                                                                                                            rates. As the request rate increases, the number of running
+tion of end-to-end latency: less than 23% for DeerFlow and                                                                                                                                  calls increases until the system reaches its concurrency limit,
+4% on average for the remaining applications. Prefill is most                                                                                                                               after which this number stabilizes and any additional re-
+significant for DeerFlow, which has the longest LLM call                                                                                                                                    quests wait in the queue. Therefore, the saturation point is
+                                                                                                                                                                                      9
+                                                                                                                                                         Michael Wang, Yikang Yue, Shaobo Li, Yirui Eric Zhou, Chen Wang, and Jian Huang
+
+                                                                                                                                            Queue                Prefill                Decode            Tool
+                   Latency per Output
+                    Token (ms/token)
+
+                                                                   ODR                       DeerFlow             mini-SWE-agent                          LATS                    LLMCompiler                     Tau-Bench                      CUGA                   MagenticOne
+                                                 100                                                           100                                                                                      200                         150                          100
+                                                                                  100                                                       150                            300
+                                                                                                                                            100                                                                                     100
+                                                      50                                                        50                                                         200                          100                                                       50
+                                                                                   50                                                                                                                                                50
+                                                                                                                                             50                            100
+                                                       0                            0                            0                            0                              0                           0                            0                            0
+                                                           0       0.45     0.9         0        0.6     1.2         0        4.5      9          0        60     120            0        300    600          0       30      60          0        9.6    19.2         0        2.1     4.2
+                                                                Request Rate                 Request Rate                 Request Rate                 Request Rate                   Request Rate                Request Rate                 Request Rate                 Request Rate
+                                                                 (req/min)                    (req/min)                    (req/min)                    (req/min)                      (req/min)                   (req/min)                    (req/min)                    (req/min)
+
+                                                                                                                     Figure 9. Latency breakdown per output token.
+                                                                   ODR                        DeerFlow               mini-SWE-agent                       LATS                       LLMCompiler                  Tau-Bench                       CUGA                     MagenticOne
+                                                       20                                                                                   240                                                                                      45
+LLM Calls LLM Calls
+
+
+
+
+                                                                                    6                           30                                                                                      180                                                       30
+Avg. # of Avg. # of
+           Running
+
+
+
+
+                                                                                                                                                                           600
+                                                                                    4                           20                          160                                                         120                          30                           20
+                                                       10                                                                                                                  400
+                                                                                    2                           10                           80                            200                           60                          15                           10
+                                                        0                           0                            0                            0                              0                            0                           0                            0
+                                                      100                                                      180                         3000                                                         800                         120                           75
+                                                                                   18                                                                                      3000
+ Queued
+
+
+
+
+                                                                                   12                          120                         2000                            2000                                                      80                           50
+                                                       50                                                                                                                                               400
+                                                                                    6                           60                         1000                            1000                                                      40                           25
+                                                        0                           0                            0                            0                               0                           0                           0                            0
+                                                      100                         100                          100                          100                             100                         100                         100                          100
+Usage(%)
+ Avg. KV
+ Cache
+
+
+
+
+                                                       50                          50                           50                           50                             50                           50                          50                           50
+
+                                                        0                           0                            0                            0                              0                            0                           0                            0
+                                                      100                         100                          100                          100                            100                          100                         100                          100
+ Throughput Throughput Cache Hit
+                         Rate (%)
+                          Prefix
+
+
+
+
+                                                       50                          50                           50                           50                             50                           50                          50                           50
+
+                                                        0                           0                            0                            0                              0                            0                           0                             0
+Output Token Input Token
+
+
+
+
+                                              4000                                7500                         7500                        10000                                                   36000                           15000                         9000
+                                                                                                                                                                      20000
+               (tok./s)
+
+
+
+
+                                                                                  5000                         5000                                                                                24000                           10000                         6000
+                                              2000                                                                                         5000                       10000
+                                                                                  2500                         2500                                                                                12000                            5000                         3000
+                                                        0                           0                            0                            0                               0                           0                           0                            0
+                                                      750                         200                          900                         3600                            6000                        2700                         750                          800
+                                                      500                                                      600                         2400                            4000                        1800                         500
+   (tok./s)
+
+
+
+
+                                                                                  100                                                                                                                                                                            400
+                                                      250                                                      300                         1200                            2000                         900                         250
+                                                        0                           0                            0                            0                              0                            0                           0                            0
+                                                            0      0.45     0.9          0       0.6     1.2          0       4.5      9           0       60     120             0       300    600          0       30      60           0       9.6    19.2          0       2.1     4.2
+                                                                Request Rate                 Request Rate                 Request Rate                 Request Rate                   Request Rate                Request Rate                 Request Rate                 Request Rate
+                                                                 (req/min)                    (req/min)                    (req/min)                    (req/min)                      (req/min)                   (req/min)                    (req/min)                    (req/min)
+
+                                                                                                                                 Figure 10. Serving system metrics.
+                                                                                                                                              Tensor Core                   Mem BW                SM
+                                                                    ODR                       DeerFlow               mini-SWE-agent                       LATS                       LLMCompiler                  Tau-Bench                       CUGA                     MagenticOne
+                                    Utilization (%)
+
+
+
+
+                                                      100                         100                          100                          100                            100                          100                         100                          100
+
+                                                      50                           50                           50                           50                             50                           50                          50                           50
+
+                                                       0                            0                            0                            0                              0                            0                           0                            0
+                                                            0      0.45     0.9         0        0.6     1.2         0        4.5      9          0        60      120           0        300     600         0       30       60         0        9.6    19.2         0        2.1     4.2
+                                                                Request Rate                 Request Rate                 Request Rate                 Request Rate                   Request Rate                Request Rate                 Request Rate                 Request Rate
+                                                                 (req/min)                    (req/min)                    (req/min)                    (req/min)                      (req/min)                   (req/min)                    (req/min)                    (req/min)
+
+                                                                                                   Figure 11. GPU resource utilization under different request rates.
+
+the highest request rate the system can sustain while keep-                                                                                                                changes the prefix of every LLM call and eliminates nearly
+ing the queue from growing without bound. For instance,                                                                                                                    all prefix-cache reuse. Removing the timestamp raises the
+with mini-SWE-agent, the number of running calls stabilizes                                                                                                                hit rate to around 30% at low request rates.
+at 24 on average, while the queue begins to grow once the                                                                                                                     For the remaining applications, the hit rate drops sharply
+request rate reaches 4.5 requests per minute.                                                                                                                              once the request rate passes a threshold and then stabilizes
+KV cache usage. At saturation, the KV cache is nearly full                                                                                                                 at a lower value as the rate increases further. The drop re-
+for most applications, making cache capacity a key factor                                                                                                                  flects prefix-cache thrashing, where the serving system treats
+that limits further scaling. DeerFlow saturates at a lower                                                                                                                 each LLM call as independent and evicts a request’s accu-
+usage of around 75%, since its LLM calls have an average                                                                                                                   mulated context while no call is using it under KV cache
+of 40k context tokens while our tested serving system has                                                                                                                  pressure, even though a later call will reuse it. For example,
+∼213k token capacity. At this coarse granularity, once only                                                                                                                in mini-SWE-agent, each call reuses this context as its prefix,
+a small amount of cache is free, the remaining space cannot                                                                                                                reaching 91% at low rates but falling below 4% as the rate
+admit another call, so utilization stays low. Also, under the                                                                                                              rises. The stabilized hit rate tracks the system prompt’s share
+pressure of increasing request rates, the prefix-cache hit rate                                                                                                            of input tokens, which stays cached across requests, settling
+drops, which can reduce both prefill and decode throughput.                                                                                                                near 88% for LLMCompiler and 61% for Tau-Bench.
+Prefix-cache hit rate. At low request rates, most applica-                                                                                                                 Token throughput. Input and output token throughput
+tions achieve substantial prefix-cache sharing, with hit rates                                                                                                             both increase with request rate at first, then stabilize at
+between 41% and 91%. Deep research applications have low                                                                                                                   higher rates as KV cache capacity saturates. Added load
+prefix cache sharing. Specifically, ODR has a hit rate of 14%,                                                                                                             can even reduce input-token throughput by causing prefix
+since its LLM call inputs mostly consist of unrelated search                                                                                                               cache thrashing, since the serving system must recompute
+results. DeerFlow stays below 1% at all request rates, since it                                                                                                            the evicted prefixes instead of reusing them, lowering it by
+places a timestamp at the start of its system prompt, which
+                                                                                                                                                                 10
+Benchmarking LLM Serving Systems for Agentic AI Workloads with XPerf
+
+
+                                        Makespan            Throughput                                                                                   1 Engine      2 Engines      4 Engines
+
+                         mini-SWE-agent                            DeerFlow                                                                        Round-Robin                      Cache-Aware
+
+
+
+
+                                                                                                              Throughput (tok/s)
+                                                                                          Throughput
+              160                                3                                  1.0                                            3000
+Makespan
+
+
+
+
+                                                       100
+
+
+
+
+                                                                                           (req/min)
+
+
+
+
+                                                                                                                Output Token
+                                                                                                                                   2500
+ (min)
+
+
+
+
+              80                                 1.5   50                           0.5                                            2000
+                                                                                                                                   1500
+               0                                 0      0                           0                                              1000
+                     25     50     100    200                 10   20    40    80                                                   500
+                                                                                                                                      0
+                                        Number of User Requests                                                                           0   20    40    60     80   100 0    20    40   60      80   100
+                          Figure 12. Offline batch inference.                                                                                        Number of Concurrent User Requests
+
+                                                                                                            Figure 14. Decoding throughput as the number of serving
+                    Queue          Prefill       Decode         Tool       Throughput                       engines scales, under different routing policies.
+                          mini-SWE-agent                        DeerFlow
+
+
+
+
+                                                                                          Throughput
+Avg latency
+
+
+
+
+                                                                                           (req/min)
+              40                                                                    1.6                     Offline batch inference. In offline batch inference setups,
+   (min)
+
+
+
+
+              20                                                                    0.8
+                                                                                                            throughput and total processing time (i.e., makespan) are
+               0                                                                    0
+                    10      30     50    70     90      4     12   20    28   36                            the key performance metrics. As shown in Figure 12, mini-
+                                 Number of Concurrent User Requests
+                                                                                                            SWE-agent’s throughput decreases by 38% as total requests
+                      Figure 13. Fixed-concurrency serving.                                                 increase from 25 to 200, primarily due to prefix-cache thrash-
+                                                                                                            ing. DeerFlow shows the opposite trend: increasing through-
+up to 12% for mini-SWE-agent. This recomputation also in-                                                   put by 35% from 10 to 80 total requests. This increase has
+terferes with decode, so output-token throughput no longer                                                  two causes. First, DeerFlow exposes almost no prefix-cache
+scales with the number of running LLM calls. For instance,                                                  sharing and thus does not suffer from thrashing. Second, a
+when mini-SWE-agent’s request rate rises from 3.38 to 4.5                                                   larger request count spends proportionally less time in the
+req/min, the number of running calls grows by 83% while                                                     final drain phase where only a few long requests remain,
+output-token throughput increases by only 11%.                                                              keeping the system at high concurrency for longer.
+GPU resource utilization. The prefix-cache thrashing is                                                     Fixed-concurrency serving. In fixed-concurrency setups,
+further evidenced by the GPU resource utilization. As shown                                                 we maintain a fixed number of in-flight user requests for each
+in Figure 11, for applications that experience sharp drops                                                  application. We break down per-request latency to study
+in prefix-cache hit rate, GPU HBM bandwidth utilization                                                     the tradeoff between concurrency and serving quality. As
+decreases as the request rate approaches saturation. For ex-                                                shown in Figure 13, request latency is dominated by decoding
+ample, increasing the request rate for CUGA from 14.4 to 16.8                                               at low concurrency, but the bottleneck shifts to queuing
+requests per minute causes tensor core utilization to increase                                              delay as concurrency rises. For throughput, mini-SWE-agent
+by 55%, while memory bandwidth utilization drops by 16%.                                                    degrades by 35% as concurrency increases from 10 to 50, since
+During these periods, memory bandwidth utilization is lower                                                 higher concurrency causes prefix-cache thrashing. DeerFlow
+than when the engine runs a full decode batch. Although                                                     shows the opposite trend, with throughput rising from 0.64
+tensor core utilization can continue to grow at request rates                                               to 0.95 req/min as concurrency increases from 4 to 36, since
+beyond the saturation point, this does not indicate improved                                                more concurrent requests increase the decode batch size and
+serving efficiency; rather, it reflects wasted computation due                                              there is no prefix-cache to thrash.
+to recomputation caused by prefix-cache thrashing.
+                                                                                                            5.7                Scalability to Multiple Serving Engines
+  • XPerf collects detailed metrics from the serving system
+                                                                                                            XPerf can also benchmark serving systems with multiple
+    and underlying hardware, enabling users to understand
+                                                                                                            engines across multiple nodes. To demonstrate this, we use
+    how their system behaves under diverse agentic work-
+                                                                                                            Qwen3.6-35B-A3B with mini-SWE-agent to synthesize fixed-
+    loads at different load levels.
+                                                                                                            concurrency workloads. We scale the serving system from 1
+  • Agent prompts should be designed with prefix-cache
+                                                                                                            to 4 engines, each holding one copy of the LLM, distributed
+    sharing in mind, as prompt structure significantly affects
+                                                                                                            across two of our testbed server machines. We compare the
+    serving performance.
+                                                                                                            default round-robin and cache-aware routing policies pro-
+  • Under KV cache pressure, an agent’s prefix cache may
+                                                                                                            vided by vLLM-Router. As shown in Figure 14, the serving
+    be evicted during tool calls, causing prefix-cache thrash-
+                                                                                                            system with round-robin policy scales poorly as we increase
+    ing and reducing the hit rate. This incurs significant
+                                                                                                            the number of serving engines, reaching only 1.41× and
+    recomputation costs.
+                                                                                                            2.26× the single-engine peak output token throughput at 2
+                                                                                                            and 4 engines, respectively. This is because with round-robin,
+5.6            Support for Different Serving Scenarios                                                      the serving system cycles LLM calls for the same request
+We have already demonstrated that XPerf can synthesize                                                      across different engines, destroying prefix-cache locality. In
+online serving workloads with different request rates. We                                                   contrast, the serving system with prefix-cache-aware pol-
+now show that XPerf can evaluate serving system perfor-                                                     icy reaches 1.88× and 3.61× improvements on output token
+mance under two additional serving scenarios. For these                                                     throughput at the same engine count. The policy routes al-
+experiments, we use Qwen3.6-35B-A3B.                                                                        most all LLM calls from the same request to a single engine,
+                                                                                                       11
+                                                                                           Michael Wang, Yikang Yue, Shaobo Li, Yirui Eric Zhou, Chen Wang, and Jian Huang
+
+                                     Call-Level FCFS        Request-Level FCFS
+                                                                                                     During trace recording, the OpenTelemetry tracer adds only
+                             Trace 1               Trace 2                 Trace 3
+                 2400                                                                                0.1% to end-to-end request latency and generates 5 KB/s
+   Latency (s)
+   Mean E2E
+
+
+
+
+                 1600
+                                                                                                     of network traffic to export each request’s traces over its
+                 800
+                                                                                                     lifetime. The tracing backend that aggregates these traces
+                   0
+                        60     80      100    60       80      100    60     80      100             is configured with a 1 GB buffer for incoming traces and
+                                    Number of Concurrent User Requests
+                                                                                                     consumes, on average, under 5% of a CPU core and 2 GB of
+Figure 15. Average end-to-end latency of requests under
+                                                                                                     memory, writing 80 KB/s to disk. Logging input and output
+various scheduling policies from replaying traces captured
+                                                                                                     token IDs adds a further 250 KB/s. The trace size is 4.6 MB per
+during different runs with the same random number seed.
+                                                                                                     request on average, with the largest requests from DeerFlow
+                                                                                                     and ODR occupying up to 27.46 and 12.3 MB, respectively.
+preserving cache reuse as the system grows. It scales decod-
+                                                                                                        During replay, XPerf profiles detailed system and hard-
+ing throughput more efficiently.
+                                                                                                     ware metrics. We show the overhead by comparing the av-
+ • XPerf can scale to multi-engine serving systems to help                                           erage decoding iteration time with and without profiling:
+   users evaluate distributed LLM inference systems under                                            interference is negligible, increasing per-iteration time by
+   agentic workloads.                                                                                <0.1%. Since we must fetch the metrics from the GPU and
+ • Realizing scale-out throughput gains depends critically                                           persist them to disk, keeping this traffic small is essential to
+   on the LLM call routing policy, which must balance load                                           avoid contending with KV cache offloading. Even at a 20 ms
+   across engines while exploiting prefix cache locality.                                            sampling interval, the monitor uses only 16 KB/s of PCIe
+                                                                                                     bandwidth, negligible relative to the link speed of 64 GB/s.
+5.8        Debugging Serving Systems                                                                 6    Discussion and Future Work
+To demonstrate how XPerf’s trace replay help developers                                              XPerf conducts benchmarking and performance profiling
+evaluate and debug serving system optimizations, we per-                                             of LLM serving systems under agentic workloads. The host,
+form a case study on LLM call scheduling policies. We com-                                           which runs the application control logic and tool calls, falls
+pare two scheduling policies, the call-level First-Come-First-                                       outside this scope by design. The tools of different agentic
+Serve (FCFS) used by mainstream serving engines and the                                              applications vary in their interfaces and execution environ-
+recently proposed request-level FCFS [1, 31], which priori-                                          ments. Faithfully reproducing their execution is a distinct
+tizes all LLM calls belonging to an earlier user request.                                            problem from benchmarking the serving system.
+   We collect three traces from different runs of the mini-                                             Replay remains important when the host is the object of
+SWE-agent under the same fixed random seed and replay                                                study. Tool calls’ arguments, duration, and execution envi-
+each trace under both policies. As shown in Figure 15, with                                          ronment vary across runs, and this variance propagates into
+all three traces, request-level FCFS performs comparably to                                          any host-side measurement taken without a fixed reference
+or slightly better (<8%) than call-level FCFS. However, the                                          trace. By enabling workload tracing, execution-graph con-
+results vary substantially across three traces. Both sched-                                          struction, and faithful replay, XPerf lays the foundation that
+uling policies achieve lower end-to-end latency (by 720 to                                           both serving-engine and host benchmarking require.
+910 seconds under 100 concurrent requests) on trace 2 com-                                              For future work, a natural extension is to capture tool-call
+pared to traces 1 and 3. This is because trace 2 contains fewer                                      arguments for tools with well-defined interfaces, such as
+long requests with only 4.5% of requests exceeding 40K total                                         RPC calls and shell commands dispatched to Docker, where
+output tokens, versus 12% and 13.5% for traces 1 and 3.                                              the interface boundary is explicit and the arguments are
+   Without XPerf, developers may be misled due to this run-                                          cleanly serializable. Recording these arguments allow XPerf
+to-run variation. If a developer happens to test call-level                                          to replay tool calls with their original inputs, extending faith-
+FCFS on the run producing trace 1 and request-level FCFS on                                          ful reproduction from the serving engine outward to the host
+the run producing trace 2, they would significantly overesti-                                        that runs the application.
+mate the benefit of the request-level policy on this typical
+application. Even if they measured the call-level FCFS pol-                                          7    Related Work
+icy on trace 1 and the request-level FCFS policy on trace                                            Performance Benchmarking for LLM Serving Systems.
+3, the calculated benefit would be 12%. In contrast, XPerf’s                                         Existing works [21, 40, 42, 51] evaluate LLM serving systems
+replay mechanism offers a fair comparison across different                                           on independent LLM calls or multi-turn conversations, re-
+policies with the same trace, isolating the performance im-                                          porting metrics such as TTFT, TPOT, and decoding through-
+pact. They can also replay problematic runs multiple times                                           put. More recently, AA-AgentPerf [6] measures serving per-
+to investigate the reason and debug the policy.                                                      formance with ReAct-style coding agent traces under vary-
+                                                                                                     ing numbers of concurrent sessions. In contrast, XPerf eval-
+5.9        Overhead Analysis                                                                         uates serving systems with diverse agentic applications, con-
+We evaluate XPerf’s overhead by measuring its resource                                               figurable load generation, detailed system-level metrics, and
+consumption and its interference with running workloads.                                             fully reproducible workloads.
+                                                                                                12
+Benchmarking LLM Serving Systems for Agentic AI Workloads with XPerf
+
+
+System Optimization for Agentic Applications. Many                                    [8] Jinyuan Chen, Jiuchen Shi, Quan Chen, and Minyi Guo. 2025. Kairos:
+studies have been conducted to optimize serving system                                    Low-latency Multi-Agent Serving with Shared LLMs and Excessive
+performance for agentic applications. Parrot [34], Ayo [39],                              Loads in the Public Cloud. arXiv:2508.06948 [cs.DC] https://arxiv.org/
+                                                                                          abs/2508.06948
+Kairos [8], and Agentix [36] optimize schedule policy to re-                          [9] Qiaoling Chen, Zhisheng Ye, Tian Tang, Peng Sun, Boyu Tian, Guoteng
+duce user request latency. Regarding KV cache management,                                 Wang, Shenggui Li, Yonggang Wen, Zhenhua Han, and Tianwei Zhang.
+InferCept [1], Continuum [31], CONCUR [9], and Thun-                                      2026. CONCUR: High-Throughput Agentic Batch Inference of LLM
+derAgent [22] reduce recomputation overhead by prevent-                                   via Congestion-Based Concurrency Control. arXiv:2601.22705 [cs.DC]
+ing unnecessary cache evictions during tool calls, whereas                                https://arxiv.org/abs/2601.22705
+                                                                                     [10] crewAI, Inc. 2023. crewAI: Framework for orchestrating role-playing,
+KVFlow [48], PBKV [72], and ScaleSim [49] proactively swap                                autonomous AI agents. https://github.com/crewAIInc/crewAI. Ac-
+the cache to CPU memory based on predicted execution in                                   cessed: 2026-06-02.
+multi-agent workflows. Pie [14] and AIOS [38] ease the de-                           [11] Aaron Erickson. 2024. Optimizing Data Center Performance with
+ployment of such optimizations by making the serving sys-                                 AI Agents and the OODA Loop Strategy. NVIDIA Technical
+tem more programmable. XPerf enables reproducible bench-                                  Blog. https://developer.nvidia.com/blog/optimizing-data-center-
+                                                                                          performance-with-ai-agents-and-the-ooda-loop-strategy/ Accessed:
+marking of these optimizations.                                                           2026-05-23.
+Framework for Developing Agentic Applications. Early                                 [12] Adam Fourney, Gagan Bansal, Hussein Mozannar, Cheng Tan, Eduardo
+frameworks such as LangChain [26], LangGraph [2], Auto-                                   Salinas, Erkang, Zhu, Friederike Niedtner, Grace Proebsting, Griffin
+Gen [62], and MetaGPT [17] expose APIs for building agentic                               Bassman, Jack Gerrits, Jacob Alber, Peter Chang, Ricky Loynd, Robert
+                                                                                          West, Victor Dibia, Ahmed Awadallah, Ece Kamar, Rafah Hosn, and
+workflows, but require developers to hardcode the workflow
+                                                                                          Saleema Amershi. 2024. Magentic-One: A Generalist Multi-Agent
+structure. Recent frameworks [10, 32, 60, 71] go further by                               System for Solving Complex Tasks. arXiv:2411.04468 [cs.AI] https:
+automating the generation of the agentic workflow. The di-                                //arxiv.org/abs/2411.04468
+versity of these frameworks makes it time-consuming to col-                          [13] Ali Essam Ghareeb, Benjamin Chang, Ludovico Mitchener, Angela
+lect agentic applications for benchmarking. XPerf addresses                               Yiu, Caralyn J Szostkiewicz, Dmytro Shved, Gavin J Gyimesi, Jon M
+this with a unified execution graph abstraction for collecting                            Laurent, Samantha M Wright, Muhammed T Razzak, et al. 2026. A
+                                                                                          multi-agent system for automating scientific discovery. Nature (2026),
+benchmarking traces, requiring only minor code annotations                                1–3.
+to the application.                                                                  [14] In Gim, Zhiyao Ma, Seung-seob Lee, and Lin Zhong. 2025. Pie: A
+                                                                                          Programmable Serving System for Emerging LLM Applications. In
+8    Conclusion                                                                           Proceedings of the ACM SIGOPS 31st Symposium on Operating Systems
+                                                                                          Principles (Lotte Hotel World, Seoul, Republic of Korea) (SOSP ’25).
+We develop XPerf, a benchmarking framework that can eval-                                 Association for Computing Machinery, New York, NY, USA, 415–430.
+uate LLM serving systems under diverse agentic workloads.                                 doi:10.1145/3731569.3764814
+XPerf provides an end-to-end pipeline to collect, synthesize,                        [15] gRPC Authors. 2026. gRPC. https://grpc.io/. Accessed: 2026-06-09.
+and replay agentic workloads with minimal effort required                            [16] Horace He and Thinking Machines Lab. 2025.                       Defeat-
+                                                                                          ing Nondeterminism in LLM Inference.                     Thinking Ma-
+from users. Our experiments demonstrate that XPerf can ac-                                chines Lab: Connectionism (2025).           doi:10.64434/tml.20250910
+curately replay agentic workloads while capturing detailed                                https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-
+system metrics at low overhead.                                                           inference/.
+                                                                                     [17] Sirui Hong, Mingchen Zhuge, Jonathan Chen, Xiawu Zheng, Yuheng
+References                                                                                Cheng, Jinlin Wang, Ceyao Zhang, Steven Yau, Zijuan Lin, Liyang
+                                                                                          Zhou, et al. 2024. MetaGPT: Meta programming for a multi-agent
+ [1] Reyna Abhyankar, Zijian He, Vikranth Srivatsa, Hao Zhang, and Yiy-                   collaborative framework. In International Conference on Learning Rep-
+     ing Zhang. 2024. INFERCEPT: efficient intercept support for aug-                     resentations, Vol. 2024. 23247–23275.
+     mented large language model inference. In Proceedings of the 41st Inter-        [18] Jaeger Authors. 2026. Jaeger: Open Source, Distributed Tracing Plat-
+     national Conference on Machine Learning (Vienna, Austria) (ICML’24).                 form. https://www.jaegertracing.io/. Accessed: 2026-06-09.
+     JMLR.org, Article 3, 15 pages.                                                  [19] Carlos E Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin
+ [2] LangChain AI. 2024. LangGraph: A low-level orchestration frame-                      Pei, Ofir Press, and Karthik R Narasimhan. 2024. SWE-bench: Can
+     work for building stateful agents. https://github.com/langchain-                     Language Models Resolve Real-world Github Issues?. In The Twelfth In-
+     ai/langgraph Accessed: 2026-05-24.                                                   ternational Conference on Learning Representations. https://openreview.
+ [3] Ansible Project Contributors. 2026.           Introduction to Ansi-                  net/forum?id=VTF8yNQM66
+     ble. https://docs.ansible.com/projects/ansible/latest/getting_started/          [20] Michael B. Jones. 1993. Interposition agents: transparently interposing
+     introduction.html. Accessed: 2026-06-09.                                             user code at the system interface. In Proceedings of the Fourteenth ACM
+ [4] Anthropic. 2025. Claude Code. https://www.claude.com/product/                        Symposium on Operating Systems Principles (Asheville, North Carolina,
+     claude-code. Accessed: 2025-10-19.                                                   USA) (SOSP ’93). Association for Computing Machinery, New York,
+ [5] Anthropic. 2026. Python SDK. https://platform.claude.com/docs/en/                    NY, USA, 80–93. doi:10.1145/168619.168626
+     api/sdks/python. Claude API Documentation. Accessed: 2026-06-05.                [21] Waleed Kadous, Kyle Huang, Wendi Ding, Liguang Xie, Avnish
+ [6] Artificial Analysis. 2026. AA-AgentPerf Methodology. https://                        Narayan, and Ricky Xu. 2023. Reproducible Performance Metrics for
+     artificialanalysis.ai/methodology/agentperf. Accessed: 26 May 2026.                  LLM inference. Anyscale Blog (November 2023). https://www.anyscale.
+ [7] ByteDance, Daniel Walnut, and Henry Li. 2025. DeerFlow: Deep Ex-                     com/blog/reproducible-performance-metrics-for-llm-inference Ac-
+     ploration and Efficient Research Flow. https://github.com/bytedance/                 cessed: 2025-10-20.
+     deer-flow. Open-source long-horizon super agent harness. Accessed:
+     2026-05-28.
+                                                                                13
+                                                                      Michael Wang, Yikang Yue, Shaobo Li, Yirui Eric Zhou, Chen Wang, and Jian Huang
+
+
+[22] Hao Kang, Ziyang Li, Xinyu Yang, Weili Xu, Yinfang Chen, Junxiong                  Towards Enterprise-Ready Computer Using Generalist Agent.
+     Wang, Beidi Chen, Tushar Krishna, Chenfeng Xu, and Simran Arora.                   arXiv:2503.01861 [cs.DC] https://arxiv.org/abs/2503.01861
+     2026. ThunderAgent: A Simple, Fast and Program-Aware Agentic                  [38] Kai Mei, Xi Zhu, Wujiang Xu, Mingyu Jin, Wenyue Hua, Zelong Li,
+     Inference System. arXiv:2602.13692 [cs.OS] https://arxiv.org/abs/2602.             Shuyuan Xu, Ruosong Ye, Yingqiang Ge, and Yongfeng Zhang. 2025.
+     13692                                                                              AIOS: LLM Agent Operating System. In Second Conference on Language
+[23] Sayash Kapoor, Benedikt Stroebl, Peter Kirgis, Nitya Nadgir, Zachary S             Modeling. https://openreview.net/forum?id=L4HHkCDz2x
+     Siegel, Boyi Wei, Tianci Xue, Ziru Chen, et al. 2025. Holistic Agent          [39] NetX-lab et al. 2025. Towards End-to-End Optimization of LLM-based
+     Leaderboard: The Missing Infrastructure for AI Agent Evaluation.                   Applications with Ayo. In Proceedings of the 30th ACM International
+     arXiv preprint arXiv:2510.11977 (2025).                                            Conference on Architectural Support for Programming Languages and
+[24] Sehoon Kim, Suhong Moon, Ryan Tabrizi, Nicholas Lee, Michael Ma-                   Operating Systems (ASPLOS).
+     honey, Kurt Keutzer, and Amir Gholami. 2024. An LLM Compiler for              [40] NVIDIA. 2024. GenAI-Perf. https://docs.nvidia.com/deeplearning/
+     Parallel Function Calling. In Forty-First International Conference on              triton-inference-server/user-guide/docs/perf_analyzer/genai-
+     Machine Learning. https://github.com/SqueezeAILab/LLMCompiler                      perf/README.html. Accessed: 2025-10-20.
+[25] Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin                   [41] NVIDIA. 2025. Dynamo: A Datacenter Scale Distributed Inference
+     Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, and Ion Stoica.                 Serving Framework. https://github.com/ai-dynamo/dynamo. Ac-
+     2023. Efficient Memory Management for Large Language Model                         cessed: 2026-05-25.
+     Serving with PagedAttention. In Proceedings of the ACM SIGOPS 29th            [42] NVIDIA. 2026. AIPerf: A comprehensive benchmarking tool that
+     Symposium on Operating Systems Principles.                                         measures the performance of generative AI models. https://github.
+[26] LangChain. 2023.        LangChain Classic API Reference: Sequen-                   com/ai-dynamo/aiperf. GitHub repository.
+     tialChain. https://reference.langchain.com/python/langchain-classic/          [43] NVIDIA Corporation. 2026. CUPTI Documentation. https://docs.
+     chains/sequential/SequentialChain. Accessed: 2026-04-15.                           nvidia.com/cupti/. Accessed: 2026-06-09.
+[27] LangChain. 2025. Open Deep Research. https://github.com/langchain-            [44] OpenAI. 2024. OpenAI API. https://openai.com/api/ Accessed: 2024-
+     ai/open_deep_research                                                              05-25.
+[28] Laude Institute and Stanford. 2025. Harbor: A Framework for Running           [45] OpenAI. 2025.          gpt-oss-120b & gpt-oss-20b Model Card.
+     Agent Evaluations and RL Environments. https://github.com/harbor-                  arXiv:2508.10925 [cs.CL] https://arxiv.org/abs/2508.10925
+     framework/harbor. Accessed: 2026-05-25.                                       [46] OpenTelemetry Authors. 2026. OpenTelemetry Protocol Specification.
+[29] Dmitry Lepikhin, HyoukJoong Lee, Yuanzhong Xu, Dehao Chen,                         https://opentelemetry.io/docs/specs/otlp/. Accessed: 2026-06-09.
+     Orhan Firat, Yanping Huang, Maxim Krikun, Noam Shazeer, and                   [47] Melissa Z. Pan, Negar Arabzadeh, Riccardo Cogo, Yuxuan Zhu, Alexan-
+     Zhifeng Chen. 2021. {GS}hard: Scaling Giant Models with Condi-                     der Xiong, Lakshya A Agrawal, Huanzhi Mao, Emma Shen, Sid Pallerla,
+     tional Computation and Automatic Sharding. In International Confer-                Liana Patel, Shu Liu, Tianneng Shi, Xiaoyuan Liu, Jared Quincy Davis,
+     ence on Learning Representations. https://openreview.net/forum?id=                 Emmanuele Lacavalla, Alessandro Basile, Shuyi Yang, Paul Castro,
+     qrwe7XHTmYb                                                                        Daniel Kang, Joseph E. Gonzalez, Koushik Sen, Dawn Song, Ion Sto-
+[30] Yaniv Leviathan, Matan Kalman, and Yossi Matias. 2023. Fast in-                    ica, Matei Zaharia, and Marquita Ellis. 2026. Measuring Agents in
+     ference from transformers via speculative decoding. In International               Production. arXiv:2512.04123 [cs.CY] https://arxiv.org/abs/2512.04123
+     Conference on Machine Learning. PMLR, 19274–19286.                            [48] Zaifeng Pan, Ajjkumar Patel, Yipeng Shen, Zhengding Hu, Yue Guan,
+[31] Hanchen Li, Qiuyang Mang, Runyuan He, Qizheng Zhang, Huanzhi                       Wan-Lu Li, Lianhui Qin, Yida Wang, and Yufei Ding. 2025. KVFlow:
+     Mao, Xiaokun Chen, Hangrui Zhou, Alvin Cheung, Joseph Gonza-                       Efficient Prefix Caching for Accelerating LLM-Based Multi-Agent
+     lez, and Ion Stoica. 2025. Efficient and Robust Multi-Turn LLM                     Workflows. In Advances in Neural Information Processing Systems.
+     Agent Scheduling with KV Cache Time-to-Live. arXiv preprint                        https://openreview.net/forum?id=5Iw1nDtYmT
+     arXiv:2511.02230 (2025).                                                      [49] Zaifeng Pan, Yipeng Shen, Zhengding Hu, Zhuang Wang, Aninda
+[32] Zelong Li, Shuyuan Xu, Kai Mei, Wenyue Hua, Balaji Rama, Om Raheja,                Manocha, Zheng Wang, Zhongkai Yu, Yue Guan, and Yufei Ding. 2026.
+     Hao Wang, He Zhu, and Yongfeng Zhang. 2024. Autoflow: Automated                    ScaleSim: Serving Large-Scale Multi-Agent Simulation with Invocation
+     workflow generation for large language model agents. arXiv preprint                Distance-Based Memory Management. arXiv preprint arXiv:2601.21473
+     arXiv:2407.12821 (2024).                                                           (2026).
+[33] Guannan Liang and Qianqian Tong. 2025. LLM-Powered AI Agent                   [50] Qwen Team. 2026. Qwen3.6-35B-A3B: Agentic Coding Power, Now
+     Systems and Their Applications in Industry. arXiv:2505.16120 [cs.AI]               Open to All. https://qwen.ai/blog?id=qwen3.6-35b-a3b
+     https://arxiv.org/abs/2505.16120                                              [51] Vijay Janapa Reddi, Christine Cheng, David Kanter, Peter Matt-
+[34] Chaofan Lin, Zhenhua Han, Chengruidong Zhang, Yuqing Yang, Fan                     son, et al. 2019. MLPerf Inference Benchmark. arXiv preprint
+     Yang, Chen Chen, and Lili Qiu. 2024. Parrot: Efficient Serving of                  arXiv:1911.02549 (2019).
+     LLM-based Applications with Semantic Variable. In 18th USENIX Sym-            [52] Corby Rosset, Ho-Lam Chung, Guanghui Qin, Ethan C. Chau, Zhuo
+     posium on Operating Systems Design and Implementation (OSDI 24).                   Feng, Ahmed Awadallah, Jennifer Neville, and Nikhil Rao. 2024. Re-
+     USENIX Association, Santa Clara, CA, 929–945. https://www.usenix.                  searchy Questions: A Dataset of Multi-Perspective, Decompositional
+     org/conference/osdi24/presentation/lin-chaofan                                     Questions for LLM Web Agents. arXiv:2402.17896 [cs.CL]
+[35] llm-d Community. 2025. llm-d: Kubernetes-native Distributed Infer-            [53] Samuel Schmidgall and Michael Moor. 2025. AgentRxiv: Towards
+     ence at Scale. https://github.com/llm-d/llm-d. Accessed: 2026-05-25.               Collaborative Autonomous Research. arXiv:2503.18102 [cs.AI] https:
+[36] Michael Luo, Xiaoxiang Shi, Colin Cai, Tianjun Zhang, Justin Wong,                 //arxiv.org/abs/2503.18102
+     Yichuan Wang, Chi Wang, Yanping Huang, Zhifeng Chen, Joseph E.                [54] SemiAnalysis. 2026. InferenceX by SemiAnalysis: Open Source AI
+     Gonzalez, and Ion Stoica. 2026. Agentix: An Efficient Serving En-                  Inference Benchmark. https://inferencex.semianalysis.com/. Accessed:
+     gine for LLM Agents as General Programs. In 23rd USENIX Sympo-                     26 May 2026.
+     sium on Networked Systems Design and Implementation (NSDI 26).                [55] SGLang Team. 2024. SGLang Router (Model Gateway): Rust-based
+     USENIX Association, Renton, WA, 2443–2459. https://www.usenix.                     Data-parallel Routing for SGLang. https://github.com/sgl-project/
+     org/conference/nsdi26/presentation/luo                                             sglang/tree/main/sgl-router. Accessed: 2026-05-25.
+[37] Sami Marreed, Alon Oved, Avi Yaeli, Segev Shlomov, Ido Levy,                  [56] Ying Sheng, Lianmin Zheng, Binhang Yuan, Zhuohan Li, Max
+     Offer Akrabi, Aviad Sela, Asaf Adi, and Nir Mashkif. 2025.                         Ryabinin, Beidi Chen, Percy Liang, Christopher Ré, Ion Stoica, and
+
+                                                                              14
+Benchmarking LLM Serving Systems for Agentic AI Workloads with XPerf
+
+
+     Ce Zhang. 2023. Flexgen: High-throughput generative inference of                [71] Jiayi Zhang, Jinyu Xiang, Zhaoyang Yu, Fengwei Teng, Xionghui Chen,
+     large language models with a single gpu. In International Conference                 Jiaqi Chen, Mingchen Zhuge, Xin Cheng, Sirui Hong, Jinlin Wang, et al.
+     on Machine Learning. PMLR, 31094–31116.                                              2025. Aflow: Automating agentic workflow generation. In International
+[57] Vikranth Srivatsa, Zijian He, Reyna Abhyankar, Dongming Li, and                      Conference on Learning Representations, Vol. 2025. 34040–34077.
+     Yiying Zhang. 2025. Preble: Efficient Distributed Prompt Schedul-               [72] Haoyu Zheng, Fangcheng Fu, Jia Wu, Binhang Yuan, Yongqiang Zhang,
+     ing for LLM Serving. In The Thirteenth International Conference on                   Hao Wang, Yuanyuan Zhu, Xiao Yan, and Jiawei Jiang. 2026. Efficient
+     Learning Representations.                                                            Serving for Dynamic Agent Workflows with Prediction-based KV-
+[58] The OpenTelemetry Authors. 2026. OpenTelemetry. https://                             Cache Management. arXiv preprint arXiv:2605.06472 (2026).
+     opentelemetry.io. Accessed: 2026-06-04.                                         [73] Andy Zhou, Kai Yan, Michal Shlapentokh-Rothman, Haohan Wang,
+[59] vLLM Project. 2025. vLLM Router: A High-Performance and Light-                       and Yu-Xiong Wang. 2023. Language agent tree search unifies rea-
+     weight Router for vLLM Large-scale Deployment. https://github.com/                   soning acting and planning in language models. arXiv preprint
+     vllm-project/router. Accessed: 2026-05-25.                                           arXiv:2310.04406 (2023).
+[60] Yanbo Wang, Zixiang Xu, Yue Huang, Xiangqi Wang, Zirui Song, Lang
+     Gao, Chenxi Wang, Xiangru Tang, Yue Zhao, Arman Cohan, et al. 2025.
+     DyFlow: Dynamic Workflow Framework for Agentic Reasoning. In
+     Advances in Neural Information Processing Systems.
+[61] Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian
+     Ichter, Fei Xia, Ed H. Chi, Quoc V. Le, and Denny Zhou. 2022. Chain-
+     of-thought prompting elicits reasoning in large language models. In
+     Proceedings of the 36th International Conference on Neural Informa-
+     tion Processing Systems (New Orleans, LA, USA) (NIPS ’22). Curran
+     Associates Inc., Red Hook, NY, USA, Article 1800, 14 pages.
+[62] Qingyun Wu, Gagan Bansal, Jieyu Zhang, Yiran Wu, Beibin Li, Erkang
+     Zhu, Li Jiang, Xiaoyun Zhang, Shaokun Zhang, Jiale Liu, Ahmed Has-
+     san Awadallah, Ryen W. White, Doug Burger, and Chi Wang. 2024.
+     AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Con-
+     versation Framework. In COLM.
+[63] John Yang, Carlos E Jimenez, Alexander Wettig, Kilian Lieret, Shunyu
+     Yao, Karthik R Narasimhan, and Ofir Press. 2024. SWE-agent: Agent-
+     Computer Interfaces Enable Automated Software Engineering. In
+     The Thirty-eighth Annual Conference on Neural Information Processing
+     Systems. https://arxiv.org/abs/2405.15793
+[64] Zhilin Yang, Peng Qi, Saizheng Zhang, Yoshua Bengio, William Cohen,
+     Ruslan Salakhutdinov, and Christopher D Manning. 2018. HotpotQA:
+     A dataset for diverse, explainable multi-hop question answering. In
+     Proceedings of the 2018 conference on empirical methods in natural
+     language processing. 2369–2380.
+[65] Shunyu Yao, Noah Shinn, Pedram Razavi, and Karthik Narasimhan.
+     2024. 𝜏-bench: A Benchmark for Tool-Agent-User Interaction in Real-
+     World Domains. arXiv:2406.12045 [cs.AI] https://arxiv.org/abs/2406.
+     12045
+[66] Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik
+     Narasimhan, and Yuan Cao. 2023. ReAct: Synergizing Reasoning and
+     Acting in Language Models. In International Conference on Learning
+     Representations (ICLR).
+[67] Ori Yoran, Samuel Joseph Amouyal, Chaitanya Malaviya, Ben
+     Bogin, Ofir Press, and Jonathan Berant. 2024. AssistantBench:
+     Can Web Agents Solve Realistic and Time-Consuming Tasks?
+     arXiv:2407.15711 [cs.CL] https://arxiv.org/abs/2407.15711
+[68] Xiao Yu, Baolin Peng, Vineeth Vajipey, Hao Cheng, Michel Galley,
+     Jianfeng Gao, and Zhou Yu. 2025. Exact: Teaching ai agents to ex-
+     plore with reflective-mcts and exploratory learning. In International
+     Conference on Learning Representations, Vol. 2025. 65157–65184.
+[69] Jingyang Yuan, Huazuo Gao, Damai Dai, Junyu Luo, Liang Zhao,
+     Zhengyan Zhang, Zhenda Xie, Yuxing Wei, Lean Wang, Zhiping Xiao,
+     et al. 2025. Native sparse attention: Hardware-aligned and natively
+     trainable sparse attention. In Proceedings of the 63rd Annual Meeting of
+     the Association for Computational Linguistics (Volume 1: Long Papers).
+     23078–23097.
+[70] Jiayi Yuan, Hao Li, Xinheng Ding, Wenya Xie, Yu-Jhe Li, Wentian
+     Zhao, Kun Wan, Jing Shi, Xia Hu, and Zirui Liu. 2026. Understanding
+     and mitigating numerical sources of nondeterminism in llm inference.
+     Advances in Neural Information Processing Systems 38 (2026), 169819–
+     169851.
+
+                                                                                15
+

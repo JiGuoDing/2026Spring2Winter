@@ -244,20 +244,20 @@
               </div>
               <div class="kpi-box amber">
                 <div class="kpi-val amber">4 定义 · 11 式</div>
-                <div class="kpi-lbl">3 个算法、7 张结果表与 8 组正文插图就绪</div>
+                <div class="kpi-lbl">3 个算法、9 张表与 8 幅正文插图通过 57 项核验</div>
               </div>
               <div class="kpi-box crimson">
-                <div class="kpi-val crimson">双流 · 双成本档</div>
-                <div class="kpi-lbl">原组与独立组各 45,000 请求，常规与高成本交叉验</div>
+                <div class="kpi-val crimson">双负载 · 双成本档</div>
+                <div class="kpi-lbl">标准表达与多样表达各 45,000 请求，常规与高成本交叉验</div>
               </div>
             </div>
 
             <div class="card-stack">
               <div class="card-box">
-                <p><strong style="color:var(--teal);">章节结构调整定稿：</strong>按请求处理流向整合为“面向外部更新的缓存复用机制”与“重算开销感知的异质缓存统一调度”两节，消除动机与方案的顺序错位。</p>
+                <p><strong style="color:var(--teal);">第六版两轮修订完成：</strong>完成第 1.1 节问题背景修订、第 1.2.2 节去数据库化、全章术语与 21 种方法名称统一，并补入 BIRD 公开数据库外部验证（表 1-4）。</p>
               </div>
               <div class="card-box amb">
-                <p><strong style="color:var(--amber);">请求流与延迟标定：</strong>原组 3 条与独立组 3 条流（同 200 任务重采样序列与改写问法，每条 48 小时、15,000 请求、200 次更新），统一以 Gemma-4-26B-A4B 实测成本标定。</p>
+                <p><strong style="color:var(--amber);">请求负载与延迟标定：</strong>标准表达 3 条与多样表达 3 条流（同 200 任务重排序列与改写问法，每条 48 小时、15,000 请求、200 次更新），统一以 Gemma-4-26B-A4B 实测成本标定。</p>
               </div>
               <div class="card-box">
                 <p><strong style="color:var(--ink);">常规档与高成本档：</strong>常规档 SQL 中位 <span class="mono">14.63 ms</span>（P95 <span class="mono">946.98 ms</span>）；高成本档将 10 个发票任务切至月度 320 万行窗口（发票中位由 <span class="mono">931.93 ms</span> 升至 <span class="mono">3,943.48 ms</span>），RAG 检索重排中位 <span class="mono">2,329.38 ms</span>。</p>
@@ -283,13 +283,13 @@
                 <tr>
                   <td><strong style="color:var(--teal);">实验一</strong></td>
                   <td>回答安全复用判定<br><span class="mono" style="font-size:12px;">算法 1-1</span></td>
-                  <td>每类缓存按 25% 固定配额隔离，每组 63 场回放，与仅精确复用、固定余弦阈值、仅结构门控、原反馈门控及固定时间窗对照</td>
+                  <td>按类分池 25% 配额，每组 63 场回放，与仅精确复用、固定相似度、静态参数校验、语义与反馈评分及固定时效对照；另附 BIRD 7 库补充验证（表 1-4）</td>
                   <td>每百次安全命中、误用数、命中内误用率、平均与 P95 延迟</td>
                 </tr>
                 <tr>
                   <td><strong style="color:var(--amber);">实验二</strong></td>
                   <td>统一容量调度策略<br><span class="mono" style="font-size:12px;">算法 1-3</span></td>
-                  <td>四类对象共享统一字节池，覆盖 10% / 25% / 50% 多预算，每组 288 场回放，与 LRU、同估值固定分区及逐项消融变体对照</td>
+                  <td>四类对象共享统一字节池，覆盖 10% / 25% / 50% 多预算，每组 288 场回放，与统一池 LRU、固定分区 GDSF 及逐项消融变体对照</td>
                   <td>平均延迟降幅、各阶段重算次数、安全子集收益与误用变化</td>
                 </tr>
                 <tr>
@@ -316,26 +316,26 @@
             <span><strong>当前进度与后续想法</strong> · 实验一：回答安全复用</span>
           </div>
           <div class="headline-block">
-            <h1>联合判定在两组流上均明显降低延迟，且完全消除任务错配</h1>
-            <p class="deck-lead">相比原反馈门控，结合业务语义核验与对象时效的联合判定在原组与独立组常规档分别降延迟 20.16% 与 28.52%，并消除全部任务错配。</p>
+            <h1>语义与时效联合判定在两组负载上均明显降延迟，且消除任务错配</h1>
+            <p class="deck-lead">相比语义与反馈评分，语义与时效联合判定在标准表达与多样表达常规档分别降延迟 20.16% 与 28.52%，并经 BIRD 公开库补充验证结构核验效果。</p>
           </div>
         </div>
 
         <div class="body-grid" style="grid-template-columns: 1.24fr 0.96fr;">
           <div class="panel">
             <div class="panel-title">
-              <span>原组与独立组常规档：安全命中、误用率与平均延迟对照</span>
+              <span>标准表达与多样表达常规档：安全命中、误用率与平均延迟对照</span>
             </div>
 
             <svg viewBox="0 0 740 492" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
               <!-- 图例 -->
-              <rect x="16" y="8" width="14" height="10" fill="#0f5c52"/>
-              <text x="36" y="17" fill="#1c1917" font-size="12.5" font-weight="700">原组安全命中 / 百次</text>
-              <rect x="182" y="8" width="14" height="10" fill="#78a69e"/>
-              <text x="202" y="17" fill="#1c1917" font-size="12.5" font-weight="700">独立组安全命中 / 百次</text>
+              <rect x="10" y="8" width="14" height="10" fill="#0f5c52"/>
+              <text x="30" y="17" fill="#1c1917" font-size="12.2" font-weight="700">标准表达安全命中 / 百次</text>
+              <rect x="186" y="8" width="14" height="10" fill="#78a69e"/>
+              <text x="206" y="17" fill="#1c1917" font-size="12.2" font-weight="700">多样表达安全命中 / 百次</text>
               <rect x="368" y="8" width="14" height="10" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.2"/>
-              <text x="388" y="17" fill="#9f2b2b" font-size="12.5" font-weight="700">命中内误用率（原 / 独）</text>
-              <text x="582" y="17" fill="#57534e" font-size="12.5" font-weight="700">平均延迟（原 / 独）</text>
+              <text x="388" y="17" fill="#9f2b2b" font-size="12.2" font-weight="700">命中内误用率（标 / 多）</text>
+              <text x="582" y="17" fill="#57534e" font-size="12.2" font-weight="700">平均延迟（标 / 多）</text>
 
               <!-- 坐标轴网格 (x: 152 -> 432 对应 0 -> 80) -->
               <line x1="152" y1="34" x2="152" y2="412" stroke="#1c1917" stroke-width="1.2"/>
@@ -350,7 +350,7 @@
               <text x="432" y="428" fill="#57534e" font-size="11.5" text-anchor="middle">80</text>
 
               <!-- 行 1: 仅精确复用 (19.33 / 20.01) -->
-              <text x="142" y="65" fill="#44403c" font-size="13" font-weight="700" text-anchor="end">仅精确复用</text>
+              <text x="142" y="65" fill="#44403c" font-size="12.8" font-weight="700" text-anchor="end">仅精确复用</text>
               <rect x="152" y="46" width="67.7" height="16" fill="#0f5c52"/>
               <text x="225" y="59" fill="#0f5c52" font-size="11.8" font-weight="700">19.33</text>
               <rect x="152" y="65" width="70.0" height="16" fill="#78a69e"/>
@@ -359,8 +359,8 @@
               <text x="505" y="68" fill="#44403c" font-size="12.2" text-anchor="middle">3.10% / 2.57%</text>
               <text x="650" y="68" fill="#44403c" font-size="12.4" text-anchor="middle">6,861 / 7,536 ms</text>
 
-              <!-- 行 2: 原反馈门控 (50.90 / 30.56) -->
-              <text x="142" y="135" fill="#44403c" font-size="13" font-weight="700" text-anchor="end">原反馈门控</text>
+              <!-- 行 2: 语义与反馈评分 (50.90 / 30.56) -->
+              <text x="142" y="135" fill="#44403c" font-size="12.6" font-weight="700" text-anchor="end">语义与反馈评分</text>
               <rect x="152" y="116" width="178.2" height="16" fill="#0f5c52"/>
               <text x="336" y="129" fill="#0f5c52" font-size="11.8" font-weight="700">50.90</text>
               <rect x="152" y="135" width="107.0" height="16" fill="#78a69e"/>
@@ -369,8 +369,8 @@
               <text x="505" y="138" fill="#a16207" font-size="12.2" font-weight="700" text-anchor="middle">4.64% / 3.04%</text>
               <text x="650" y="138" fill="#44403c" font-size="12.4" text-anchor="middle">3,609 / 6,366 ms</text>
 
-              <!-- 行 3: 对象+60 分钟 (55.56 / 43.74) -->
-              <text x="142" y="205" fill="#44403c" font-size="13" font-weight="700" text-anchor="end">对象+60 分钟</text>
+              <!-- 行 3: 对象＋60 分钟时效 (55.56 / 43.74) -->
+              <text x="142" y="205" fill="#44403c" font-size="12.4" font-weight="700" text-anchor="end">对象＋60 分钟时效</text>
               <rect x="152" y="186" width="194.5" height="16" fill="#0f5c52"/>
               <text x="352" y="199" fill="#0f5c52" font-size="11.8" font-weight="700">55.56</text>
               <rect x="152" y="205" width="153.1" height="16" fill="#78a69e"/>
@@ -379,9 +379,9 @@
               <text x="505" y="208" fill="#44403c" font-size="12.2" text-anchor="middle">3.04% / 2.77%</text>
               <text x="650" y="208" fill="#44403c" font-size="12.4" text-anchor="middle">3,113 / 4,747 ms</text>
 
-              <!-- 行 4: 联合判定（高亮底框）(58.96 / 46.19) -->
+              <!-- 行 4: 语义与时效联合判定（高亮底框）(58.96 / 46.19) -->
               <rect x="10" y="246" width="720" height="62" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.6"/>
-              <text x="142" y="281" fill="#0f5c52" font-size="13.5" font-weight="700" text-anchor="end">本文联合判定</text>
+              <text x="142" y="281" fill="#0f5c52" font-size="12.6" font-weight="700" text-anchor="end">语义与时效联合判定</text>
               <rect x="152" y="258" width="206.4" height="16" fill="#0f5c52"/>
               <text x="364" y="271" fill="#0f5c52" font-size="12.2" font-weight="700">58.96</text>
               <rect x="152" y="278" width="161.7" height="16" fill="#2f7f74"/>
@@ -390,8 +390,8 @@
               <text x="505" y="281" fill="#0f5c52" font-size="12.5" font-weight="700" text-anchor="middle">2.84% / 2.87%</text>
               <text x="650" y="281" fill="#0f5c52" font-size="12.8" font-weight="700" text-anchor="middle">2,882 / 4,550 ms</text>
 
-              <!-- 行 5: 固定余弦阈值 0.95 (64.01 / 63.49) -->
-              <text x="142" y="347" fill="#9f2b2b" font-size="13" font-weight="700" text-anchor="end">固定余弦 0.95</text>
+              <!-- 行 5: 固定相似度 0.95 (64.01 / 63.49) -->
+              <text x="142" y="347" fill="#9f2b2b" font-size="12.6" font-weight="700" text-anchor="end">固定相似度 0.95</text>
               <rect x="152" y="328" width="224.0" height="16" fill="#b96c6c"/>
               <text x="382" y="341" fill="#9f2b2b" font-size="11.8" font-weight="700">64.01</text>
               <rect x="152" y="347" width="222.2" height="16" fill="#d7a0a0"/>
@@ -402,32 +402,32 @@
 
               <!-- 底部总结条 -->
               <rect x="10" y="442" width="720" height="42" fill="#faf7f0" stroke="#d6d3cd" stroke-width="1.2"/>
-              <text x="24" y="468" fill="#1c1917" font-size="12.8">固定余弦与仅结构门控（原 6.21% / 独 4.27%）虽延迟更低，但命中内误用率翻倍；对象+120 分钟在两组误用率均升至 3.53% 与 2.96%。</text>
+              <text x="24" y="468" fill="#1c1917" font-size="12.6">固定相似度与静态参数校验（标 6.21% / 多 4.27%）虽延迟更低，但误用率翻倍；对象＋120 分钟时效误用率升至 3.53% 与 2.96%。</text>
             </svg>
           </div>
 
           <div class="panel">
             <div class="panel-title">
-              <span>相对原反馈门控的收益与风险边界</span>
+              <span>相对语义与反馈评分的收益及 BIRD 补充验证</span>
             </div>
 
             <div class="card-stack">
               <div class="card-box">
-                <div class="card-box-title">原组：命中提升且误用下降</div>
+                <div class="card-box-title">标准表达：命中提升且误用下降</div>
                 <p>常规档安全命中净增 <span class="num-teal">+3,627</span> 次，误用净减 <span class="num-teal">-338</span> 次（消除 497 例、新增 159 例），命中内误用率由 <span class="mono">4.64%</span> 降至 <span class="mono">2.84%</span>；平均延迟下降 <span class="num-teal">20.16%</span>（高成本档由 3,667.60 降至 2,934.34 ms，降 <span class="mono">19.99%</span>）。</p>
               </div>
               <div class="card-box">
-                <div class="card-box-title">独立组：改写问法下延迟降幅更大</div>
+                <div class="card-box-title">多样表达：改写问法下延迟降幅更大</div>
                 <p>安全命中由 13,753 增至 20,784（净增 <span class="num-teal">+7,031</span> 次），直接回答总数升至 21,399 次；常规档平均延迟下降 <span class="num-teal">28.52%</span>（高成本档由 6,467.59 降至 4,624.25 ms，降 <span class="mono">28.50%</span>）。</p>
               </div>
               <div class="card-box warn">
-                <div class="card-box-title">独立组绝对误用数上升的原因说明</div>
-                <p>因独立组覆盖面显著拓宽，绝对误用由 431 例增至 615 例（净增 <span class="num-crimson">+184</span> 例，消除 166 例、新增 350 例），但命中内误用率仍由 <span class="mono">3.04%</span> 降至 <span class="mono">2.87%</span>，保持在较低水平。</p>
+                <div class="card-box-title">多样表达绝对误用数上升与 BIRD 外部验证</div>
+                <p>多样表达绝对误用由 431 增至 615 例（净增 <span class="num-crimson">+184</span>），但命中内误用率由 <span class="mono">3.04%</span> 降至 <span class="mono">2.87%</span>。另在 BIRD 7 个评价库（表 1-4，相似度 ≥ 0.85）中，仅按相似度冲突占比达 <span class="num-crimson">93.79%</span>，加关键参数核验可拦截 <span class="num-teal">63.40%</span> 冲突（误拒率 <span class="mono">12.93%</span>）。</p>
               </div>
             </div>
 
             <div class="callout teal">
-              <p><strong>误用构成分析：</strong>联合判定在原组与独立组中均未出现<strong>任务错配</strong>（原反馈门控分别有 14 例与 2 例）；剩余 776 例与 615 例误用全部来自更新后通知尚未到达导致的静默过期。</p>
+              <p><strong>误用构成分析：</strong>语义与时效联合判定在两组负载中均未出现<strong>任务错配</strong>（语义与反馈评分分别有 14 例与 2 例）；剩余 776 例与 615 例误用全部来自更新后通知尚未到达导致的静默过期。</p>
             </div>
           </div>
         </div>
@@ -441,8 +441,8 @@
             <span><strong>当前进度与后续想法</strong> · 实验二：统一容量调度</span>
           </div>
           <div class="headline-block">
-            <h1>组合改进在中低预算显著降延迟，但在 50% 宽松预算略慢于 LRU</h1>
-            <p class="deck-lead">在统一字节池主预算（1,081,537 B，约验证峰值 25%）下，组合改进通过保住高耗时生成与高共享检索包取得主要收益，同时约束误用扩大。</p>
+            <h1>分摊与选择性淘汰 GDSF 在中低预算降延迟，50% 宽松预算略慢于统一池 LRU</h1>
+            <p class="deck-lead">在统一字节池主预算（1,081,537 B，约验证峰值 25%）下，分摊与选择性淘汰 GDSF 通过保留高耗时生成与高共享检索记录取得主要收益，同时防止误用增多。</p>
           </div>
         </div>
 
@@ -453,8 +453,8 @@
             </div>
 
             <svg viewBox="0 0 730 492" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-              <!-- 上半区：主预算 1,081,537 B 独立组平均延迟条形图 -->
-              <text x="12" y="18" fill="#0f5c52" font-size="13.5" font-weight="700">主预算（25%，1,081,537 B）常规档平均延迟对比（独立组条形 + 原组数值）</text>
+              <!-- 上半区：主预算 1,081,537 B 多样表达平均延迟条形图 -->
+              <text x="12" y="18" fill="#0f5c52" font-size="13.2" font-weight="700">主预算（25%，1,081,537 B）常规档平均延迟对比（多样表达条形 + 标准表达数值）</text>
 
               <!-- 基准线 x=156 对应 3300 ms, x=496 对应 4000 ms (每 100 ms = 48.57 px) -->
               <line x1="156" y1="30" x2="156" y2="236" stroke="#1c1917" stroke-width="1.2"/>
@@ -465,47 +465,47 @@
               <text x="253" y="250" fill="#57534e" font-size="11" text-anchor="middle">3,500</text>
               <text x="350" y="250" fill="#57534e" font-size="11" text-anchor="middle">3,700</text>
               <text x="447" y="250" fill="#57534e" font-size="11" text-anchor="middle">3,900 ms</text>
-              <text x="642" y="24" fill="#57534e" font-size="11.8" font-weight="700" text-anchor="middle">原组常规延迟</text>
+              <text x="642" y="24" fill="#57534e" font-size="11.6" font-weight="700" text-anchor="middle">标准表达常规延迟</text>
 
-              <!-- 1. LRU: 3881.69 (w=282.5) | 原 2143.21 -->
-              <text x="148" y="48" fill="#44403c" font-size="12.2" text-anchor="end">LRU</text>
+              <!-- 1. 统一池 LRU: 3881.69 (w=282.5) | 标 2143.21 -->
+              <text x="148" y="48" fill="#44403c" font-size="11.8" text-anchor="end">统一池 LRU</text>
               <rect x="156" y="36" width="282.5" height="16" fill="#a8a29e"/>
               <text x="445" y="49" fill="#44403c" font-size="12" font-weight="700">3,882 ms</text>
               <text x="642" y="49" fill="#44403c" font-size="12" text-anchor="middle">2,143 ms</text>
 
-              <!-- 2. 同估值固定分区: 3808.39 (w=246.9) | 原 2411.64 -->
-              <text x="148" y="76" fill="#44403c" font-size="12.2" text-anchor="end">同估值固定分区</text>
+              <!-- 2. 固定分区 GDSF: 3808.39 (w=246.9) | 标 2411.64 -->
+              <text x="148" y="76" fill="#44403c" font-size="11.8" text-anchor="end">固定分区 GDSF</text>
               <rect x="156" y="64" width="246.9" height="16" fill="#b8b1a7"/>
               <text x="409" y="77" fill="#44403c" font-size="12">3,808 ms</text>
               <text x="642" y="77" fill="#9f2b2b" font-size="12" font-weight="700" text-anchor="middle">2,412 ms</text>
 
-              <!-- 3. 重算成本改进: 3760.46 (w=223.7) | 原 2121.36 -->
-              <text x="148" y="104" fill="#44403c" font-size="12.2" text-anchor="end">重算成本改进</text>
+              <!-- 3. 修正重算开销 GDSF: 3760.46 (w=223.7) | 标 2121.36 -->
+              <text x="148" y="104" fill="#44403c" font-size="11.6" text-anchor="end">修正重算开销 GDSF</text>
               <rect x="156" y="92" width="223.7" height="16" fill="#c79e52"/>
               <text x="386" y="105" fill="#44403c" font-size="12">3,760 ms</text>
               <text x="642" y="105" fill="#44403c" font-size="12" text-anchor="middle">2,121 ms</text>
 
-              <!-- 4. 仅共享分摊: 3688.49 (w=188.7) | 原 2053.21 -->
-              <text x="148" y="132" fill="#44403c" font-size="12.2" text-anchor="end">仅共享分摊</text>
+              <!-- 4. 分摊共享空间 GDSF: 3688.49 (w=188.7) | 标 2053.21 -->
+              <text x="148" y="132" fill="#44403c" font-size="11.6" text-anchor="end">分摊共享空间 GDSF</text>
               <rect x="156" y="120" width="188.7" height="16" fill="#78a69e"/>
               <text x="351" y="133" fill="#44403c" font-size="12">3,688 ms</text>
               <text x="642" y="133" fill="#44403c" font-size="12" text-anchor="middle">2,053 ms</text>
 
-              <!-- 5. 仅选择性淘汰: 3609.86 (w=150.5) | 原 1956.14 -->
-              <text x="148" y="160" fill="#44403c" font-size="12.2" text-anchor="end">仅选择性淘汰</text>
+              <!-- 5. 选择性淘汰 GDSF: 3609.86 (w=150.5) | 标 1956.14 -->
+              <text x="148" y="160" fill="#44403c" font-size="11.8" text-anchor="end">选择性淘汰 GDSF</text>
               <rect x="156" y="148" width="150.5" height="16" fill="#4d8f85"/>
               <text x="313" y="161" fill="#44403c" font-size="12">3,610 ms</text>
               <text x="642" y="161" fill="#44403c" font-size="12" text-anchor="middle">1,956 ms</text>
 
-              <!-- 6. 组合改进（本文）: 3589.95 (w=140.8) | 原 1932.32 -->
+              <!-- 6. 分摊与选择性淘汰 GDSF: 3589.95 (w=140.8) | 标 1932.32 -->
               <rect x="12" y="172" width="706" height="26" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.4"/>
-              <text x="148" y="189" fill="#0f5c52" font-size="12.6" font-weight="700" text-anchor="end">组合改进（本文）</text>
+              <text x="148" y="189" fill="#0f5c52" font-size="11.4" font-weight="700" text-anchor="end">分摊与选择性淘汰 GDSF</text>
               <rect x="156" y="177" width="140.8" height="16" fill="#0f5c52"/>
               <text x="304" y="190" fill="#0f5c52" font-size="12.4" font-weight="700">3,590 ms (-7.52%)</text>
               <text x="642" y="190" fill="#0f5c52" font-size="12.4" font-weight="700" text-anchor="middle">1,932 ms (-9.84%)</text>
 
-              <!-- 7. 无条件优先淘汰: 3579.22 (w=135.6) | 原 1911.18 -->
-              <text x="148" y="218" fill="#9f2b2b" font-size="12.2" text-anchor="end">无条件优先淘汰</text>
+              <!-- 7. 不限写入类型 GDSF: 3579.22 (w=135.6) | 标 1911.18 -->
+              <text x="148" y="218" fill="#9f2b2b" font-size="11.6" text-anchor="end">不限写入类型 GDSF</text>
               <rect x="156" y="206" width="135.6" height="16" fill="#c78383"/>
               <text x="298" y="219" fill="#9f2b2b" font-size="12">3,579 ms（误用更高）</text>
               <text x="642" y="219" fill="#9f2b2b" font-size="12" text-anchor="middle">1,911 ms</text>
@@ -514,7 +514,7 @@
               <line x1="12" y1="268" x2="718" y2="268" stroke="#d6d3cd" stroke-width="1.2"/>
 
               <!-- 下半区：10% / 25% / 50% 预算容量边界图 -->
-              <text x="12" y="292" fill="#0f5c52" font-size="13.5" font-weight="700">多预算容量边界：组合改进相对 LRU 的平均延迟降幅（正值表示更优）</text>
+              <text x="12" y="292" fill="#0f5c52" font-size="13.2" font-weight="700">多预算容量边界：分摊与选择性淘汰 GDSF 相对统一池 LRU 的延迟降幅（正值更优）</text>
 
               <!-- y=432 为 0% 基准线; +50% 在 y=312 (每 10% = 24px); -10% 在 y=456 -->
               <line x1="68" y1="312" x2="68" y2="460" stroke="#1c1917" stroke-width="1.2"/>
@@ -525,21 +525,21 @@
               <text x="60" y="388" fill="#57534e" font-size="11" text-anchor="end">+20%</text>
               <text x="60" y="436" fill="#1c1917" font-size="11" font-weight="700" text-anchor="end">0%</text>
 
-              <!-- 10% 预算: 原 +45.81% (h=110), 独 +23.08% (h=55.4) -->
+              <!-- 10% 预算: 标 +45.81% (h=110), 多 +23.08% (h=55.4) -->
               <rect x="104" y="322" width="38" height="110" fill="#0f5c52"/>
               <text x="123" y="317" fill="#0f5c52" font-size="11.5" font-weight="700" text-anchor="middle">+45.81%</text>
               <rect x="148" y="376.6" width="38" height="55.4" fill="#a16207"/>
               <text x="167" y="371" fill="#a16207" font-size="11.5" font-weight="700" text-anchor="middle">+23.08%</text>
               <text x="145" y="476" fill="#1c1917" font-size="12" font-weight="700" text-anchor="middle">10% 预算</text>
 
-              <!-- 25% 主预算: 原 +9.84% (h=23.6), 独 +7.52% (h=18.0) -->
+              <!-- 25% 主预算: 标 +9.84% (h=23.6), 多 +7.52% (h=18.0) -->
               <rect x="234" y="408.4" width="38" height="23.6" fill="#0f5c52"/>
               <text x="253" y="402" fill="#0f5c52" font-size="11.5" font-weight="700" text-anchor="middle">+9.84%</text>
               <rect x="278" y="414" width="38" height="18" fill="#a16207"/>
               <text x="297" y="408" fill="#a16207" font-size="11.5" font-weight="700" text-anchor="middle">+7.52%</text>
               <text x="275" y="476" fill="#1c1917" font-size="12" font-weight="700" text-anchor="middle">25% 主预算</text>
 
-              <!-- 50% 宽松预算: 原 -0.31%, 独 -0.49% -->
+              <!-- 50% 宽松预算: 标 -0.31%, 多 -0.49% -->
               <rect x="364" y="432" width="38" height="5" fill="#9f2b2b"/>
               <text x="383" y="451" fill="#9f2b2b" font-size="11.2" font-weight="700" text-anchor="middle">-0.31%</text>
               <rect x="408" y="432" width="38" height="7" fill="#b96c6c"/>
@@ -548,14 +548,14 @@
 
               <!-- 右侧说明卡 -->
               <rect x="478" y="308" width="240" height="168" fill="#faf7f0" stroke="#d6d3cd" stroke-width="1.2"/>
-              <rect x="492" y="324" width="12" height="10" fill="#0f5c52"/>
-              <text x="510" y="333" fill="#1c1917" font-size="12" font-weight="700">原组常规档</text>
-              <rect x="598" y="324" width="12" height="10" fill="#a16207"/>
-              <text x="616" y="333" fill="#1c1917" font-size="12" font-weight="700">独立组常规档</text>
+              <rect x="490" y="324" width="11" height="10" fill="#0f5c52"/>
+              <text x="505" y="333" fill="#1c1917" font-size="11.4" font-weight="700">标准表达常规</text>
+              <rect x="596" y="324" width="11" height="10" fill="#a16207"/>
+              <text x="611" y="333" fill="#1c1917" font-size="11.4" font-weight="700">多样表达常规</text>
               <text x="492" y="362" fill="#44403c" font-size="12.2">• 10% 紧预算：高成本档降</text>
-              <text x="502" y="381" fill="#0f5c52" font-size="12.2" font-weight="700">45.23%（原）/ 22.21%（独）</text>
+              <text x="502" y="381" fill="#0f5c52" font-size="12.2" font-weight="700">45.23%（标）/ 22.21%（多）</text>
               <text x="492" y="407" fill="#44403c" font-size="12.2">• 50% 宽松预算：高成本档慢</text>
-              <text x="502" y="426" fill="#9f2b2b" font-size="12.2" font-weight="700">0.86%（原）/ 1.38%（独）</text>
+              <text x="502" y="426" fill="#9f2b2b" font-size="12.2" font-weight="700">0.86%（标）/ 1.38%（多）</text>
               <text x="492" y="454" fill="#57534e" font-size="11.8">预算充裕时，空间竞争大幅减弱</text>
             </svg>
           </div>
@@ -567,20 +567,20 @@
 
             <div class="card-stack">
               <div class="card-box">
-                <div class="card-box-title">统一字节池与组合改进的双重收益</div>
-                <p>主预算下组合改进相对 LRU 降延迟，原组常规/高成本为 <span class="num-teal">9.84% / 8.90%</span>，独立组为 <span class="num-teal">7.52% / 6.72%</span>；相对同估值固定分区，原组降 <span class="num-teal">19.88% / 19.09%</span>，独立组降 <span class="num-teal">5.74% / 4.83%</span>。</p>
+                <div class="card-box-title">统一字节池与分摊选择性淘汰的双重收益</div>
+                <p>主预算下相对统一池 LRU 降延迟，标准表达常规/高成本为 <span class="num-teal">9.84% / 8.90%</span>，多样表达为 <span class="num-teal">7.52% / 6.72%</span>；相对固定分区 GDSF，标准表达降 <span class="num-teal">19.88% / 19.09%</span>，多样表达降 <span class="num-teal">5.74% / 4.83%</span>。</p>
               </div>
               <div class="card-box amb">
-                <div class="card-box-title">阶段重算拆解（独立组常规档）</div>
-                <p>相对 LRU，计划生成减少 <span class="num-teal">696</span> 次（8,814 降至 8,118），回答生成减少 <span class="num-teal">2,284</span> 次（24,088 降至 21,804），SQL 与 RAG 分别多执行 3,775 与 2,531 次；相对重算成本改进，共享分摊使 RAG 减少 <span class="num-teal">4,206</span> 次（10,661 降至 6,455）。</p>
+                <div class="card-box-title">阶段重算拆解（多样表达常规档）</div>
+                <p>相对统一池 LRU，计划生成减少 <span class="num-teal">696</span> 次（8,814 降至 8,118），回答生成减少 <span class="num-teal">2,284</span> 次（24,088 降至 21,804），SQL 与 RAG 分别多执行 3,775 与 2,531 次；相对修正重算开销 GDSF，共享分摊使 RAG 减少 <span class="num-teal">4,206</span> 次（10,661 降至 6,455）。</p>
               </div>
               <div class="card-box">
                 <div class="card-box-title">剔除误用后的真实延迟收益</div>
-                <p>在剔除误用请求、仅保留双方均安全的子集上，组合改进相对 LRU 仍降延迟 <span class="num-teal">9.67%</span>（原组常规）与 <span class="num-teal">7.06%</span>（独立组常规），证明收益来自真实复用而非容忍陈旧结果。</p>
+                <p>在剔除误用请求、仅保留双方均安全的子集上，分摊与选择性淘汰 GDSF 相对统一池 LRU 仍降延迟 <span class="num-teal">9.67%</span>（标准表达常规）与 <span class="num-teal">7.06%</span>（多样表达常规），收益来自真实复用而非容忍陈旧结果。</p>
               </div>
               <div class="card-box warn">
                 <div class="card-box-title">选择性淘汰有效控制误用增多</div>
-                <p>相对无条件优先淘汰，组合改进仅慢 <span class="mono">0.30%</span> 至 <span class="mono">1.33%</span>，但在两组两档均稳定减少误用（原组减少 <span class="num-teal">25 / 22</span> 次，独立组减少 <span class="num-teal">12 / 34</span> 次），兼顾延迟与安全性。</p>
+                <p>相对不限写入类型的 GDSF，分摊与选择性淘汰 GDSF 仅慢 <span class="mono">0.30%</span> 至 <span class="mono">1.33%</span>，但在两组两档均稳定减少误用（标准表达减 <span class="num-teal">25 / 22</span> 次，多样表达减 <span class="num-teal">12 / 34</span> 次），兼顾延迟与安全性。</p>
               </div>
             </div>
           </div>
@@ -625,8 +625,8 @@
               <text x="416" y="254" fill="#57534e" font-size="11.2" text-anchor="middle">300 次</text>
               <text x="615" y="42" fill="#57534e" font-size="12" font-weight="700" text-anchor="middle">后端耗时 / 交付耗时</text>
 
-              <!-- 完整重算: 232 SQL + 128 RAG = 360 -->
-              <text x="108" y="72" fill="#44403c" font-size="13" font-weight="700" text-anchor="end">完整重算</text>
+              <!-- 完整重执行: 232 SQL + 128 RAG = 360 -->
+              <text x="108" y="72" fill="#44403c" font-size="12.2" font-weight="700" text-anchor="end">完整重执行</text>
               <rect x="116" y="54" width="232" height="24" fill="#0f5c52"/>
               <text x="232" y="71" fill="#fffdf9" font-size="11.8" font-weight="700" text-anchor="middle">232</text>
               <rect x="348" y="54" width="128" height="24" fill="#a16207"/>
@@ -634,8 +634,8 @@
               <text x="484" y="71" fill="#1c1917" font-size="12.4" font-weight="700">360</text>
               <text x="615" y="71" fill="#44403c" font-size="12.4" text-anchor="middle">151.53 s / 789.93 s</text>
 
-              <!-- 基本复用: 96 SQL + 104 RAG = 200 -->
-              <text x="108" y="122" fill="#44403c" font-size="13" font-weight="700" text-anchor="end">基本复用</text>
+              <!-- 按原依赖图重新读取: 96 SQL + 104 RAG = 200 -->
+              <text x="108" y="122" fill="#44403c" font-size="10.8" font-weight="700" text-anchor="end">按原依赖图重新读取</text>
               <rect x="116" y="104" width="96" height="24" fill="#0f5c52"/>
               <text x="164" y="121" fill="#fffdf9" font-size="11.8" font-weight="700" text-anchor="middle">96</text>
               <rect x="212" y="104" width="104" height="24" fill="#a16207"/>
@@ -643,8 +643,8 @@
               <text x="324" y="121" fill="#1c1917" font-size="12.4" font-weight="700">200</text>
               <text x="615" y="121" fill="#44403c" font-size="12.4" text-anchor="middle">115.30 s / 752.38 s</text>
 
-              <!-- 增强复用: 92 SQL + 80 RAG = 172 -->
-              <text x="108" y="172" fill="#44403c" font-size="13" font-weight="700" text-anchor="end">增强复用</text>
+              <!-- 按分支选择读取步骤: 92 SQL + 80 RAG = 172 -->
+              <text x="108" y="172" fill="#44403c" font-size="10.8" font-weight="700" text-anchor="end">按分支选择读取步骤</text>
               <rect x="116" y="154" width="92" height="24" fill="#0f5c52"/>
               <text x="162" y="171" fill="#fffdf9" font-size="11.8" font-weight="700" text-anchor="middle">92</text>
               <rect x="208" y="154" width="80" height="24" fill="#a16207"/>
@@ -652,25 +652,25 @@
               <text x="296" y="171" fill="#1c1917" font-size="12.4" font-weight="700">172</text>
               <text x="615" y="171" fill="#44403c" font-size="12.4" text-anchor="middle">99.53 s / 736.28 s</text>
 
-              <!-- 本文方法: 80 SQL + 60 RAG = 140 -->
+              <!-- 按需局部重执行: 80 SQL + 60 RAG = 140 -->
               <rect x="10" y="196" width="720" height="38" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.5"/>
-              <text x="108" y="220" fill="#0f5c52" font-size="13.4" font-weight="700" text-anchor="end">本文方法</text>
+              <text x="108" y="220" fill="#0f5c52" font-size="11.8" font-weight="700" text-anchor="end">按需局部重执行</text>
               <rect x="116" y="203" width="80" height="24" fill="#0f5c52"/>
               <text x="156" y="220" fill="#fffdf9" font-size="11.8" font-weight="700" text-anchor="middle">80</text>
               <rect x="196" y="203" width="60" height="24" fill="#a16207"/>
               <text x="226" y="220" fill="#fffdf9" font-size="11.8" font-weight="700" text-anchor="middle">60</text>
-              <text x="266" y="220" fill="#0f5c52" font-size="12.8" font-weight="700">140 (-18.60% vs 增强)</text>
+              <text x="266" y="220" fill="#0f5c52" font-size="12.4" font-weight="700">140 (-18.60% vs 按分支)</text>
               <text x="615" y="220" fill="#0f5c52" font-size="12.6" font-weight="700" text-anchor="middle">78.61 s (-21.02%) / 715.06 s</text>
 
               <!-- 分隔线 -->
               <line x1="12" y1="274" x2="728" y2="274" stroke="#d6d3cd" stroke-width="1.2"/>
 
               <!-- 下半区：交付耗时构成拆解（模型等待占比 86.84%） -->
-              <text x="14" y="299" fill="#0f5c52" font-size="13.5" font-weight="700">本文方法端到端交付时间构成（总计 715.06 s）</text>
+              <text x="14" y="299" fill="#0f5c52" font-size="13.5" font-weight="700">按需局部重执行端到端交付时间构成（总计 715.06 s）</text>
 
               <!-- 总宽 700px: 86.84% = 607.9px, 10.99% = 76.9px, 2.17% = 15.2px -->
               <rect x="20" y="316" width="608" height="44" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.5"/>
-              <text x="324" y="343" fill="#9f2b2b" font-size="14" font-weight="700" text-anchor="middle">大模型推理等待与回答生成：86.84%（全量自主运行每方法 216 轮模型交互）</text>
+              <text x="324" y="343" fill="#9f2b2b" font-size="13.8" font-weight="700" text-anchor="middle">大模型推理等待与回答生成：86.84%（共同通过 13 事件共 148 次模型交互，约 621 s）</text>
 
               <rect x="628" y="316" width="77" height="44" fill="#eaf3f1" stroke="#0f5c52" stroke-width="1.5"/>
               <text x="666" y="336" fill="#0f5c52" font-size="11.5" font-weight="700" text-anchor="middle">后端执行</text>
@@ -682,17 +682,17 @@
               <rect x="20" y="382" width="224" height="94" fill="#faf7f0" stroke="#d6d3cd" stroke-width="1.2"/>
               <text x="34" y="407" fill="#0f5c52" font-size="13" font-weight="700">受控 18 事件（72 次/法）</text>
               <text x="34" y="432" fill="#1c1917" font-size="12.6">调用：548 → 268 → 216 → 168</text>
-              <text x="34" y="456" fill="#0f5c52" font-size="12.6" font-weight="700">相对增强降 22.22%（省 48 次）</text>
+              <text x="34" y="456" fill="#0f5c52" font-size="12.4" font-weight="700">较按分支选择降 22.22%（省 48 次）</text>
 
               <rect x="258" y="382" width="224" height="94" fill="#faf7f0" stroke="#d6d3cd" stroke-width="1.2"/>
               <text x="272" y="407" fill="#0f5c52" font-size="13" font-weight="700">自主 18 事件（72 次/法）</text>
               <text x="272" y="432" fill="#1c1917" font-size="12.6">调用：548 → 280 → 248 → 200</text>
-              <text x="272" y="456" fill="#0f5c52" font-size="12.6" font-weight="700">相对增强降 19.35%，交付降 2.47%</text>
+              <text x="272" y="456" fill="#0f5c52" font-size="12.4" font-weight="700">较按分支选择降 19.35%，交付降 2.47%</text>
 
               <rect x="496" y="382" width="224" height="94" fill="#f8ecec" stroke="#e3bcbc" stroke-width="1.2"/>
               <text x="510" y="407" fill="#9f2b2b" font-size="13" font-weight="700">计入首次建立状态总耗时</text>
               <text x="510" y="432" fill="#1c1917" font-size="12.6">本文 859.99 s vs 完整 789.94 s</text>
-              <text x="510" y="456" fill="#9f2b2b" font-size="12.6" font-weight="700">单次慢 8.87%（仍快于增强 2.48%）</text>
+              <text x="510" y="456" fill="#9f2b2b" font-size="12.4" font-weight="700">单次慢 8.87%（快于按分支 2.48%）</text>
             </svg>
           </div>
 
@@ -703,20 +703,20 @@
 
             <div class="card-stack">
               <div class="card-box">
-                <div class="card-box-title">按需局部重执行准确省去未受影响分支</div>
-                <p>相对增强复用，本文方法在共同通过 13 事件上将后端调用从 172 次降至 140 次（降 <span class="num-teal">18.60%</span>），后端耗时由 99.53 s 降至 78.61 s（省 <span class="num-teal">20.92 s</span>，降 <span class="num-teal">21.02%</span>），端到端交付同步节省 <span class="num-teal">21.21 s</span>（降 <span class="num-teal">2.88%</span>）。</p>
+                <div class="card-box-title">按需局部重执行准确省去未受影响步骤</div>
+                <p>相对按分支选择读取步骤，本文方法在共同通过 13 事件上将后端调用从 172 次降至 140 次（降 <span class="num-teal">18.60%</span>），后端耗时由 99.53 s 降至 78.61 s（省 <span class="num-teal">20.92 s</span>，降 <span class="num-teal">21.02%</span>），端到端交付同步节省 <span class="num-teal">21.21 s</span>（降 <span class="num-teal">2.88%</span>）。</p>
               </div>
               <div class="card-box amb">
                 <div class="card-box-title">收益分布集中与留一法稳健性</div>
-                <p>共同通过 13 事件中，收益集中在 4 个局部变更事件（其余 9 个持平）；留一法检验显示调用降幅稳定在 <span class="mono">13.51%</span> 至 <span class="mono">22.86%</span>。全量自主运行中 4 种方法通过率一致，均为 <span class="mono">52 / 72</span>（失败集中在相同 5 个事件）。</p>
+                <p>共同通过 13 事件中，收益集中在 4 个局部变更事件（其余 9 个持平）；留一法检验显示调用降幅稳定在 <span class="mono">13.51%</span> 至 <span class="mono">22.86%</span>。全量自主运行中 4 种方法合格数一致，均为 <span class="mono">52 / 72</span>（失败集中在相同 5 个事件）。</p>
               </div>
               <div class="card-box warn">
                 <div class="card-box-title">模型等待占比与首次建缓存摊薄条件</div>
-                <p>在真实双卡推理下，模型等待占交付耗时的 <span class="num-crimson">86.84%</span>，限制了端到端降幅；若把首次建立缓存状态的开销分摊到单次更新，本文方法较完整重算慢 <span class="num-crimson">8.87%</span>，需依赖多轮持续复用与多次更新才能摊薄成本。</p>
+                <p>在真实双卡推理下，模型等待占交付耗时的 <span class="num-crimson">86.84%</span>（约 621 s），限制了端到端降幅；若把首次建立缓存状态的开销分摊到单次更新，本文方法较完整重执行慢 <span class="num-crimson">8.87%</span>，需依赖多轮持续复用与多次更新才能摊薄成本。</p>
               </div>
               <div class="card-box">
                 <div class="card-box-title">短流 65% 预算观察</div>
-                <p>4 条短流共 64 次运行中，4 种留存策略均产生 68 次后端调用与 12/16 通过；在较短请求流中各策略尚未拉开差距，说明容量调度的效果需要在更长的流式运行中才能显现。</p>
+                <p>4 条短流共 64 次运行中，4 种留存策略均产生 68 次后端调用与 12/16 合格；在较短请求流中各策略尚未拉开差距，说明容量调度的效果需要在更长的流式运行中才能显现。</p>
               </div>
             </div>
           </div>
@@ -731,8 +731,8 @@
             <span><strong>当前进度与后续想法</strong> · 局限、衔接与讨论</span>
           </div>
           <div class="headline-block">
-            <h1>补齐第一章待完成工作，向第二章流式引擎工程实现过渡</h1>
-            <p class="deck-lead">第一章的方法设计与分项实验已完成核验；后续重点推进三项机制的联合验证、人工复核补充，以及第二章基于 Flink Agents 的路径承诺缓存实现。</p>
+            <h1>收尾第一章待办工作，转入第二章流式智能体资源管理学术研究</h1>
+            <p class="deck-lead">第一章第六版两轮修订、57 项核验与 BIRD 补充验证已完成；第二章已更正为学术科研章节，完成首轮资源管理问题调研，待与导师讨论并确定研究问题。</p>
           </div>
         </div>
 
@@ -745,50 +745,48 @@
             <div class="card-stack">
               <div class="card-box warn">
                 <div class="card-box-title">三项机制尚未在同一运行流中联合实测</div>
-                <p>当前三组实验分别验证安全复用、统一容量调度与按需局部重执行，尚未在统一端到端流式工作负载中同时开启全部三项机制，拟补充联合实验评估整体收益与交互影响。</p>
+                <p>当前三组实验分别验证安全复用、统一容量调度与按需局部重执行，尚未在统一端到端流式负载中同时开启全部三项机制，也尚未对第 1.2 至 1.5 节开展独立盲审。</p>
               </div>
               <div class="card-box amb">
                 <div class="card-box-title">实验三人工复核缺失与静默窗口压缩</div>
-                <p>实验三回答质量目前由匿名模型评审完成，尚缺独立人工盲评核验；实验一剩余误用均源于更新通知延迟，后续在系统层结合变更数据捕获以压缩静默窗口。</p>
+                <p>实验三回答质量目前由匿名模型评审完成，尚缺独立人工盲评核验；实验一剩余误用均源于更新通知延迟，后续需结合更及时的变更捕获机制压缩静默窗口。</p>
               </div>
               <div class="card-box">
                 <div class="card-box-title">第一章全论文合稿待办项</div>
-                <p>已完成正文结构、图表与日志复算核验；引言综述补写、全论文参考文献统一编号、学校模板最终排版与历史归档哈希记录将在各章合稿阶段集中收尾。</p>
+                <p>已完成两轮术语统一、9 张表与 8 幅图件复核；第 1.0 节新增文献统一编号、学校模板最终排版与历史归档哈希核对将在全论文合稿阶段集中完成。</p>
               </div>
             </div>
 
             <div class="callout">
-              <p><strong>主线自查：</strong>所有收尾工作继续围绕“有限容量、连续请求与外部变化下减少重复计算”推进，不偏离异质缓存机制与系统实现主线。</p>
+              <p><strong>主线自查：</strong>第一章收尾继续围绕“有限容量、连续请求与外部变化下减少重复计算”推进；第二章坚持问题优先，先核实实际交付损失再进入方法设计。</p>
             </div>
           </div>
 
           <div class="panel">
             <div class="panel-title">
-              <span>第二章衔接思路与本次请教导师的讨论要点</span>
+              <span>第二章研究定位更正与本次请教导师的讨论要点</span>
             </div>
 
             <div style="background:#eaf3f1; border:1px solid #b8d8d2; border-left:3.5px solid var(--teal); padding:11px 14px; flex-shrink:0;">
-              <div style="font-weight:700; color:var(--teal); font-size:15px; margin-bottom:5px;">第二章工程落地方案：基于 Flink Agents 的路径承诺缓存</div>
-              <p style="font-size:13.8px; line-height:1.48; color:var(--ink-soft); margin:0;">
-                将第一章的四类异质缓存对象映射为流式引擎状态后端（Flink State）中的统一执行承诺，利用
-                <span class="state-chip chip-teal">COMMITTED</span>（已提交可复用）、
-                <span class="state-chip chip-amb">SUSPENDED</span>（遇外部更新暂停）与
-                <span class="state-chip chip-red">RESERVED</span>（检查点恢复时排除未提交占位）管理生命周期，并通过已封闭前缀与恢复点（<span class="mono">sealedPrefix + resumeAt</span>）承接按需局部重执行。
+              <div style="font-weight:700; color:var(--teal); font-size:15px; margin-bottom:5px;">第二章定位更正：流式智能体资源管理学术研究（非工程实现）</div>
+              <p style="font-size:13.6px; line-height:1.48; color:var(--ink-soft); margin:0;">
+                第二章按学位论文学术研究章节推进，早期“路径承诺缓存”规格仅作历史设计参考。目前已完成首轮调研（<span class="mono">17</span> 篇论文 + <span class="mono">8</span> 份企业资料），聚焦高并发与多轮交互下的<strong>实际交付损失</strong>，严格区分已解决的工程故障与仍可避免的资源损失；
+                <span class="state-chip chip-amb">排队论仅作备选</span>，暂不预设模型或实验。
               </p>
             </div>
 
             <div class="card-stack">
               <div class="card-box">
-                <div class="card-box-title">讨论要点一：联合实测的归属章节</div>
-                <p>请教导师：三项机制叠加运行的端到端联合实验，更适合作为第一章的补充实验提前补齐，还是放入第二章基于 Flink Agents 的系统评测中统一呈现整套方案的端到端收益。</p>
+                <div class="card-box-title">讨论要点一：第一章收尾与审阅边界</div>
+                <p>请教导师：第一章是否先完成第 1.2 至 1.5 节逐节盲审并封板，三项机制叠加运行的联合实测是否作为第一章补充实验提前补齐。</p>
               </div>
               <div class="card-box amb">
-                <div class="card-box-title">讨论要点二：人工复核范围与适用负载界定</div>
+                <div class="card-box-title">讨论要点二：实验三人工复核与适用场景界定</div>
                 <p>请教导师：实验三是否需要抽样补充人工盲评来增强质量评测说服力；同时在模型等待占交付耗时 <span class="mono">86.84%</span> 的情况下，论文中应如何准确界定按需局部重执行的适用场景。</p>
               </div>
               <div class="card-box">
-                <div class="card-box-title">讨论要点三：第二章系统评测的重点指标</div>
-                <p>请教导师：第二章在 Flink Agents 中实现路径承诺缓存时，除端到端吞吐与延迟外，是否应重点考察并发更新下的状态一致性、检查点恢复开销与多流扩展性。</p>
+                <div class="card-box-title">讨论要点三：第二章资源管理研究问题的切入点</div>
+                <p>请教导师：基于首轮调研梳理的实际交付损失，第二章更宜从哪类可避免的资源或排队等待损失切入，如何界定对照条件与已有工作边界，再决定是否引入排队论等建模工具。</p>
               </div>
             </div>
           </div>

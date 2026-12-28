@@ -4,12 +4,22 @@
 
 ## 按任务找资料
 
+[用户职责、观察事项与结案条件的讨论记录](design/research/统一工作负载中的用户职责、观察事项与结案条件_讨论记录_2026-12-28.md)结合既有定期请求及[三项新增计算](dataset/history/followup/README.md)，分析何时需要追问、跨期跟踪和交接报告。[第 13 版目录](dataset/history/results/followup_catalog.json)累计 108 份业务 SQL，未改造已签收请求或实现行为规则。
+
+[异常分析与跨期持续性复盘的讨论记录](design/research/异常分析与跨期持续性复盘_业务触发与判官核验讨论记录_2026-12-28.md)保存原始案例、可复算的出榜统计、报告核验建议和判官模型使用边界。[新增三项业务计算](dataset/history/revisit/README.md)已签收，累计 105 份 SQL。原 50,101 条请求保持不变。报告需求及判官方案仍在讨论。
+
+[五万条请求的缓存实测](dataset/history/cachebench/README.md)在两机合计 2 MiB 的相同逻辑预算下，业务 SQL 从 40,706 次降至 37,657 次。[五种新工作流和上期年报补证](dataset/history/continuity/README.md)沿用原业务上下文，未加入本次比较。[本轮签收](dataset/history/results/continuity_distribution.json)保留原工作负载和新增证据的关系。
+
+2026 年 12 月 28 日的[双领域统一工作负载](dataset/history/scale/README.md)已扩至 50,101 条请求，覆盖 74 份 SQL，保留前版全部 11,626 条请求及其业务结果。[两机执行](dataset/history/results/scale_feb_v5/dual/summary.json)、[分规模统计](dataset/history/results/scale_feb_v5/quality.json)和[签收](dataset/history/results/scale_feb_v5/distribution.json)均可复核。历史库的[后台队列](dataset/history/results/body_queue2484.json)、[正文和身份核验](dataset/history/results/review_status.json)与[远端增量合并计时](dataset/history/MERGE_TIMING.md)分别记录。
+
 | 当前任务 | 入口 | 材料状态 |
 |---|---|---|
+| 重建统一业务数据集 | [双领域历史数据库](dataset/history/README.md) · [期初存续与访问量](dataset/history/OPENING_HISTORY.md) · [抽样总体核验](dataset/history/FRAME_AUDIT.md) · [百万页分层抽样](dataset/history/SAMPLING.md) · [双机存储](dataset/history/GPU04.md) · [后台核查](dataset/history/RUNBOOK.md) · [统一时间轴](dataset/unified_timeline/README.md) | 97 天访问分区已齐备，历史身份与正文仍在核验，尚未抽样。两台服务器共同承载数据，已取消固定总量上限。 |
 | 写作或核对第一章 | [第六版改后初稿](thesis/ch1/第一章_改后初稿_第六版.md) · [证据与图表](design/research/第一章第六版_导师意见修订_2026-12-22/README.md) · [修改与复核](design/research/第一章第六版_导师意见修订_2026-12-22/修改与复核.md) · [参考文献汇总](thesis/ch1/第一章_参考文献汇总.xlsx) | 现行研究基线。长流仿真检验回答复用与统一容量调度，真实后端检验外部更新后的重计算。 |
 | 对照第五版 | [第五版原稿](thesis/ch1/第一章_改后初稿_第五版.md) · [重算成本感知 GDSF 里程碑](design/research/第五版第一章_重算成本感知GDSF研究基线里程碑_2026-12-15.md) | 保留当时的算法、容量、图表及历史复核口径。 |
 | 对照历史第四版 | [第一章第四版](thesis/ch1/第一章_改后初稿_第四版.md) · [正文归档](thesis/archive/README.md) | 2026 年 12 月 9 日旧基线对应稿件，保留对照。 |
-| 理解方法或修改设计 | [第一章设计索引](design/current/README.md) · [第六版实验设计](design/research/第一章第六版_导师意见修订_2026-12-22/实验设计.md) · [第二章实现规格](design/ch2/第一章_路径承诺缓存设计规格_2026-12-04.md) | 第一章按完整 SQL 调用区分只读结果。第二章规格单独维护。 |
+| 理解方法或修改设计 | [第一章设计索引](design/current/README.md) · [第六版实验设计](design/research/第一章第六版_导师意见修订_2026-12-22/实验设计.md) | 第一章按完整 SQL 调用区分只读结果。 |
+| 讨论第二章资源管理研究 | [第二章研究入口](design/ch2/README.md) · [第 2.1 节第一项研究的工作稿](thesis/ch2/第二章_2.1问题背景与分析_执行反馈下的异构计算资源分配_工作稿.md) · [动机证据](design/ch2/执行反馈下的异构计算资源分配_动机证据_2026-12-28/README.md) | 已确认执行反馈下的异构计算资源分配、持续请求流下的多会话并发调度。当前聚焦第一项研究的背景和动机，尚未确定具体方法。 |
 | 查数或复现实验 | [证据索引](#证据索引) · [数据集说明](dataset/DATASET_CARD.md) · [多场景评测集 README](dataset/darp_eval/exp3_multiscene/README.md) · [复现命令](#复现核验) | 先核对实验类型、版本与比较条件。 |
 | 查运维或专项工作 | [GPU 推理服务说明](docs/gpu02推理服务使用说明.md) · [专项交接](docs/handoffs/README.md) | 服务状态与机器路径只反映当时环境，启停或补跑前重新核验。 |
 | 查文献或回溯历史 | [文献解读总览](literature/notes/00_文献解读总览.md) · [设计归档](design/archive/README.md) · [交接与复盘归档](docs/archive/README.md) | 只在有明确溯源任务时查阅。 |
@@ -39,7 +49,7 @@
 | 目录 | 职责 |
 |---|---|
 | `thesis/` | 章节主稿（含第 1 章第 4/5/6 版及 `figures/` 矢量/PNG 图件）与参考文献。早期稿件与评审见 `archive/`。 |
-| `design/` | `current/` 存现行设计索引与基线；`research/` 存第六版基线、既有里程碑和历史协议；`ch2/` 存第二章规格；历史方案进 `archive/`。 |
+| `design/` | `current/` 存现行设计索引与基线；`research/` 存第六版基线、既有里程碑和历史协议；`ch2/` 存第二章研究记录与候选方法；历史方案进 `archive/`。 |
 | `dataset/` | 冻结核心数据（严禁修改六个 `v0.3.0` 核心文件）、成本剖面（`costs/`）、长流数据（`v1_long_v12/`）与多场景评测集（`darp_eval/exp3_multiscene/`）。保留目录名。 |
 | `exp_motivation/` | 动机实验与先导工作（含 `hybrid_retrieval_pilot/` 与 `darp_pilot/`）。保留目录名。 |
 | `sim/` | [工具成本与门控](sim/formal_costs.py)、[容量调度](sim/formal_combined.py)、[组合改进实现](sim/combined_gdsf.py)。历史批次与脚本原位保留。 |

@@ -530,51 +530,51 @@
             </div>
 
             <div style="background:#faf7f0; border:1px solid #e2ddd3; border-left:3.5px solid var(--teal); padding:6px 10px; font-size:12.6px; line-height:1.38; color:var(--ink-soft); flex-shrink:0;">
-              <p><strong>两组测试流（各 3 条流、共 45,000 请求）：</strong><strong>原组</strong>为原有测试流；<strong>独立组</strong>在同一任务集上重排请求序列并改写问法。下图条形均为“仅文本精确匹配才复用回答”回放中的中间复用比例。</p>
+              <p><strong>两组请求负载（各 3 条流、共 45,000 请求）：</strong><strong>标准表达</strong>为原有标准问法测试流；<strong>多样表达</strong>在同一任务集上重排请求序列并改写问法。下图条形均为“仅文本精确匹配才复用回答”回放中的中间复用比例。</p>
             </div>
 
             <svg viewBox="0 0 660 400" width="100%" style="flex:1; min-height:0; display:block;" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
               <!-- Legend -->
               <rect x="0" y="2" width="12" height="10" fill="#0f5c52"/>
-              <text x="17" y="11" fill="#1c1917" font-size="12.2" font-weight="700">原组（原有测试流）</text>
-              <rect x="148" y="2" width="12" height="10" fill="#6ca39b"/>
-              <text x="165" y="11" fill="#1c1917" font-size="12.2" font-weight="700">独立组（重排序列 + 改写问法）</text>
+              <text x="17" y="11" fill="#1c1917" font-size="12.2" font-weight="700">标准表达（标准问法请求流）</text>
+              <rect x="196" y="2" width="12" height="10" fill="#6ca39b"/>
+              <text x="213" y="11" fill="#1c1917" font-size="12.2" font-weight="700">多样表达（重排序列 + 改写问法）</text>
 
               <!-- 1. 至少复用一项中间结果 (bar max=390px for 100%) -->
               <text x="0" y="34" fill="#1c1917" font-size="13.6" font-weight="700">至少复用一项中间结果（分母：回答未命中请求）</text>
               <rect x="0" y="40" width="390" height="15" fill="#e7e5e0"/>
               <rect x="0" y="40" width="141.1" height="15" fill="#0f5c52"/>
-              <text x="398" y="52" fill="#0f5c52" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">原组 36.19% (13,036/36,024)</text>
+              <text x="398" y="52" fill="#0f5c52" font-size="12.0" font-weight="700" font-family="ui-monospace,Consolas,monospace">标准表达 36.19% (13,036/36,024)</text>
               <rect x="0" y="58" width="390" height="15" fill="#e7e5e0"/>
               <rect x="0" y="58" width="103.5" height="15" fill="#6ca39b"/>
-              <text x="398" y="70" fill="#44403c" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">独立组 26.55% (9,492/35,756)</text>
+              <text x="398" y="70" fill="#44403c" font-size="12.0" font-weight="700" font-family="ui-monospace,Consolas,monospace">多样表达 26.55% (9,492/35,756)</text>
 
               <!-- 2. 只读 SQL 结果复用 -->
               <text x="0" y="96" fill="#1c1917" font-size="13.6" font-weight="700">只读 SQL 结果复用（分母：未命中且需查 SQL 请求）</text>
               <rect x="0" y="102" width="390" height="15" fill="#e7e5e0"/>
               <rect x="0" y="102" width="84.2" height="15" fill="#a16207"/>
-              <text x="398" y="114" fill="#a16207" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">原组 21.58% (5,644/26,155)</text>
+              <text x="398" y="114" fill="#a16207" font-size="12.0" font-weight="700" font-family="ui-monospace,Consolas,monospace">标准表达 21.58% (5,644/26,155)</text>
               <rect x="0" y="120" width="390" height="15" fill="#e7e5e0"/>
               <rect x="0" y="120" width="86.3" height="15" fill="#cf9c4a"/>
-              <text x="398" y="132" fill="#44403c" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">独立组 22.12% (5,276/23,847)</text>
+              <text x="398" y="132" fill="#44403c" font-size="12.0" font-weight="700" font-family="ui-monospace,Consolas,monospace">多样表达 22.12% (5,276/23,847)</text>
 
-              <!-- 3. 完整检索证据复用 -->
-              <text x="0" y="158" fill="#1c1917" font-size="13.6" font-weight="700">完整检索证据复用（分母：未命中且需检索请求）</text>
+              <!-- 3. 完整检索记录复用 -->
+              <text x="0" y="158" fill="#1c1917" font-size="13.6" font-weight="700">完整检索记录复用（分母：未命中且需检索请求）</text>
               <rect x="0" y="164" width="390" height="15" fill="#e7e5e0"/>
               <rect x="0" y="164" width="73.5" height="15" fill="#0f5c52"/>
-              <text x="398" y="176" fill="#0f5c52" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">原组 18.85% (6,790/36,024)</text>
+              <text x="398" y="176" fill="#0f5c52" font-size="12.0" font-weight="700" font-family="ui-monospace,Consolas,monospace">标准表达 18.85% (6,790/36,024)</text>
               <rect x="0" y="182" width="390" height="15" fill="#e7e5e0"/>
               <rect x="0" y="182" width="67.5" height="15" fill="#6ca39b"/>
-              <text x="398" y="194" fill="#44403c" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">独立组 17.30% (6,187/35,756)</text>
+              <text x="398" y="194" fill="#44403c" font-size="12.0" font-weight="700" font-family="ui-monospace,Consolas,monospace">多样表达 17.30% (6,187/35,756)</text>
 
               <!-- 4. 参数化计划复用 -->
               <text x="0" y="220" fill="#1c1917" font-size="13.6" font-weight="700">参数化计划复用（分母：未命中且适用计划模板请求）</text>
               <rect x="0" y="226" width="390" height="15" fill="#e7e5e0"/>
               <rect x="0" y="226" width="195.7" height="15" fill="#57534e"/>
-              <text x="398" y="238" fill="#44403c" font-size="12.4" font-weight="700" font-family="ui-monospace,Consolas,monospace">原组 50.18% (6,279/12,512)</text>
+              <text x="398" y="238" fill="#44403c" font-size="12.0" font-weight="700" font-family="ui-monospace,Consolas,monospace">标准表达 50.18% (6,279/12,512)</text>
               <rect x="0" y="244" width="390" height="15" fill="#e7e5e0"/>
               <rect x="0" y="244" width="3" height="15" fill="#9f2b2b"/>
-              <text x="398" y="256" fill="#9f2b2b" font-size="12.2" font-weight="700">独立组 0%（新问法过滤条件未绑定）</text>
+              <text x="398" y="256" fill="#9f2b2b" font-size="11.8" font-weight="700">多样表达 0%（新问法过滤条件未绑定）</text>
 
               <!-- Bottom two diagnostic cards -->
               <rect x="0" y="272" width="322" height="126" fill="#f8ecec" stroke="#9f2b2b" stroke-width="1.6"/>
@@ -701,7 +701,7 @@
               <!-- Bottom diagnostic callout box inside SVG -->
               <rect x="4" y="376" width="752" height="74" fill="#faf7f0" stroke="#a16207" stroke-width="1.5"/>
               <text x="18" y="403" fill="#a16207" font-size="15" font-weight="700">核对可见版本后仍余 36 例版本变化的原因</text>
-              <text x="18" y="431" fill="#44403c" font-size="14.2">其中 24 例属于“更新已生效但通知尚未到达”的时间差窗口；系统单凭已收到通知无法察觉该变化。</text>
+              <text x="18" y="431" fill="#44403c" font-size="14.2">其中 24 例发生在更新生效至通知到达的间隙（集中在 7 次更新，最长延迟 8 分 31 秒）；系统单凭已收到通知无法察觉。</text>
             </svg>
           </div>
 

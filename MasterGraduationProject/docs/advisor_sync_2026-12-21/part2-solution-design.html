@@ -581,14 +581,15 @@
 
             <div class="formula-card amber" style="flex-shrink:0;">
               <div class="formula-head">
-                <span>式 (1-5) · SQL 读取记录的待核验条件</span>
-                <span class="tag" style="color:var(--amber);">表级 + 单分区</span>
+                <span>式 (1-5) · 统一待核验指示 <i>U</i>(<i>r</i>, <i>δ</i>)</span>
+                <span class="tag" style="color:var(--amber);">检索 + 只读查询</span>
               </div>
-              <div class="formula-eq">
-                <i>U<sub>i</sub></i> = <b>1</b>[<i>T<sub>i</sub></i> ∩ Δ<i>T</i> ≠ ∅] · <b>1</b>[¬<i>ψ<sub>i</sub></i> ∨ <i>p<sub>i</sub></i> ∈ Δ<i>P</i>]
+              <div class="formula-eq" style="font-size:13.2px; line-height:1.45;">
+                检索：<b>1</b>[Cited(<i>r</i>,<i>δ</i>) ∨ Match(<i>r</i>,<i>δ</i>)]<br>
+                查询：<b>1</b>[Snapshot(<i>δ</i>) ∨ (Overlap(<i>r</i>,<i>δ</i>) ∧ ¬Exclude(<i>r</i>,<i>δ</i>))]
               </div>
               <div class="formula-note">
-                仅当单分区证明条件 <i>ψ<sub>i</sub></i> 成立且分区 <i>p<sub>i</sub></i> 不在受影响分区集合 Δ<i>P</i> 内时排除无关更新；多值条件或通知不全时回到表级。
+                文档修改查引用、新增查过滤条件；只读查询遇快照变更或表重叠且无法按单分区排除（不含 OR/IN 的单区等值或单月 BETWEEN）时标为待核验。
               </div>
             </div>
 
@@ -758,7 +759,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 5: 改进 GDSF 准入与淘汰（对应 1.3.2，算法 1-3，组合改进） -->
+      <!-- SLIDE 5: 改进 GDSF 准入与淘汰（对应 1.3.2，算法 1-3，分摊与选择性淘汰 GDSF） -->
       <section class="slide">
         <div>
           <div class="masthead">
@@ -839,7 +840,7 @@
 
           <div class="panel">
             <div class="panel-title">
-              <span>组合改进的四项核心调度规则</span>
+              <span>改进 GDSF 的四项核心调度规则</span>
             </div>
 
             <div class="card-stack">
@@ -858,7 +859,7 @@
             </div>
 
             <div class="callout amber">
-              <p><strong>组合改进目标：</strong>在固定总预算内，把有限字节留给“重算慢、分摊体积小、复用频次高”的关键中间结果与高边际收益回答，同时防止误用增多。</p>
+              <p><strong>调度目标：</strong>在固定总预算内，把有限字节留给“重算慢、分摊体积小、复用频次高”的关键中间结果与高边际收益回答，同时防止误用增多。</p>
             </div>
           </div>
         </div>

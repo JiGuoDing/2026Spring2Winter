@@ -32,6 +32,13 @@ def build(out_png=DEFAULT_PNG, out_json=DEFAULT_JSON):
     k.pill("pill1", "平台管理员 · 安全审计员", 728, 108, 156, WHITE, B300, TEXT, pad=16)
     k.pill("pill2", "租户用户（业务人员 · 租户管理员）", 1176, 108, 156, WHITE, B300, TEXT, pad=16)
 
+    # ---------- three-platform peer collaboration callout ----------
+    CX1, CY_C1, CX2, CY_C2 = 1612, 94, 2360, 180
+    CCX = (CX1 + CX2) // 2
+    k.box("collab", CX1, CY_C1, CX2, CY_C2, S50, B300, 2, 8, kind="card")
+    k.text("collab_t", "技术平台 · 数据平台 · 人工智能平台（平级协同）", CCX, 104, 30, True, NAVY, "ct")
+    k.text("collab_n", "多租户平台属技术平台，另两平台服务按需接入", CCX, 142, 28, False, SUB, "ct")
+
     # ---------- management zone frame ----------
     ZX1, ZY1, ZX2, ZY2 = 462, 196, 2360, 1484
     k.box("zone", ZX1, ZY1, ZX2, ZY2, WHITE, B300, 2, 14, kind="frame")
@@ -45,15 +52,15 @@ def build(out_png=DEFAULT_PNG, out_json=DEFAULT_JSON):
 
     # 1. entry layer panel (h=420, unchanged)
     k.box("entry", 494, 266, 1844, 686, WHITE, None, 0, 10, kind="panel")
-    k.text("entry_l", "入口层", 514, 278, 30, True, NAVY)
+    k.text("entry_l", "单域名入口层", 514, 278, 30, True, NAVY)
     CY1, CY2 = 320, 566
     portal_lines = ["租户管理系统", "入驻审核 · 定档复核", "服务目录上架 · 配额模板维护", "资源监控 · 全局只读审计"]
     C1X1, C1X2, C2X1, C2X2, EX1, EX2 = 508, 948, 964, 1389, 1405, 1830
-    k.titled("c1", "平台管理门户", portal_lines, C1X1, CY1, C1X2, CY2)
-    k.titled("c2", "多租户业务门户", ["一级租户独立门户", "二级聚合在所属一级下", "例外独立电厂", "审批后开放独立入口"], C2X1, CY1, C2X2, CY2)
+    k.titled("c1", "平台管理门户 /admin/", portal_lines, C1X1, CY1, C1X2, CY2)
+    k.titled("c2", "业务门户 /t/{tenant_id}/", ["一级租户专属首页", "二级默认聚合在一级首页", "例外独立电厂", "启用自管后开放专属首页"], C2X1, CY1, C2X2, CY2)
     k.box("ext", EX1, CY1, EX2, CY2, S50, MUTE, 2, 0, (10, 6), kind="dashed")
-    k.text("extt", "外部受控接入", EX1 + 20, CY1 + 12, 30, True, SUB)
-    for j, s in enumerate(["单点登录跳转接入", "经网关受控代理访问", "出站限流与审计拦截"]):
+    k.text("extt", "外部与既有系统接入", EX1 + 20, CY1 + 12, 30, True, SUB)
+    for j, s in enumerate(["单点登录跳转接入", "经网关受控代理访问", "受控代理支持限流审计"]):
         k.text(f"ext_{j + 1}", s, EX1 + 20, 403 + PITCH * j, 30, False, TEXT)
     k.box("gw", 508, 622, 1830, 672, B200, None, 0, 8, kind="bar")
     g1, g2 = "统一 API 网关：", "验签鉴权 · 入口租户与令牌一致性校验 · 按交付模式动态路由"
@@ -171,7 +178,7 @@ def build(out_png=DEFAULT_PNG, out_json=DEFAULT_JSON):
     k.arrow("k11", (1864, 874), (1920, 874), "teal2")
     k.arrow("k12", (1864, 1172), (1920, 1172), "teal2")
 
-    k.label("lab_mode", "模式 C", ext_x + 12, 622 - 6 - 40)
+    k.label("lab_mode", "模式 C 受控代理", ext_x + 12, 622 - 6 - 40)
     k.label("lab_adapt", "透传可信租户身份与权限上下文", 1169 + 14, 1006 + 8)
     k.label("lab_base", "按隔离等级与租户凭据访问底层资源", 1169 + 14, 1282 + 8)
 
@@ -179,7 +186,7 @@ def build(out_png=DEFAULT_PNG, out_json=DEFAULT_JSON):
     k.legend(1508, [
         ("flow", "实线箭头：请求与数据流"),
         ("teal2", "青绿虚线箭头：配置下发与状态回传"),
-        ("dashbox", "虚线框：外部应用（不占平台算力存储）"),
+        ("dashbox", "虚线框：外部与既有系统（不占平台算力存储）"),
     ])
 
     k.save(out_png, out_json, dpi=300)

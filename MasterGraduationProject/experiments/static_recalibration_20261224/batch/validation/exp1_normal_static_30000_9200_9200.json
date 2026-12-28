@@ -1,0 +1,74 @@
+{
+  "row": {
+    "environment": "normal",
+    "section": "exp1",
+    "strategy": "static_30000_9200_9200",
+    "budget": 3,
+    "n": 7199,
+    "safe": 4985,
+    "unsafe_reuses": 96,
+    "stale": 96,
+    "mean_ms": 2133.8851729538746,
+    "p95_ms": 9332.92610544595,
+    "correct": 6816,
+    "original_pass": 5878,
+    "profile_slo": 11360.69,
+    "profile_pass": 6705,
+    "sql": 1171,
+    "rag": 1694,
+    "long_sql": 0
+  },
+  "policy": {
+    "subject": true,
+    "ttl_minutes": null,
+    "budget": 3,
+    "daily_counts": [
+      [
+        "finance",
+        11
+      ],
+      [
+        "meta",
+        2
+      ],
+      [
+        "ops",
+        14
+      ],
+      [
+        "sales",
+        62
+      ],
+      [
+        "supply",
+        23
+      ]
+    ]
+  },
+  "diagnostics": {
+    "calls": {
+      "rag": 1694,
+      "sql": 1171
+    },
+    "source": {
+      "domain_permission": 1694,
+      "normal": 1152,
+      "normal_fallback_table": 19
+    },
+    "end_dedup": null,
+    "fallback_sql": {
+      "q161": 11,
+      "q125": 1,
+      "q178": 7
+    },
+    "long_sql": 0,
+    "total_ms": {
+      "rag": 3853344.2567,
+      "sql": 183341.3058
+    },
+    "wait_ms": 0.0,
+    "age_victims": 0,
+    "residency": null
+  },
+  "simulator": {}
+}

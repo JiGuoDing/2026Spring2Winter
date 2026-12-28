@@ -1,0 +1,254 @@
+{
+  "validation": "v1_val_2",
+  "n": 4089,
+  "stale": 66,
+  "features": {
+    "age_min": "回答年龄（分钟）",
+    "exposure": "原时效评分",
+    "domain_daily": "历史日均同域通知数",
+    "since_domain": "生成后同域通知数",
+    "since_global": "生成后全局通知数",
+    "domain_1h": "近一小时同域通知数",
+    "domain_6h": "近六小时同域通知数",
+    "global_1h": "近一小时全局通知数",
+    "domain_surge": "近一小时同域通知数与历史预期之比",
+    "doc_n": "来源回答检索到的文档数",
+    "metric_n": "其中指标文档数",
+    "doc_6h": "生成前六小时来源文档收到的通知数",
+    "doc_24h": "生成前一天来源文档收到的通知数",
+    "doc_ever": "本流生成前曾更新的来源文档数",
+    "semantic": "语义命中（对照精确命中）",
+    "since_metric_revision": "生成后同域指标修订数",
+    "since_data_row_change": "生成后同域数据行变更数",
+    "since_codebook_revision": "生成后同域码表修订数",
+    "since_schema_change": "生成后同域表结构变更数",
+    "since_lineage_switch": "生成后同域血缘切换数"
+  },
+  "models": {
+    "age_domain": {
+      "names": [
+        "age_min",
+        "domain_daily",
+        "since_domain"
+      ],
+      "mu": [
+        2.9150780417642115,
+        2.853531548534028,
+        0.26720981887044654
+      ],
+      "scale": [
+        1.3303803628080646,
+        0.7436948836440642,
+        0.40860504547808796
+      ],
+      "coef": [
+        -4.419902568237905,
+        0.33688229920493806,
+        -0.4621903407758225,
+        0.46591285187426923
+      ]
+    },
+    "with_recent": {
+      "names": [
+        "age_min",
+        "domain_daily",
+        "since_domain",
+        "domain_1h",
+        "domain_6h",
+        "global_1h"
+      ],
+      "mu": [
+        2.9150780417642115,
+        2.853531548534028,
+        0.26720981887044654,
+        0.9780405316923482,
+        2.204766238987306,
+        1.8859364787619373
+      ],
+      "scale": [
+        1.3303803628080646,
+        0.7436948836440642,
+        0.40860504547808796,
+        0.8153410568677641,
+        0.866657302862121,
+        0.9200863027949181
+      ],
+      "coef": [
+        -4.63158167939269,
+        0.8123638985668962,
+        -0.4295898760971268,
+        0.19214614243217376,
+        1.084348420195245,
+        -0.424545918123642,
+        -0.017072897527532903
+      ]
+    },
+    "with_docs": {
+      "names": [
+        "age_min",
+        "domain_daily",
+        "since_domain",
+        "domain_1h",
+        "domain_6h",
+        "global_1h",
+        "doc_n",
+        "metric_n",
+        "doc_6h",
+        "doc_24h",
+        "doc_ever"
+      ],
+      "mu": [
+        2.9150780417642115,
+        2.853531548534028,
+        0.26720981887044654,
+        0.9780405316923482,
+        2.204766238987306,
+        1.8859364787619373,
+        2.03421744105709,
+        1.1499722632224993,
+        0.8037558111753036,
+        1.245755848915752,
+        1.0388133206098857
+      ],
+      "scale": [
+        1.3303803628080646,
+        0.7436948836440642,
+        0.40860504547808796,
+        0.8153410568677641,
+        0.866657302862121,
+        0.9200863027949181,
+        0.06421651912203992,
+        0.3329778035551351,
+        0.7524581711856838,
+        0.7203213423095479,
+        0.45676303676933
+      ],
+      "coef": [
+        -4.681442554084219,
+        0.7820900555852929,
+        -0.6702853588289704,
+        0.1653673278568297,
+        1.0790791652432825,
+        -0.33190360073105735,
+        -0.0024067817437259074,
+        0.08599589620884561,
+        0.30874045087697144,
+        -0.38851906433200106,
+        0.2532650291192639,
+        -0.1616081261133003
+      ]
+    },
+    "with_types": {
+      "names": [
+        "age_min",
+        "domain_daily",
+        "since_domain",
+        "domain_1h",
+        "domain_6h",
+        "global_1h",
+        "since_metric_revision",
+        "since_data_row_change",
+        "since_codebook_revision",
+        "since_schema_change",
+        "since_lineage_switch"
+      ],
+      "mu": [
+        2.9150780417642115,
+        2.853531548534028,
+        0.26720981887044654,
+        0.9780405316923482,
+        2.204766238987306,
+        1.8859364787619373,
+        0.13936842230855273,
+        0.062410355950529905,
+        0.04424343705701787,
+        0.0067806033803858605,
+        0.0364745480205539
+      ],
+      "scale": [
+        1.3303803628080646,
+        0.7436948836440642,
+        0.40860504547808796,
+        0.8153410568677641,
+        0.866657302862121,
+        0.9200863027949181,
+        0.3124756756239772,
+        0.19895322679765653,
+        0.16943946391480072,
+        0.06822008159924686,
+        0.15546611909852343
+      ],
+      "coef": [
+        -4.913457374074687,
+        0.8205800870378172,
+        -0.5894540018502131,
+        -0.14073980205863124,
+        0.898792257350842,
+        -0.25549294553047824,
+        0.3628849361790745,
+        -0.25039218560989684,
+        0.013705833870717499,
+        0.5600116409332111,
+        -0.14016082446464148,
+        0.30798949929453096
+      ]
+    }
+  },
+  "cuts": {
+    "age_min": 46.43333333333333,
+    "exposure": 0.7082870370370371,
+    "domain_daily": 23.0,
+    "since_domain": 1.0,
+    "since_global": 3.0,
+    "domain_1h": 5.0,
+    "domain_6h": 19.0,
+    "global_1h": 14.0,
+    "domain_surge": 10.909090909090908,
+    "doc_n": 7.0,
+    "metric_n": 3.0,
+    "doc_6h": 4.0,
+    "doc_24h": 5.0,
+    "doc_ever": 3.0,
+    "semantic": 1.0,
+    "since_metric_revision": 1.0,
+    "since_data_row_change": 1.0,
+    "since_codebook_revision": 1.0,
+    "since_schema_change": 1.0,
+    "since_lineage_switch": 1.0,
+    "age_domain": 0.019631891212066176,
+    "with_recent": 0.022693057194469908,
+    "with_docs": 0.022190913976070644,
+    "with_types": 0.015526644345058235
+  },
+  "rates": {
+    "sales": 62,
+    "finance": 11,
+    "supply": 23,
+    "ops": 14,
+    "meta": 2
+  },
+  "main": "normal, adaptive, current accepted hits",
+  "sensitivity": [
+    "heavy",
+    "uncapped"
+  ],
+  "direction": "higher raw value or predicted score = higher risk, no test-driven reversal",
+  "threshold": "closest attainable nontrivial upper group to 25% on validation, include ties",
+  "stability": "both groups present and high risk rate > low in all six streams, and both workload 95% block intervals for gap above zero",
+  "resampling": "within each stream nonoverlapping original request positions, pairs of counts; descriptive, no multiplicity correction",
+  "blocks": [
+    500,
+    1500
+  ],
+  "draws": 10000,
+  "seed": 42,
+  "chapter": "9b3f5e5d482c59f53aecebdb5c01d01d22f1bbe51d7c1e72dc630cbde9a16de0",
+  "sources": {
+    "features.py": "5a9d3ee9f2906f07ab8cf30408080fe388fcbf925338657ef3e2cc35c9a436e5",
+    "train.py": "302f06559f0f7cfbce304df06cb3cd16e31c890a82e91043c4d7088e89645f72"
+  },
+  "python": "3.14.10 (tags/v3.14.10:b703b2c, Oct 25 2026, 17:36:52) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "validated": "2026-12-24T15:56:01.939862+08:00"
+}
