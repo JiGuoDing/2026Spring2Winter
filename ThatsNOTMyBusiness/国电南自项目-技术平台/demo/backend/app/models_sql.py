@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v2 数据库初始化与真实省份演示基线（严格收口于 tenant_platform_v2，绝不触碰旧版 v1 业务库）。"""
+"""v2 数据库初始化与真实省份演示基线（严格限定于 tenant_platform_v2，绝不触碰旧版 v1 业务库）。"""
 import json
 import re
 from datetime import datetime, timezone, timedelta
@@ -302,6 +302,7 @@ def ensure_tenant_business_schema(cur, tenant_id: str) -> str:
             org_name      TEXT NOT NULL,
             asset_id      TEXT,
             title         TEXT NOT NULL,
+            description   TEXT NOT NULL DEFAULT '',
             device_code   TEXT NOT NULL,
             status        TEXT NOT NULL DEFAULT '待处理',
             assignee      TEXT NOT NULL,
@@ -312,6 +313,7 @@ def ensure_tenant_business_schema(cur, tenant_id: str) -> str:
         )
         """
     )
+    cur.execute(f'ALTER TABLE "{schema}".work_orders ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT \'\'')
     cur.execute(
         f"""
         CREATE TABLE IF NOT EXISTS "{schema}".equipment_assets (
@@ -334,6 +336,29 @@ def ensure_tenant_business_schema(cur, tenant_id: str) -> str:
     _apply_rls_policy(cur, schema, "work_orders")
     _apply_rls_policy(cur, schema, "equipment_assets")
     return schema
+
+
+def migrate_existing_work_order_schemas(cur) -> list[str]:
+    """遍历全部已有二级租户业务 Schema（含历史动态/冻结租户），幂等补齐 work_orders.description 列。"""
+    cur.execute(
+        """
+        SELECT t.tenant_id
+        FROM platform_tenant t
+        JOIN pg_namespace n ON n.nspname = 't_' || t.tenant_id
+        JOIN pg_class c ON c.relnamespace = n.oid AND c.relname = 'work_orders' AND c.relkind = 'r'
+        WHERE t.level = 2
+        ORDER BY t.tenant_id
+        """
+    )
+    upgraded: list[str] = []
+    for row in cur.fetchall():
+        tid = row["tenant_id"]
+        if not TENANT_ID_RE.match(tid):
+            continue
+        schema = tenant_schema_name(tid)
+        cur.execute(f'ALTER TABLE "{schema}".work_orders ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT \'\'')
+        upgraded.append(schema)
+    return upgraded
 
 
 # 兼容旧引用名
@@ -364,7 +389,9 @@ def init_platform_database_and_seed() -> None:
         _apply_three_platform_migration(cur)
         for tid in BASELINE_BIZ_TENANTS:
             ensure_tenant_business_schema(cur, tid)
+        migrate_existing_work_order_schemas(cur)
         _seed_business_data_if_empty(cur)
+        _backfill_preset_work_order_descriptions(cur)
         _apply_anonymize_names_migration(cur)
         cur.execute("SELECT COUNT(*) AS cnt FROM metering_records")
         if cur.fetchone()["cnt"] == 0:
@@ -436,8 +463,10 @@ def reset_demo_business_data() -> None:
         _seed_memberships_and_grants(cur)
         for tid in BASELINE_BIZ_TENANTS:
             schema = tenant_schema_name(tid)
+            cur.execute(f'ALTER TABLE "{schema}".work_orders ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT \'\'')
             cur.execute(f'TRUNCATE TABLE "{schema}".work_orders, "{schema}".equipment_assets')
         _seed_assets_and_work_orders(cur)
+        _backfill_preset_work_order_descriptions(cur)
         _seed_metering(cur)
         cur.execute(
             "INSERT INTO schema_migrations (migration_id) VALUES ('v2_three_platform_v1'), ('v2_anonymize_names_v1') ON CONFLICT (migration_id) DO NOTHING"
@@ -869,6 +898,29 @@ def _seed_business_data_if_empty(cur) -> None:
         _seed_assets_and_work_orders(cur)
 
 
+PRESET_WO_DESCRIPTIONS: dict[str, tuple[str, str]] = {
+    "WO-JS-0186": ("js01ne0001", "运行监测显示 #12 海上风机齿轮箱油温较同类机组偏高约 8℃，已安排出海窗口检查冷却器散热片结盐情况、油位与滤芯压差，并补充油样化验。"),
+    "WO-JS-0187": ("js01ne0001", "按季度巡检计划对海上升压站主变高压套管及引流线接点开展红外测温，重点对比三相温差并记录环境风速与负荷水平。"),
+    "WO-JS-0192": ("js01ne0001", "现场反馈 #05 风机偏航对风存在轻微偏差，已完成编码器零位标定与齿圈润滑检查，待运维主管复核偏航曲线后验收。"),
+    "WO-JS-0195": ("js01ne0001", "集电线路避雷器预防性试验已完成绝缘电阻与泄漏电流测试，各项读数均在规程允许范围内，设备恢复正常运行。"),
+    "WO-JT-0041": ("js01th0001", "锅炉引风机轴承箱水平方向振动值出现间歇抬升，正在逐项排查地脚螺栓紧固状态、叶轮积灰及联轴器对中偏差。"),
+    "WO-SD-0312": ("sd02ne0001", "近期强对流天气后对 #09 风机叶尖接闪器与导雷通道开展专项巡检，使用望远镜与无人机核查叶片表层是否存在雷击烧灼点。"),
+    "WO-ST-0018": ("sd02th0001", "3 号汽机调速油泵已完成密封件检查、滤网清洗及备用泵切换试验，油压波动平稳，等待运行值长核验曲线后确认完工。"),
+    "WO-SC-0205": ("sc03hy0001", "按汛后检修计划对 2 号水轮机导叶上下端面及立面间隙进行复测，记录磨损点位并评估是否需要安排下次小修补焊。"),
+    "WO-SN-0091": ("sc03ne0001", "已完成 4 号逆变器散热风道吹扫与防尘滤网更换，满载工况下模块温升明显下降，工单已核销归档。"),
+}
+
+
+def _backfill_preset_work_order_descriptions(cur) -> None:
+    """仅为仍为空的 9 条预置工单补写中文检修说明，不覆盖用户已录入内容。"""
+    for order_id, (tid, desc) in PRESET_WO_DESCRIPTIONS.items():
+        schema = tenant_schema_name(tid)
+        cur.execute(
+            f'UPDATE "{schema}".work_orders SET description=%s WHERE order_id=%s AND COALESCE(description, \'\') = \'\'',
+            (desc, order_id),
+        )
+
+
 def _seed_assets_and_work_orders(cur) -> None:
     assets = {
         "js01ne0001": [
@@ -935,14 +987,15 @@ def _seed_assets_and_work_orders(cur) -> None:
     for tid, items in wos.items():
         schema = tenant_schema_name(tid)
         for item in items:
+            desc = PRESET_WO_DESCRIPTIONS.get(item[0], ("", ""))[1]
             cur.execute(
                 f"""
                 INSERT INTO "{schema}".work_orders
-                (order_id, tenant_id, org_id, org_name, asset_id, title, device_code, status, assignee, contact_phone, quote_amount)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                (order_id, tenant_id, org_id, org_name, asset_id, title, description, device_code, status, assignee, contact_phone, quote_amount)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                 ON CONFLICT (order_id) DO NOTHING
                 """,
-                item,
+                (item[0], item[1], item[2], item[3], item[4], item[5], desc, item[6], item[7], item[8], item[9], item[10]),
             )
 
 
@@ -1150,7 +1203,7 @@ def _design_components_for_tier(
                 "naming_example": f"{tenant_id}:*",
                 "evidence": "design",
                 "badge_text": "方案映射",
-                "note": "未接入实际缓存实例；国产商业缓存须经厂商书面确认并通过八项准入实测。",
+                "note": "未接入实际缓存实例；可结合厂商技术资料和试点运行情况，核实租户隔离、高峰处理及故障恢复表现。",
             },
             {
                 "kind": "mq",
@@ -1160,7 +1213,7 @@ def _design_components_for_tier(
                 "naming_example": f"{tenant_id}.*",
                 "evidence": "design",
                 "badge_text": "方案映射",
-                "note": "未接入实际消息服务；须在目标环境通过八项准入实测。",
+                "note": "未接入实际消息服务；可结合厂商技术资料和试点运行情况，核实租户隔离、高峰处理及故障恢复表现。",
             },
             {
                 "kind": "storage",
@@ -1203,7 +1256,7 @@ def _design_components_for_tier(
                 "naming_example": f"cache-{tenant_id}",
                 "evidence": "design",
                 "badge_text": "方案映射",
-                "note": "未接入实际缓存实例；国产商业缓存须经厂商书面确认并通过八项准入实测。",
+                "note": "未接入实际缓存实例；可结合厂商技术资料和试点运行情况，核实租户隔离、高峰处理及故障恢复表现。",
             },
             {
                 "kind": "mq",
@@ -1213,7 +1266,7 @@ def _design_components_for_tier(
                 "naming_example": f"mq-{tenant_id}",
                 "evidence": "design",
                 "badge_text": "方案映射",
-                "note": "未接入实际消息服务；须在目标环境通过八项准入实测。",
+                "note": "未接入实际消息服务；可结合厂商技术资料和试点运行情况，核实租户隔离、高峰处理及故障恢复表现。",
             },
             {
                 "kind": "storage",
@@ -1266,7 +1319,7 @@ def _design_components_for_tier(
                 "naming_example": f"cache-cluster-{tenant_id}",
                 "evidence": "design",
                 "badge_text": "方案要求",
-                "note": "未接入实际缓存集群；须通过国产中间件八项准入实测。",
+                "note": "未接入实际缓存集群；可结合厂商技术资料和试点运行情况，核实租户隔离、高峰处理及故障恢复表现。",
             },
             {
                 "kind": "mq",
@@ -1276,7 +1329,7 @@ def _design_components_for_tier(
                 "naming_example": f"mq-cluster-{tenant_id}",
                 "evidence": "design",
                 "badge_text": "方案要求",
-                "note": "未接入实际消息集群；须通过国产中间件八项准入实测。",
+                "note": "未接入实际消息集群；可结合厂商技术资料和试点运行情况，核实租户隔离、高峰处理及故障恢复表现。",
             },
             {
                 "kind": "storage",
@@ -1319,7 +1372,7 @@ def _design_components_for_tier(
             "naming_example": f"{tenant_id}:*",
             "evidence": "design",
             "badge_text": "方案映射",
-            "note": "未接入实际缓存实例；国产商业缓存须经厂商书面确认并通过八项准入实测。",
+            "note": "未接入实际缓存实例；可结合厂商技术资料和试点运行情况，核实租户隔离、高峰处理及故障恢复表现。",
         },
         {
             "kind": "mq",
@@ -1329,7 +1382,7 @@ def _design_components_for_tier(
             "naming_example": f"{tenant_id}.*",
             "evidence": "design",
             "badge_text": "方案映射",
-            "note": "未接入实际消息服务；须在目标环境通过八项准入实测。",
+            "note": "未接入实际消息服务；可结合厂商技术资料和试点运行情况，核实租户隔离、高峰处理及故障恢复表现。",
         },
         {
             "kind": "storage",

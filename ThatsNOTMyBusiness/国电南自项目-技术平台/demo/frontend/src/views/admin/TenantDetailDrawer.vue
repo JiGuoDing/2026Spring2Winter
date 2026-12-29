@@ -53,12 +53,13 @@ async function loadProgress() {
   const res = await apiFetch(`/admin/api/tenants/${tid}/progress`)
   if (seq !== loadSeq || !props.open || props.tenant?.tenant_id !== tid) return
   if (!res.ok) {
-    progress.value = null
-    progressErr.value = res.data?.detail || '暂无法加载生命周期事件'
+    // 若已持有同一租户的有效进度快照，刷新失败时保留最近一次成功结果，避免回退至旧列表隐藏重试入口
+    if (progress.value?.tenant?.tenant_id !== tid) progress.value = null
+    progressErr.value = res.data?.detail || '暂无法刷新最新开通进度，当前保留上次成功加载的数据'
     return
   }
   if (res.data?.tenant?.tenant_id !== tid) {
-    progress.value = null
+    if (progress.value?.tenant?.tenant_id !== tid) progress.value = null
     progressErr.value = '响应租户标识不一致，已忽略'
     return
   }
@@ -89,7 +90,9 @@ async function loadBindings() {
 
 watch(
   () => [props.open, props.tenant?.tenant_id] as const,
-  ([open, tid]) => {
+  ([open, tid], [oldOpen, oldTid]) => {
+    // 父组件刷新同租户对象时不清空有效快照，也不重置当前所在页签
+    if (open === oldOpen && tid === oldTid) return
     resetState()
     tab.value = 'info'
     if (open && tid) {
@@ -99,7 +102,9 @@ watch(
 )
 
 watch(tab, (t) => {
-  if (t === 'resources' && props.open && props.tenant?.tenant_id && !bindings.value && !bindingsLoading.value) {
+  if (!props.open || !props.tenant?.tenant_id) return
+  if (t === 'subs' || t === 'events') loadProgress()
+  if (t === 'resources' && !bindings.value && !bindingsLoading.value) {
     loadBindings()
   }
 })
@@ -112,7 +117,12 @@ function servicePlatform(sid: string): string {
   return props.catalog.find((c) => c.service_id === sid)?.provider_platform || '技术平台'
 }
 
-const activeSubs = computed(() => (props.tenant?.subscriptions || []).filter((s: any) => s.status !== 'Unsubscribed'))
+const effectiveStatus = computed(() => progress.value?.tenant?.status || props.tenant?.status || '')
+
+const activeSubs = computed(() => {
+  const src = progress.value?.subscriptions ?? props.tenant?.subscriptions ?? []
+  return src.filter((s: any) => s.status !== 'Unsubscribed')
+})
 
 function dbBadgeClass(state: string): string {
   if (state === 'initialized_force_rls') return 'badge-success'
@@ -175,7 +185,7 @@ async function retrySub(serviceId: string) {
       <div v-if="tab === 'info'">
         <div class="kv-grid mb-4">
           <span class="kv-key">租户编码</span><span class="kv-val mono">{{ tenant.tenant_id }}</span>
-          <span class="kv-key">运行状态</span><span class="kv-val"><span class="badge" :class="statusBadgeClass(tenant.status)">{{ statusLabel(tenant.status) }}</span></span>
+          <span class="kv-key">运行状态</span><span class="kv-val"><span class="badge" :class="statusBadgeClass(effectiveStatus)">{{ statusLabel(effectiveStatus) }}</span></span>
           <span class="kv-key">隔离档位</span><span class="kv-val"><span class="badge badge-tier">{{ tenant.isolation_tier }}</span></span>
           <span class="kv-key">所属父级</span><span class="kv-val mono">{{ tenant.parent_id || '集团根节点' }}</span>
           <span class="kv-key">管理模式</span><span class="kv-val">{{ managementLabel(tenant) }}</span>
@@ -212,6 +222,11 @@ async function retrySub(serviceId: string) {
       </div>
 
       <div v-else-if="tab === 'subs'">
+        <div v-if="progressErr" class="banner banner-warning mb-3">{{ progressErr }}</div>
+        <div class="flex justify-between items-center mb-3 wrap gap-2">
+          <span class="text-muted" style="font-size: 12.5px">以最新开通进度为准（提前关闭向导后可在此刷新并重试失败项）</span>
+          <button type="button" class="btn btn-sm" @click="loadProgress">刷新状态</button>
+        </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>

@@ -7,12 +7,13 @@ import secrets
 import threading
 import uuid
 from contextlib import asynccontextmanager
+from decimal import Decimal, localcontext
 from typing import Any
 
 from fastapi import Body, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from . import config
 from .audit import append_audit, list_audit_events, probe_append_only_permission, verify_audit_chain
@@ -44,6 +45,7 @@ from .models_sql import build_tenant_resource_bindings, init_databases_and_seed,
 from .onboarding import (
     OnboardingPreviewError,
     calc_reserved_cpu,
+    cancel_all_onboarding_tasks,
     create_tenant_and_provision,
     evaluate_bdrs,
     get_onboarding_progress,
@@ -161,11 +163,37 @@ class SubChangeReq(BaseModel):
 
 
 class QuotaChangeReq(BaseModel):
-    target_cpu_limit: float = Field(..., gt=0, le=200)
+    target_cpu_limit: Decimal = Field(..., gt=Decimal("0"), le=Decimal("200"))
     target_window_limit: int = Field(..., ge=5, le=300)
     target_tier: str | None = None
     network_change_required: bool = False
     dedicated_db_requested: bool = False
+
+
+async def _parse_quota_change_req(request: Request) -> QuotaChangeReq:
+    """使用 Decimal 解析原始 JSON，避免 float 截断导致超过两位小数的输入绕过校验。"""
+    raw = await request.body()
+    try:
+        data = json.loads(raw.decode("utf-8"), parse_float=Decimal)
+    except Exception:
+        raise HTTPException(status_code=400, detail="配额变更请求体 JSON 格式无效")
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="配额变更请求体须为 JSON 对象")
+    try:
+        req = QuotaChangeReq.model_validate(data)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc.errors()[0].get("msg", "参数校验失败")))
+    if not req.target_cpu_limit.is_finite():
+        raise HTTPException(status_code=400, detail="CPU 配额须为有限数值")
+    exp = req.target_cpu_limit.as_tuple().exponent
+    if not isinstance(exp, int) or abs(exp) > 1000:
+        raise HTTPException(status_code=400, detail="CPU 配额最多支持两位小数")
+    with localcontext() as ctx:
+        ctx.prec = max(32, len(req.target_cpu_limit.as_tuple().digits) + abs(exp) + 8)
+        scaled = req.target_cpu_limit * Decimal("100")
+        if scaled != scaled.to_integral_value():
+            raise HTTPException(status_code=400, detail="CPU 配额最多支持两位小数")
+    return req
 
 
 class ApprovalDecisionReq(BaseModel):
@@ -184,6 +212,7 @@ class CreateWorkOrderReq(BaseModel):
     org_id: str
     asset_id: str | None = None
     title: str = Field(..., min_length=2, max_length=80)
+    description: str = Field(default="")
     device_code: str = Field(default="", max_length=40)
     assignee: str = Field(default="值班人员", max_length=20)
     contact_phone: str = Field(default="13800009999", max_length=20)
@@ -192,6 +221,7 @@ class CreateWorkOrderReq(BaseModel):
 
 class UpdateWorkOrderStatusReq(BaseModel):
     status: str
+    expected_version: int | None = None
 
 
 class CreateAssetReq(BaseModel):
@@ -468,6 +498,7 @@ def xray_feed(request: Request, audience: str | None = None):
 async def reset_demo(request: Request):
     require_presenter_access(request)
     ctx = require_admin_ctx(request, require_write=True)
+    await cancel_all_onboarding_tasks()
     await mode_b_manager.stop(force_platform=True)
     clear_rate_limits()
     _clear_create_idem_cache()
@@ -661,12 +692,21 @@ def admin_tenant_resource_bindings(tenant_id: str, request: Request):
 async def admin_toggle_status(tenant_id: str, req: StatusToggleReq, request: Request):
     ctx = require_admin_ctx(request, require_write=True)
     with admin_conn() as conn, conn.cursor() as cur:
-        cur.execute("SELECT status, tenant_name FROM platform_tenant WHERE tenant_id=%s", (tenant_id,))
+        cur.execute("SELECT status, tenant_name FROM platform_tenant WHERE tenant_id=%s FOR UPDATE", (tenant_id,))
         t = cur.fetchone()
         if not t:
             raise HTTPException(status_code=404, detail="租户不存在")
-        if req.status == "Frozen" and t["status"] == "Provisioning":
-            raise HTTPException(status_code=400, detail="租户正在执行两阶段开通，完成后方可冻结")
+        if t["status"] not in ("Active", "Frozen"):
+            raise HTTPException(status_code=400, detail=f"租户当前状态为 {t['status']}，仅运行中或已冻结租户可执行冻结/解冻操作")
+        if req.status == t["status"]:
+            return {"ok": True, "tenant_id": tenant_id, "status": req.status, "idempotent": True}
+        if req.status == "Frozen":
+            cur.execute(
+                "SELECT COUNT(*) AS cnt FROM tenant_subscription WHERE tenant_id=%s AND status IN ('Pending','Provisioning')",
+                (tenant_id,),
+            )
+            if cur.fetchone()["cnt"] > 0:
+                raise HTTPException(status_code=400, detail="租户仍有正在开通中的服务订购项，请待开通结束后再冻结")
         cur.execute("UPDATE platform_tenant SET status=%s, updated_at=NOW() WHERE tenant_id=%s", (req.status, tenant_id))
         if req.status == "Frozen":
             cur.execute("UPDATE tenant_subscription SET status='Suspended', suspend_reason='tenant_frozen', updated_at=NOW() WHERE tenant_id=%s AND status='Ready'", (tenant_id,))
@@ -694,8 +734,9 @@ def admin_retry_sub(tenant_id: str, service_id: str, request: Request):
 
 
 @app.post("/admin/api/tenants/{tenant_id}/quota")
-def admin_direct_quota_change(tenant_id: str, req: QuotaChangeReq, request: Request):
+async def admin_direct_quota_change(tenant_id: str, request: Request):
     ctx = require_admin_ctx(request, require_write=True)
+    req = await _parse_quota_change_req(request)
     return submit_change_request(
         tenant_id=tenant_id, action_type="quota_change",
         payload=req.model_dump(), actor_id=ctx.user_id, actor_name=ctx.display_name,
@@ -948,7 +989,7 @@ def mode_a_create(tenant_id: str, req: CreateWorkOrderReq, request: Request):
     record_usage(tenant_id, "svc-maint", api_calls=1)
     res = create_work_order(
         tenant_id=tenant_id, org_id=req.org_id, org_name=org["org_name"],
-        title=req.title, device_code=req.device_code or "DEV-01", assignee=req.assignee,
+        title=req.title, description=req.description, device_code=req.device_code or "DEV-01", assignee=req.assignee,
         contact_phone=req.contact_phone, quote_amount=req.quote_amount,
         allowed_org_ids=ctx.org_ids, all_orgs=ctx.all_orgs,
         can_view_sensitive=ctx.can_view_sensitive, asset_id=req.asset_id,
@@ -968,6 +1009,7 @@ def mode_a_update_wo_status(tenant_id: str, order_id: str, req: UpdateWorkOrderS
     record_usage(tenant_id, "svc-maint", api_calls=1)
     res = update_work_order_status(
         tenant_id=tenant_id, order_id=order_id, target_status=req.status,
+        expected_version=req.expected_version,
         org_ids=ctx.org_ids, all_orgs=ctx.all_orgs, can_view_sensitive=ctx.can_view_sensitive,
     )
     ev = append_audit(
@@ -1131,18 +1173,20 @@ def portal_quota(tenant_id: str, request: Request):
 
 
 @app.post("/t/{tenant_id}/api/quota/preview")
-def portal_quota_preview(tenant_id: str, req: QuotaChangeReq, request: Request):
+async def portal_quota_preview(tenant_id: str, request: Request):
     ctx = require_portal_ctx(request, tenant_id, enforce_rate_limit=False, enforce_subscription=False)
     if ctx.role_code not in ("l1_tenant_admin", "l2_tenant_admin"):
         raise HTTPException(status_code=403, detail="仅租户管理员可预检配额调整")
+    req = await _parse_quota_change_req(request)
     return preview_quota_change(tenant_id, **req.model_dump())
 
 
 @app.post("/t/{tenant_id}/api/quota/changes")
-def portal_quota_submit(tenant_id: str, req: QuotaChangeReq, request: Request):
+async def portal_quota_submit(tenant_id: str, request: Request):
     ctx = require_portal_ctx(request, tenant_id, enforce_rate_limit=False, enforce_subscription=False)
     if ctx.role_code not in ("l1_tenant_admin", "l2_tenant_admin"):
         raise HTTPException(status_code=403, detail="仅租户管理员可发起配额调整申请")
+    req = await _parse_quota_change_req(request)
     return submit_change_request(
         tenant_id=tenant_id, action_type="quota_change", payload=req.model_dump(),
         actor_id=ctx.user_id, actor_name=ctx.display_name, auto_approve=False, request_id=ctx.request_id,

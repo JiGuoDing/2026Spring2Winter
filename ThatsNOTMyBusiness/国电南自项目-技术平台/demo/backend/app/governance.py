@@ -2,6 +2,7 @@
 """v2 治理模块：服务增购/退订、四门槛轻重配额调整与审批/运维回调、组织树与成员授权管理。"""
 import json
 import uuid
+from decimal import Decimal, InvalidOperation, localcontext
 from typing import Any
 
 from fastapi import HTTPException
@@ -36,27 +37,58 @@ def _active_sub_ids(cur, tenant_id: str) -> list[str]:
     return [r["service_id"] for r in cur.fetchall()]
 
 
-def _lock_hierarchy(cur, tenant_id: str, target_pool_id: str | None = None) -> tuple[dict[str, Any], dict[str, Any] | None, dict[str, Any] | None]:
-    """固定加锁顺序：parent -> pool(按 pool_id 排序) -> tenant，杜绝死锁与并发超配。"""
-    cur.execute("SELECT parent_id, pool_id, level FROM platform_tenant WHERE tenant_id=%s", (tenant_id,))
+def _parse_cpu_decimal(val: Any) -> Decimal:
+    """严格按 Decimal 解析 CPU 配额，避免 28 位上下文精度舍入导致超长小数绕过校验。"""
+    try:
+        d = Decimal(str(val))
+    except (InvalidOperation, ValueError, TypeError):
+        raise HTTPException(status_code=400, detail="CPU 配额数值格式无效")
+    if not d.is_finite() or d <= 0:
+        raise HTTPException(status_code=400, detail="CPU 配额必须为大于 0 的有效数值")
+    exp = d.as_tuple().exponent
+    if not isinstance(exp, int) or abs(exp) > 1000:
+        raise HTTPException(status_code=400, detail="CPU 配额最多支持两位小数")
+    with localcontext() as ctx:
+        ctx.prec = max(32, len(d.as_tuple().digits) + abs(exp) + 8)
+        scaled = d * Decimal("100")
+        if scaled != scaled.to_integral_value():
+            raise HTTPException(status_code=400, detail="CPU 配额最多支持两位小数")
+        return d.quantize(Decimal("0.01"))
+
+
+def _lock_hierarchy(cur, tenant_id: str, lock_region_pools: bool = True) -> tuple[dict[str, Any], dict[str, Any] | None, dict[str, dict[str, Any]]]:
+    """统一固定加锁顺序：L1 tenant -> region pools(按 pool_id 升序) -> [L2 child tenant]。
+
+    无论操作对象是一级省公司还是二级单位，均先锁定所属一级租户再锁定区域资源池，彻底消除跨层级反向死锁。
+    """
+    cur.execute("SELECT parent_id, region_code FROM platform_tenant WHERE tenant_id=%s", (tenant_id,))
     meta = cur.fetchone()
     if not meta:
         raise HTTPException(status_code=404, detail="租户不存在")
     parent = None
+    tenant = None
     if meta["parent_id"]:
         cur.execute("SELECT * FROM platform_tenant WHERE tenant_id=%s FOR UPDATE", (meta["parent_id"],))
         parent = cur.fetchone()
-    pool_ids = sorted({p for p in (meta["pool_id"], target_pool_id) if p})
-    pools_map: dict[str, dict[str, Any]] = {}
-    for pid in pool_ids:
-        cur.execute("SELECT * FROM resource_pool WHERE pool_id=%s FOR UPDATE", (pid,))
-        prow = cur.fetchone()
-        if prow:
-            pools_map[pid] = prow
-    cur.execute("SELECT * FROM platform_tenant WHERE tenant_id=%s FOR UPDATE", (tenant_id,))
-    tenant = cur.fetchone()
-    active_pool = pools_map.get(target_pool_id or meta["pool_id"])
-    return tenant, parent, active_pool
+    else:
+        cur.execute("SELECT * FROM platform_tenant WHERE tenant_id=%s FOR UPDATE", (tenant_id,))
+        tenant = cur.fetchone()
+        if not tenant:
+            raise HTTPException(status_code=404, detail="租户不存在")
+    pools_by_id: dict[str, dict[str, Any]] = {}
+    if lock_region_pools and meta["region_code"]:
+        cur.execute(
+            "SELECT * FROM resource_pool WHERE region_code=%s ORDER BY pool_id ASC FOR UPDATE",
+            (meta["region_code"],),
+        )
+        for prow in cur.fetchall():
+            pools_by_id[prow["pool_id"]] = prow
+    if tenant is None:
+        cur.execute("SELECT * FROM platform_tenant WHERE tenant_id=%s FOR UPDATE", (tenant_id,))
+        tenant = cur.fetchone()
+        if not tenant:
+            raise HTTPException(status_code=404, detail="租户不存在")
+    return tenant, parent, pools_by_id
 
 
 def preview_subscription_change(cur, tenant_id: str, action: str, service_id: str) -> dict[str, Any]:
@@ -187,63 +219,71 @@ def _eval_quota_change_locked(
     cur,
     tenant_id: str,
     *,
-    target_cpu_limit: float,
+    target_cpu_limit: Any,
     target_window_limit: int,
     target_tier: str | None = None,
     network_change_required: bool = False,
     dedicated_db_requested: bool = False,
     lock: bool = False,
+    prelocked: tuple[dict[str, Any], dict[str, Any] | None, dict[str, dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
-    cur.execute("SELECT level, parent_id, region_code, pool_id, isolation_tier, trust_class FROM platform_tenant WHERE tenant_id=%s", (tenant_id,))
-    meta = cur.fetchone()
-    if not meta:
-        raise HTTPException(status_code=404, detail="租户不存在")
-    if meta["level"] != 2:
+    target_cpu_dec = _parse_cpu_decimal(target_cpu_limit)
+    if prelocked is not None:
+        tenant, parent, pools_by_id = prelocked
+    elif lock:
+        tenant, parent, pools_by_id = _lock_hierarchy(cur, tenant_id, lock_region_pools=True)
+    else:
+        cur.execute("SELECT * FROM platform_tenant WHERE tenant_id=%s", (tenant_id,))
+        tenant = cur.fetchone()
+        if not tenant:
+            raise HTTPException(status_code=404, detail="租户不存在")
+        parent = None
+        if tenant["parent_id"]:
+            cur.execute("SELECT * FROM platform_tenant WHERE tenant_id=%s", (tenant["parent_id"],))
+            parent = cur.fetchone()
+        cur.execute("SELECT * FROM resource_pool WHERE region_code=%s ORDER BY pool_id ASC", (tenant["region_code"],))
+        pools_by_id = {r["pool_id"]: r for r in cur.fetchall()}
+
+    if (lock or prelocked is not None) and tenant["status"] != "Active":
+        raise HTTPException(status_code=400, detail=f"租户当前状态为 {tenant['status']}，仅运行中租户允许变更配额或档位")
+    if tenant["level"] != 2:
         raise HTTPException(status_code=400, detail="配额调整仅面向二级租户（一级省公司总额由集团统筹）")
-    cur_tier = meta["isolation_tier"]
+    if not parent:
+        raise HTTPException(status_code=400, detail="未找到所属一级省公司租户")
+
+    # 严格从已加锁的最新 tenant 行读取当前档位与资源池，杜绝并发切换档位后的旧池误判
+    cur_tier = tenant["isolation_tier"]
+    cur_pool_id = tenant["pool_id"]
     new_tier = target_tier or cur_tier
     if new_tier not in TIER_RANK:
         raise HTTPException(status_code=400, detail=f"未知隔离档位: {new_tier}")
-    if meta["trust_class"] == "B" and TIER_RANK[new_tier] < TIER_RANK["L2"]:
+    if tenant["trust_class"] == "B" and TIER_RANK[new_tier] < TIER_RANK["L2"]:
         raise HTTPException(status_code=400, detail="B 类外部主体最低须为 L2 隔离档位")
     cur.execute("SELECT veto_flags FROM tenant_score WHERE tenant_id=%s ORDER BY score_id DESC LIMIT 1", (tenant_id,))
     sc_row = cur.fetchone()
     if sc_row and list(sc_row["veto_flags"] or []) and TIER_RANK[new_tier] < TIER_RANK["L3"]:
         raise HTTPException(status_code=400, detail="该租户命中强制升档一票否决条件，不允许降档低于 L3")
 
-    # 计算目标隔离档位对应的资源池（禁止跨共享/独占边界沿用旧池）
     target_scope = "L1" if new_tier in ("L0", "L1") else "L2"
-    target_pool_id = meta["pool_id"]
-    if new_tier != cur_tier or not target_pool_id:
-        cur.execute(
-            "SELECT pool_id FROM resource_pool WHERE region_code=%s AND tier_scope=%s ORDER BY pool_id LIMIT 1",
-            (meta["region_code"], target_scope),
-        )
-        tprow = cur.fetchone()
-        if not tprow:
-            raise HTTPException(status_code=400, detail=f"区域 {meta['region_code']} 暂无匹配的 {target_scope} 资源池")
-        target_pool_id = tprow["pool_id"]
-
-    if lock:
-        # 严格遵循固定锁顺序：parent -> pool(sorted) -> tenant
-        tenant, parent, pool = _lock_hierarchy(cur, tenant_id, target_pool_id=target_pool_id)
+    pool: dict[str, Any] | None = None
+    if new_tier != cur_tier or not cur_pool_id:
+        matching_pools = [p for p in pools_by_id.values() if p["tier_scope"] == target_scope]
+        if not matching_pools:
+            raise HTTPException(status_code=400, detail=f"区域 {tenant['region_code']} 暂无匹配的 {target_scope} 资源池")
+        pool = matching_pools[0]
     else:
-        cur.execute("SELECT * FROM platform_tenant WHERE tenant_id=%s", (tenant_id,))
-        tenant = cur.fetchone()
-        cur.execute("SELECT tenant_id, tenant_name, isolation_tier FROM platform_tenant WHERE tenant_id=%s", (meta["parent_id"],))
-        parent = cur.fetchone()
-        cur.execute("SELECT * FROM resource_pool WHERE pool_id=%s", (target_pool_id,))
-        pool = cur.fetchone()
+        pool = pools_by_id.get(cur_pool_id)
+
     parent_id = tenant["parent_id"]
 
     cur.execute("SELECT * FROM tenant_quota WHERE tenant_id=%s AND is_active=TRUE ORDER BY quota_id DESC LIMIT 1", (tenant_id,))
     cq = cur.fetchone()
-    cur_cpu = float(cq["cpu_limit"])
+    cur_cpu = Decimal(str(cq["cpu_limit"])).quantize(Decimal("0.01"))
     cur_win = int(cq["api_qps_limit"])
 
     cur.execute("SELECT cpu_limit, api_qps_limit FROM tenant_quota WHERE tenant_id=%s AND is_active=TRUE ORDER BY quota_id DESC LIMIT 1", (parent_id,))
     pq = cur.fetchone()
-    parent_cpu = float(pq["cpu_limit"])
+    parent_cpu = Decimal(str(pq["cpu_limit"])).quantize(Decimal("0.01"))
     parent_win = int(pq["api_qps_limit"])
 
     cur.execute(
@@ -259,19 +299,20 @@ def _eval_quota_change_locked(
         (parent_id, tenant_id),
     )
     others = cur.fetchone()
-    parent_cpu_after = round(float(others["used_cpu"]) + target_cpu_limit, 2)
+    parent_cpu_after = Decimal(str(others["used_cpu"])) + target_cpu_dec
     parent_win_after = int(others["used_win"]) + target_window_limit
 
     if parent_cpu_after > parent_cpu:
-        raise HTTPException(status_code=400, detail=f"超出所属一级租户「{parent['tenant_name']}」CPU 总额（调整后 {parent_cpu_after} > {parent_cpu} 核）")
+        raise HTTPException(status_code=400, detail=f"超出所属一级租户「{parent['tenant_name']}」CPU 总额（调整后 {float(parent_cpu_after)} > {float(parent_cpu)} 核）")
     if parent_win_after > parent_win:
         raise HTTPException(status_code=400, detail=f"超出所属一级租户「{parent['tenant_name']}」窗口请求总额（调整后 {parent_win_after} > {parent_win} 次/10秒）")
 
     cmap = load_catalog_map(cur)
     active_subs = _active_sub_ids(cur, tenant_id)
     reserved_cpu = calc_reserved_cpu(cmap, active_subs)
-    if target_cpu_limit < reserved_cpu:
-        raise HTTPException(status_code=400, detail=f"目标 CPU（{target_cpu_limit} 核）低于当前已订购服务预占（{reserved_cpu} 核），请先退订部分服务")
+    reserved_dec = Decimal(str(reserved_cpu))
+    if target_cpu_dec < reserved_dec:
+        raise HTTPException(status_code=400, detail=f"目标 CPU（{float(target_cpu_dec)} 核）低于当前已订购服务预占（{reserved_cpu} 核），请先退订部分服务")
 
     if TIER_RANK[new_tier] < TIER_RANK[parent["isolation_tier"]]:
         raise HTTPException(status_code=400, detail=f"目标隔离档位（{new_tier}）不得低于父租户基线（{parent['isolation_tier']}）")
@@ -292,12 +333,12 @@ def _eval_quota_change_locked(
         if incompatible:
             raise HTTPException(status_code=400, detail=f"调整档位为 {new_tier} 前须先退订不兼容服务：{'、'.join(incompatible)}")
 
-    # 共享池物理余量校验（独立于父子行政总额）
-    pool_after = None
-    pool_safe = None
+    # 共享池物理余量校验（独立于父子行政总额，全部使用 Decimal 精确比较）
+    pool_after_dec: Decimal | None = None
+    pool_safe_dec: Decimal | None = None
     pool_insufficient = False
     if pool:
-        pool_safe = float(pool["safe_cpu_limit"])
+        pool_safe_dec = Decimal(str(pool["safe_cpu_limit"])).quantize(Decimal("0.01"))
         cur.execute(
             """
             SELECT COALESCE(SUM(q.cpu_limit), 0) AS pool_used
@@ -309,8 +350,8 @@ def _eval_quota_change_locked(
             """,
             (pool["pool_id"], tenant_id),
         )
-        pool_after = round(float(cur.fetchone()["pool_used"]) + target_cpu_limit, 2)
-        pool_insufficient = pool_after > pool_safe
+        pool_after_dec = Decimal(str(cur.fetchone()["pool_used"])) + target_cpu_dec
+        pool_insufficient = pool_after_dec > pool_safe_dec
 
     gates = {
         "tier_changed": new_tier != cur_tier,
@@ -333,21 +374,21 @@ def _eval_quota_change_locked(
         "eligible": True,
         "tenant_id": tenant_id,
         "tenant_name": tenant["tenant_name"],
-        "current_cpu_limit": cur_cpu,
-        "target_cpu_limit": target_cpu_limit,
+        "current_cpu_limit": float(cur_cpu),
+        "target_cpu_limit": float(target_cpu_dec),
         "current_window_limit": cur_win,
         "target_window_limit": target_window_limit,
         "current_tier": cur_tier,
         "target_tier": new_tier,
         "reserved_cpu": reserved_cpu,
-        "parent_cpu_limit": parent_cpu,
-        "parent_cpu_after": parent_cpu_after,
+        "parent_cpu_limit": float(parent_cpu),
+        "parent_cpu_after": float(parent_cpu_after),
         "parent_window_limit": parent_win,
         "parent_window_after": parent_win_after,
         "pool_id": pool["pool_id"] if pool else None,
         "pool_name": pool["pool_name"] if pool else None,
-        "pool_cpu_safe_limit": pool_safe,
-        "pool_cpu_after": pool_after,
+        "pool_cpu_safe_limit": float(pool_safe_dec) if pool_safe_dec is not None else None,
+        "pool_cpu_after": float(pool_after_dec) if pool_after_dec is not None else None,
         "gates": gates,
         "reason_codes": reason_codes,
         "decision_class": decision,
@@ -383,9 +424,10 @@ def submit_change_request(
             reasons = pv["reason_codes"]
             enriched = {**payload, "preview": pv}
         elif action_type == "quota_change":
+            norm_cpu = _parse_cpu_decimal(payload["target_cpu_limit"])
             pv = _eval_quota_change_locked(
-                cur, tenant_id, lock=auto_approve,
-                target_cpu_limit=float(payload["target_cpu_limit"]),
+                cur, tenant_id, lock=False,
+                target_cpu_limit=norm_cpu,
                 target_window_limit=int(payload["target_window_limit"]),
                 target_tier=payload.get("target_tier"),
                 network_change_required=bool(payload.get("network_change_required", False)),
@@ -393,7 +435,7 @@ def submit_change_request(
             )
             decision = pv["decision_class"]
             reasons = pv["reason_codes"]
-            enriched = {**payload, "preview": pv}
+            enriched = {**payload, "target_cpu_limit": str(norm_cpu), "preview": pv}
         else:
             raise HTTPException(status_code=400, detail=f"不支持的变更类型: {action_type}")
 
@@ -419,6 +461,15 @@ def submit_change_request(
 def decide_change_request(chg_id: str, *, approved: bool, note: str, actor_id: str, actor_name: str, request_id: str) -> dict[str, Any]:
     stop_mode_b_tenant: str | None = None
     with admin_conn() as conn, conn.cursor() as cur:
+        # 严格遵循统一锁顺序：先无锁定位 tenant_id，再按 parent -> region pools -> child -> change_request 加锁
+        cur.execute("SELECT tenant_id FROM tenant_change_request WHERE request_id=%s", (chg_id,))
+        meta_req = cur.fetchone()
+        if not meta_req:
+            raise HTTPException(status_code=404, detail="变更申请不存在")
+        tid = meta_req["tenant_id"]
+        prelocked = _lock_hierarchy(cur, tid, lock_region_pools=True)
+        tenant_locked = prelocked[0]
+
         cur.execute("SELECT * FROM tenant_change_request WHERE request_id=%s FOR UPDATE", (chg_id,))
         req = cur.fetchone()
         if not req:
@@ -434,19 +485,18 @@ def decide_change_request(chg_id: str, *, approved: bool, note: str, actor_id: s
             final_status = "Rejected"
             ticket_no = None
         else:
-            tid = req["tenant_id"]
+            if tenant_locked["status"] != "Active":
+                raise HTTPException(status_code=400, detail=f"租户当前状态为 {tenant_locked['status']}，仅运行中租户允许审批生效")
             atype = req["action_type"]
             payload = dict(req["payload_json"] or {})
             cmap = load_catalog_map(cur)
             if atype == "subscribe":
-                _lock_hierarchy(cur, tid)
                 pv = preview_subscription_change(cur, tid, "subscribe", payload["service_id"])
                 needs_ops, ticket_no, heavy_sub_ver = _apply_subscribe_locked(cur, tid, pv["added_services"], pv["resolved_modes"], cmap, chg_id, actor_id, actor_name)
                 if heavy_sub_ver is not None:
                     payload["subscription_version"] = heavy_sub_ver
                 final_status = "PendingOps" if needs_ops else "Completed"
             elif atype == "unsubscribe":
-                _lock_hierarchy(cur, tid)
                 sid = payload["service_id"]
                 preview_subscription_change(cur, tid, "unsubscribe", sid)
                 cur.execute(
@@ -478,8 +528,8 @@ def decide_change_request(chg_id: str, *, approved: bool, note: str, actor_id: s
                 ticket_no = None
             else:  # quota_change
                 pv = _eval_quota_change_locked(
-                    cur, tid, lock=True,
-                    target_cpu_limit=float(payload["target_cpu_limit"]),
+                    cur, tid, prelocked=prelocked,
+                    target_cpu_limit=payload["target_cpu_limit"],
                     target_window_limit=int(payload["target_window_limit"]),
                     target_tier=payload.get("target_tier"),
                     network_change_required=bool(payload.get("network_change_required", False)),
@@ -522,23 +572,33 @@ def decide_change_request(chg_id: str, *, approved: bool, note: str, actor_id: s
     return {"request_id": chg_id, "status": final_status, "ops_ticket_no": ticket_no, "stop_mode_b_tenant": stop_mode_b_tenant}
 
 
-def _write_new_quota_version(cur, tenant_id: str, new_cpu: float, new_win: int, reserved_cpu: float) -> None:
+def _write_new_quota_version(cur, tenant_id: str, new_cpu: Decimal | float, new_win: int, reserved_cpu: float) -> None:
+    cpu_dec = Decimal(str(new_cpu)).quantize(Decimal("0.01"))
     cur.execute("SELECT template_id, cpu_request, cpu_usage_sample, instance_limit, version FROM tenant_quota WHERE tenant_id=%s AND is_active=TRUE ORDER BY quota_id DESC LIMIT 1", (tenant_id,))
     old = cur.fetchone()
     next_ver = int(old["version"]) + 1 if old else 1
-    kept_request = float(old["cpu_request"]) if old and old["cpu_request"] is not None else reserved_cpu
+    kept_request = Decimal(str(old["cpu_request"])).quantize(Decimal("0.01")) if old and old["cpu_request"] is not None else Decimal(str(reserved_cpu)).quantize(Decimal("0.01"))
     cur.execute("UPDATE tenant_quota SET is_active=FALSE WHERE tenant_id=%s AND is_active=TRUE", (tenant_id,))
     cur.execute(
         """
         INSERT INTO tenant_quota (tenant_id, template_id, cpu_limit, cpu_request, cpu_usage_sample, api_qps_limit, instance_limit, version, is_active)
         VALUES (%s,%s,%s,%s,%s,%s,%s,%s,TRUE)
         """,
-        (tenant_id, old["template_id"] if old else None, new_cpu, kept_request, old["cpu_usage_sample"] if old else 0.5, new_win, old["instance_limit"] if old else 2, next_ver),
+        (tenant_id, old["template_id"] if old else None, cpu_dec, kept_request, old["cpu_usage_sample"] if old else 0.5, new_win, old["instance_limit"] if old else 2, next_ver),
     )
 
 
 def complete_ops_ticket(chg_id: str, actor_id: str, actor_name: str, request_id: str) -> dict[str, Any]:
     with admin_conn() as conn, conn.cursor() as cur:
+        # 严格遵循统一锁顺序：parent -> region pools -> child -> change_request
+        cur.execute("SELECT tenant_id FROM tenant_change_request WHERE request_id=%s", (chg_id,))
+        meta_req = cur.fetchone()
+        if not meta_req:
+            raise HTTPException(status_code=404, detail="运维工单关联变更单不存在")
+        tid = meta_req["tenant_id"]
+        prelocked = _lock_hierarchy(cur, tid, lock_region_pools=True)
+        trow = prelocked[0]
+
         cur.execute("SELECT * FROM tenant_change_request WHERE request_id=%s FOR UPDATE", (chg_id,))
         req = cur.fetchone()
         if not req:
@@ -547,8 +607,8 @@ def complete_ops_ticket(chg_id: str, actor_id: str, actor_name: str, request_id:
             return {"request_id": chg_id, "status": "Completed", "idempotent": True}
         if req["status"] != "PendingOps":
             raise HTTPException(status_code=400, detail=f"当前状态 {req['status']} 不可执行运维完成回调")
-
-        tid = req["tenant_id"]
+        if trow["status"] != "Active":
+            raise HTTPException(status_code=400, detail=f"租户处于 {trow['status']} 状态，禁止完成运维回调，请恢复运行后再操作")
         atype = req["action_type"]
         payload = dict(req["payload_json"] or {})
         cmap = load_catalog_map(cur)
@@ -571,8 +631,8 @@ def complete_ops_ticket(chg_id: str, actor_id: str, actor_name: str, request_id:
             )
         elif atype == "quota_change":
             pv = _eval_quota_change_locked(
-                cur, tid, lock=True,
-                target_cpu_limit=float(payload["target_cpu_limit"]),
+                cur, tid, prelocked=prelocked,
+                target_cpu_limit=payload["target_cpu_limit"],
                 target_window_limit=int(payload["target_window_limit"]),
                 target_tier=payload.get("target_tier"),
                 network_change_required=False,
@@ -582,9 +642,9 @@ def complete_ops_ticket(chg_id: str, actor_id: str, actor_name: str, request_id:
             if pv["pool_id"] and pv["pool_cpu_safe_limit"] is not None and pv["pool_cpu_after"] is not None and pv["pool_cpu_after"] > pv["pool_cpu_safe_limit"]:
                 cur.execute(
                     "UPDATE resource_pool SET safe_cpu_limit = GREATEST(safe_cpu_limit, %s) WHERE pool_id = %s",
-                    (pv["pool_cpu_after"], pv["pool_id"]),
+                    (Decimal(str(pv["pool_cpu_after"])).quantize(Decimal("0.01")), pv["pool_id"]),
                 )
-            _write_new_quota_version(cur, tid, pv["target_cpu_limit"], pv["target_window_limit"], pv["reserved_cpu"])
+            _write_new_quota_version(cur, tid, Decimal(str(pv["target_cpu_limit"])).quantize(Decimal("0.01")), pv["target_window_limit"], pv["reserved_cpu"])
             if pv["target_tier"] != pv["current_tier"] or pv["pool_id"]:
                 cur.execute(
                     "UPDATE platform_tenant SET isolation_tier=%s, pool_id=COALESCE(%s, pool_id), updated_at=NOW() WHERE tenant_id=%s",

@@ -200,6 +200,87 @@ a {
   max-width: 1440px;
 }
 
+/* ==================== Context Navigation Bar ==================== */
+.context-nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  min-height: 28px;
+  flex-wrap: wrap;
+}
+
+.context-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+
+.context-back-btn:hover {
+  background: var(--brand-blue-soft);
+  border-color: #93c5fd;
+  color: var(--brand-blue);
+}
+
+.context-back-btn:active {
+  transform: translateY(1px);
+}
+
+.context-back-btn:focus-visible,
+.breadcrumb-link:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.context-breadcrumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.breadcrumb-link {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
+}
+
+.breadcrumb-link:hover {
+  color: var(--brand-blue);
+  background: var(--brand-blue-soft);
+}
+
+.breadcrumb-sep {
+  color: var(--border-strong);
+  user-select: none;
+}
+
+.breadcrumb-current {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 /* ==================== Page Header ==================== */
 .page-head {
   display: flex;
@@ -999,4 +1080,187 @@ table.data-table td.empty-state {
 .pool-filter-btn:focus-visible {
   outline: 2px solid var(--brand-blue);
   outline-offset: 2px;
+}
+
+/* ==================== Unified Transitions & Micro-Animations ==================== */
+.btn {
+  transition: background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.pool-card-select {
+  transition: border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+
+.pool-card-select:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+/* Modal Enter/Leave */
+.modal-enter-active,
+.modal-leave-active {
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+.modal-enter-active .modal-box {
+  transition: transform var(--dur-base) var(--ease-standard), opacity var(--dur-base) var(--ease-standard);
+}
+
+.modal-leave-active .modal-box {
+  transition: transform 160ms var(--ease-in-out), opacity 160ms var(--ease-in-out);
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-from .modal-box,
+.modal-leave-to .modal-box {
+  opacity: 0;
+  transform: translateY(8px) scale(0.985);
+}
+
+/* Drawer Enter/Leave */
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: opacity var(--dur-slow) var(--ease-standard);
+}
+
+.drawer-enter-active .drawer-panel {
+  transition: transform var(--dur-slow) var(--ease-standard);
+}
+
+.drawer-leave-active .drawer-panel {
+  transition: transform var(--dur-base) var(--ease-in-out);
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+  opacity: 0;
+}
+
+.drawer-enter-from .drawer-panel,
+.drawer-leave-to .drawer-panel {
+  transform: translateX(32px);
+}
+
+/* Toast Group */
+.toast-enter-active,
+.toast-leave-active {
+  transition: transform var(--dur-base) var(--ease-standard), opacity var(--dur-base) var(--ease-standard);
+}
+
+.toast-move {
+  transition: transform var(--dur-base) var(--ease-standard);
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+}
+
+/* Wizard Step Fade */
+.step-fade-enter-active,
+.step-fade-leave-active {
+  transition: opacity 160ms var(--ease-standard), transform 160ms var(--ease-standard);
+}
+
+.step-fade-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.step-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* Custom Dropdown Menu */
+.select-pop-enter-active {
+  transition: opacity 160ms var(--ease-standard), transform 160ms var(--ease-standard);
+}
+
+.select-pop-leave-active {
+  transition: opacity 120ms var(--ease-in-out), transform 120ms var(--ease-in-out);
+}
+
+.select-pop-enter-from,
+.select-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+}
+
+.select-pop-top.select-pop-enter-from,
+.select-pop-top.select-pop-leave-to {
+  transform: translateY(4px) scale(0.98);
+}
+
+/* Smooth CSS Grid Accordion */
+.collapse-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 240ms var(--ease-standard), opacity 200ms var(--ease-standard);
+}
+
+.collapse-shell.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Fixed-size Create Tenant Wizard Shell */
+.modal-box.tenant-wizard {
+  width: min(940px, calc(100vw - 32px));
+  max-width: 940px;
+  height: min(760px, 90vh);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-box.tenant-wizard .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 22px 14px;
+}
+
+.modal-box.tenant-wizard .modal-footer {
+  justify-content: space-between;
+  padding: 12px 22px;
+}
+
+@media (max-width: 920px) {
+  .modal-box.tenant-wizard .modal-body {
+    overflow-y: auto;
+  }
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

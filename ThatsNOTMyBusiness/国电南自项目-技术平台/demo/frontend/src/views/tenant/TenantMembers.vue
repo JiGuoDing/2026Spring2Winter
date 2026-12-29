@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import Modal from '../../components/common/Modal.vue'
+import AppSelect from '../../components/common/AppSelect.vue'
 import Icon from '../../components/common/Icon.vue'
 import { apiFetch } from '../../api'
 import { platformBadgeClass, roleLabel } from '../../utils'
@@ -70,6 +71,20 @@ watch(() => form.role_code, (rc) => {
 
 onMounted(load)
 watch(() => props.tenantId, load)
+
+const iamOptions = computed(() =>
+  iamDir.value.map((u) => ({
+    value: u.user_id,
+    label: `${u.display_name}（${u.department} · ${u.title}）`
+  }))
+)
+
+const roleSelectOptions = computed(() =>
+  Object.entries(roleOptions.value).map(([code, label]) => ({
+    value: code,
+    label: String(label)
+  }))
+)
 
 const filteredMembers = computed(() => {
   if (selectedOrg.value === 'all') return members.value
@@ -234,17 +249,22 @@ async function confirmDisable() {
     <Modal :open="showAdd" title="添加租户成员（来自 IAM 目录）" size="md" @close="showAdd = false">
       <div class="form-group">
         <label class="form-label">选择 IAM 人员</label>
-        <select v-model="form.user_id" class="select">
-          <option v-for="u in iamDir" :key="u.user_id" :value="u.user_id">
-            {{ u.display_name }}（{{ u.department }} · {{ u.title }}）
-          </option>
-        </select>
+        <AppSelect
+          v-model="form.user_id"
+          :options="iamOptions"
+          placeholder="请选择 IAM 人员"
+          aria-label="选择 IAM 人员"
+          data-select-id="member-add-user"
+        />
       </div>
       <div class="form-group">
         <label class="form-label">1. 赋予租户角色</label>
-        <select v-model="form.role_code" class="select">
-          <option v-for="(label, code) in roleOptions" :key="code" :value="code">{{ label }}</option>
-        </select>
+        <AppSelect
+          v-model="form.role_code"
+          :options="roleSelectOptions"
+          aria-label="赋予租户角色"
+          data-select-id="member-add-role"
+        />
       </div>
       <div class="form-group">
         <label class="form-label">2. 授权场站范围</label>
@@ -288,9 +308,12 @@ async function confirmDisable() {
       </div>
       <div class="form-group">
         <label class="form-label">一、角色（决定敏感字段脱敏策略）</label>
-        <select v-model="form.role_code" class="select">
-          <option v-for="(label, code) in roleOptions" :key="code" :value="code">{{ label }}</option>
-        </select>
+        <AppSelect
+          v-model="form.role_code"
+          :options="roleSelectOptions"
+          aria-label="编辑成员角色"
+          data-select-id="member-edit-role"
+        />
       </div>
       <div class="form-group">
         <label class="form-label">二、场站数据范围（已勾选 {{ form.org_ids.length }} 个）</label>

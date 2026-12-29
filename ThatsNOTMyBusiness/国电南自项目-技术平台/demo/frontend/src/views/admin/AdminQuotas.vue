@@ -20,7 +20,13 @@ const ticketsLoaded = ref(false)
 const overview = ref<any>(null)
 const tickets = ref<any[]>([])
 const adjustTarget = ref<any | null>(null)
+const lastAdjustTarget = ref<any | null>(null)
 const selectedPoolId = ref<string | null>(null)
+
+function openAdjust(t: any) {
+  lastAdjustTarget.value = t
+  adjustTarget.value = t
+}
 const quotaTableCard = ref<HTMLElement | null>(null)
 const busy = ref('')
 let loadSeq = 0
@@ -187,7 +193,7 @@ async function completeTicket(reqId: string) {
               <td class="mono">{{ t.window_used }} / {{ t.api_qps_limit }} 次/10秒</td>
               <td class="mono">v{{ t.quota_version || 1 }}</td>
               <td>
-                <button v-if="isSuperAdmin && t.status === 'Active'" class="btn btn-sm btn-primary" @click="adjustTarget = t">
+                <button v-if="isSuperAdmin && t.status === 'Active'" class="btn btn-sm btn-primary" @click="openAdjust(t)">
                   调整配额
                 </button>
                 <span v-else class="text-muted">-</span>
@@ -261,14 +267,13 @@ async function completeTicket(reqId: string) {
     </div>
 
     <QuotaAdjustModal
-      v-if="adjustTarget"
       :open="!!adjustTarget"
       mode="admin"
-      :tenant-id="adjustTarget.tenant_id"
-      :tenant-name="adjustTarget.tenant_name"
-      :current-cpu="adjustTarget.cpu_limit"
-      :current-win="adjustTarget.api_qps_limit"
-      :current-tier="adjustTarget.isolation_tier"
+      :tenant-id="(adjustTarget || lastAdjustTarget)?.tenant_id || ''"
+      :tenant-name="(adjustTarget || lastAdjustTarget)?.tenant_name || ''"
+      :current-cpu="(adjustTarget || lastAdjustTarget)?.cpu_limit || 16"
+      :current-win="(adjustTarget || lastAdjustTarget)?.api_qps_limit || 20"
+      :current-tier="(adjustTarget || lastAdjustTarget)?.isolation_tier || 'L1'"
       @close="adjustTarget = null"
       @submitted="load"
       @notify="(m, t) => emit('notify', m, t)"

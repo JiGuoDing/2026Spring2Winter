@@ -4,6 +4,10 @@
 
 ## 按任务找资料
 
+[统一数据集的期初准入与十万条请求分析](dataset/history/ADMISSION_AND_SCALE29.md)记录了原名单内的正文补查、名单外 1,625 页拟补回依据和 75 层配额试算。[现用开发负载](dataset/history/grow29/README.md)覆盖 1,560 名用户和 101,716 条请求。[后台进度和复验入口](dataset/history/RUNBOOK.md)区分下载、解码、双机签收及全步骤重复计算。前版 58,630 条已完整保留在新版本中，见[此前的身份与追踪记录](dataset/history/IDENTITY_AND_TRACKING29.md)。
+
+[12 月 29 日的统一数据集进度](dataset/history/README.md)涵盖[原候选期初正文及身份复查](dataset/history/OPENING_CHECKPOINT29.md)、[双机回读与续跑](dataset/history/RUNBOOK.md)，以及[第 15 版业务目录](dataset/history/continuation/README.md)。[定期看榜与跟踪原对象的讨论记录](design/research/定期看榜与跟踪原对象_职责和结案讨论记录_2026-12-29.md)比较了次日看榜与继续核对原对象的区别。后续只在开发负载实现了其中的追踪行为，未修改缓存算法或论文。
+
 [用户职责、观察事项与结案条件的讨论记录](design/research/统一工作负载中的用户职责、观察事项与结案条件_讨论记录_2026-12-28.md)结合既有定期请求及[三项新增计算](dataset/history/followup/README.md)，分析何时需要追问、跨期跟踪和交接报告。[第 13 版目录](dataset/history/results/followup_catalog.json)累计 108 份业务 SQL，未改造已签收请求或实现行为规则。
 
 [异常分析与跨期持续性复盘的讨论记录](design/research/异常分析与跨期持续性复盘_业务触发与判官核验讨论记录_2026-12-28.md)保存原始案例、可复算的出榜统计、报告核验建议和判官模型使用边界。[新增三项业务计算](dataset/history/revisit/README.md)已签收，累计 105 份 SQL。原 50,101 条请求保持不变。报告需求及判官方案仍在讨论。

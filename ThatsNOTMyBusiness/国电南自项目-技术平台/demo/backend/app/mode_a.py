@@ -18,8 +18,11 @@ ALLOWED_WO_TRANSITIONS: dict[str, set[str]] = {
 
 
 def _mask_phone(val: str) -> str:
-    if len(val) >= 7:
-        return val[:3] + "****" + val[-4:]
+    s = (val or "").strip()
+    if len(s) >= 11:
+        return s[:3] + "****" + s[-4:]
+    if len(s) >= 8:
+        return s[:2] + "****" + s[-2:]
     return "****"
 
 
@@ -43,7 +46,7 @@ def list_work_orders(
     with biz_rls_conn(tenant_id, org_ids=org_ids, all_orgs=all_orgs) as conn, conn.cursor() as cur:
         cur.execute(
             f"""
-            SELECT order_id, tenant_id, org_id, org_name, asset_id, title, device_code,
+            SELECT order_id, tenant_id, org_id, org_name, asset_id, title, description, device_code,
                    status, assignee, contact_phone, quote_amount, version, created_at
             FROM "{schema}".work_orders
             ORDER BY created_at DESC, order_id ASC
@@ -67,6 +70,7 @@ def create_work_order(
     org_id: str,
     org_name: str,
     title: str,
+    description: str = "",
     device_code: str,
     assignee: str,
     contact_phone: str,
@@ -76,6 +80,9 @@ def create_work_order(
     can_view_sensitive: bool,
     asset_id: str | None = None,
 ) -> dict[str, Any]:
+    clean_desc = (description or "").strip()
+    if len(clean_desc) > 500:
+        raise HTTPException(status_code=400, detail="检修说明长度不能超过 500 字")
     schema = tenant_schema_name(tenant_id)
     order_id = f"WO-{tenant_id[:2].upper()}-{uuid.uuid4().hex[:4].upper()}"
     with biz_rls_conn(tenant_id, org_ids=allowed_org_ids, all_orgs=all_orgs) as conn, conn.cursor() as cur:
@@ -88,11 +95,11 @@ def create_work_order(
         cur.execute(
             f"""
             INSERT INTO "{schema}".work_orders
-            (order_id, tenant_id, org_id, org_name, asset_id, title, device_code, status, assignee, contact_phone, quote_amount)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,'待处理',%s,%s,%s)
-            RETURNING order_id, tenant_id, org_id, org_name, asset_id, title, device_code, status, assignee, contact_phone, quote_amount, version, created_at
+            (order_id, tenant_id, org_id, org_name, asset_id, title, description, device_code, status, assignee, contact_phone, quote_amount)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'待处理',%s,%s,%s)
+            RETURNING order_id, tenant_id, org_id, org_name, asset_id, title, description, device_code, status, assignee, contact_phone, quote_amount, version, created_at
             """,
-            (order_id, tenant_id, org_id, org_name, asset_id, title, device_code, assignee, contact_phone, quote_amount),
+            (order_id, tenant_id, org_id, org_name, asset_id, title, clean_desc, device_code, assignee, contact_phone, quote_amount),
         )
         row = _apply_column_masking(cur.fetchone(), can_view_sensitive)
     return {"item": row, "process_pid": os.getpid(), "pg_schema": schema}
@@ -103,6 +110,7 @@ def update_work_order_status(
     tenant_id: str,
     order_id: str,
     target_status: str,
+    expected_version: int | None = None,
     org_ids: list[str],
     all_orgs: bool,
     can_view_sensitive: bool,
@@ -115,6 +123,8 @@ def update_work_order_status(
             raise HTTPException(status_code=404, detail="未找到可操作的工单或超出当前场站授权范围")
         cur_status = row["status"]
         cur_ver = int(row["version"])
+        if expected_version is not None and int(expected_version) != cur_ver:
+            raise HTTPException(status_code=409, detail="工单版本已更新，请刷新后确认最新状态再操作")
         if target_status not in ALLOWED_WO_TRANSITIONS.get(cur_status, set()):
             raise HTTPException(status_code=400, detail=f"工单状态不允许由「{cur_status}」直接流转至「{target_status}」")
         cur.execute(
@@ -122,7 +132,7 @@ def update_work_order_status(
             UPDATE "{schema}".work_orders
             SET status=%s, version=version+1
             WHERE order_id=%s AND version=%s
-            RETURNING order_id, tenant_id, org_id, org_name, asset_id, title, device_code, status, assignee, contact_phone, quote_amount, version, created_at
+            RETURNING order_id, tenant_id, org_id, org_name, asset_id, title, description, device_code, status, assignee, contact_phone, quote_amount, version, created_at
             """,
             (target_status, order_id, cur_ver),
         )

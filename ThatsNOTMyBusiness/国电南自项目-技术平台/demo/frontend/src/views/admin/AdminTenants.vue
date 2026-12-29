@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import Modal from '../../components/common/Modal.vue'
 import Icon from '../../components/common/Icon.vue'
+import AppSelect from '../../components/common/AppSelect.vue'
 import CreateTenantWizardModal from './CreateTenantWizardModal.vue'
 import TenantDetailDrawer from './TenantDetailDrawer.vue'
 import { apiFetch } from '../../api'
@@ -21,6 +22,20 @@ const data = ref<any>(null)
 const keyword = ref('')
 const filterStatus = ref('all')
 const filterTier = ref('all')
+
+const tierFilterOptions = [
+  { value: 'all', label: '全部隔离档位' },
+  { value: 'L0', label: 'L0' },
+  { value: 'L1', label: 'L1' },
+  { value: 'L2', label: 'L2' },
+  { value: 'L3', label: 'L3' }
+]
+const statusFilterOptions = [
+  { value: 'all', label: '全部状态' },
+  { value: 'Active', label: '运行中' },
+  { value: 'Frozen', label: '已冻结' },
+  { value: 'Provisioning', label: '开通中' }
+]
 
 const showWizard = ref(false)
 const detailTenant = ref<any | null>(null)
@@ -181,19 +196,20 @@ async function confirmStatusChange() {
     <div class="card">
       <div class="filter-bar">
         <input v-model="keyword" class="input" style="width: 260px" placeholder="搜索租户编码 / 名称 / 成本中心" />
-        <select v-model="filterTier" class="select">
-          <option value="all">全部隔离档位</option>
-          <option value="L0">L0</option>
-          <option value="L1">L1</option>
-          <option value="L2">L2</option>
-          <option value="L3">L3</option>
-        </select>
-        <select v-model="filterStatus" class="select">
-          <option value="all">全部状态</option>
-          <option value="Active">运行中</option>
-          <option value="Frozen">已冻结</option>
-          <option value="Provisioning">开通中</option>
-        </select>
+        <AppSelect
+          v-model="filterTier"
+          :options="tierFilterOptions"
+          aria-label="筛选隔离档位"
+          data-select-id="admin-tenants-tier"
+          style="width: 148px"
+        />
+        <AppSelect
+          v-model="filterStatus"
+          :options="statusFilterOptions"
+          aria-label="筛选租户状态"
+          data-select-id="admin-tenants-status"
+          style="width: 136px"
+        />
         <span class="text-muted" style="margin-left: auto">{{ countText }}</span>
       </div>
 

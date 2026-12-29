@@ -224,24 +224,29 @@ async function togglePool(poolId: string) {
                 </div>
               </div>
               <div
-                v-if="expandedProvinceId === p.tenant_id"
                 :id="`province-detail-${p.tenant_id}`"
-                class="expand-panel"
+                class="collapse-shell"
+                :class="{ 'is-open': expandedProvinceId === p.tenant_id }"
+                :inert="expandedProvinceId !== p.tenant_id || undefined"
                 role="region"
                 :aria-label="`${p.tenant_name}下属二级单位`"
               >
-                <div v-for="ch in provinceChildren(p.tenant_id)" :key="ch.tenant_id" class="expand-detail-row">
-                  <div class="expand-detail-line">
-                    <div class="flex items-center gap-1 wrap" style="min-width: 0">
-                      <span class="expand-detail-name">{{ ch.tenant_name }}</span>
-                      <span class="badge badge-tier" style="font-size: 11px; padding: 1px 6px">{{ ch.isolation_tier }}</span>
-                      <span class="badge badge-neutral" style="font-size: 11px; padding: 1px 6px">{{ mgmtModeLabel(ch) }}</span>
+                <div class="collapse-inner">
+                  <div class="expand-panel">
+                    <div v-for="ch in provinceChildren(p.tenant_id)" :key="ch.tenant_id" class="expand-detail-row">
+                      <div class="expand-detail-line">
+                        <div class="flex items-center gap-1 wrap" style="min-width: 0">
+                          <span class="expand-detail-name">{{ ch.tenant_name }}</span>
+                          <span class="badge badge-tier" style="font-size: 11px; padding: 1px 6px">{{ ch.isolation_tier }}</span>
+                          <span class="badge badge-neutral" style="font-size: 11px; padding: 1px 6px">{{ mgmtModeLabel(ch) }}</span>
+                        </div>
+                        <span class="badge" :class="statusBadgeClass(ch.status)" style="font-size: 11px; padding: 1px 6px">{{ statusLabel(ch.status) }}</span>
+                      </div>
+                      <div class="expand-detail-line mt-1">
+                        <span class="expand-detail-meta tabular">预占 {{ ch.reserved_cpu }} / 核定 {{ ch.cpu_limit }} 核 · {{ poolNameOf(ch.pool_id) }}</span>
+                        <button type="button" class="link-btn" @click="detailTenant = ch">详情</button>
+                      </div>
                     </div>
-                    <span class="badge" :class="statusBadgeClass(ch.status)" style="font-size: 11px; padding: 1px 6px">{{ statusLabel(ch.status) }}</span>
-                  </div>
-                  <div class="expand-detail-line mt-1">
-                    <span class="expand-detail-meta tabular">预占 {{ ch.reserved_cpu }} / 核定 {{ ch.cpu_limit }} 核 · {{ poolNameOf(ch.pool_id) }}</span>
-                    <button type="button" class="link-btn" @click="detailTenant = ch">详情</button>
                   </div>
                 </div>
               </div>
@@ -286,21 +291,26 @@ async function togglePool(poolId: string) {
                 </div>
               </div>
               <div
-                v-if="expandedPoolId === pool.pool_id"
                 :id="`pool-detail-${pool.pool_id}`"
-                class="expand-panel"
+                class="collapse-shell"
+                :class="{ 'is-open': expandedPoolId === pool.pool_id }"
+                :inert="expandedPoolId !== pool.pool_id || undefined"
                 role="region"
                 :aria-label="`${pool.pool_name}占用单位`"
               >
-                <div v-if="!poolOccupants(pool.pool_id).length" class="expand-empty">当前无租户占用</div>
-                <div v-for="occ in poolOccupants(pool.pool_id)" :key="occ.tenant_id" class="expand-detail-row">
-                  <div class="expand-detail-line">
-                    <div class="flex items-center gap-1 wrap" style="min-width: 0">
-                      <span class="expand-detail-name">{{ occ.tenant_name }}</span>
-                      <span class="badge badge-tier" style="font-size: 11px; padding: 1px 6px">{{ occ.isolation_tier }}</span>
-                      <span v-if="occ.status !== 'Active'" class="badge" :class="statusBadgeClass(occ.status)" style="font-size: 11px; padding: 1px 6px">{{ statusLabel(occ.status) }}</span>
+                <div class="collapse-inner">
+                  <div class="expand-panel">
+                    <div v-if="!poolOccupants(pool.pool_id).length" class="expand-empty">当前无租户占用</div>
+                    <div v-for="occ in poolOccupants(pool.pool_id)" :key="occ.tenant_id" class="expand-detail-row">
+                      <div class="expand-detail-line">
+                        <div class="flex items-center gap-1 wrap" style="min-width: 0">
+                          <span class="expand-detail-name">{{ occ.tenant_name }}</span>
+                          <span class="badge badge-tier" style="font-size: 11px; padding: 1px 6px">{{ occ.isolation_tier }}</span>
+                          <span v-if="occ.status !== 'Active'" class="badge" :class="statusBadgeClass(occ.status)" style="font-size: 11px; padding: 1px 6px">{{ statusLabel(occ.status) }}</span>
+                        </div>
+                        <span class="expand-detail-meta tabular">已分 {{ occ.cpu_limit }} 核 · 预占 {{ occ.reserved_cpu }} 核</span>
+                      </div>
                     </div>
-                    <span class="expand-detail-meta tabular">已分 {{ occ.cpu_limit }} 核 · 预占 {{ occ.reserved_cpu }} 核</span>
                   </div>
                 </div>
               </div>

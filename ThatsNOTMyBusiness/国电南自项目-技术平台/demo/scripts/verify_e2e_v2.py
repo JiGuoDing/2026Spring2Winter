@@ -60,15 +60,16 @@ class Client:
             return e.code, obj
 
 
-def wait_onboarding_settled(adm: Client, tid: str) -> dict:
-    for _ in range(40):
+def wait_onboarding_settled(adm: Client, tid: str, timeout_s: float = 30.0) -> dict:
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
         st, pr = adm.req("GET", f"/admin/api/tenants/{tid}/progress")
         assert st == 200, pr
         pending_subs = [s for s in pr["subscriptions"] if s["status"] in ("Pending", "Provisioning")]
         if pr["tenant"]["status"] == "Active" and not pending_subs:
             return pr
-        time.sleep(0.3)
-    raise AssertionError(f"Onboarding did not settle for {tid}")
+        time.sleep(0.35)
+    raise AssertionError(f"Onboarding did not settle within {timeout_s}s for {tid}")
 
 
 def main():
@@ -669,11 +670,205 @@ def main():
         assert yc_met["showback_amount"] == 696.0 and yc_met["billed_cpu_max"] == 5.8, yc_met
         print(f"PASS [24] Round 27 P1-01/02/03 guards, dual-table RLS, auditor request_id={denied_req_id} exact hit (1), 9/5/6 diagnostics & 6 CPU submit (11 tenants, 56 subs, 44/48, 32/34) OK")
 
+        # [25] Round 34: WO description + preset backfill + expected_version 409 lock + Stage 2 Provisioning/freeze guard + reset mid-onboarding
+        assert adm.req("POST", "/api/demo/reset")[0] == 200
+        l1_r34 = Client(demo_key=demo_key)
+        assert l1_r34.req("POST", "/api/auth/login-as", {"user_id": "u-js-admin"})[0] == 200
+        assert l1_r34.req("POST", "/api/auth/switch-tenant", {"target_tenant_id": "js01ne0001"})[0] == 200
+        st_wl, wl = l1_r34.req("GET", "/t/js01ne0001/api/mode-a/work-orders")
+        assert st_wl == 200 and len(wl["items"]) >= 4, wl
+        assert all(bool((i.get("description") or "").strip()) for i in wl["items"]), wl["items"]
+
+        # >500 char description rejected (400)
+        st_long, _ = l1_r34.req("POST", "/t/js01ne0001/api/mode-a/work-orders", {
+            "org_id": "org-js01ne0001-01", "title": "超长说明测试", "description": "长" * 501,
+        })
+        assert st_long == 400, f"Expected 400 for >500 char description, got {st_long}"
+
+        # Create with valid description & test expected_version optimistic lock
+        custom_desc = "齿轮箱油样金属磨粒监测偏高，需安排专项排查。"
+        st_nc, nc = l1_r34.req("POST", "/t/js01ne0001/api/mode-a/work-orders", {
+            "org_id": "org-js01ne0001-01", "title": "R34说明与乐观锁测试", "description": custom_desc,
+        })
+        assert st_nc == 200 and nc["item"]["description"] == custom_desc and nc["item"]["version"] == 1, nc
+        wo_id = nc["item"]["order_id"]
+        st_stale, _ = l1_r34.req("PATCH", f"/t/js01ne0001/api/mode-a/work-orders/{wo_id}/status", {
+            "status": "执行中", "expected_version": 99,
+        })
+        assert st_stale == 409, f"Expected 409 on stale expected_version, got {st_stale}"
+        st_ok_ver, ok_ver = l1_r34.req("PATCH", f"/t/js01ne0001/api/mode-a/work-orders/{wo_id}/status", {
+            "status": "执行中", "expected_version": 1,
+        })
+        assert st_ok_ver == 200 and ok_ver["item"]["version"] == 2 and ok_ver["item"]["description"] == custom_desc, ok_ver
+        # Backward compat: omit expected_version
+        st_compat, compat_res = l1_r34.req("PATCH", f"/t/js01ne0001/api/mode-a/work-orders/{wo_id}/status", {
+            "status": "待验收",
+        })
+        assert st_compat == 200 and compat_res["item"]["version"] == 3, compat_res
+
+        # Stage 2 real Provisioning state + freeze blocked while in-flight
+        r34_payload = {
+            "tenant_name": "江苏盐城阶段二竞态测试",
+            "parent_id": "js01000000",
+            "industry_code": "NE",
+            "cpu_limit": 6,
+            "api_qps_limit": 20,
+            "service_ids": ["svc-maint", "svc-recalc"],
+        }
+        st_cr34, cr34 = adm.req("POST", "/admin/api/tenants", r34_payload)
+        assert st_cr34 == 200, cr34
+        tid34 = cr34["tenant_id"]
+        # Immediately freezing while Provisioning/Pending MUST fail with 400
+        st_fr_block, fr_block = adm.req("POST", f"/admin/api/tenants/{tid34}/status", {"status": "Frozen"})
+        assert st_fr_block == 400, (st_fr_block, fr_block)
+        # Rapidly sample to observe real staged Provisioning -> Ready transition
+        saw_stage2_prov = False
+        deadline34 = time.monotonic() + 30.0
+        while time.monotonic() < deadline34:
+            st_p, pr34 = adm.req("GET", f"/admin/api/tenants/{tid34}/progress")
+            assert st_p == 200, pr34
+            if any(s["status"] == "Provisioning" for s in pr34["subscriptions"]):
+                saw_stage2_prov = True
+            pending34 = [s for s in pr34["subscriptions"] if s["status"] in ("Pending", "Provisioning")]
+            if pr34["tenant"]["status"] == "Active" and not pending34:
+                break
+            time.sleep(0.18)
+        else:
+            raise AssertionError("R34 Stage 2 tenant did not settle within 30s")
+        # Also confirm lifecycle event captured Provisioning transition even if polling missed a slice
+        saw_event_prov = any(e.get("stage") == "阶段二·开始开通" and e.get("to_state") == "Provisioning" for e in pr34["events"])
+        assert saw_stage2_prov or saw_event_prov, f"Expected real Provisioning state/event, got {pr34['events']}"
+
+        # Reset mid-onboarding cancels in-flight task cleanly
+        assert adm.req("POST", "/api/demo/reset")[0] == 200
+        st_cr35, cr35 = adm.req("POST", "/admin/api/tenants", r34_payload)
+        assert st_cr35 == 200, cr35
+        tid35 = cr35["tenant_id"]
+        time.sleep(0.5)
+        st_rst35, _ = adm.req("POST", "/api/demo/reset")
+        assert st_rst35 == 200, st_rst35
+        time.sleep(1.0)
+        assert adm.req("GET", f"/admin/api/tenants/{tid35}/progress")[0] == 404
+        assert len(adm.req("GET", "/admin/api/overview")[1]["tenants"]) == 10
+        print(f"PASS [25] Round 34 WO description/409-lock, Stage 2 Provisioning (polled={saw_stage2_prov}, event={saw_event_prov}), freeze-blocked & reset-mid-onboarding OK")
+
+        # [26] Round 34B: P0-01/P0-02 concurrent quota+ops-ticket (no deadlock/oversubscription), P1-03 Provisioning->Active block, P1-04 subscribe-approve-after-freeze block, P1-08 7-digit phone mask, P1-09 Decimal >2-digit block
+        assert adm.req("POST", "/api/demo/reset")[0] == 200
+        # P1-09: >2 decimal places rejected in preview & submit (including high-precision 16.000000000000001 that float would truncate!)
+        l1_r34b = Client(demo_key=demo_key)
+        assert l1_r34b.req("POST", "/api/auth/login-as", {"user_id": "u-js-admin"})[0] == 200
+        assert l1_r34b.req("POST", "/api/auth/switch-tenant", {"target_tenant_id": "js01ne0001"})[0] == 200
+        st_d1, _ = l1_r34b.req("POST", "/t/js01ne0001/api/quota/preview", {"target_cpu_limit": 16.005, "target_window_limit": 20})
+        assert st_d1 == 400, f"Expected 400 for 16.005 CPU preview, got {st_d1}"
+        st_d2, _ = adm.req("POST", "/admin/api/tenants/js01ne0001/quota", {"target_cpu_limit": 16.005, "target_window_limit": 20})
+        assert st_d2 == 400, f"Expected 400 for 16.005 CPU admin submit, got {st_d2}"
+
+        # Raw wire-precision test using exact unrounded JSON bytes
+        def raw_post_json(client: Client, path: str, raw_body: str) -> int:
+            hdrs = {"Content-Type": "application/json", "X-Demo-Key": client.demo_key, "X-CSRF-Token": client.csrf}
+            r = urllib.request.Request(BASE + path, data=raw_body.encode("utf-8"), headers=hdrs, method="POST")
+            try:
+                with client.opener.open(r, timeout=15) as resp:
+                    return resp.status
+            except urllib.error.HTTPError as e:
+                return e.code
+
+        st_hp_pv = raw_post_json(l1_r34b, "/t/js01ne0001/api/quota/preview", '{"target_cpu_limit": 16.000000000000001, "target_window_limit": 20}')
+        assert st_hp_pv == 400, f"Expected 400 for 16.000000000000001 preview, got {st_hp_pv}"
+        st_hp_adm = raw_post_json(adm, "/admin/api/tenants/js01ne0001/quota", '{"target_cpu_limit": 16.000000000000001, "target_window_limit": 20}')
+        assert st_hp_adm == 400, f"Expected 400 for 16.000000000000001 admin submit, got {st_hp_adm}"
+        st_hp_29 = raw_post_json(adm, "/admin/api/tenants/js01ne0001/quota", '{"target_cpu_limit": 16.000000000000000000000000001, "target_window_limit": 20}')
+        assert st_hp_29 == 400, f"Expected 400 for 29-digit decimal admin submit, got {st_hp_29}"
+        st_hp_exp = raw_post_json(adm, "/admin/api/tenants/js01ne0001/quota", '{"target_cpu_limit": 1e-999999999999999999, "target_window_limit": 20}')
+        assert st_hp_exp == 400, f"Expected 400 for extreme exponent admin submit, got {st_hp_exp}"
+
+        # P1-08: 7-digit phone completely masked for non-sensitive role on create, list, AND status PATCH
+        ops_r34b = Client(demo_key=demo_key)
+        assert ops_r34b.req("POST", "/api/auth/login-as", {"user_id": "u-rd-ops"})[0] == 200
+        st_ph, wo_ph = ops_r34b.req("POST", "/t/js01ne0001/api/mode-a/work-orders", {
+            "org_id": "org-js01ne0001-01", "title": "七位电话脱敏测试", "contact_phone": "7654321",
+        })
+        assert st_ph == 200 and wo_ph["item"]["contact_phone"] == "****", wo_ph
+        ph_id = wo_ph["item"]["order_id"]
+        st_ph_list, ph_list = ops_r34b.req("GET", "/t/js01ne0001/api/mode-a/work-orders")
+        assert st_ph_list == 200 and next(x for x in ph_list["items"] if x["order_id"] == ph_id)["contact_phone"] == "****"
+        st_ph_pat, ph_pat = ops_r34b.req("PATCH", f"/t/js01ne0001/api/mode-a/work-orders/{ph_id}/status", {"status": "执行中", "expected_version": 1})
+        assert st_ph_pat == 200 and ph_pat["item"]["contact_phone"] == "****", ph_pat
+
+        # P1-04: Subscribe request submitted while Active -> tenant Frozen -> approval MUST return 400 and NOT add Ready subscription
+        st_sub_req, sub_req = l1_r34b.req("POST", "/t/js01ne0001/api/subscriptions/svc-defects/subscribe")
+        assert st_sub_req == 200 and sub_req["status"] == "PendingApproval", sub_req
+        assert adm.req("POST", "/admin/api/tenants/js01ne0001/status", {"status": "Frozen"})[0] == 200
+        st_ap_fr, _ = adm.req("POST", f"/admin/api/approvals/{sub_req['request_id']}/decision", {"approved": True})
+        assert st_ap_fr == 400, f"Expected 400 approving subscribe while tenant Frozen, got {st_ap_fr}"
+        pr_fr = adm.req("GET", "/admin/api/tenants/js01ne0001/progress")[1]
+        assert not any(s["service_id"] == "svc-defects" and s["status"] == "Ready" for s in pr_fr["subscriptions"]), pr_fr["subscriptions"]
+        assert adm.req("POST", "/admin/api/tenants/js01ne0001/status", {"status": "Active"})[0] == 200
+
+        # P1-03: Submitting Active while tenant is in Stage 1 Provisioning MUST return 400 and NOT abort Stage 1
+        st_p103, cr_p103 = adm.req("POST", "/admin/api/tenants", {
+            "tenant_name": "阶段一状态保护测试", "parent_id": "js01000000", "industry_code": "NE",
+            "cpu_limit": 6, "api_qps_limit": 20, "service_ids": ["svc-maint"],
+        })
+        assert st_p103 == 200, cr_p103
+        st_act_block, _ = adm.req("POST", f"/admin/api/tenants/{cr_p103['tenant_id']}/status", {"status": "Active"})
+        assert st_act_block == 400, f"Expected 400 setting Active during Provisioning, got {st_act_block}"
+        pr_p103 = wait_onboarding_settled(adm, cr_p103["tenant_id"])
+        assert pr_p103["tenant"]["status"] == "Active" and all(s["status"] == "Ready" for s in pr_p103["subscriptions"]), pr_p103
+
+        # P0-01 & P0-02: Concurrent ops-ticket callback (L2->L1 tier change) vs direct admin quota change -> zero 500 deadlock, zero pool oversubscription
+        assert adm.req("POST", "/api/demo/reset")[0] == 200
+        # Prepare a PendingOps ticket moving js01ip0001 (L2) to L1 with 6 CPU
+        jj_r34b = Client(demo_key=demo_key)
+        assert jj_r34b.req("POST", "/api/auth/login-as", {"user_id": "u-jj-admin"})[0] == 200
+        st_q_ip, q_ip = jj_r34b.req("POST", "/t/js01ip0001/api/quota/changes", {"target_cpu_limit": 6, "target_window_limit": 20, "target_tier": "L1"})
+        assert st_q_ip == 200, q_ip
+        st_ap_ip, ap_ip = adm.req("POST", f"/admin/api/approvals/{q_ip['request_id']}/decision", {"approved": True})
+        assert st_ap_ip == 200 and ap_ip["status"] == "PendingOps", ap_ip
+        adm_c2 = Client(demo_key=demo_key)
+        assert adm_c2.req("POST", "/api/auth/login-as", {"user_id": "u-super"})[0] == 200
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+            f_ops = ex.submit(adm.req, "POST", f"/admin/api/ops-tickets/{q_ip['request_id']}/complete")
+            f_dir = ex.submit(adm_c2.req, "POST", "/admin/api/tenants/js01ip0001/quota", {"target_cpu_limit": 16, "target_window_limit": 20, "target_tier": "L2"})
+            r_ops, r_dir = f_ops.result(), f_dir.result()
+        assert 500 not in (r_ops[0], r_dir[0]), f"Deadlock/500 detected: ops={r_ops}, dir={r_dir}"
+        ov_c = adm.req("GET", "/admin/api/overview")[1]
+        for p in ov_c["pools"]:
+            assert p["allocated_cpu"] <= p["safe_cpu_limit"] + 1e-6, f"Pool oversubscribed! {p}"
+
+        # Also test concurrent ops-ticket pool expansion (js01ne0001 -> 25 CPU) vs direct quota change (17 CPU) -> zero 500 deadlock
+        assert adm.req("POST", "/api/demo/reset")[0] == 200
+        st_ne25, ne25 = adm.req("POST", "/admin/api/tenants/js01ne0001/quota", {"target_cpu_limit": 25, "target_window_limit": 20, "target_tier": "L1"})
+        assert st_ne25 == 200 and ne25["status"] == "PendingOps", ne25
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+            f1 = ex.submit(adm.req, "POST", f"/admin/api/ops-tickets/{ne25['request_id']}/complete")
+            f2 = ex.submit(adm_c2.req, "POST", "/admin/api/tenants/js01ne0001/quota", {"target_cpu_limit": 17, "target_window_limit": 20, "target_tier": "L1"})
+            res1, res2 = f1.result(), f2.result()
+        assert 500 not in (res1[0], res2[0]), f"Deadlock/500 on ne25 vs ne17: {res1}, {res2}"
+        ov_c2 = adm.req("GET", "/admin/api/overview")[1]
+        for p in ov_c2["pools"]:
+            assert p["allocated_cpu"] <= p["safe_cpu_limit"] + 1e-6, f"Pool oversubscribed after ne25 race! {p}"
+
+        # P0-02 cross-level: L1 js01000000 subscribe(svc-flow) approval CONCURRENT with L2 js01ne0001 ops-ticket completion -> BOTH MUST return 200!
+        assert adm.req("POST", "/api/demo/reset")[0] == 200
+        l1_xl = Client(demo_key=demo_key)
+        assert l1_xl.req("POST", "/api/auth/login-as", {"user_id": "u-js-admin"})[0] == 200
+        st_l1_sub, l1_sub_req = l1_xl.req("POST", "/t/js01000000/api/subscriptions/svc-flow/subscribe")
+        assert st_l1_sub == 200 and l1_sub_req["status"] == "PendingApproval", l1_sub_req
+        st_ne_q, ne_q = adm.req("POST", "/admin/api/tenants/js01ne0001/quota", {"target_cpu_limit": 25, "target_window_limit": 20, "target_tier": "L1"})
+        assert st_ne_q == 200 and ne_q["status"] == "PendingOps", ne_q
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+            fx1 = ex.submit(adm.req, "POST", f"/admin/api/approvals/{l1_sub_req['request_id']}/decision", {"approved": True})
+            fx2 = ex.submit(adm_c2.req, "POST", f"/admin/api/ops-tickets/{ne_q['request_id']}/complete")
+            rx1, rx2 = fx1.result(), fx2.result()
+        assert rx1[0] == 200 and rx2[0] == 200, f"Cross-level lock race failed (expected 200/200): L1={rx1}, L2={rx2}"
+        print(f"PASS [26] Round 34B/C P0-01/P0-02 concurrent locks (ip:{r_ops[0]}/{r_dir[0]}, ne:{res1[0]}/{res2[0]}, cross:{rx1[0]}/{rx2[0]}), P1-03/04/08/09 ALL OK")
+
     finally:
         st_fin, _ = adm.req("POST", "/api/demo/reset")
         assert st_fin == 200, f"Final reset failed with {st_fin}"
 
-    print("\nALL 24 ENHANCED V2 E2E CHECK GROUPS PASSED.")
+    print("\nALL 26 ENHANCED V2 E2E CHECK GROUPS PASSED.")
 
 
 if __name__ == "__main__":

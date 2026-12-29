@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import Modal from '../../components/common/Modal.vue'
+import AppSelect from '../../components/common/AppSelect.vue'
 import ProgressBar from '../../components/common/ProgressBar.vue'
 import { apiFetch } from '../../api'
 import { reasonLabel } from '../../utils'
@@ -29,11 +30,24 @@ const form = reactive({
   dedicated_db_requested: false
 })
 
+const targetTierOptions = [
+  { value: 'L0', label: 'L0 · 配置隔离' },
+  { value: 'L1', label: 'L1 · 逻辑隔离' },
+  { value: 'L2', label: 'L2 · 强化隔离' },
+  { value: 'L3', label: 'L3 · 强隔离' }
+]
+
 const preview = ref<any>(null)
 const err = ref('')
 const previewBusy = ref(false)
 const submitBusy = ref(false)
 let previewSeq = 0
+let modalSession = 0
+
+function handleClose() {
+  if (submitBusy.value) return
+  emit('close')
+}
 
 function formSnapshot(): string {
   return JSON.stringify([
@@ -47,10 +61,12 @@ function formSnapshot(): string {
 }
 
 watch(
-  () => [props.open, props.tenantId, props.currentCpu, props.currentWin, props.currentTier],
+  () => [props.open, props.tenantId] as const,
   ([v]) => {
+    modalSession++
     previewSeq++
     previewBusy.value = false
+    submitBusy.value = false
     if (v) {
       form.target_cpu_limit = props.currentCpu
       form.target_window_limit = props.currentWin
@@ -98,15 +114,19 @@ async function doPreview() {
 async function submit() {
   if (submitBusy.value) return
   if (props.mode === 'tenant' && (!preview.value || previewBusy.value)) return
+  const sess = modalSession
+  const tid = props.tenantId
   submitBusy.value = true
   err.value = ''
   const url = props.mode === 'admin'
-    ? `/admin/api/tenants/${props.tenantId}/quota`
-    : `/t/${props.tenantId}/api/quota/changes`
+    ? `/admin/api/tenants/${tid}/quota`
+    : `/t/${tid}/api/quota/changes`
   const res = await apiFetch(url, {
     method: 'POST',
     body: JSON.stringify({ ...form })
   })
+  // 过滤过期响应，防止上一租户提交结果污染下一租户弹窗
+  if (sess !== modalSession || !props.open || props.tenantId !== tid) return
   submitBusy.value = false
   if (!res.ok) {
     err.value = res.data?.detail || '提交失败'
@@ -124,7 +144,14 @@ async function submit() {
 </script>
 
 <template>
-  <Modal :open="open" :title="`${mode === 'admin' ? '调整配额与档位' : '申请配额调整'} · ${tenantName}`" size="md" @close="emit('close')">
+  <Modal
+    :open="open"
+    :title="`${mode === 'admin' ? '调整配额与档位' : '申请配额调整'} · ${tenantName}`"
+    size="md"
+    :close-on-backdrop="!submitBusy"
+    :close-on-escape="!submitBusy"
+    @close="handleClose"
+  >
     <div v-if="err" class="banner banner-danger">{{ err }}</div>
 
     <div class="form-row">
@@ -142,12 +169,12 @@ async function submit() {
 
     <div class="form-group">
       <label class="form-label">目标隔离档位</label>
-      <select v-model="form.target_tier" class="select">
-        <option value="L0">L0 · 配置隔离</option>
-        <option value="L1">L1 · 逻辑隔离</option>
-        <option value="L2">L2 · 强化隔离</option>
-        <option value="L3">L3 · 强隔离</option>
-      </select>
+      <AppSelect
+        v-model="form.target_tier"
+        :options="targetTierOptions"
+        aria-label="目标隔离档位"
+        data-select-id="quota-target-tier"
+      />
     </div>
 
     <div class="flex-col gap-2 mb-4">
@@ -190,7 +217,7 @@ async function submit() {
 
     <template #footer>
       <button v-if="mode === 'tenant'" class="btn" :disabled="previewBusy || submitBusy" @click="doPreview">检查变更条件</button>
-      <button class="btn" @click="emit('close')">取消</button>
+      <button class="btn" :disabled="submitBusy" @click="handleClose">取消</button>
       <button class="btn btn-primary" :disabled="submitBusy || previewBusy || (mode === 'tenant' && !preview)" @click="submit">
         {{ submitBusy ? '提交中…' : mode === 'admin' ? '确认调整' : '提交变更申请' }}
       </button>

@@ -651,9 +651,10 @@ def create_tenant_and_provision(
 
     mandatory_ids = [sid for sid in expanded if cmap[sid]["is_mandatory"]]
     optional_ids = [sid for sid in expanded if not cmap[sid]["is_mandatory"]]
-    asyncio.create_task(
+    task = asyncio.create_task(
         _run_two_stage_pipeline(tid, mandatory_ids, optional_ids, resolved_modes, cmap, simulate_stage2_failure_service, actor_id, actor_name)
     )
+    _register_onboarding_task(tid, task)
     return {
         "tenant_id": tid,
         "tenant_name": tenant_name,
@@ -665,6 +666,33 @@ def create_tenant_and_provision(
         "resolved_modes": resolved_modes,
         "audit_ref": audit_ref,
     }
+
+
+_ACTIVE_ONBOARDING_TASKS: dict[str, asyncio.Task] = {}
+
+
+async def cancel_all_onboarding_tasks() -> None:
+    """在重置演示数据前取消并等待全部在途开通任务退出，避免回写脏数据。"""
+    tasks = [t for t in _ACTIVE_ONBOARDING_TASKS.values() if not t.done()]
+    for t in tasks:
+        t.cancel()
+    if tasks:
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
+def _register_onboarding_task(tenant_id: str, task: asyncio.Task) -> None:
+    _ACTIVE_ONBOARDING_TASKS[tenant_id] = task
+
+
+def _blocked_deps_from_db(cur, tenant_id: str, deps: list[str]) -> list[str]:
+    if not deps:
+        return []
+    cur.execute(
+        "SELECT service_id, status FROM tenant_subscription WHERE tenant_id=%s AND service_id = ANY(%s)",
+        (tenant_id, deps),
+    )
+    dep_status = {r["service_id"]: r["status"] for r in cur.fetchall()}
+    return [d for d in deps if dep_status.get(d) != "Ready"]
 
 
 async def _run_two_stage_pipeline(
@@ -687,18 +715,26 @@ async def _run_two_stage_pipeline(
             ("Git 只读配置快照", "原型模拟：生成租户初始配置快照"),
         ]
         for step, detail in base_steps:
-            await asyncio.sleep(0.14)
+            await asyncio.sleep(0.28)
             with admin_conn() as conn, conn.cursor() as cur:
+                cur.execute("SELECT status FROM platform_tenant WHERE tenant_id=%s FOR UPDATE", (tenant_id,))
+                trow = cur.fetchone()
+                if not trow or trow["status"] != "Provisioning":
+                    return
                 cur.execute(
                     "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段一·底座创建',%s,'Provisioning','Provisioning',%s)",
                     (tenant_id, step, detail),
                 )
 
         with admin_conn() as conn, conn.cursor() as cur:
+            cur.execute("SELECT status FROM platform_tenant WHERE tenant_id=%s FOR UPDATE", (tenant_id,))
+            trow = cur.fetchone()
+            if not trow or trow["status"] != "Provisioning":
+                return
             schema = ensure_tenant_business_schema(cur, tenant_id)
             for mid in mandatory_ids:
                 cur.execute(
-                    "UPDATE tenant_subscription SET status='Ready', runtime_state='Running', updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND status IN ('Pending','Provisioning')",
+                    "UPDATE tenant_subscription SET status='Ready', runtime_state='Running', version=version+1, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND status IN ('Pending','Provisioning')",
                     (tenant_id, mid),
                 )
             cur.execute("UPDATE platform_tenant SET status='Active', updated_at=NOW() WHERE tenant_id=%s AND status='Provisioning'", (tenant_id,))
@@ -707,44 +743,83 @@ async def _run_two_stage_pipeline(
                 (tenant_id, f"已创建真实 PostgreSQL Schema {schema}（work_orders 与 equipment_assets 强制 RLS）及必选服务 {mandatory_ids}"),
             )
 
-        failed_set: set[str] = set()
         for sid in optional_ids:
-            await asyncio.sleep(0.22)
             item = cmap[sid]
             mode = resolved_modes[sid]
             deps = item["dependencies"]
-            blocked_deps = [d for d in deps if d in failed_set]
+
+            # 事务 A：仅将 Pending 推进为 Provisioning 并提交，不在数据库事务内等待
+            prov_ver: int | None = None
             with admin_conn() as conn, conn.cursor() as cur:
-                cur.execute("SELECT status, version FROM tenant_subscription WHERE tenant_id=%s AND service_id=%s", (tenant_id, sid))
+                cur.execute("SELECT status FROM platform_tenant WHERE tenant_id=%s FOR UPDATE", (tenant_id,))
+                trow = cur.fetchone()
+                if not trow or trow["status"] != "Active":
+                    return
+                cur.execute(
+                    "SELECT status, version FROM tenant_subscription WHERE tenant_id=%s AND service_id=%s FOR UPDATE",
+                    (tenant_id, sid),
+                )
                 srow = cur.fetchone()
-                if not srow or srow["status"] not in ("Pending", "Provisioning"):
+                if not srow or srow["status"] != "Pending":
                     continue
+                cur.execute(
+                    "UPDATE tenant_subscription SET status='Provisioning', runtime_state='Starting', version=version+1, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND status='Pending' AND version=%s RETURNING version",
+                    (tenant_id, sid, srow["version"]),
+                )
+                upd = cur.fetchone()
+                if not upd:
+                    continue
+                prov_ver = int(upd["version"])
+                cur.execute(
+                    "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段二·开始开通',%s,'Pending','Provisioning',%s)",
+                    (tenant_id, f"{item['service_name']}（模式 {mode}）", "正在按依赖顺序初始化服务资源"),
+                )
+
+            # 事务外等待，避免占用数据库连接与行锁，同时让前端真实观测顺序推进
+            await asyncio.sleep(0.75)
+
+            # 事务 B：重新加锁并实时查库核验依赖状态后落定终态
+            with admin_conn() as conn, conn.cursor() as cur:
+                cur.execute("SELECT status FROM platform_tenant WHERE tenant_id=%s FOR UPDATE", (tenant_id,))
+                trow = cur.fetchone()
+                if not trow or trow["status"] != "Active":
+                    return
+                cur.execute(
+                    "SELECT status, version FROM tenant_subscription WHERE tenant_id=%s AND service_id=%s FOR UPDATE",
+                    (tenant_id, sid),
+                )
+                srow = cur.fetchone()
+                if not srow or srow["status"] != "Provisioning" or int(srow["version"]) != prov_ver:
+                    continue
+                blocked_deps = _blocked_deps_from_db(cur, tenant_id, deps)
                 if blocked_deps:
-                    failed_set.add(sid)
                     cur.execute(
-                        "UPDATE tenant_subscription SET status='Failed', runtime_state='Error', last_error=%s, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND version=%s",
-                        (f"前置依赖 {blocked_deps} 未就绪，已暂停开通", tenant_id, sid, srow["version"]),
+                        "UPDATE tenant_subscription SET status='Failed', runtime_state='Error', last_error=%s, version=version+1, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND status='Provisioning' AND version=%s RETURNING version",
+                        (f"前置依赖 {blocked_deps} 未就绪，已暂停开通", tenant_id, sid, prov_ver),
                     )
+                    if not cur.fetchone():
+                        continue
                     cur.execute(
-                        "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段二·依赖阻塞',%s,'Pending','Failed',%s)",
+                        "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段二·依赖阻塞',%s,'Provisioning','Failed',%s)",
                         (tenant_id, item["service_name"], f"前置依赖 {blocked_deps} 失败，待上游恢复后再重试"),
                     )
                 elif fail_service_id and sid == fail_service_id:
-                    failed_set.add(sid)
                     cur.execute(
-                        "UPDATE tenant_subscription SET status='Failed', runtime_state='Error', last_error='模拟回调超时（阶段二单项失败不影响底座 Active）', updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND version=%s",
-                        (tenant_id, sid, srow["version"]),
+                        "UPDATE tenant_subscription SET status='Failed', runtime_state='Error', last_error='模拟回调超时（阶段二单项失败不影响底座 Active）', version=version+1, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND status='Provisioning' AND version=%s RETURNING version",
+                        (tenant_id, sid, prov_ver),
                     )
+                    if not cur.fetchone():
+                        continue
                     cur.execute(
-                        "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段二·服务分流',%s,'Pending','Failed','模拟首次开通超时失败；底座与无关服务保持 Active，支持单独重试')",
+                        "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段二·服务分流',%s,'Provisioning','Failed','模拟首次开通超时失败；底座与无关服务保持 Active，支持单独重试')",
                         (tenant_id, f"{item['service_name']}（模式 {mode}）"),
                     )
                 elif item["provision_class"] == "heavy_dedicated" or item["quota_footprint"].get("dedicated_db"):
                     ticket_no = f"OPS-{uuid.uuid4().hex[:6].upper()}"
                     req_id = f"CHG-{uuid.uuid4().hex[:8].upper()}"
                     cur.execute(
-                        "UPDATE tenant_subscription SET status='PendingOps', runtime_state='WaitingOps', last_error=NULL, version=version+1, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND version=%s RETURNING version",
-                        (tenant_id, sid, srow["version"]),
+                        "UPDATE tenant_subscription SET status='PendingOps', runtime_state='WaitingOps', last_error=NULL, version=version+1, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND status='Provisioning' AND version=%s RETURNING version",
+                        (tenant_id, sid, prov_ver),
                     )
                     upd_row = cur.fetchone()
                     if not upd_row:
@@ -759,43 +834,54 @@ async def _run_two_stage_pipeline(
                         (req_id, tenant_id, json.dumps({"service_id": sid, "service_name": item["service_name"], "from_onboarding": True, "subscription_version": sub_ver}), ticket_no, actor_id, actor_name),
                     )
                     cur.execute(
-                        "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段二·运维协同',%s,'Pending','PendingOps',%s)",
+                        "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段二·运维协同',%s,'Provisioning','PendingOps',%s)",
                         (tenant_id, f"{item['service_name']}（重型独占）", f"已派发运维工单 {ticket_no} 准备独立数据库实例，回调完成后转为 Ready"),
                     )
                 else:
                     rt = "Stopped" if (mode == "B" and item["lazy_provision_enabled"]) else ("External" if mode == "C" else "Running")
                     cur.execute(
-                        "UPDATE tenant_subscription SET status='Ready', runtime_state=%s, last_error=NULL, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND version=%s",
-                        (rt, tenant_id, sid, srow["version"]),
+                        "UPDATE tenant_subscription SET status='Ready', runtime_state=%s, last_error=NULL, version=version+1, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND status='Provisioning' AND version=%s RETURNING version",
+                        (rt, tenant_id, sid, prov_ver),
                     )
+                    if not cur.fetchone():
+                        continue
                     cur.execute(
-                        "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段二·服务分流',%s,'Pending','Ready',%s)",
+                        "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段二·服务分流',%s,'Provisioning','Ready',%s)",
                         (tenant_id, f"{item['service_name']}（模式 {mode}）", f"服务已就绪（运行态: {rt}）"),
                     )
+    except asyncio.CancelledError:
+        # 演示重置主动取消任务时静默退出，不向已清空的数据表写入异常记录
+        raise
     except Exception as exc:
         try:
             with admin_conn() as conn, conn.cursor() as cur:
                 cur.execute(
-                    "UPDATE tenant_subscription SET status='Failed', runtime_state='Error', last_error=%s, updated_at=NOW() WHERE tenant_id=%s AND status IN ('Pending','Provisioning')",
+                    "UPDATE tenant_subscription SET status='Failed', runtime_state='Error', last_error=%s, version=version+1, updated_at=NOW() WHERE tenant_id=%s AND status IN ('Pending','Provisioning')",
                     (f"异步流水线异常: {str(exc)[:180]}", tenant_id),
                 )
-                cur.execute(
-                    "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'开通异常','异步流水线中断','Provisioning','Failed',%s)",
-                    (tenant_id, str(exc)[:200]),
-                )
+                cur.execute("SELECT 1 FROM platform_tenant WHERE tenant_id=%s", (tenant_id,))
+                if cur.fetchone():
+                    cur.execute(
+                        "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'开通异常','异步流水线中断','Provisioning','Failed',%s)",
+                        (tenant_id, str(exc)[:200]),
+                    )
         except Exception:
             pass
+    finally:
+        if _ACTIVE_ONBOARDING_TASKS.get(tenant_id) is asyncio.current_task():
+            _ACTIVE_ONBOARDING_TASKS.pop(tenant_id, None)
 
 
 def get_onboarding_progress(tenant_id: str) -> dict[str, Any]:
     with admin_conn() as conn, conn.cursor() as cur:
+        cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         cur.execute("SELECT tenant_id, tenant_name, status, isolation_tier FROM platform_tenant WHERE tenant_id=%s", (tenant_id,))
         tenant = cur.fetchone()
         if not tenant:
             raise HTTPException(status_code=404, detail="租户不存在")
         cur.execute(
             """
-            SELECT s.service_id, s.delivery_mode, s.status, s.runtime_state, s.last_error, c.service_name, c.is_mandatory
+            SELECT s.service_id, s.delivery_mode, s.status, s.runtime_state, s.last_error, s.version, c.service_name, c.is_mandatory
             FROM tenant_subscription s
             JOIN service_catalog_item c ON c.service_id = s.service_id
             WHERE s.tenant_id=%s
@@ -814,7 +900,7 @@ def get_onboarding_progress(tenant_id: str) -> dict[str, Any]:
 
 def retry_subscription(tenant_id: str, service_id: str, actor_id: str, actor_name: str, request_id: str) -> dict:
     with admin_conn() as conn, conn.cursor() as cur:
-        cur.execute("SELECT status FROM platform_tenant WHERE tenant_id=%s", (tenant_id,))
+        cur.execute("SELECT status FROM platform_tenant WHERE tenant_id=%s FOR UPDATE", (tenant_id,))
         trow = cur.fetchone()
         if not trow:
             raise HTTPException(status_code=404, detail="租户不存在")
@@ -823,7 +909,10 @@ def retry_subscription(tenant_id: str, service_id: str, actor_id: str, actor_nam
         cmap = load_catalog_map(cur)
         if service_id not in cmap:
             raise HTTPException(status_code=404, detail="未知服务")
-        cur.execute("SELECT delivery_mode, status, version FROM tenant_subscription WHERE tenant_id=%s AND service_id=%s", (tenant_id, service_id))
+        cur.execute(
+            "SELECT delivery_mode, status, version FROM tenant_subscription WHERE tenant_id=%s AND service_id=%s FOR UPDATE",
+            (tenant_id, service_id),
+        )
         sub = cur.fetchone()
         if not sub:
             raise HTTPException(status_code=404, detail="未找到订购记录")
@@ -873,9 +962,11 @@ def retry_subscription(tenant_id: str, service_id: str, actor_id: str, actor_nam
             }
         rt = "Stopped" if (mode == "B" and item["lazy_provision_enabled"]) else ("External" if mode == "C" else "Running")
         cur.execute(
-            "UPDATE tenant_subscription SET status='Ready', runtime_state=%s, last_error=NULL, version=version+1, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND version=%s",
+            "UPDATE tenant_subscription SET status='Ready', runtime_state=%s, last_error=NULL, version=version+1, updated_at=NOW() WHERE tenant_id=%s AND service_id=%s AND status='Failed' AND version=%s",
             (rt, tenant_id, service_id, sub["version"]),
         )
+        if cur.rowcount != 1:
+            raise HTTPException(status_code=409, detail="订购项状态已并发变更，请刷新后重试")
         cur.execute(
             "INSERT INTO tenant_lifecycle_event (tenant_id, stage, step_name, from_state, to_state, detail) VALUES (%s,'阶段二·重试恢复',%s,'Failed','Ready','幂等重试成功，服务恢复就绪')",
             (tenant_id, f"{item['service_name']}（模式 {mode}）"),

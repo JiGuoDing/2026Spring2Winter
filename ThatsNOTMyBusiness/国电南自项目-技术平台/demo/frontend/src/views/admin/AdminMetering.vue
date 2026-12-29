@@ -106,33 +106,38 @@ onMounted(load)
               />
             </div>
             <div
-              v-if="expandedTenantId === it.tenant_id"
               :id="`metering-detail-${it.tenant_id}`"
-              class="expand-panel"
+              class="collapse-shell"
+              :class="{ 'is-open': expandedTenantId === it.tenant_id }"
+              :inert="expandedTenantId !== it.tenant_id || undefined"
               role="region"
               :aria-label="`${it.tenant_name}费用构成`"
             >
-              <div class="expand-breakdown-row">
-                <span class="expand-breakdown-label">
-                  CPU 折算 · <span class="mono">{{ it.billed_cpu_max }} 核 × {{ report.unit_prices?.cpu_core ?? 120 }} 元/核</span>
-                </span>
-                <span class="mono">¥{{ fmtMoney(it.cpu_cost) }}</span>
-              </div>
-              <div class="expand-breakdown-row">
-                <span class="expand-breakdown-label">
-                  接口调用 · <span class="mono">{{ it.total_api_calls }} 次 ÷ 100 × {{ report.unit_prices?.api_per_100 ?? 1.5 }} 元</span>
-                </span>
-                <span class="mono">¥{{ fmtMoney(it.api_cost) }}</span>
-              </div>
-              <div class="expand-breakdown-row">
-                <span class="expand-breakdown-label">
-                  独占实例时长 · <span class="mono">{{ it.total_mode_b_seconds }} 秒 ÷ 60 × {{ report.unit_prices?.mode_b_per_minute ?? 0.8 }} 元</span>
-                </span>
-                <span class="mono">¥{{ fmtMoney(it.mode_b_cost) }}</span>
-              </div>
-              <div class="expand-breakdown-row total">
-                <span class="expand-breakdown-label">预估成本合计</span>
-                <span class="mono">¥{{ fmtMoney(it.showback_amount) }}</span>
+              <div class="collapse-inner">
+                <div class="expand-panel">
+                  <div class="expand-breakdown-row">
+                    <span class="expand-breakdown-label">
+                      CPU 折算 · <span class="mono">{{ it.billed_cpu_max }} 核 × {{ report.unit_prices?.cpu_core ?? 120 }} 元/核</span>
+                    </span>
+                    <span class="mono">¥{{ fmtMoney(it.cpu_cost) }}</span>
+                  </div>
+                  <div class="expand-breakdown-row">
+                    <span class="expand-breakdown-label">
+                      接口调用 · <span class="mono">{{ it.total_api_calls }} 次 ÷ 100 × {{ report.unit_prices?.api_per_100 ?? 1.5 }} 元</span>
+                    </span>
+                    <span class="mono">¥{{ fmtMoney(it.api_cost) }}</span>
+                  </div>
+                  <div class="expand-breakdown-row">
+                    <span class="expand-breakdown-label">
+                      独占实例时长 · <span class="mono">{{ it.total_mode_b_seconds }} 秒 ÷ 60 × {{ report.unit_prices?.mode_b_per_minute ?? 0.8 }} 元</span>
+                    </span>
+                    <span class="mono">¥{{ fmtMoney(it.mode_b_cost) }}</span>
+                  </div>
+                  <div class="expand-breakdown-row total">
+                    <span class="expand-breakdown-label">预估成本合计</span>
+                    <span class="mono">¥{{ fmtMoney(it.showback_amount) }}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
