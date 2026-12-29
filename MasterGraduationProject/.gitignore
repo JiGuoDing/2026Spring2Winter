@@ -165,13 +165,14 @@ sim/results/v1_long_v12_clean/all_metrics_raw.jsonl
 /dataset/knowledge/scale/meta.json
 /dataset/labels/**/*.csv
 /dataset/v1_long*/**/*.json
-!/dataset/**/MANIFEST.json
-/dataset/darp_eval/**/run_*/manifest.json
-/dataset/darp_eval/**/live_*/manifest.json
-!/dataset/**/REGIME_SPEC.json
-!/dataset/**/SCHEMA_CONTRACT.json
-!/dataset/**/config.json
-!/dataset/**/configs/**/*.json
+!/dataset/costs/MANIFEST.json
+!/dataset/embeddings/MANIFEST.json
+!/dataset/events/MANIFEST.json
+!/dataset/darp_eval/exp3_multiscene/MANIFEST.json
+!/dataset/darp_eval/exp3_multiscene/SCHEMA_CONTRACT.json
+!/dataset/v1_long*/MANIFEST.json
+!/dataset/v1_long*/REGIME_SPEC.json
+!/dataset/v1_long*/SCHEMA_CONTRACT.json
 !/dataset/fixtures/*.sample.jsonl
 
 # 按生成程序识别历史结果，避免漏掉标记文件和 Markdown 统计表。
