@@ -1,0 +1,31 @@
+{
+  "version": "february-development-1",
+  "start": "2025-02-01",
+  "days": 28,
+  "prefix_hours": 48,
+  "seed": 20250201,
+  "tenants": {"alpha": 60, "beta": 40, "gamma": 20},
+  "english_share": 0.3,
+  "mixed_tenant_wiki_share": 0.70,
+  "baseline_sessions": 2,
+  "daily_roster_fraction": 0.2,
+  "shared_hours_utc": [[0, 7, 0.10], [7, 12, 0.35], [12, 18, 0.40], [18, 24, 0.15]],
+  "visits_response": 2,
+  "max_extra_wiki": 0.6,
+  "notices_response": 0.2,
+  "max_extra_filings": 0.8,
+  "habit_probability": 0.55,
+  "follow_probability": 0.48,
+  "resend_probability": 0.035,
+  "follow_interval_s": [30, 1800],
+  "resend_interval_s": [20, 180],
+  "wiki_topics": {
+    "audience": ["growth_top", "rank_then_check", "check_then_rank", "screen_comparison"],
+    "citations": ["long_uncited", "ref_distribution"]
+  },
+  "filings_topics": {
+    "liquidity": ["filings/working_capital", "filings/ranked_evidence", "filings/current_share"],
+    "coverage": ["filings/latest_report", "filings/publication_batches", "filings/period_coverage", "filings/question_versions"],
+    "balance": ["filings/asset_changes", "filings/asset_brief"]
+  }
+}
